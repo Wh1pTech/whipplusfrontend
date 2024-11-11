@@ -1,11 +1,13 @@
-import Image from "next/image";
 
+import dynamic from "next/dynamic";
+
+const Login = dynamic(() => import("../components/authentication/Login"), { ssr: false });  
 
 
 function Login() {
-  return <div className=" flex justify-content align-items border border-black  h-[100vh] w-[100vw]">
-    
-  </div>
+  return (
+  <Login/>
+);
 }
 
 export default Login;
