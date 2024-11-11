@@ -7,6 +7,7 @@
     --default-color: #3c53f4;
     --background-color: #ffffff;
     --color-light-green-10: #6DC24B1A;
+    --color-light-red-100: #ff0000;
 }
 
 
@@ -30,4 +31,12 @@
     height: 83px;
     border-radius: 50%;
     margin-inline: auto;
+}
+
+.error {
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+    border-color: var(--color-light-red-100);
+    outline: 0;
+    box-shadow: 0 0 0 .15rem rgba(255, 21, 21, 0.25);
 }
