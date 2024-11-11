@@ -1,8 +1,7 @@
 
 import { useFormik } from "formik";
-import Image from "next/image";
-import { useFormik } from "formik";
 import * as yup from "yup";
+import ButtonPrimary from "../buttons/ButtonPrimary";
 
 const schema = yup.object().shape({
     email: yup.string().email().required(),
@@ -24,15 +23,16 @@ function Login() {
     });
 
     return (
-        < div className=" bg-white d-flex justify-content align-items border border-black ">
-            <div>
-                <p>Sign In</p>
-                <p>Please insert username and password</p>
-
-                <form onSubmit={formik.handleSubmit}>
-                    <div className="flex flex-col ">
+        < div className=" d-flex  align-items-center justify-content-lg-between justify-content-center  rounded ">
+            <div className="w-100 h-100 d-flex justify-content-center align-items-center flex-column">
+                <div className="m-5 d-flex justify-content-center align-items-center  flex-column gap-2">
+                    <h2>Sign in</h2>
+                    <p className="text-center">Please insert username and password</p>
+                </div>
+                <form className="d-flex  flex-column gap-4 w-lg-100 w-50" onSubmit={formik.handleSubmit}>
+                    <div className="d-flex  flex-column">
                         <input
-                            className="rounded-[6px]  border border-2 border-[#D61B44] hover:outline-[#D61B44] p-3"
+                            className={`border rounded  p-md-3 p-2  ${formik.errors.email&&formik.touched.email&&"border-error"}`}
                             type="email"
                             name="email"
                             placeholder="Username"
@@ -40,12 +40,14 @@ function Login() {
                             value={formik.values.email}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.email && formik.touched.email && (
-                            <p>{formik.errors.email}</p>
+                        {formik.errors.email&&formik.touched.email&&(
+                            <p className=" text-danger">{formik.errors.email}</p>
                         )}
+                    </div>
 
+                    <div className="d-flex  flex-column">
                         <input
-                            className="rounded-[6px] border border-2 border-[#D61B44]"
+                            className={`border rounded p-md-3 p-2 ${formik.errors.password&&formik.touched.password&&"border-error"}`}
                             type="password"
                             name="password"
                             placeholder="password"
@@ -53,16 +55,21 @@ function Login() {
                             value={formik.values.password}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.password && formik.touched.password && (
-                            <p>{formik.errors.password}</p>
+                        {formik.errors.password&&formik.touched.password&&(
+                            <p className=" text-danger">{formik.errors.password}</p>
                         )}
-                        <button type="submit">Submit</button>
                     </div>
-
+                    <ButtonPrimary type="submit" text="Next" className="p-md-3 p-2" />
                 </form>
+                <div className="d-flex flex-column justify-content-center align-items-center">
+                    <span className="m-2"> <a >Forgot your password?</a></span>
+                    <span className=""> <a >Don't have an account?</a></span>
+                    <span><a>Create account</a></span></div>
+            </div>
 
-
-            </div >
+            <div style={{ width: "60%" }} className="h-100 d-lg-flex d-none">
+                <img style={{ height: "100vh",width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
+            </div>
 
         </div >
     );
