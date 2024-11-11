@@ -4,8 +4,8 @@ import * as yup from "yup";
 import ButtonPrimary from "../buttons/ButtonPrimary";
 
 const schema = yup.object().shape({
-    email: yup.string().email().required(),
-    password: yup.string().min(8).required(),
+    email: yup.string().email().required("Email is required"),
+    password: yup.string().min(8).email().required("Password is required"),
 });
 
 
@@ -29,10 +29,10 @@ function Login() {
                     <h2>Sign in</h2>
                     <p className="text-center">Please insert username and password</p>
                 </div>
-                <form className="d-flex  flex-column gap-4 w-lg-100 w-50" onSubmit={formik.handleSubmit}>
+                <form className="d-flex  flex-column gap-4 container-sm" style={{maxWidth:"475px"}} onSubmit={formik.handleSubmit}>
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded  p-md-3 p-2  ${formik.errors.email&&formik.touched.email&&"border-error"}`}
+                            className={`border rounded  p-md-3 p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
                             type="email"
                             name="email"
                             placeholder="Username"
@@ -47,7 +47,7 @@ function Login() {
 
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded p-md-3 p-2 ${formik.errors.password&&formik.touched.password&&"border-error"}`}
+                            className={`border rounded p-md-3 p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
                             type="password"
                             name="password"
                             placeholder="password"
