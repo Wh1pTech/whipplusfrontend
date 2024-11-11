@@ -6,7 +6,6 @@ export default function Document() {
     <Html lang="en">
       <Head >
         <link rel="manifest" href="/manifest.json" />
-        <link rel="stylesheet" href="/assets/stylesheet/globals.css" />
       </Head>
       <body className="antialiased">
         <Main />
