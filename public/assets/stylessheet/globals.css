@@ -20,7 +20,4 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-@layer utilities {
-
-
-}
+@layer utilities {}

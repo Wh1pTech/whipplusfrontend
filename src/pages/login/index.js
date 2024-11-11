@@ -6,8 +6,8 @@ const Login = dynamic(() => import("../../components/authentication/Login"), { s
 
 function LoginPage() {
   return (
-  <Login/>
-);
+    <Login />
+  );
 }
 
 export default Login;
