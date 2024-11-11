@@ -58,3 +58,11 @@
     outline: 0;
     box-shadow: 0 0 0 .15rem rgba(255, 21, 21, 0.25);
 }
+
+.forgot.error:focus {
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+    border-color: var(--color-light-red-100);
+    outline: 0;
+    box-shadow: 0 0 0 .15rem rgba(255, 21, 21, 0.25);
+}
