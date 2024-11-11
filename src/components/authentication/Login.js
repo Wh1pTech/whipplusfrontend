@@ -3,7 +3,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import ButtonPrimary from "../buttons/ButtonPrimary";
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     email: yup.string().email().required(),
     password: yup.string().min(8).required(),
 });
@@ -11,7 +11,7 @@ const schema=yup.object().shape({
 
 function Login() {
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
             email: "",
             password: "",
@@ -71,7 +71,7 @@ function Login() {
                 <img style={{ height: "100vh",width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
             </div>
 
-        </div>
+        </div >
     );
 }
 
