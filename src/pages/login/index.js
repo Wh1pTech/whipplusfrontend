@@ -1,15 +1,13 @@
 
+import dynamic from "next/dynamic";
+
+const Login = dynamic(() => import("../components/authentication/Login"), { ssr: false });
 
 
 function Login() {
-    return <div className="flex border border-black border-[12px] h-[100vh] w-[100vw]"> 
-  <div>
-
-  </div>
-  <div>
-
-  </div>
-    </div>
+  return (
+    <Login />
+  );
 }
 
 export default Login;
