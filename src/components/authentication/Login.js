@@ -24,7 +24,7 @@ function Login() {
     });
 
     return (
-        < div className=" bg-white flex justify-content align-items border border-black  h-[100vh] w-[100vw]">
+        < div className=" bg-white d-flex justify-content align-items border border-black ">
             <div>
                 <p>Sign In</p>
                 <p>Please insert username and password</p>
@@ -32,8 +32,10 @@ function Login() {
                 <form onSubmit={formik.handleSubmit}>
                     <div className="flex flex-col ">
                         <input
+                            className="rounded-[6px]  border border-2 border-[#D61B44] hover:outline-[#D61B44] p-3"
                             type="email"
                             name="email"
+                            placeholder="Username"
                             id="email"
                             value={formik.values.email}
                             onChange={formik.handleChange}
@@ -43,8 +45,10 @@ function Login() {
                         )}
 
                         <input
+                            className="rounded-[6px] border border-2 border-[#D61B44]"
                             type="password"
                             name="password"
+                            placeholder="password"
                             id="password"
                             value={formik.values.password}
                             onChange={formik.handleChange}
