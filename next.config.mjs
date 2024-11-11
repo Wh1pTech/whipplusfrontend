@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+// import withPWA from "@ducanh2912/next-pwa";
+import withPWAInit from "@ducanh2912/next-pwa";
+const nextConfig = withPWAInit({
   reactStrictMode: true,
-};
+});
 
 export default nextConfig;
