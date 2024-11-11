@@ -1,4 +1,5 @@
 
+import { useFormik } from "formik";
 import Image from "next/image";
 import * as yup from "yup";
 
@@ -27,7 +28,7 @@ function Login() {
                 <p>Sign Up</p>
                 <div>
                     <form onSubmit={formik.handleSubmit}>
- <label htmlFor="email">Email</label>
+                        <label htmlFor="email">Email</label>
                         <input
                             type="email"
                             name="email"
@@ -49,7 +50,7 @@ function Login() {
                         {formik.errors.password && formik.touched.password && (
                             <p>{formik.errors.password}</p>
                         )}
-                        <button type="submit">Submit</button>   
+                        <button type="submit">Submit</button>
                     </form>
 
                 </div>
@@ -57,6 +58,6 @@ function Login() {
 
         </div>
     );
-}   
+}
 
 export default Login;
