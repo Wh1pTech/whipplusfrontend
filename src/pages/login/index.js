@@ -1,15 +1,11 @@
+import Image from "next/image";
 
 
 
 function Login() {
-    return <div className="flex border border-black border-[12px] h-[100vh] w-[100vw]"> 
-  <div>
-
+  return <div className=" flex justify-content align-items border border-black  h-[100vh] w-[100vw]">
+    
   </div>
-  <div>
-
-  </div>
-    </div>
 }
 
 export default Login;
