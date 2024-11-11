@@ -1,0 +1,33 @@
+:root {
+    --default-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Ubuntu, "Helvetica Neue", Helvetica, Arial, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft Yahei UI", "Microsoft Yahei",
+        "Source Han Sans CN", sans-serif;
+
+    --default-color: #3c53f4;
+    --background-color: #ffffff;
+    --color-light-green-10: #6DC24B1A;
+}
+
+
+/* forgot password section */
+.input-group-text {
+    border-right: none !important;
+}
+
+.border-left-none {
+    border-left: none !important;
+
+}
+
+.form-control.forgot {
+    min-height: 47px;
+}
+
+.keyhole-cicle {
+    background-color: var(--color-light-green-10);
+    width: 83px;
+    height: 83px;
+    border-radius: 50%;
+    margin-inline: auto;
+}
