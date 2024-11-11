@@ -1,6 +1,7 @@
 
 import { useFormik } from "formik";
 import Image from "next/image";
+import { useFormik } from "formik";
 import * as yup from "yup";
 
 const schema = yup.object().shape({
@@ -23,12 +24,13 @@ function Login() {
     });
 
     return (
-        < div className=" flex justify-content align-items border border-black  h-[100vh] w-[100vw]">
+        < div className=" bg-white flex justify-content align-items border border-black  h-[100vh] w-[100vw]">
             <div>
-                <p>Sign Up</p>
-                <div>
-                    <form onSubmit={formik.handleSubmit}>
-                        <label htmlFor="email">Email</label>
+                <p>Sign In</p>
+                <p>Please insert username and password</p>
+
+                <form onSubmit={formik.handleSubmit}>
+                    <div className="flex flex-col ">
                         <input
                             type="email"
                             name="email"
@@ -39,7 +41,7 @@ function Login() {
                         {formik.errors.email && formik.touched.email && (
                             <p>{formik.errors.email}</p>
                         )}
-                        <label htmlFor="password">Password</label>
+
                         <input
                             type="password"
                             name="password"
@@ -51,12 +53,14 @@ function Login() {
                             <p>{formik.errors.password}</p>
                         )}
                         <button type="submit">Submit</button>
-                    </form>
+                    </div>
 
-                </div>
-            </div>
+                </form>
 
-        </div>
+
+            </div >
+
+        </div >
     );
 }
 

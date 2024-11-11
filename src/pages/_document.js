@@ -11,7 +11,7 @@ export default function Document() {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="stylesheet" href="/assets/stylesheet/globals.css" />
+        <link  rel='stylesheet' href='/asset/stylesheet/main.css' />
       </Head>
       <body className="antialiased">
         <Main />
