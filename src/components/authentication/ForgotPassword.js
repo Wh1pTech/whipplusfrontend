@@ -21,9 +21,9 @@ function ForgotPassword() {
     });
 
     return (
-        <div className="container">
+        <div className="container container-fluid">
             <div className="d-flex py-5 justify-content-center align-items-center my-auto">
-                <div className="my-auto">
+                <div className="my-auto text-center">
                     <div className="keyhole-cicle align-content-center text-center">
                         <div className="m-auto">
                             <img src="/assets/images/keyhole-circle.png" />
@@ -33,7 +33,7 @@ function ForgotPassword() {
                     <p className="lh-lg text-lightgray">No worries, we’ll send you the reset instructions.</p>
                     <div>
                         <form onSubmit={formik.handleSubmit}>
-                            <div className="form-group">
+                            <div className="form-group text-start">
                                 <label className="mb-2 fs-14" htmlFor="email">Email</label>
                                 <div className="input-group mb-3">
                                     <span className={`input-group-text bg-white ${formik.errors.email && formik.touched.email && "error"}`} htmlFor="email" id="email">

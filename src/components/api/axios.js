@@ -1,0 +1,58 @@
+import axios from 'axios';
+import CONSTANT from './constants';
+import { toast } from 'react-toastify';
+import Router from 'next/router';
+
+
+axios.interceptors.request.use(function (config) {
+    config.baseURL = CONSTANT.API_BASE_URL;
+
+    if (!config.headers['Content-Type']) {
+        config.headers['Content-Type'] = 'application/json';
+    }
+    if (localStorage.getItem('auth_token')) {
+        config.headers.Authorization = localStorage.getItem('auth_token');
+    }
+    return config;
+});
+
+const unauthorizedCode = [400, 401, 403, 422]
+
+axios.interceptors.response.use((response) => {
+
+    return response
+}, (axiosError) => {
+    let error = axiosError;
+
+    let notificationParam = {
+        message: ''
+    }
+
+    // Remove token and redirect 
+    if (unauthorizedCode.includes(error.response.status)) {
+        notificationParam.message = 'Authentication Fail'
+    }
+
+    if (error.response.status === 404) {
+        notificationParam.message = 'Not Found'
+    }
+
+    if (error.response.status === 500) {
+        notificationParam.message = 'Internal Server Error'
+    }
+
+    if (error.response.status === 508) {
+        notificationParam.message = 'Time Out'
+    }
+
+    if (notificationParam.message) {
+        toast.error(notificationParam?.message);
+        Router.push('/');
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('auth_profile');
+    }
+
+    return Promise.reject(error);
+});
+
+export default axios;
