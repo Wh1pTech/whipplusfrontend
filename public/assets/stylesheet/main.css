@@ -132,6 +132,22 @@
     color: var(--font-color-black);
 }
 
+.notyIconStyle {
+    position: relative;
+    display: inline
+}
+
+.notyNumStyle {
+    position: absolute;
+    right: -3px;
+    background-color: var(--default-color);
+    font-size: 11px;
+    color: white;
+    display: inline;
+    padding: 3px 8px;
+    border-radius: 20px
+}
+
 /* sidebar  */
 #search {
     outline: 0;
