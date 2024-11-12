@@ -6,7 +6,7 @@ const store=configureStore({
         auth: userReducer,
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware({
-        serializableCheck: false
+     
     })
 })
 
