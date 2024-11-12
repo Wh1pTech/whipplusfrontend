@@ -7,7 +7,7 @@ import { toast,ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from '../../layout/Sidebar';
 import Router from 'next/router';
-import { Provider, } from 'react-redux';
+import { Provider,} from 'react-redux';
 import store from '../redux/store';
 import ProtectedRoute from '@/protectedRoute/ProtectedRoute';
 
