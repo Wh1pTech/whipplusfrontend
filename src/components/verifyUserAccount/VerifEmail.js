@@ -29,7 +29,7 @@ function VerifyEmail() {
                     <div>
                         <p>{emailSlug}</p>
                         <p className="text-body-tertiary ">Didn’t get an email?
-                            <a className="text-primary ms-1 text-decoration-underline cursor-pointer" onClick={() => resendVerificationEmail()}> Click to resend</a>
+                            <a className="text-primary ms-1 text-decoration-underline cursor-pointer" href="javascript:void(0)" onClick={() => resendVerificationEmail()}> Click to resend</a>
                         </p>
 
                         <p className="text-center mt-5 cursor-pointer" onClick={() => Router.push('/login')}>
