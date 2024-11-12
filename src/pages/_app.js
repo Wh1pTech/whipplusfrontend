@@ -50,7 +50,7 @@ function RootLayout({ Component }) {
   return (
     <Fragment>
       <Head >
-        <title>PeakFormAl</title>
+        <title>Whip</title>
       </Head>
       <ToastContainer />
       <Layout />

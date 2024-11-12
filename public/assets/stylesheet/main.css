@@ -4,12 +4,22 @@
         "Hiragino Sans GB", "Microsoft Yahei UI", "Microsoft Yahei",
         "Source Han Sans CN", sans-serif;
 
+
+
     --theme-layout-margin: 73px;
     --default-color: #D61B44;
     --background-color: #ffffff;
     --color-light-green-10: #6DC24B1A;
     --color-light-red-100: #ff0000;
     --color-light-gray-10: #667080;
+
+
+    /* font colors */
+    --font-color-default: #B3B4BA;
+    --font-color-white: #ffffff;
+    --font-color-black: #000000;
+
+    /* font sizes */
     --font-size-12: 12px;
     --font-size-14: 14px;
 }
@@ -20,6 +30,20 @@
 
 .cursor-pointer {
     cursor: pointer;
+}
+
+.bg-primary {
+    background: var(--default-color) !important;
+    color: var(--font-color-white);
+
+
+}
+
+.bg-white {
+    background: var(--background-color) !important;
+    color: var(--font-color-black);
+
+
 }
 
 .text-primary {
@@ -74,4 +98,37 @@
     border-color: var(--color-light-red-100);
     outline: 0;
     box-shadow: 0 0 0 .15rem rgba(255, 21, 21, 0.25);
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--default-color);
+    color: var(--font-color-white);
+}
+
+.nav-pills .nav-link.active i {
+    background-color: var(--default-color);
+    color: var(--font-color-white);
+}
+
+.nav-pills .nav-link i {
+    background-color: transparent;
+    color: var(--font-color-default);
+}
+
+.nav-pills .nav-link {
+    background-color: var(--background-color);
+    color: var(--font-color-black);
+}
+
+/* sidebar  */
+#search {
+    outline: 0;
+    box-shadow: none !important;
+    border-color: none !important;
+}
+
+#search:focus {
+    outline: 0;
+    box-shadow: none !important;
+    border-color: #dee2e6 !important;
 }
