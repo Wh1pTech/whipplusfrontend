@@ -1,6 +1,6 @@
 import { toast } from "react-toastify";
 import axios from "../api/axios";
-import Router from "next/router";
+
 
 
 
@@ -22,7 +22,7 @@ export const ResendPasswordEmail=(payload) => {
 
 export const signup=(payload,cb) => {
     console.log(payload);
-    axios.post('/register',payload)
+    axios.post('api/v1/register',payload)
         .then((response) => {
             if (response) {
                 cb(response.data);
@@ -35,7 +35,19 @@ export const signup=(payload,cb) => {
 }
 export const login=(payload,cb) => {
     console.log(payload);
-    axios.post('/login',payload)
+    axios.post('api/v1/login',payload)
+        .then((response) => {
+            if (response) {
+                cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err?.response?.data);
+            cb(null,err);
+        })
+}
+export const profile=(cb) => {
+    axios.get('/user/user-profile')
         .then((response) => {
             if (response) {
                 cb(response.data);
