@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useDispatch,useSelector } from 'react-redux'
 import { setUser } from '../redux/auth/user.slice.js';
 import { profile } from '@/components/actions/AuthActions.js';
+import  Router  from 'next/router.js';
 
 
 const ProtectedRoute=({
