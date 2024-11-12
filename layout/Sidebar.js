@@ -7,75 +7,77 @@ const Sidebar = () => {
 
 
     return (
-        <div className="col-auto col-md-3 col-xl-2  px-0 bg-white">
-            <div className="d-flex flex-column align-items-center align-items-sm-start  text-white min-vh-100">
-                <a href="/" className="d-flex align-items-center justify-content-center p-2 mb-md-0 me-md-auto bg-primary w-100 text-decoration-none">
-                    <span className=" d-none- d-sm-inline-">
-                        <img alt="logo" src="/assets/images/Whip-logo.png" />
-                    </span>
-                </a>
-                <ul className="nav nav-pills w-100 mx-auto flex-column mb-sm-auto mb-0 align-items-start px-4 " id="menu">
-                    <li className="nav-item">
-                        <div className="input-group my-3">
-                            <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
-                                <i className="bi bi-search "></i>
-                            </span>
-                            <input type="search"
-                                name="search"
-                                id="search"
-                                className="form-control forgot border-left-none"
-                            />
-                        </div>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/' && "active"}`} >
-                            <div><i className="fs-4 bi bi-house me-2"></i></div>
-                            <div className="ms-1 d-none my-auto d-sm-inline">Dashboard</div>
-                        </a>
-                    </li>
+        <div className="col-4 col-md-3 col-xl-2 col-lg-2 sticky px-0 bg-white">
+            <div className="sidebar">
+                <div className="d-flex flex-column align-items-center align-items-sm-start  text-white min-vh-100">
+                    <a href="/" className="d-flex align-items-center justify-content-center p-2 mb-md-0 me-md-auto bg-primary w-100 text-decoration-none">
+                        <span className=" d-none- d-sm-inline-">
+                            <img alt="logo" src="/assets/images/Whip-logo.png" />
+                        </span>
+                    </a>
+                    <ul className="nav nav-pills w-100 mx-auto flex-column mb-sm-auto mb-0 align-items-start px-4 " id="menu">
+                        <li className="nav-item">
+                            <div className="input-group my-3">
+                                <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
+                                    <i className="bi bi-search "></i>
+                                </span>
+                                <input type="search"
+                                    name="search"
+                                    id="search"
+                                    className="form-control forgot border-left-none"
+                                />
+                            </div>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/' && "active"}`} >
+                                <div><i className="fs-4 bi bi-house me-2"></i></div>
+                                <div className="ms-1 d-none my-auto d-sm-inline">Dashboard</div>
+                            </a>
+                        </li>
 
-                    <li className="nav-item w-100">
-                        <a href="/customers" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/customers' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-people me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Customers</div></a>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/transaction" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/transaction' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Transaction</div></a>
+                        <li className="nav-item w-100">
+                            <a href="/customers" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/customers' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-people me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Customers</div></a>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/transaction" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/transaction' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Transaction</div></a>
 
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/branch" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/branch' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Branch</div></a>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/report" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/report' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Report</div></a>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/product" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/product' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Product</div></a>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/price" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/price' && "active"}`}>
-                            <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Pricing</div></a>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/notification" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/notification' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-bell me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Notification</div></a>
-                    </li>
-                    <li className="nav-item w-100">
-                        <a href="/settings" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/settings' && "active"}`}>
-                            <div> <i className="fs-4 bi bi-gear me-2"></i></div>
-                            <div className="ms-1 my-auto d-none d-sm-inline">Settings</div></a>
-                    </li>
-                </ul>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/branch" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/branch' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Branch</div></a>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/report" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/report' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Report</div></a>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/product" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/product' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Product</div></a>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/price" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/price' && "active"}`}>
+                                <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Pricing</div></a>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/notification" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/notification' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Notification</div></a>
+                        </li>
+                        <li className="nav-item w-100">
+                            <a href="/settings" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/settings' && "active"}`}>
+                                <div> <i className="fs-4 bi bi-gear me-2"></i></div>
+                                <div className="ms-1 my-auto d-none d-sm-inline">Settings</div></a>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div >
     )

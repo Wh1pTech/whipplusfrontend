@@ -36,13 +36,13 @@ function RootLayout({ Component }) {
 
   const Layout = () => {
 
-    if (token&&Router.pathname!='/signup'&&Router.pathname!='/login') {
-     return <div class="container-fluid">
+    if (token && Router.pathname != '/signup' && Router.pathname != '/login') {
+      return <div class="container-fluid">
         <div class="row flex-nowrap">
           <Sidebar />
           <div className="col px-0">
             <Header />
-            <div className='layout-margin'>
+            <div className='layout-margin bg-theme'>
               <Component />
             </div>
           </div>
@@ -51,7 +51,7 @@ function RootLayout({ Component }) {
     } else {
       return <Component />
     }
-  
+
 
   }
 
@@ -63,7 +63,7 @@ function RootLayout({ Component }) {
       </Head>
       <ToastContainer />
       <Provider store={store}>
-      <Layout />
+        <Layout />
       </Provider>
     </Fragment >
   )

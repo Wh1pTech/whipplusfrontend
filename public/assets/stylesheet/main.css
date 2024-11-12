@@ -6,11 +6,13 @@
 
 
 
-    --theme-layout-margin: 73px;
+    --theme-layout-margin: 40px;
     --default-color: #D61B44;
+    --body-background-color: #F8F8F8;
     --background-color: #ffffff;
     --color-light-green-10: #6DC24B1A;
     --color-light-red-100: #ff0000;
+    --color-light-red-50: #FFD6DF;
     --color-light-gray-10: #667080;
 
 
@@ -24,8 +26,15 @@
     --font-size-14: 14px;
 }
 
+.bg-theme {
+    background-color: var(--body-background-color);
+    color: var(--font-color-black);
+}
+
+
 .layout-margin {
-    margin-top: var(--theme-layout-margin);
+    padding-top: var(--theme-layout-margin);
+    height: 100%;
 }
 
 .cursor-pointer {
@@ -149,6 +158,8 @@
 }
 
 /* sidebar  */
+
+
 #search {
     outline: 0;
     box-shadow: none !important;
@@ -159,4 +170,13 @@
     outline: 0;
     box-shadow: none !important;
     border-color: #dee2e6 !important;
+}
+
+/* settings page */
+
+.nav-pills .setting-pills.nav-link.active {
+    border-radius: 6px;
+    border: 1px solid var(--default-color);
+    color: var(--font-color-black);
+    background-color: var(--color-light-red-50) !important;
 }
