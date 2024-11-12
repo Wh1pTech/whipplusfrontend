@@ -33,3 +33,16 @@ export const signup=(payload,cb) => {
             cb(null,err);
         })
 }
+export const login=(payload,cb) => {
+    console.log(payload);
+    axios.post('/login',payload)
+        .then((response) => {
+            if (response) {
+                cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err?.response?.data);
+            cb(null,err);
+        })
+}
