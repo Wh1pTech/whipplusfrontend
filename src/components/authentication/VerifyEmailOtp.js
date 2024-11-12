@@ -11,10 +11,10 @@ function VerifyEmailOtp({
 
 
     return (
-        <div className="m-5  d-flex justify-content-center flex-column align-items-center">
+        <div className="m-5 d-flex justify-content-center flex-column align-items-center">
             <div className=" m-3 d-flex flex-column align-items-center justify-content-center">
                 <h2 >{heading}</h2>
-                <span >{subHeading}</span>
+                <span className="text-center">{subHeading}</span>
             </div>
             <div className="d-flex flex-column align-items-center">
                 <OtpInput
@@ -27,9 +27,8 @@ function VerifyEmailOtp({
                         width: "57px",
                         height: "70px",
                         fontSize: "20px",
-
                     }}
-                        className="otp mx-4 text-center border rounded border-danger"
+                        className=" mx-3 text-center border rounded border-danger"
 
                     />}
                 />

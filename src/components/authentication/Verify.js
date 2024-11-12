@@ -11,7 +11,7 @@ import { useDispatch } from 'react-redux';
 
 
 function Verify() {
-    const [stepState,setStepState]=useState(4);
+    const [stepState,setStepState]=useState(1);
 
 
     const dispatch=useDispatch();
@@ -27,8 +27,9 @@ function Verify() {
     },[]);
 
 
-    return <>
-        <Stepper activeStep={stepState}>
+    return <div div className='px-2'>
+    <div className='d-none d-sm-block'>
+        <Stepper activeStep={stepState} >
             <Step label="Sign Up" />
             <Step label="Verify" />
             <Step label="Personal Details" />
@@ -37,6 +38,7 @@ function Verify() {
             <Step label="Agreement" />
             <Step label="Complete" />
         </Stepper>
+        </div>
         {stepState==1&&
             <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
                 console.log(code);
@@ -63,7 +65,7 @@ function Verify() {
         } */}
 
 
-    </>
+    </div>
 }
 
 export default Verify;
