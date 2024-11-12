@@ -4,7 +4,7 @@ import Router from "next/router";
 
 
 
-export const ResendPasswordEmail = (payload) => {
+export const ResendPasswordEmail=(payload) => {
     toast.success(`Email sent Successfully to ${payload.email}`);
     // axios.post('/url',payload)
     //     .then((response) => {
@@ -18,4 +18,18 @@ export const ResendPasswordEmail = (payload) => {
     //     .catch(err => {
     //         console.log("err ", err);
     //     }) 
+}
+
+export const signup=(payload,cb) => {
+    console.log(payload);
+    axios.post('/register',payload)
+        .then((response) => {
+            if (response) {
+                cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err?.response?.data);
+            cb(null,err);
+        })
 }

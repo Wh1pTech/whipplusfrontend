@@ -1,16 +1,21 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import ButtonPrimary from "../buttons/ButtonPrimary";
+import { signup } from "../actions/AuthActions";
+import { useDispatch } from "react-redux";
+import { setUser } from "@/redux/auth/user.slice";
+import Router from "next/router";
 
 const schema=yup.object().shape({
     email: yup.string().email().required("Email is required"),
     name: yup.string().required("Name is required"),
-    password: yup.string().min(8).email().required("Password is required"),
+    password: yup.string().min(8).required("Password is required"),
 });
 
 
 function Signup() {
+
+    const dispatch=useDispatch();
 
     const formik=useFormik({
         initialValues: {
@@ -20,7 +25,23 @@ function Signup() {
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            console.log(values);
+            let payload={
+                email: values.email,
+                password: values.password,
+                name: values.name,
+                confirm_password: values.password,
+            }
+
+            signup(payload,(response,err) => {
+                if (response) {
+                    console.log(response.data);
+                    dispatch(setUser({ ...response?.data }));
+                    // Router.push('/');
+                } else {
+
+                    console.log(err);
+                }
+            });
         }
     });
 
@@ -30,7 +51,7 @@ function Signup() {
                 <div className="d-flex justify-content-center align-items-center  flex-column gap-2">
                     <h2>Sign Up</h2>
                 </div>
-                <form className="d-flex  flex-column gap-3  container-sm" style={{maxWidth:"475px"}}  onSubmit={formik.handleSubmit}>
+                <form className="d-flex  flex-column gap-3  container-sm" style={{ maxWidth: "475px" }} onSubmit={formik.handleSubmit}>
                     <div className="d-flex  flex-column gap-2">
                         <label htmlFor="email">Email</label>
                         <input
@@ -48,11 +69,11 @@ function Signup() {
                     </div>
 
                     <div className="d-flex  flex-column gap-2">
-                        <label htmlFor="password">Name</label>
+                        <label htmlFor="name">Name</label>
                         <input
                             className={`border rounded  p-2 ${formik.errors.name&&formik.touched.name&&"error"}`}
                             type="text"
-                            name="Name"
+                            name="name"
                             placeholder="name"
                             id="name"
                             value={formik.values.name}
@@ -81,14 +102,10 @@ function Signup() {
                     </div>
                     <div className="d-flex gap-2 justify-content-center align-items-start">
                         <input type="checkbox" name="emailCheckbox" id="emailCheckbox" className="mt-1" />
-                        <span className="lh-1">Get emails from Whip about product updates, industry, news, and events. You can unsubscribe at any time. Privacy Policy. </span>
+                        <span className="">Get emails from Whip about product updates, industry, news, and events. You can unsubscribe at any time. Privacy Policy. </span>
                     </div>
-                    <ButtonPrimary type="submit" text="Next" className="p-2" />
+                    <button type="submit" className="p-2 btn btn-danger" >Next</button>
                 </form>
-                <div className="d-flex flex-column justify-content-center align-items-center">
-                    <span className="m-2"> <a >Forgot your password?</a></span>
-                    <span className=""> <a >Don't have an account?</a></span>
-                    <span><a>Create account</a></span></div>
             </div>
 
             <div style={{ width: "65%" }} className="h-100 d-lg-flex d-none">

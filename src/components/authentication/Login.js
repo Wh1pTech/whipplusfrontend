@@ -3,7 +3,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import ButtonPrimary from "../buttons/ButtonPrimary";
 
-const schema = yup.object().shape({
+const schema=yup.object().shape({
     email: yup.string().email().required("Email is required"),
     password: yup.string().min(8).email().required("Password is required"),
 });
@@ -11,7 +11,7 @@ const schema = yup.object().shape({
 
 function Login() {
 
-    const formik = useFormik({
+    const formik=useFormik({
         initialValues: {
             email: "",
             password: "",
@@ -29,10 +29,10 @@ function Login() {
                     <h2>Sign in</h2>
                     <p className="text-center">Please insert username and password</p>
                 </div>
-                <form className="d-flex  flex-column gap-4 container-sm" style={{maxWidth:"475px"}} onSubmit={formik.handleSubmit}>
+                <form className="d-flex  flex-column gap-4 container-sm" style={{ maxWidth: "475px" }} onSubmit={formik.handleSubmit}>
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded  p-md-3 p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
+                            className={`border rounded   p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
                             type="email"
                             name="email"
                             placeholder="Username"
@@ -47,7 +47,7 @@ function Login() {
 
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded p-md-3 p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
+                            className={`border rounded  p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
                             type="password"
                             name="password"
                             placeholder="password"
@@ -59,12 +59,13 @@ function Login() {
                             <p className=" text-danger">{formik.errors.password}</p>
                         )}
                     </div>
-                    <ButtonPrimary type="submit" text="Next" className="p-md-3 p-2" />
+                    <button type="submit" className="p-2 btn btn-danger" >Next</button>
                 </form>
                 <div className="d-flex flex-column justify-content-center align-items-center">
-                    <span className="m-2"> <a >Forgot your password?</a></span>
-                    <span className=""> <a >Don't have an account?</a></span>
-                    <span><a>Create account</a></span></div>
+                    <span className="m-2"> <a href="/forgot-password">Forgot your password?</a></span>
+                    <span className="text-center"> <a href="/signup" >Don't have an account?<br />Create account</a></span>
+
+                </div>
             </div>
 
             <div style={{ width: "60%" }} className="h-100 d-lg-flex d-none">
