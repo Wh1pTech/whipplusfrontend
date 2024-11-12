@@ -10,9 +10,9 @@ import Router from 'next/router';
 import { Provider } from 'react-redux';
 import store from '../redux/store';
 
-// const Header = dynamic(() => import('../../layout/FrontLayout'), {
-//   ssr: false
-// })
+const Header = dynamic(() => import('../../layout/Header'), {
+  ssr: false
+})
 
 // const Footer = dynamic(() => import('../../layout/Footer'), {
 //   ssr: false
@@ -40,7 +40,8 @@ function RootLayout({ Component }) {
       Obj = <div className="container-fluid">
         <div className="row flex-nowrap">
           <Sidebar />
-          <div className="col py-3">
+          <div className="col px-0">
+            <Header />
             <div className='layout-margin'>
               <Component />
             </div>

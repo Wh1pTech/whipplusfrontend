@@ -10,7 +10,7 @@ const Sidebar = () => {
         <div className="col-auto col-md-3 col-xl-2  px-0 bg-white">
             <div className="d-flex flex-column align-items-center align-items-sm-start  text-white min-vh-100">
                 <a href="/" className="d-flex align-items-center justify-content-center p-2 mb-md-0 me-md-auto bg-primary w-100 text-decoration-none">
-                    <span className=" d-none d-sm-inline">
+                    <span className=" d-none- d-sm-inline-">
                         <img alt="logo" src="/assets/images/Whip-logo.png" />
                     </span>
                 </a>
