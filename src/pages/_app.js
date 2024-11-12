@@ -1,7 +1,7 @@
 
 
 import dynamic from 'next/dynamic';
-import { Fragment,useEffect,useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -19,10 +19,10 @@ import store from '../redux/store';
 // })
 
 function RootLayout({ Component }) {
-  const [token,setToken]=useState('');
+  const [token, setToken] = useState('');
 
   useEffect(() => {
-    let authToken=localStorage.getItem('auth_token')||"";
+    let authToken = localStorage.getItem('auth_token') || "";
     if (authToken) {
       setToken(authToken)
     } else {
@@ -32,9 +32,9 @@ function RootLayout({ Component }) {
       else
         Router.replace('/login');
     }
-  },[]);
+  }, []);
 
-  const Layout=() => {
+  const Layout = () => {
     let Obj;
     if (token&&Router.pathname!='/signup'&&Router.pathname!='/login') {
       Obj=<div class="container-fluid">
@@ -48,9 +48,9 @@ function RootLayout({ Component }) {
         </div>
       </div>
     } else {
-      Obj=<Component />
+      Obj = <Component />
     }
-    Obj=<Provider store={store}> {Obj} </Provider>
+    Obj = <Provider store={store}> {Obj} </Provider>
     return Obj
 
   }
@@ -58,7 +58,7 @@ function RootLayout({ Component }) {
   return (
     <Fragment>
       <Head >
-        <title>PeakFormAl</title>
+        <title>Whip</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
       </Head>
       <ToastContainer />

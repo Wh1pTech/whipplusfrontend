@@ -1,89 +1,83 @@
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import React, { useEffect } from "react";
 
 const Sidebar = () => {
+    let router = useRouter();
+    const pathName = router.asPath;
+
 
     return (
-        <div className="col-auto col-md-3 col-xl-2 px-sm-2 px-0 bg-light">
-            <div className="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white min-vh-100">
-                <a href="/" className="d-flex align-items-center pb-3 mb-md-0 me-md-auto text-primary text-decoration-none">
-                    <span className="fs-5 d-none d-sm-inline">Menu</span>
+        <div className="col-auto col-md-3 col-xl-2  px-0 bg-white">
+            <div className="d-flex flex-column align-items-center align-items-sm-start  text-white min-vh-100">
+                <a href="/" className="d-flex align-items-center justify-content-center p-2 mb-md-0 me-md-auto bg-primary w-100 text-decoration-none">
+                    <span className=" d-none d-sm-inline">
+                        <img alt="logo" src="/assets/images/Whip-logo.png" />
+                    </span>
                 </a>
-                <ul className="nav nav-pills flex-column mb-sm-auto mb-0 align-items-center align-items-sm-start" id="menu">
+                <ul className="nav nav-pills w-100 mx-auto flex-column mb-sm-auto mb-0 align-items-start px-4 " id="menu">
                     <li className="nav-item">
-                        <a href="#" className="nav-link align-middle px-0">
-                            <i className="fs-4 bi-house"></i> <span className="ms-1 d-none d-sm-inline">Home</span>
+                        <div className="input-group my-3">
+                            <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
+                                <i className="bi bi-search "></i>
+                            </span>
+                            <input type="search"
+                                name="search"
+                                id="search"
+                                className="form-control forgot border-left-none"
+                            />
+                        </div>
+                    </li>
+                    <li className="nav-item w-100">
+                        <a href="/" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/' && "active"}`} >
+                            <div><i className="fs-4 bi bi-house me-2"></i></div>
+                            <div className="ms-1 d-none my-auto d-sm-inline">Dashboard</div>
                         </a>
                     </li>
-                    <li>
-                        <a href="#submenu1" data-bs-toggle="collapse" className="nav-link px-0 align-middle">
-                            <i className="fs-4 bi-speedometer2"></i> <span className="ms-1 d-none d-sm-inline">Dashboard</span> </a>
-                        <ul className="collapse show nav flex-column ms-1" id="submenu1" data-bs-parent="#menu">
-                            <li className="w-100">
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Item</span> 1 </a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Item</span> 2 </a>
-                            </li>
-                        </ul>
+
+                    <li className="nav-item w-100">
+                        <a href="/customers" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/customers' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-people me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Customers</div></a>
                     </li>
-                    <li>
-                        <a href="#" className="nav-link px-0 align-middle">
-                            <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Orders</span></a>
+                    <li className="nav-item w-100">
+                        <a href="/transaction" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/transaction' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Transaction</div></a>
+
                     </li>
-                    <li>
-                        <a href="#submenu2" data-bs-toggle="collapse" className="nav-link px-0 align-middle ">
-                            <i className="fs-4 bi-bootstrap"></i> <span className="ms-1 d-none d-sm-inline">Bootstrap</span></a>
-                        <ul className="collapse nav flex-column ms-1" id="submenu2" data-bs-parent="#menu">
-                            <li className="w-100">
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Item</span> 1</a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Item</span> 2</a>
-                            </li>
-                        </ul>
+                    <li className="nav-item w-100">
+                        <a href="/branch" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/branch' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Branch</div></a>
                     </li>
-                    <li>
-                        <a href="#submenu3" data-bs-toggle="collapse" className="nav-link px-0 align-middle">
-                            <i className="fs-4 bi-grid"></i> <span className="ms-1 d-none d-sm-inline">Products</span> </a>
-                        <ul className="collapse nav flex-column ms-1" id="submenu3" data-bs-parent="#menu">
-                            <li className="w-100">
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Product</span> 1</a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Product</span> 2</a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Product</span> 3</a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0"> <span className="d-none d-sm-inline">Product</span> 4</a>
-                            </li>
-                        </ul>
+                    <li className="nav-item w-100">
+                        <a href="/report" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/report' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Report</div></a>
                     </li>
-                    <li>
-                        <a href="#" className="nav-link px-0 align-middle">
-                            <i className="fs-4 bi-people"></i> <span className="ms-1 d-none d-sm-inline">Customers</span> </a>
+                    <li className="nav-item w-100">
+                        <a href="/product" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/product' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Product</div></a>
+                    </li>
+                    <li className="nav-item w-100">
+                        <a href="/price" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/price' && "active"}`}>
+                            <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Pricing</div></a>
+                    </li>
+                    <li className="nav-item w-100">
+                        <a href="/notification" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/notification' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Notification</div></a>
+                    </li>
+                    <li className="nav-item w-100">
+                        <a href="/settings" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${pathName === '/settings' && "active"}`}>
+                            <div> <i className="fs-4 bi bi-gear me-2"></i></div>
+                            <div className="ms-1 my-auto d-none d-sm-inline">Settings</div></a>
                     </li>
                 </ul>
-                <hr />
-                <div className="dropdown pb-4">
-                    <a href="#" className="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="https://github.com/mdo.png" alt="hugenerd" width="30" height="30" className="rounded-circle" />
-                        <span className="d-none d-sm-inline mx-1">loser</span>
-                    </a>
-                    <ul className="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
-                        <li><a className="dropdown-item" href="#">New project...</a></li>
-                        <li><a className="dropdown-item" href="#">Settings</a></li>
-                        <li><a className="dropdown-item" href="#">Profile</a></li>
-                        <li>
-                            <hr className="dropdown-divider" />
-                        </li>
-                        <li><a className="dropdown-item" href="#">Sign out</a></li>
-                    </ul>
-                </div>
             </div>
-        </div>
+        </div >
     )
 };
 export default Sidebar;
