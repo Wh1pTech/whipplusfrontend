@@ -9,9 +9,10 @@ const userSlice=createSlice({
     reducers: {
         setUser: (state,action) => {
             state.user=action.payload;
+            localStorage.setItem('auth_token',action.payload.token);
         },
         logout: (state) => {
-            localStorage.removeItem('token');
+            localStorage.removeItem('auth_token');
             state.user=null;
             window.location.href="/login";
         },
