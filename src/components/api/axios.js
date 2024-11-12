@@ -29,26 +29,30 @@ axios.interceptors.response.use((response) => {
     }
 
     // Remove token and redirect 
-    if (unauthorizedCode.includes(error.response.status)) {
+    if (unauthorizedCode.includes(error?.response?.status)) {
         notificationParam.message='Authentication Fail'
     }
 
-    if (error.response.status===404) {
+    if (error?.response?.status===404) {
         notificationParam.message='Not Found'
     }
 
-    if (error.response.status===500) {
+    if (error?.response?.status===500) {
         notificationParam.message='Internal Server Error'
     }
 
-    if (error.response.status===508) {
+    if (error?.response?.status===508) {
         notificationParam.message='Time Out'
     }
 
     if (notificationParam.message) {
-        toast.error(notificationParam?.message);
+        if (notificationParam?.message)
+            toast.error(notificationParam?.message);
+        else
+            toast.error('Something Went Wrong');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_profile');
+
         if (Router.pathname=='/login'||Router.pathname=='/signup')
             Router.push(Router.pathname);
         else

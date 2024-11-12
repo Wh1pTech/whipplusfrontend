@@ -1,5 +1,5 @@
-import dynamic from "next/dynamic";
 
+import dynamic from "next/dynamic";
 
 
 const Signup=dynamic(() => import("../../components/authentication/Signup"),{ ssr: false });
@@ -7,6 +7,7 @@ const Signup=dynamic(() => import("../../components/authentication/Signup"),{ ss
 
 
 function SignupPage() {
+   
     return (
         <Signup />
     );

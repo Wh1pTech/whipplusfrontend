@@ -1,9 +1,8 @@
 import React,{ useState } from 'react'
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { toast } from 'react-toastify';
+import { useDispatch,useSelector } from 'react-redux'
 import { setUser } from '../redux/auth/user.slice.js';
-import { useNavigate } from 'react-router-dom';
+import { profile } from '@/components/actions/AuthActions.js';
 
 
 const ProtectedRoute=({
@@ -11,23 +10,18 @@ const ProtectedRoute=({
 }) => {
 
     const dispatch=useDispatch();
-
+    const [profileLoading,setProfileLoading]=useState(true);
     useEffect(() => {
-        if (true) {
-            dispatch(setUser({ ...profileData.admin,token: localStorage.getItem('auth_token') }));
-        }
-
-    },[])
-
-    useEffect(() => {
-        if (true) {
-            toast.error('Please login to access this page');
-            window.location.href="/login";
-        }
-    },[])
-
-
-
+        console.log('profile');
+        profile(async (response,err) => {
+            if (response) {
+                await dispatch(setUser({ ...response?.data }));
+                setProfileLoading(false);
+            } else {
+                Router.replace('/login');
+            }
+        });
+    },[]);
     return (
         <>
             {profileLoading? <div>Loading...</div>:children}
