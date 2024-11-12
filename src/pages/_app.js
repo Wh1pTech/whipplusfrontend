@@ -27,7 +27,7 @@ function RootLayout({ Component }) {
       setToken(authToken)
     } else {
       setToken(null);
-      if (Router.pathname=='/signup')
+      if (Router.pathname == '/signup')
         Router.replace('/signup');
       else
         Router.replace('/login');
@@ -36,11 +36,11 @@ function RootLayout({ Component }) {
 
   const Layout = () => {
     let Obj;
-    if (token&&Router.pathname!='/signup'&&Router.pathname!='/login') {
-      Obj=<div class="container-fluid">
-        <div class="row flex-nowrap">
+    if (token && Router.pathname != '/signup' && Router.pathname != '/login') {
+      Obj = <div className="container-fluid">
+        <div className="row flex-nowrap">
           <Sidebar />
-          <div class="col py-3">
+          <div className="col py-3">
             <div className='layout-margin'>
               <Component />
             </div>
