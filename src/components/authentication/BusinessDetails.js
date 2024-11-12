@@ -44,16 +44,16 @@ function BusinessDetails({
     });
     return (
 
-        <form onSubmit={formik.handleSubmit} className="mt-3 container-sm  d-flex  flex-wrap justify-content-between">
-            <div className="mt-4 d-flex justify-content-between align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="businessName">Business Name</label>
-                <div style={{ width: "60%" }} >
+        <form onSubmit={formik.handleSubmit} className="mt-3 container-sm  d-flex  flex-wrap  justify-content-between">
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="businessName">Business Name</label>
+                <div>
                     <input
-                        className={`border rounded p-2 w-100   ${formik.errors.businessName&&formik.touched.businessName&&"error"}`}
+                        className={`border rounded p-2   ${formik.errors.businessName&&formik.touched.businessName&&"error"}`}
                         type="text"
                         name="businessName"
                         id="businessName"
-
+                        style={{ width: "303px" }}
                         value={formik.values.businessName}
                         onChange={formik.handleChange}
                     />
@@ -62,15 +62,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="email">Email</label>
-                <div style={{ width: "60%" }} >
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="email" >Email</label>
+                <div>
                     <input
-                        className={`border rounded p-2  w-100  ${formik.errors.email&&formik.touched.email&&"error"}`}
+                        className={`border rounded p-2   ${formik.errors.email&&formik.touched.email&&"error"}`}
                         type="email"
                         name="email"
                         id="email"
-
+                        style={{ width: "303px" }}
                         value={formik.values.email}
                         onChange={formik.handleChange}
                     />
@@ -79,11 +79,12 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className=" mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="businessLocation">Business Location</label>
-                <div style={{ width: "60%" }} >
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="businessLocation">Business Location</label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100 ${formik.errors.businessLocation&&formik.touched.businessLocation&&"error"}`}
+                        className={`border rounded p-2  ${formik.errors.businessLocation&&formik.touched.businessLocation&&"error"}`}
+                        style={{ width: "303px" }}
                         type="text"
                         name="businessLocation"
                         id="businessLocation"
@@ -97,13 +98,13 @@ function BusinessDetails({
                 </div>
             </div>
 
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="contactNumber">Contact Number</label>
-                <div style={{ width: "60%" }} >
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="contactNumber">Contact Number</label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100 ${formik.errors.contactNumber&&formik.touched.contactNumber&&"error"}`}
+                        className={`border rounded p-2  ${formik.errors.contactNumber&&formik.touched.contactNumber&&"error"}`}
                         type="text"
-
+                        style={{ width: "303px" }}
                         name="contactNumber"
                         id="contactNumber"
                         value={formik.values.contactNumber}
@@ -114,14 +115,14 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor=" businessRegistrationNumber">Business Registration Number</label>
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor=" businessRegistrationNumber">Business Registration Number</label>
 
-                <div style={{ width: "60%" }} >
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100 ${formik.errors.businessRegistrationNumber&&formik.touched.businessRegistrationNumber&&"error"}`}
+                        className={`border rounded p-2 ${formik.errors.businessRegistrationNumber&&formik.touched.businessRegistrationNumber&&"error"}`}
                         type="text"
-
+                        style={{ width: "303px" }}
                         name="businessRegistrationNumber"
                         id="businessRegistrationNumber"
                         value={formik.values.businessRegistrationNumber}
@@ -132,15 +133,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="businessAddress">Business Address</label>
-                <div style={{ width: "60%" }} >
+          <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="businessAddress">Business Address</label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100  ${formik.errors.businessAddress&&formik.touched.businessAddress&&"error"}`}
+                        className={`border rounded p-2  ${formik.errors.businessAddress&&formik.touched.businessAddress&&"error"}`}
                         type="text"
                         name="businessAddress"
                         id="businessAddress"
-
+                        style={{ width: "303px" }}
                         value={formik.values.businessAddress}
                         onChange={formik.handleChange}
                     />
@@ -149,15 +150,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="ssmDocument">SSM Document</label>
-                <div style={{ width: "60%" }} >
+          <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="ssmDocument">SSM Document</label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100 ${formik.errors.ssmDocument&&formik.touched.ssmDocument&&"error"}`}
+                        className={`border rounded p-2 ${formik.errors.ssmDocument&&formik.touched.ssmDocument&&"error"}`}
                         type="text"
                         name="ssmDocument"
                         id="ssmDocument"
-
+                        style={{ width: "303px" }}
                         value={formik.values.ssmDocument}
                         onChange={formik.handleChange}
                     />
@@ -166,14 +167,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="city"></label>
-                <div style={{ width: "60%" }} >
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="city"></label>
+                <div  >
                     <input
-                        className={`border rounded p-2  w-100 ${formik.errors.city&&formik.touched.city&&"error"}`}
+                        className={`border rounded p-2   ${formik.errors.city&&formik.touched.city&&"error"}`}
                         type="text"
                         name="city"
                         id="city"
+                        style={{ width: "303px" }}
                         placeholder="City"
                         value={formik.values.city}
                         onChange={formik.handleChange}
@@ -183,15 +185,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="businessType">Type of Business </label>
-                <div style={{ width: "60%" }} >
+            <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="businessType">Type of Business </label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100  ${formik.errors.businessType&&formik.touched.businessType&&"error"}`}
+                        className={`border rounded p-2  ${formik.errors.businessType&&formik.touched.businessType&&"error"}`}
                         type="text"
                         name="businessType"
                         id="businessType"
-                        style={{ width: "60%" }}
+                        style={{ width: "303px" }}
                         value={formik.values.businessType}
                         onChange={formik.handleChange}
                     />
@@ -200,14 +202,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="postCode"></label>
-                <div style={{ width: "60%" }} >
+          <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="postCode"></label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100  ${formik.errors.postCode&&formik.touched.postCode&&"error"}`}
+                        className={`border rounded p-2  ${formik.errors.postCode&&formik.touched.postCode&&"error"}`}
                         type="text"
                         name="postCode"
                         id="postCode"
+                        style={{ width: "303px" }}
                         placeholder="Post Code"
                         value={formik.values.postCode}
                         onChange={formik.handleChange}
@@ -217,18 +220,15 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-
-
-
-
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="no_of_staff">No. of Staff</label>
-                <div style={{ width: "60%" }} >
+          <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="no_of_staff">No. of Staff</label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100 ${formik.errors.no_of_staff&&formik.touched.no_of_staff&&"error"}`}
+                        className={`border rounded p-2 ${formik.errors.no_of_staff&&formik.touched.no_of_staff&&"error"}`}
                         type="text"
                         name="no_of_staff"
                         id="no_of_staff"
+                        style={{ width: "303px" }}
                         value={formik.values.no_of_staff}
                         onChange={formik.handleChange}
                     />
@@ -237,15 +237,16 @@ function BusinessDetails({
                     )}
                 </div>
             </div>
-            <div className="mt-4 d-flex justify-content-between  align-items-center" style={{ width: "40%" }}>
-                <label style={{ width: "40%" }} htmlFor="state"></label>
-                <div style={{ width: "60%" }} >
+          <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <label style={{width:"137px"}} htmlFor="state"></label>
+                <div  >
                     <input
-                        className={`border rounded p-2 w-100  ${formik.errors.state&&formik.touched.state&&"error"}`}
+                        className={`border rounded p-2  ${formik.errors.state&&formik.touched.state&&"error"}`}
                         type="text"
                         name="state"
                         placeholder="State"
                         id="state"
+                        style={{ width: "303px" }}
                         value={formik.values.state}
                         onChange={formik.handleChange}
                     />

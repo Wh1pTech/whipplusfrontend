@@ -12,9 +12,9 @@ function MobileNumber({
         <div className="mt-5  d-flex flex-column justify-content-center align-items-center">
             <h1>Mobile Number</h1>
             <div className="d-flex flex-column justify-content-center align-items-end">
-                <div className="mt-3 d-flex gap-5 align-items-center justify-content-around">
-                    <span>Mobile number</span>
-                    <div className="d-flex gap-2">
+                <div className="mt-3 d-flex gap-5 align-items-center justify-content-around flex-wrap ">
+                    <span className="d-sm-block d-none">Mobile number</span>
+                    <div className="d-flex gap-2 justify-content-center ">
                         <select className="text-center p-2 rounded border-danger" style={{ width: "80px" }}>
                             {
                                 Object.entries(phone_codes).map(([key,value],index) => (
