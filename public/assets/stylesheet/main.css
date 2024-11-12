@@ -120,6 +120,18 @@
     color: var(--font-color-black);
 }
 
+.nav-link:hover {
+    color: var(--font-color-black);
+}
+
+.nav-link:focus {
+    color: var(--font-color-black);
+}
+
+.navbar-nav .nav-link.show {
+    color: var(--font-color-black);
+}
+
 /* sidebar  */
 #search {
     outline: 0;
