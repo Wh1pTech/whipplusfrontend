@@ -5,51 +5,54 @@ import Router from 'next/router';
 
 
 axios.interceptors.request.use(function (config) {
-    config.baseURL = CONSTANT.API_BASE_URL;
+    config.baseURL=CONSTANT.API_BASE_URL;
 
     if (!config.headers['Content-Type']) {
-        config.headers['Content-Type'] = 'application/json';
+        config.headers['Content-Type']='application/json';
     }
     if (localStorage.getItem('auth_token')) {
-        config.headers.Authorization = localStorage.getItem('auth_token');
+        config.headers.Authorization=localStorage.getItem('auth_token');
     }
     return config;
 });
 
-const unauthorizedCode = [400, 401, 403, 422]
+const unauthorizedCode=[400,401,403,422]
 
 axios.interceptors.response.use((response) => {
 
     return response
-}, (axiosError) => {
-    let error = axiosError;
+},(axiosError) => {
+    let error=axiosError;
 
-    let notificationParam = {
+    let notificationParam={
         message: ''
     }
 
     // Remove token and redirect 
     if (unauthorizedCode.includes(error.response.status)) {
-        notificationParam.message = 'Authentication Fail'
+        notificationParam.message='Authentication Fail'
     }
 
-    if (error.response.status === 404) {
-        notificationParam.message = 'Not Found'
+    if (error.response.status===404) {
+        notificationParam.message='Not Found'
     }
 
-    if (error.response.status === 500) {
-        notificationParam.message = 'Internal Server Error'
+    if (error.response.status===500) {
+        notificationParam.message='Internal Server Error'
     }
 
-    if (error.response.status === 508) {
-        notificationParam.message = 'Time Out'
+    if (error.response.status===508) {
+        notificationParam.message='Time Out'
     }
 
     if (notificationParam.message) {
         toast.error(notificationParam?.message);
-        Router.push('/');
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_profile');
+        if (Router.pathname=='/login'||Router.pathname=='/signup')
+            Router.push(Router.pathname);
+        else
+            Router.push('/login');
     }
 
     return Promise.reject(error);
