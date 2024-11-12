@@ -44,7 +44,7 @@ function RootLayout({ Component }) {
           <Sidebar />
           <div className="col px-0">
             <Header />
-            <div className='layout-margin'>
+            <div className='layout-margin bg-theme'>
               <Component />
             </div>
           </div>

@@ -1,0 +1,33 @@
+
+import React, { useState } from "react";
+import Router, { useRouter } from "next/router";
+
+
+function Setting() {
+    const router = useRouter();
+    const [activeTab, setActiveTab] = useState('billing');
+
+    return (
+        <div className="container p-3">
+            <ul class="nav nav-pills  nav-fill">
+                <li class="nav-item" onClick={() => setActiveTab("billing")}>
+                    <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
+                </li>
+                <li class="nav-item" onClick={() => setActiveTab("security")}>
+                    <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
+                </li>
+                <li class="nav-item" onClick={() => setActiveTab("user")}>
+                    <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
+                </li>
+            </ul>
+
+            <div className="container p-5">
+
+            </div>
+        </div>
+
+    )
+
+
+}
+export default Setting;  
