@@ -10,6 +10,9 @@ function HeaderPage() {
                 <div class="collapse navbar-collapse " id="navbarNav">
                     <ul class="navbar-nav ms-auto">
                         <li className="nav-item me-3 me-lg-0">
+                            <a className="nav-link text-lightgray" href="#"><i class=" bi bi-bell-fill"></i></a>
+                        </li>
+                        <li className="nav-item me-3 me-lg-0">
                             <a className="nav-link text-lightgray" href="#"><i class="bi bi-envelope"></i></a>
                         </li>
                         <li className="nav-item dropdown">
