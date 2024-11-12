@@ -51,6 +51,7 @@ function RootLayout({ Component }) {
     return Obj
 
   }
+  
   return (
     <Fragment>
       <Head >
