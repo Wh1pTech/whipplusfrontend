@@ -35,10 +35,10 @@ function RootLayout({ Component }) {
   }, []);
 
   const Layout = () => {
-    let Obj;
-    if (token && Router.pathname != '/signup' && Router.pathname != '/login') {
-      Obj = <div className="container-fluid">
-        <div className="row flex-nowrap">
+
+    if (token&&Router.pathname!='/signup'&&Router.pathname!='/login') {
+     return <div class="container-fluid">
+        <div class="row flex-nowrap">
           <Sidebar />
           <div className="col px-0">
             <Header />
@@ -49,10 +49,9 @@ function RootLayout({ Component }) {
         </div>
       </div>
     } else {
-      Obj = <Component />
+      return <Component />
     }
-    Obj = <Provider store={store}> {Obj} </Provider>
-    return Obj
+  
 
   }
 
@@ -63,7 +62,9 @@ function RootLayout({ Component }) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
       </Head>
       <ToastContainer />
+      <Provider store={store}>
       <Layout />
+      </Provider>
     </Fragment >
   )
 }
