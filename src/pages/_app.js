@@ -7,6 +7,8 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from '../../layout/Sidebar';
 import Router from 'next/router';
+import { Provider } from 'react-redux';
+import store from '../redux/store';
 
 // const Header = dynamic(() => import('../../layout/FrontLayout'), {
 //   ssr: false
@@ -30,8 +32,9 @@ function RootLayout({ Component }) {
   }, []);
 
   const Layout = () => {
+    let Obj;
     if (token) {
-      return <div class="container-fluid">
+      Obj = <div class="container-fluid">
         <div class="row flex-nowrap">
           <Sidebar />
           <div class="col py-3">
@@ -42,19 +45,21 @@ function RootLayout({ Component }) {
         </div>
       </div>
     } else {
-      return <>
-        <Component />
-      </>
+      Obj = <Component />
     }
+    Obj = <Provider store={store}> {Obj} </Provider>
+    return Obj
+
   }
+
   return (
     <Fragment>
       <Head >
         <title>Whip</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
       </Head>
       <ToastContainer />
       <Layout />
-
     </Fragment >
   )
 }
