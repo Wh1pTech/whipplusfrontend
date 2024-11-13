@@ -4,25 +4,34 @@ import axios from "../api/axios";
 
 
 
-export const ResendPasswordEmail=(payload) => {
+export const resetPasswordEmail=(payload,cb) => {
     toast.success(`Email sent Successfully to ${payload.email}`);
-    // axios.post('/url',payload)
-    //     .then((response) => {
-    //         if (response) {
-    //             if (response.data.redirect_url) {
-    //                 Router.replace(response.data.redirect_url);
-    //             }
-
-    //         }
-    //     })
-    //     .catch(err => {
-    //         console.log("err ", err);
-    //     }) 
+    axios.post('password/email',payload)
+        .then((response) => {
+            if (response) {
+                cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
 }
-
+export const resetPassword=(payload,cb) => {
+    axios.post('/password/reset',payload)
+        .then((response) => {
+            if (response) {
+                cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}
 export const signup=(payload,cb) => {
     console.log(payload);
-    axios.post('api/v1/register',payload)
+    axios.post('register',payload)
         .then((response) => {
             if (response) {
                 cb(response.data);
@@ -35,7 +44,7 @@ export const signup=(payload,cb) => {
 }
 export const login=(payload,cb) => {
     console.log(payload);
-    axios.post('api/v1/login',payload)
+    axios.post('login',payload)
         .then((response) => {
             if (response) {
                 cb(response.data);
@@ -47,6 +56,7 @@ export const login=(payload,cb) => {
         })
 }
 export const profile=(cb) => {
+
     axios.get('/user/user-profile')
         .then((response) => {
             if (response) {
