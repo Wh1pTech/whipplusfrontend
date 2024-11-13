@@ -7,6 +7,8 @@ import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { Step, Stepper } from 'react-form-stepper';
 import { useDispatch } from 'react-redux';
+import Documents from './Documents';
+import Agreement from './Agreement';
 
 
 
@@ -60,9 +62,14 @@ function Verify() {
         {
             stepState == 4 && <BusinessDetails setStepState={setStepState} />
         }
-        {/* {
-            stepState==5    &&<BusinessDetails setStepState={setStepState} />
-        } */}
+        {
+            stepState==5&&<Documents setStepState={setStepState} />
+        }
+
+        {
+            stepState==6&&<Agreement setStepState={setStepState} />
+        }
+
 
 
     </div>

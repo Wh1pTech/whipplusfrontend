@@ -6,7 +6,6 @@ const Login=dynamic(() => import("../../components/authentication/Login"),{ ssr:
 
 
 function LoginPage() {
-
   return (
     <Login />
   );

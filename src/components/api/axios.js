@@ -9,9 +9,10 @@ axios.interceptors.request.use(function (config) {
 
     if (!config.headers['Content-Type']) {
         config.headers['Content-Type']='application/json';
+        config.headers['Accept']='application/json';    
     }
     if (localStorage.getItem('auth_token')) {
-        config.headers.Authorization=localStorage.getItem('auth_token');
+        config.headers.Authorization="Bearer "+localStorage.getItem('auth_token');
     }
     return config;
 });

@@ -30,8 +30,10 @@ function RootLayout({ Component }) {
       setToken(null);
       if (Router.pathname=='/signup')
         Router.replace('/signup');
-      else
+      else if (Router.pathname=='/login')
         Router.replace('/login');
+      else if (Router.pathname=='/forgot-password')
+        Router.replace('/forgot-password');
     }
   },[]);
 
@@ -52,6 +54,7 @@ function RootLayout({ Component }) {
       </div>
       </ProtectedRoute>
     } else {
+
       return <Component />
     }
 
