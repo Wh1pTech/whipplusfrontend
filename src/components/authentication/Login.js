@@ -1,12 +1,12 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import ButtonPrimary from "../buttons/ButtonPrimary";
-import { login } from "../actions/AuthActions";
+import { login,profile } from "../actions/AuthActions";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
 import { toast } from "react-toastify";
+import { useEffect } from "react";
 
 const schema=yup.object().shape({
     email: yup.string().email().required("Email is required"),
@@ -16,6 +16,17 @@ const schema=yup.object().shape({
 
 function Login() {
     const dispatch=useDispatch();
+
+    useEffect(() => {
+        console.log('profile login');
+        profile(async (response,err) => {
+            if (response) {
+                await dispatch(setUser({ ...response?.data }));
+                Router.replace('/dashboard');
+            } else {
+            }
+        });
+    },[]);
 
     const formik=useFormik({
         initialValues: {
@@ -28,13 +39,12 @@ function Login() {
                 email: values.email,
                 password: values.password,
             }
-            login(payload,(response,err) => {
+            login(payload,async (response,err) => {
                 if (response) {
-                    dispatch(setUser({ ...response?.data }));
+                    await dispatch(setUser({ ...response?.data }));
                     toast.success('Login Successful');
-                    Router.replace('/');
-                     
-                } else {    
+                    Router.replace('/dashboard');
+                } else {
                     console.log(err);
                 }
 
