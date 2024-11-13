@@ -24,6 +24,7 @@
     /* font sizes */
     --font-size-12: 12px;
     --font-size-14: 14px;
+    --font-size-18: 18px;
 }
 
 .bg-theme {
@@ -57,6 +58,11 @@
 
 .text-primary {
     color: var(--default-color) !important;
+}
+
+
+.fs-18 {
+    font-size: var(--font-size-18);
 }
 
 .fs-14 {
