@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import Router, { useRouter } from "next/router";
+import PhoneInput from "react-phone-input-2";
 
 
 function Setting() {
@@ -61,7 +62,52 @@ function Setting() {
                     <div class="mb-3 row">
                         <label for="email" class="col-sm-4 col-form-label fs-14">Email</label>
                         <div class="col-sm-8">
-                            <textarea type="text" name="email" class="form-control p-2" id="email" placeholder="abc@email.com" />
+                            <input type="email" name="email" class="form-control p-2" id="email" placeholder="abc@email.com" />
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="contact_number" class="col-sm-4 col-form-label fs-14">Contact Number</label>
+                        <div class="col-sm-8">
+                            <PhoneInput
+                                containerClass="custom-phone-input"
+                                inputClass="form-control w-100"
+                                country={'us'}
+                                name="contact_number"
+                                id="contact_number"
+                                placeholder="Contact Number"
+                                value={""}
+                            // onChange={phone => this.setState({ phone })}
+                            />
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="mobile_number" class="col-sm-4 col-form-label fs-14">Mobile Number</label>
+                        <div class="col-sm-8">
+                            <PhoneInput
+                                containerClass="custom-phone-input"
+                                inputClass="form-control w-100"
+                                country={'us'}
+                                name="mobile_number"
+                                id="mobile_number"
+                                placeholder="Mobile Number"
+                                value={""}
+                            // onChange={phone => this.setState({ phone })}
+                            />
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label for="contact_number" class="col-sm-4 col-form-label fs-14">Contact Number</label>
+                        <div class="col-sm-8">
+                            <PhoneInput
+                                containerClass="custom-phone-input"
+                                inputClass="form-control w-100"
+                                country={'us'}
+                                name="contact_number"
+                                id="contact_number"
+                                placeholder="Contact Number"
+                                value={""}
+                            // onChange={phone => this.setState({ phone })}
+                            />
                         </div>
                     </div>
                 </form>

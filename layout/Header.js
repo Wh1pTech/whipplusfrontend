@@ -5,7 +5,7 @@ function HeaderPage() {
     const [count, setCount] = useState(1);
 
     return (
-        <nav class="navbar text-lightgray sticky-top p-1">
+        <nav class="navbar text-lightgray bg-white sticky-top p-1">
             <div class="container-fluid">
                 <div class="ms-auto d-flex flex-row gap-3" id="navbarNav">
                     <ul class="navbar-nav d-flex flex-row align-items-end ms-auto gap-3">
