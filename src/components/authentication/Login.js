@@ -18,14 +18,16 @@ function Login() {
     const dispatch=useDispatch();
 
     useEffect(() => {
-        console.log('profile login');
-        profile(async (response,err) => {
-            if (response) {
-                await dispatch(setUser({ ...response?.profile }));
-                Router.replace('/dashboard');
-            } else {
-            }
-        });
+        if (localStorage.getItem('auth_token')) {
+            console.log('profile login');
+            profile(async (response,err) => {
+                if (response) {
+                    await dispatch(setUser({ ...response?.profile }));
+                    Router.replace('/dashboard');
+                } else {
+                }
+            });
+        }
     },[]);
 
     const formik=useFormik({

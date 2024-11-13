@@ -19,6 +19,7 @@ function Signup() {
 
     const dispatch=useDispatch();
     useEffect(() => {
+        if (localStorage.getItem('auth_token')) {
         profile(async (response,err) => {
             if (response) {
                 await dispatch(setUser({ ...response?.profile }));
@@ -26,6 +27,7 @@ function Signup() {
             } else {
             }
         });
+    }
     },[]);
     const formik=useFormik({
         initialValues: {

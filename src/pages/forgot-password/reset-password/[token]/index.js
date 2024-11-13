@@ -11,7 +11,8 @@ const schema=Yup.object().shape({
 
 const ResetPassword=() => {
     const query=useRouter().query;
-    const { token,email }=query;
+    const { email,token }=query;
+
     const formik=useFormik({
         initialValues: {
             password: '',

@@ -18,6 +18,7 @@ function Verify() {
 
     const dispatch=useDispatch();
     useEffect(() => {
+        if (localStorage.getItem('auth_token')) {
         profile((response,err) => {
             if (response) {
                 dispatch(setUser({ ...response?.profile }));
@@ -26,6 +27,7 @@ function Verify() {
 
             }
         });
+    }
     },[]);
 
 
