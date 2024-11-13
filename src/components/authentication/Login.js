@@ -1,47 +1,49 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { login,profile } from "../actions/AuthActions";
+import { login, profile } from "../actions/AuthActions";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
 import { toast } from "react-toastify";
 import { useEffect } from "react";
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
     password: yup.string().min(8).email().required("Password is required"),
 });
 
 
 function Login() {
-    const dispatch=useDispatch();
+    const dispatch = useDispatch();
+    const token = localStorage.getItem('auth_token');
 
     useEffect(() => {
-        if (localStorage.getItem('auth_token')) {
+        if (token) {
             console.log('profile login');
-            profile(async (response,err) => {
+            profile(async (response, err) => {
                 if (response) {
-                    await dispatch(setUser({ ...response?.profile }));
-                    Router.replace('/dashboard');
+                    await dispatch(setUser({ ...response?.data }));
+                    Router.replace('/');
                 } else {
                 }
             });
         }
-    },[]);
 
-    const formik=useFormik({
+    }, [token]);
+
+    const formik = useFormik({
         initialValues: {
             email: "",
             password: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            let payload={
+            let payload = {
                 email: values.email,
                 password: values.password,
             }
-            login(payload,async (response,err) => {
+            login(payload, async (response, err) => {
                 if (response) {
                     await dispatch(setUser({ ...response?.data }));
                     toast.success('Login Successful');
@@ -64,7 +66,7 @@ function Login() {
                 <form className="d-flex  flex-column gap-4 container-sm" style={{ maxWidth: "475px" }} onSubmit={formik.handleSubmit}>
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded   p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
+                            className={`border rounded   p-2  ${formik.errors.email && formik.touched.email && "error"}`}
                             type="email"
                             name="email"
                             placeholder="Username"
@@ -72,14 +74,14 @@ function Login() {
                             value={formik.values.email}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.email&&formik.touched.email&&(
+                        {formik.errors.email && formik.touched.email && (
                             <p className=" text-danger">{formik.errors.email}</p>
                         )}
                     </div>
 
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded  p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
+                            className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
                             type="password"
                             name="password"
                             placeholder="password"
@@ -87,7 +89,7 @@ function Login() {
                             value={formik.values.password}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.password&&formik.touched.password&&(
+                        {formik.errors.password && formik.touched.password && (
                             <p className=" text-danger">{formik.errors.password}</p>
                         )}
                     </div>
@@ -101,7 +103,7 @@ function Login() {
             </div>
 
             <div style={{ width: "60%" }} className="h-100 d-lg-flex d-none">
-                <img style={{ height: "100vh",width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
+                <img style={{ height: "100vh", width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
             </div>
 
         </div >
