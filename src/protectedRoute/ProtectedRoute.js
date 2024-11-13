@@ -1,31 +1,33 @@
-import React,{ useState } from 'react'
+import React, { useState } from 'react'
 import { useEffect } from 'react'
-import { useDispatch,useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { setUser } from '../redux/auth/user.slice.js';
 import { profile } from '@/components/actions/AuthActions.js';
-import  Router  from 'next/router.js';
+import Router from 'next/router.js';
 
 
-const ProtectedRoute=({
+const ProtectedRoute = ({
     children
 }) => {
 
-    const dispatch=useDispatch();
-    const [profileLoading,setProfileLoading]=useState(true);
+    const dispatch = useDispatch();
+    const [profileLoading, setProfileLoading] = useState(true);
+    const token = localStorage.getItem('auth_token');
     useEffect(() => {
-        console.log('profile');
-        profile(async (response,err) => {
-            if (response) {
-                await dispatch(setUser({ ...response?.data }));
-                setProfileLoading(false);
-            } else {
-                Router.replace('/login');
-            }
-        });
-    },[]);
+        if (token) {
+            profile(async (response, err) => {
+                if (response) {
+                    await dispatch(setUser({ ...response?.data }));
+                    setProfileLoading(false);
+                } else {
+                    Router.replace('/login');
+                }
+            });
+        }
+    }, [token]);
     return (
         <>
-            {profileLoading? <div>Loading...</div>:children}
+            {profileLoading ? <div>Loading...</div> : children}
         </>
     )
 

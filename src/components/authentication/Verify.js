@@ -4,42 +4,42 @@ import MobileNumber from '@/components/authentication/MobileNumber';
 import VerifyEmailOtp from '@/components/authentication/VerifyEmailOtp';
 import { setUser } from '@/redux/auth/user.slice';
 import Router from 'next/router';
-import { useEffect,useState } from 'react';
-import { Step,Stepper } from 'react-form-stepper';
+import { useEffect, useState } from 'react';
+import { Step, Stepper } from 'react-form-stepper';
 import { useDispatch } from 'react-redux';
 
 
 
 function Verify() {
-    const [stepState,setStepState]=useState(1);
+    const [stepState, setStepState] = useState(1);
+    const dispatch = useDispatch();
+    const token = localStorage.getItem('auth_token');
 
-
-    const dispatch=useDispatch();
     useEffect(() => {
-        profile((response,err) => {
+        profile((response, err) => {
             if (response) {
                 dispatch(setUser({ ...response?.data }));
-                Router.replace('/dashboard');
+                Router.replace('/');
             } else {
 
             }
         });
-    },[]);
+    }, [token]);
 
 
     return <div div className='px-2'>
-    <div className='d-none d-sm-block'>
-        <Stepper activeStep={stepState} >
-            <Step label="Sign Up" />
-            <Step label="Verify" />
-            <Step label="Personal Details" />
-            <Step label="Verify Mobile" />
-            <Step label="Business Details" />
-            <Step label="Agreement" />
-            <Step label="Complete" />
-        </Stepper>
+        <div className='d-none d-sm-block'>
+            <Stepper activeStep={stepState} >
+                <Step label="Sign Up" />
+                <Step label="Verify" />
+                <Step label="Personal Details" />
+                <Step label="Verify Mobile" />
+                <Step label="Business Details" />
+                <Step label="Agreement" />
+                <Step label="Complete" />
+            </Stepper>
         </div>
-        {stepState==1&&
+        {stepState == 1 &&
             <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
                 console.log(code);
                 setStepState(2);
@@ -47,9 +47,9 @@ function Verify() {
 
         }
         {
-            stepState==2&&<MobileNumber setStepState={setStepState} />
+            stepState == 2 && <MobileNumber setStepState={setStepState} />
         }
-        {stepState==3&&
+        {stepState == 3 &&
             <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code) => {
                 console.log(code);
                 setStepState(4);
@@ -58,7 +58,7 @@ function Verify() {
         }
 
         {
-            stepState==4&&<BusinessDetails setStepState={setStepState} />
+            stepState == 4 && <BusinessDetails setStepState={setStepState} />
         }
         {/* {
             stepState==5    &&<BusinessDetails setStepState={setStepState} />
