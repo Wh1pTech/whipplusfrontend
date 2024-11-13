@@ -14,6 +14,7 @@
     --color-light-red-100: #ff0000;
     --color-light-red-50: #FFD6DF;
     --color-light-gray-10: #667080;
+    --default-color-100: #bc032b;
 
 
     /* font colors */
@@ -32,6 +33,17 @@
     color: var(--font-color-black);
 }
 
+.btn-primary {
+    background-color: var(--default-color);
+    color: var(--font-color-white);
+    border: 1px solid var(--default-color);
+}
+
+.btn-primary:hover {
+    background-color: var(--default-color-100);
+    color: var(--font-color-white);
+    border: 1px solid var(--default-color-100);
+}
 
 .layout-margin {
     padding-top: var(--theme-layout-margin);
