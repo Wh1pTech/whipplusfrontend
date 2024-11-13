@@ -1,0 +1,80 @@
+
+import React from "react";
+import { useFormik } from "formik";
+import * as yup from "yup";
+
+const schema = yup.object().shape({
+  current_password: yup.string().required('Current password is a required field'),
+  new_password: yup.string().required(' password is a required field'),
+  confirm_password: yup.string().required('Confirm password is a required field'),
+});
+
+function SecurityTab() {
+
+  const formik = useFormik({
+    initialValues: {
+      current_password: "",
+      new_password: "",
+      confirm_password: "",
+    },
+    validationSchema: schema,
+    onSubmit: (values) => {
+      let payload = {
+        email: values.email,
+      }
+
+    }
+  });
+
+
+  return (
+    <div>
+      <form onSubmit={formik.handleSubmit}>
+        <div className="d-flex flex-row align-items-center">
+          <div>
+            <h3 className="fs-18">Security information</h3>
+            <p className="fs-14 text-lightgray mb-0">Update security details here.</p>
+          </div>
+          <div className="ms-auto">
+            <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i class="bi bi-pencil me-2"></i>Edit</button>
+          </div>
+        </div>
+        <hr className="py-2" />
+        <div class="mb-3 row">
+          <label for="current_password" class="col-sm-4 col-form-label  fs-14">Change Password</label>
+          <div class="col-sm-8">
+            <input type="password" name="business_name" class={`form-control p-2 ${formik.errors.current_password && formik.touched.current_password && "error"}`} id="current_password" placeholder="Enter current password" onChange={formik.handleChange} />
+            {formik.errors.current_password && formik.touched.current_password && (
+              <p className=" text-danger">{formik.errors.current_password}</p>
+            )}
+          </div>
+        </div>
+        <div class="mb-3 row">
+          <label for="new_password" class="col-sm-4 col-form-label  fs-14">New Password</label>
+          <div class="col-sm-8">
+            <input type="password" name="new_password" class={`form-control p-2 ${formik.errors.new_password && formik.touched.new_password && "error"}`} id="new_password" placeholder="Enter new password" onChange={formik.handleChange} />
+            {formik.errors.new_password && formik.touched.new_password && (
+              <p className=" text-danger">{formik.errors.new_password}</p>
+            )}
+          </div>
+        </div>
+        <div class="mb-3 row">
+          <label for="confirm_password" class="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
+          <div class="col-sm-8">
+            <input type="password" name="new_password" class={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
+            {formik.errors.confirm_password && formik.touched.confirm_password && (
+              <p className=" text-danger">{formik.errors.confirm_password}</p>
+            )}
+          </div>
+        </div>
+
+        <div class="my-5 text-end">
+          <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
+          <button type="submit" className="btn btn-primary px-3 ms-3">Save</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default SecurityTab;

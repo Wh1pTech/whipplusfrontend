@@ -40,10 +40,7 @@ function BillingTab() {
     },
     validationSchema: schema,
     onSubmit: (values) => {
-      let payload = {
-        email: values.email,
-        password: values.password,
-      }
+      let payload = values;
 
     }
   });
