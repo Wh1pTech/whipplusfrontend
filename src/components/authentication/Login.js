@@ -21,7 +21,7 @@ function Login() {
         console.log('profile login');
         profile(async (response,err) => {
             if (response) {
-                await dispatch(setUser({ ...response?.data }));
+                await dispatch(setUser({ ...response?.profile }));
                 Router.replace('/dashboard');
             } else {
             }
