@@ -47,7 +47,7 @@ function Login() {
                 if (response) {
                     await dispatch(setUser({ ...response?.data }));
                     toast.success('Login Successful');
-                    Router.replace('/dashboard');
+                    Router.replace('/');
                 } else {
                     console.log(err);
                 }

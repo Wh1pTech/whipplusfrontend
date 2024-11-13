@@ -25,7 +25,7 @@ function Signup() {
             profile(async (response, err) => {
                 if (response) {
                     await dispatch(setUser({ ...response?.data }));
-                    Router.replace('/dashboard');
+                    Router.replace('/');
                 } else {
                 }
             });
