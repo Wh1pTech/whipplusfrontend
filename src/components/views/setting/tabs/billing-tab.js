@@ -4,12 +4,19 @@ import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { AddBillingAction, ViewBillingAction } from "@/components/actions";
+import Select from "react-select";
 
 const countryInitials = {
   us: 'US',
   in: 'IN',
   // Add more country codes and initials as needed
 };
+const options = [
+  { value: 'sole_proprietorship', label: 'Sole Proprietorship' },
+  { value: 'partnership', label: 'Partnership' },
+  { value: 'corporation', label: 'Corporation' },
+  { value: 'limited_liability_company', label: 'Limited Liability Company' },
+];
 
 const schema = yup.object().shape({
   business_name: yup.string().required('Business name is a required field'),
@@ -79,6 +86,7 @@ function BillingTab() {
       AddBillingAction(payload, (response, err) => {
         if (response) {
           actions.setSubmitting(false);
+          setIsReadonly(!isReadonly);
         } else {
           console.log(err);
         }
@@ -133,7 +141,20 @@ function BillingTab() {
         <div className="mb-3 row">
           <label for="business_type" className="col-sm-4 col-form-label fs-14">Business Type</label>
           <div className="col-sm-8">
-            <input type="text" name="business_type" readOnly={isReadonly} value={formik.values.business_type} onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`} id="business_type" placeholder="Business type" />
+            <Select
+              type="text"
+              name="business_type"
+              isDisabled={isReadonly}
+              class={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`}
+              id="business_type"
+              readOnly={isReadonly}
+              placeholder="Business type"
+              defaultValue={options.filter((item => item.value === formik.values.business_type))}
+              value={options.filter((item => item.value === formik.values.business_type))}
+              onChange={(e) => formik.setFieldValue('business_type', e.value)}
+              options={options}
+            />
+            {/* <input type="text" name="business_type" readOnly={isReadonly} value={formik.values.business_type} onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`} id="business_type" placeholder="Business type" /> */}
             {formik.errors.business_type && formik.touched.business_type && (
               <p className=" text-danger">{formik.errors.business_type}</p>
             )}
