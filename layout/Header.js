@@ -1,4 +1,4 @@
-import { LogoutAction, profile } from "@/components/actions/AuthActions";
+import { LogoutAction, profile } from "@/components/actions";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
 import React, { useEffect, useState } from "react";
