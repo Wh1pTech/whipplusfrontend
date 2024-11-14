@@ -15,6 +15,7 @@
     --color-light-red-50: #FFD6DF;
     --color-light-gray-10: #667080;
     --default-color-100: #bc032b;
+    --default-color-30: #d34564;
 
 
     /* font colors */
@@ -40,6 +41,12 @@
 
 .btn-primary {
     background-color: var(--default-color);
+    color: var(--font-color-white);
+    border: 1px solid var(--default-color);
+}
+
+.btn-primary:disabled {
+    background-color: var(--default-color-30);
     color: var(--font-color-white);
     border: 1px solid var(--default-color);
 }
