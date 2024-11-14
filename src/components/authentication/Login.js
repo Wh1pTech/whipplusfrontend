@@ -79,10 +79,9 @@ function Login() {
                             className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
                             onClick={() => togglePasswordVisibility()}
                         ></span>
-                        {formik.errors.password && formik.touched.password && (
-                            <p className=" text-danger">{formik.errors.password}</p>
-                        )}
-                    </div>
+                    </div>{formik.errors.password && formik.touched.password && (
+                        <p className=" text-danger">{formik.errors.password}</p>
+                    )}
                     <button type="submit" className="p-2 btn btn-danger" >Next</button>
                 </form>
                 <div className="d-flex flex-column justify-content-center align-items-center">

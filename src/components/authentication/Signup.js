@@ -108,10 +108,10 @@ function Signup() {
                             className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
                             onClick={() => togglePasswordVisibility()}
                         ></span>
-                        {formik.errors.password && formik.touched.password && (
-                            <span className=" text-danger">{formik.errors.password}</span>
-                        )}
                     </div>
+                    {formik.errors.password && formik.touched.password && (
+                        <span className=" text-danger">{formik.errors.password}</span>
+                    )}
                     <div className="d-flex gap-2 justify-content-center align-items-start">
                         <input type="checkbox" name="emailCheckbox" id="emailCheckbox" className="mt-1" />
                         <span className="">Get emails from Whip about product updates, industry, news, and events. You can unsubscribe at any time. Privacy Policy. </span>
