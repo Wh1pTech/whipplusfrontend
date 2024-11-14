@@ -24,24 +24,33 @@ function RootLayout({ Component }) {
   const [token, setToken] = useState('');
 
   useEffect(() => {
-    let authToken = localStorage.getItem('auth_token') || "";
+    let authToken = localStorage.getItem('auth_token') || ''
     if (authToken) {
       setToken(authToken)
     } else {
-      setToken(null);
-      if (Router.pathname == '/signup')
-        Router.replace('/signup');
-      else if (Router.pathname == '/login')
-        Router.replace('/login');
-      else if (Router.pathname == '/forgot-password')
-        Router.replace('/forgot-password');
+      setToken("");
     }
-  }, []);
+  })
+
+  // useEffect(() => {
+  //   let authToken = localStorage.getItem('auth_token') || "";
+  //   if (authToken) {
+  //     setToken(authToken)
+  //   } else {
+  //     setToken(null);
+  //     if (Router.pathname == '/signup')
+  //       Router.replace('/signup');
+  //     else if (Router.pathname == '/login')
+  //       Router.replace('/login');
+  //     else if (Router.pathname == '/forgot-password')
+  //       Router.replace('/forgot-password');
+  //   }
+  // }, []);
 
 
   const Layout = () => {
-    if (token && Router.pathname.split('/')[1] != 'signup' && Router.pathname != '/login' && Router.pathname != '/reset-password' && Router.pathname != '/verify-email' && Router.pathname.split('/')[1] != 'forgot-password') {
-      return <ProtectedRoute><div class="container-fluid">
+    if (token) {
+      return <div class="container-fluid">
 
         <div class="row flex-nowrap">
           <Sidebar />
@@ -53,7 +62,7 @@ function RootLayout({ Component }) {
           </div>
         </div>
       </div>
-      </ProtectedRoute>
+
     } else {
 
       return <Component />

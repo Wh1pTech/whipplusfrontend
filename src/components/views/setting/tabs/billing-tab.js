@@ -1,8 +1,14 @@
 
-import React from "react";
+import React, { useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
+
+const countryInitials = {
+  us: 'US',
+  in: 'IN',
+  // Add more country codes and initials as needed
+};
 
 const schema = yup.object().shape({
   business_name: yup.string().required('Business name is a required field'),
@@ -23,6 +29,17 @@ const schema = yup.object().shape({
 
 function BillingTab() {
 
+  const [countryCode, setCountryCode] = useState({
+    whatsapp_number: 'us',
+    contact_number: 'us',
+    mobile_number: 'us'
+  }); // Default country code
+  const [initials, setInitials] = useState({
+    whatsapp_number: 'US',
+    contact_number: 'US',
+    mobile_number: 'US'
+  }
+  );
   const formik = useFormik({
     initialValues: {
       business_name: "",
@@ -45,7 +62,18 @@ function BillingTab() {
     }
   });
 
-
+  const handleOnChange = (value, country, field) => {
+    formik.setFieldValue(field, value)
+    setInitials((prevState) => ({
+      ...prevState,
+      [field]: countryInitials[country.countryCode] || country.countryCode.toUpperCase(),
+    }));
+    setCountryCode((prevState) => ({
+      ...prevState,
+      [field]: country.countryCode || country.countryCode.toUpperCase(),
+    }));
+  };
+  console.log("*****intial")
   return (
     <div>
       <form onSubmit={formik.handleSubmit}>
@@ -109,15 +137,21 @@ function BillingTab() {
           <label for="contact_number" class="col-sm-4 col-form-label fs-14">Contact Number</label>
           <div class="col-sm-8">
             <PhoneInput
+              country={countryCode['contact_number']}
               containerClass="custom-phone-input"
-              inputClass={`form-control w-100 ${formik.errors.contact_number && formik.touched.contact_number && "error"}`}
-              country={'us'}
+              enableAreaCodes={true}
               name="contact_number"
               id="contact_number"
               placeholder="Contact Number"
+              disableCountryCode={false}
+              countryCodeEditable={false}
               value={formik.values.contact_number}
-              onChange={(phone) => formik.setFieldValue('contact_number', phone)}
-            />
+              onChange={(value, country) => handleOnChange(value, country, "contact_number")}
+              inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number && formik.touched.contact_number && "error"}`}
+              dropdownClass=" border border-end-0"
+            >
+            </PhoneInput>
+            <span className="selected-flag  country">{initials['contact_number']} <i class="bi bi-chevron-down "></i></span>
             {formik.errors.contact_number && formik.touched.contact_number && (
               <p className=" text-danger">{formik.errors.contact_number}</p>
             )}
@@ -127,17 +161,24 @@ function BillingTab() {
           <label for="mobile_number" class="col-sm-4 col-form-label fs-14">Mobile Number</label>
           <div class="col-sm-8">
             <PhoneInput
+              country={countryCode['mobile_number']}
               containerClass="custom-phone-input"
-              inputClass={`form-control w-100 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`}
-              country={'us'}
+              enableAreaCodes={true}
               name="mobile_number"
-              id="mobile_number"
+              id="contact_number"
               placeholder="Mobile Number"
+              disableCountryCode={false}
+              countryCodeEditable={false}
               value={formik.values.mobile_number}
-              onChange={(phone) => formik.setFieldValue('mobile_number', phone)}
-            />
+              onChange={(value, country) => handleOnChange(value, country, "mobile_number")}
+              inputClass={` custom-phone-input form-control w-100 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`}
+              dropdownClass=" border border-end-0"
+            >
+            </PhoneInput>
+            <span className="selected-flag  country">{initials['mobile_number']} <i class="bi bi-chevron-down "></i></span>
+
             {formik.errors.mobile_number && formik.touched.mobile_number && (
-              <p className=" text-danger">{formik.errors.mobile_number}</p>
+              <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>
             )}
           </div>
         </div>
@@ -145,15 +186,21 @@ function BillingTab() {
           <label for="whatsapp_number" class="col-sm-4 col-form-label fs-14">Whatsapp Number</label>
           <div class="col-sm-8">
             <PhoneInput
+              country={countryCode['whatsapp_number']}
               containerClass="custom-phone-input"
-              inputClass={`form-control w-100 ${formik.errors.whatsapp_number && formik.touched.whatsapp_number && "error"}`}
-              country={'us'}
+              enableAreaCodes={true}
               name="whatsapp_number"
               id="whatsapp_number"
               placeholder="Whatsapp Number"
+              disableCountryCode={false}
+              countryCodeEditable={false}
               value={formik.values.whatsapp_number}
-              onChange={(phone) => formik.setFieldValue('whatsapp_number', phone)}
-            />
+              onChange={(value, country) => handleOnChange(value, country, "whatsapp_number")}
+              inputClass={` custom-phone-input form-control w-100 ${formik.errors.whatsapp_number && formik.touched.whatsapp_number && "error"}`}
+              dropdownClass=" border border-end-0"
+            >
+            </PhoneInput>
+            <span className="selected-flag  country">{initials['whatsapp_number']} <i class="bi bi-chevron-down "></i></span>
             {formik.errors.whatsapp_number && formik.touched.whatsapp_number && (
               <p className=" text-danger">{formik.errors.whatsapp_number}</p>
             )}

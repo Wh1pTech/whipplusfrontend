@@ -1,4 +1,3 @@
-import { profile } from '@/components/actions/AuthActions';
 import BusinessDetails from '@/components/authentication/BusinessDetails';
 import MobileNumber from '@/components/authentication/MobileNumber';
 import VerifyEmailOtp from '@/components/authentication/VerifyEmailOtp';
@@ -14,19 +13,6 @@ import Agreement from './Agreement';
 
 function Verify() {
     const [stepState, setStepState] = useState(1);
-    const dispatch = useDispatch();
-    const token = localStorage.getItem('auth_token');
-
-    useEffect(() => {
-        profile((response, err) => {
-            if (response) {
-                dispatch(setUser({ ...response?.data }));
-                Router.replace('/');
-            } else {
-
-            }
-        });
-    }, [token]);
 
 
     return <div div className='px-2'>
@@ -63,11 +49,11 @@ function Verify() {
             stepState == 4 && <BusinessDetails setStepState={setStepState} />
         }
         {
-            stepState==5&&<Documents setStepState={setStepState} />
+            stepState == 5 && <Documents setStepState={setStepState} />
         }
 
         {
-            stepState==6&&<Agreement setStepState={setStepState} />
+            stepState == 6 && <Agreement setStepState={setStepState} />
         }
 
 

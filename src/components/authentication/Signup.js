@@ -1,7 +1,7 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { profile, signup } from "../actions/AuthActions";
+import { signup } from "../actions/AuthActions";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
@@ -18,20 +18,6 @@ const schema = yup.object().shape({
 function Signup() {
 
     const dispatch = useDispatch();
-    const token = localStorage.getItem('auth_token');
-
-    useEffect(() => {
-        if (token) {
-            profile(async (response, err) => {
-                if (response) {
-                    await dispatch(setUser({ ...response?.data }));
-                    Router.replace('/');
-                } else {
-                }
-            });
-        }
-
-    }, [token]);
 
     const formik = useFormik({
         initialValues: {

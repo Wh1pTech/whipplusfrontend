@@ -2,23 +2,22 @@ import { createSlice } from "@reduxjs/toolkit";
 import Router from "next/router";
 
 
-const userSlice=createSlice({
+const userSlice = createSlice({
     name: 'user',
     initialState: {
         user: null,
     },
     reducers: {
-        setUser: (state,action) => {
-            state.user=action.payload;
-            localStorage.setItem('auth_token',action.payload.token);
+        setUser: (state, action) => {
+            state.user = action.payload;
         },
         logout: (state) => {
             localStorage.removeItem('auth_token');
-            state.user=null;
+            state.user = null;
             Router.replace('/login');
         },
     },
 });
 
-export const { setUser,logout }=userSlice.actions;
-export const userReducer=userSlice.reducer; 
+export const { setUser, logout } = userSlice.actions;
+export const userReducer = userSlice.reducer; 

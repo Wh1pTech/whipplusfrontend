@@ -1,8 +1,30 @@
-import React, { useState } from "react";
+import { LogoutAction, profile } from "@/components/actions/AuthActions";
+import { setUser } from "@/redux/auth/user.slice";
+import Router from "next/router";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 function HeaderPage() {
 
+    const dispatch = useDispatch();
+    const user = useSelector(state => state.user);
+    const token = localStorage.getItem('auth_token') || "";
     const [count, setCount] = useState(1);
+    console.log("*****user", user)
+    useEffect(() => {
+        if (!!token) {
+            console.log("*******token", token);
+            profile((response, err) => {
+                if (response) {
+                    dispatch(setUser({ ...response?.data }));
+                } else {
+                    Router.replace('/login');
+                }
+            });
+        } else {
+            Router.replace('/login');
+        }
+    }, [token]);
 
     return (
         <nav class="navbar text-lightgray bg-white sticky-top p-1">
@@ -33,7 +55,7 @@ function HeaderPage() {
                             </li>
 
                             <li>
-                                <a className="dropdown-item" href="#">Log out</a>
+                                <a className="dropdown-item" href="/login" onClick={() => LogoutAction()}>Log out</a>
                             </li>
                         </ul>
                     </div>
