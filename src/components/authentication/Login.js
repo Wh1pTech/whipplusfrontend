@@ -1,7 +1,7 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { login, profile } from "../actions/AuthActions";
+import { login } from "../actions/AuthActions";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
@@ -10,27 +10,12 @@ import { useEffect } from "react";
 
 const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
-    password: yup.string().min(8).email().required("Password is required"),
+    password: yup.string().min(8).required("Password is required"),
 });
 
 
 function Login() {
     const dispatch = useDispatch();
-    const token = localStorage.getItem('auth_token');
-
-    useEffect(() => {
-        if (token) {
-            console.log('profile login');
-            profile(async (response, err) => {
-                if (response) {
-                    await dispatch(setUser({ ...response?.data }));
-                    Router.replace('/');
-                } else {
-                }
-            });
-        }
-
-    }, [token]);
 
     const formik = useFormik({
         initialValues: {
@@ -43,11 +28,10 @@ function Login() {
                 email: values.email,
                 password: values.password,
             }
-            login(payload, async (response, err) => {
+            login(payload, (response, err) => {
                 if (response) {
-                    await dispatch(setUser({ ...response?.data }));
-                    toast.success('Login Successful');
-                    Router.replace('/');
+                    console.log("*****response", response.data)
+                    Router.push('/');
                 } else {
                     console.log(err);
                 }

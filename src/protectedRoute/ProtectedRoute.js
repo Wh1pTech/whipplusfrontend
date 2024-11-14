@@ -12,17 +12,14 @@ const ProtectedRoute = ({
 
     const dispatch = useDispatch();
     const [profileLoading, setProfileLoading] = useState(true);
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('auth_token') || "";
     useEffect(() => {
         if (token) {
-            profile(async (response, err) => {
-                if (response) {
-                    await dispatch(setUser({ ...response?.data }));
-                    setProfileLoading(false);
-                } else {
-                    Router.replace('/login');
-                }
-            });
+            console.log("*******token 1", token);
+            setProfileLoading(false);
+            Router.push('/');
+        } else {
+            Router.push('/login');
         }
     }, [token]);
     return (
