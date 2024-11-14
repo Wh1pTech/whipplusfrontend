@@ -10,7 +10,7 @@ import { useEffect } from "react";
 
 const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
-    password: yup.string().min(8).email().required("Password is required"),
+    password: yup.string().min(0).required("Password is required"),
 });
 
 

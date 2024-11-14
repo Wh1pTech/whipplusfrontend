@@ -17,7 +17,7 @@ axios.interceptors.request.use(function (config) {
     return config;
 });
 
-const unauthorizedCode=[400,401,403,422]
+const unauthorizedCode=[400,401,403]
 
 axios.interceptors.response.use((response) => {
 

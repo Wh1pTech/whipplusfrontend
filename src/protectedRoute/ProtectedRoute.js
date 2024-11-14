@@ -11,20 +11,20 @@ const ProtectedRoute = ({
 }) => {
 
     const dispatch = useDispatch();
-    const [profileLoading, setProfileLoading] = useState(true);
+    const [profileLoading, setProfileLoading] = useState(false);
     const token = localStorage.getItem('auth_token');
-    useEffect(() => {
-        if (token) {
-            profile(async (response, err) => {
-                if (response) {
-                    await dispatch(setUser({ ...response?.data }));
-                    setProfileLoading(false);
-                } else {
-                    Router.replace('/login');
-                }
-            });
-        }
-    }, [token]);
+    // useEffect(() => {
+    //     if (token) {
+    //         profile(async (response, err) => {
+    //             if (response) {
+    //                 await dispatch(setUser({ ...response?.data }));
+    //                 setProfileLoading(false);
+    //             } else {
+    //                 Router.replace('/login');
+    //             }
+    //         });
+    //     }
+    // }, [token]);
     return (
         <>
             {profileLoading ? <div>Loading...</div> : children}
