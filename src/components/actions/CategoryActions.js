@@ -8,7 +8,7 @@ import axios from '../api/axios';
 export const getCategories=({ perPage,page },cb) => {
     let url='categories';
     if (perPage&&page) {
-        url='categories?perPage='+perPage+'&page='+page;
+        url='categories?per_page='+perPage+'&page='+page;
     }
     axios.get(url)
         .then((response) => {
@@ -57,3 +57,16 @@ export const deleteCategory=(id,cb) => {
             cb(null,err);
         })
 }
+
+export const getCategory=(id,cb) => {
+    axios.get('categories/'+id)
+        .then((response) => {
+            if (response) {
+                cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}   

@@ -2,7 +2,8 @@ import React,{ useEffect,useState } from 'react';
 import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
 import paginationFactory from 'react-bootstrap-table2-paginator';
 import BootstrapTable from 'react-bootstrap-table-next';
-import { getCategories } from '@/components/actions/CategoryActions';
+import { deleteCategory,getCategories } from '@/components/actions/CategoryActions';
+import Router from 'next/router';
 
 
 function Category() {
@@ -15,12 +16,35 @@ function Category() {
         { dataField: 'id',text: 'ID' },
         { dataField: 'title',text: 'Name' },
         { dataField: 'products',text: 'Products' },
+        {
+            dataField: null,text: 'Action'
+            ,formatter: (cellContent,row) => {
+                return (
+                    <div className=' '>
+                        <button className="btn btn-primary" onClick={() => {
+                            console.log(row);
+                            Router.push(`/product/Add?type=category&id=${row.id}`);
+                        }}>Edit</button>
+                        <button className="btn btn-danger m-3" onClick={() => {
+                            console.log(row);
+                            deleteCategory(row.id,(response,err) => {
+                                if (response) {
+                                    console.log(response);
+                                } else {
+                                    console.log(err);
+                                }
+                            });
+                        }}>Delete</button>
+                    </div>
+                );
+            }
+        }
     ];
     function loadCategories(params) {
         getCategories(params,(response,err) => {
             if (response) {
-                console.log(response);
-                setCategories(response?.categories);
+                setCategories((prev) => ([...prev,...response?.categories]));
+                setTotal(response?.total);
             } else {
                 console.log(err);
             }
@@ -107,59 +131,44 @@ function Category() {
         );
     };
 
-
+    console.log(total)
     const options={
         pageListRenderer,
         hideSizePerPage: true,
         page: page,
         sizePerPage: sizePerPage,
         totalSize: total,
-        // sizePerPageList: [{ text: '5',value: 5 }],
+        onPageChange: async (page,sizePerPage) => {
+            console.log(page);
+            await setPage(page);
+            await loadCategories({ perPage: sizePerPage,page: page });
+        },
+
     };
 
-    // const categories=[
-    //     { id: 1,name: 'Category 1',products: 0 },
-    //     { id: 2,name: 'Category 2',products: 0 },
-    //     { id: 3,name: 'Category 3',products: 0 },
-    //     { id: 4,name: 'Category 4',products: 0 },
-    //     { id: 5,name: 'Category 5',products: 0 },
-    //     { id: 6,name: 'Category 6',products: 0 },
-    //     { id: 7,name: 'Category 7',products: 0 },
-    //     { id: 8,name: 'Category 8',products: 0 },
-    //     { id: 9,name: 'Category 9',products: 0 },
-    //     { id: 10,name: 'Category 10',products: 0 },
-    //     { id: 11,name: 'Category 11',products: 0 },
-    //     { id: 12,name: 'Category 12',products: 0 },
-    //     { id: 13,name: 'Category 13',products: 0 },
-    //     { id: 14,name: 'Category 14',products: 0 },
-    //     { id: 15,name: 'Category 15',products: 0 },
-    //     { id: 16,name: 'Category 16',products: 0 },
-    //     { id: 17,name: 'Category 17',products: 0 },
-    //     { id: 18,name: 'Category 18',products: 0 },
-    // ];
     const onTableChange=(type,newState) => {
         if (Number(newState.page)===0) {
             newState.page=Number(newState.page)+1
         }
         setPage(newState.page);
-        setSizePerPage(newState.sizePerPage);
         let data={ ...newState };
         data.perPage=newState.sizePerPage;
         delete data.data;
-        setTableState(data);
+
     }
 
 
     return (
         <div>
             <h1>Category</h1>
-            <BootstrapTable
+            {total!=0&&<BootstrapTable
                 keyField="id"
                 data={categories}
                 columns={columns}
                 pagination={paginationFactory(options)}
-        
+            // onTableChange={onTableChange}
             />
+            }
         </div>
     );
 }
