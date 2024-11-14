@@ -1,7 +1,7 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { signup } from "../actions/AuthActions";
+import { signup } from "../actions";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";

@@ -1,19 +1,19 @@
 
 import React from "react";
-import Router,{ useRouter } from "next/router";
-import { ResendPasswordEmail } from "../actions/AuthActions";
+import Router, { useRouter } from "next/router";
+import { resetPasswordEmail } from "../actions";
 
 
 function VerifyEmail() {
-    const router=useRouter();
-    const emailSlug=router.query.email;
-    console.log("****email",emailSlug);
+    const router = useRouter();
+    const emailSlug = router.query.email;
+    console.log("****email", emailSlug);
 
-    const resendVerificationEmail=() => {
-        const payload={
+    const resendVerificationEmail = () => {
+        const payload = {
             email: emailSlug
         }
-        resetPasswordEmail(payload,(response,err) => {
+        resetPasswordEmail(payload, (response, err) => {
             if (response) {
                 console.log(response);
             } else {

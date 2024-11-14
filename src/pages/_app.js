@@ -1,16 +1,15 @@
 
 
 import dynamic from 'next/dynamic';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment } from 'react';
 import Head from 'next/head';
-import { toast, ToastContainer } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from '../../layout/Sidebar';
-import Router from 'next/router';
 import { Provider, } from 'react-redux';
 import store from '../redux/store';
-import ProtectedRoute from '@/protectedRoute/ProtectedRoute';
 import 'react-phone-input-2/lib/style.css'
+import { usePathname } from 'next/navigation';
 
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
@@ -21,16 +20,9 @@ const Header = dynamic(() => import('../../layout/Header'), {
 // })
 
 function RootLayout({ Component }) {
-  const [token, setToken] = useState('');
 
-  useEffect(() => {
-    let authToken = localStorage.getItem('auth_token') || ''
-    if (authToken) {
-      setToken(authToken)
-    } else {
-      setToken("");
-    }
-  })
+  const pathname = usePathname();
+
 
   // useEffect(() => {
   //   let authToken = localStorage.getItem('auth_token') || "";
@@ -48,28 +40,32 @@ function RootLayout({ Component }) {
   // }, []);
 
 
-  const Layout = () => {
-    if (token) {
-      return <div class="container-fluid">
-
-        <div class="row flex-nowrap">
-          <Sidebar />
-          <div className="col px-0">
-            <Header />
-            <div className='layout-margin bg-theme'>
-              <Component />
-            </div>
+  const WithSideBar = () => {
+    return <div className="container-fluid">
+      <div className="row flex-nowrap">
+        <Sidebar />
+        <div className="col px-0">
+          <Header />
+          <div className='layout-margin bg-theme'>
+            <Component />
           </div>
         </div>
       </div>
-
-    } else {
-
-      return <Component />
+    </div>
+  }
+  const WithoutSideBar = () => {
+    return <Component />
+  }
+  const getlayoutDesign = () => {
+    if (pathname) {
+      if (pathname.match('/login') || pathname.match('/signup') || pathname.match('/forgot-password')) {
+        return <WithoutSideBar />
+      } else {
+        return <WithSideBar />
+      }
     }
 
-
-  }
+  };
 
   return (
     <Fragment>
@@ -79,7 +75,7 @@ function RootLayout({ Component }) {
       </Head>
       <ToastContainer />
       <Provider store={store}>
-        <Layout />
+        {getlayoutDesign()}
       </Provider>
     </Fragment >
   )

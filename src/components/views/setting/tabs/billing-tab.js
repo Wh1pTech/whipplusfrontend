@@ -83,40 +83,40 @@ function BillingTab() {
             <p className="fs-14 text-lightgray mb-0">Update business details here.</p>
           </div>
           <div className="ms-auto">
-            <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i class="bi bi-pencil me-2"></i>Edit</button>
+            <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i className="bi bi-pencil me-2"></i>Edit</button>
           </div>
         </div>
         <hr className="py-2" />
-        <div class="mb-3 row">
-          <label for="business_name" class="col-sm-4 col-form-label  fs-14">Business Name</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="business_name" className="col-sm-4 col-form-label  fs-14">Business Name</label>
+          <div className="col-sm-8">
             <input type="text" name="business_name" class={`form-control p-2 ${formik.errors.business_name && formik.touched.business_name && "error"}`} id="business_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
             {formik.errors.business_name && formik.touched.business_name && (
               <p className=" text-danger">{formik.errors.business_name}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="business_registration_number" class="col-sm-4 col-form-label fs-14">Business Registration Number</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="business_registration_number" className="col-sm-4 col-form-label fs-14">Business Registration Number</label>
+          <div className="col-sm-8">
             <input type="text" name="business_registration_number" class={`form-control p-2 ${formik.errors.business_registration_number && formik.touched.business_registration_number && "error"}`} id="business_registration_number" placeholder="Insert business registration number" onChange={formik.handleChange} />
             {formik.errors.business_registration_number && formik.touched.business_registration_number && (
               <p className=" text-danger">{formik.errors.business_registration_number}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="business_type" class="col-sm-4 col-form-label fs-14">Business Type</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="business_type" className="col-sm-4 col-form-label fs-14">Business Type</label>
+          <div className="col-sm-8">
             <input type="text" name="business_type" onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`} id="business_type" placeholder="Business type" />
             {formik.errors.business_type && formik.touched.business_type && (
               <p className=" text-danger">{formik.errors.business_type}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="business_address" class="col-sm-4 col-form-label fs-14">Business Address</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="business_address" className="col-sm-4 col-form-label fs-14">Business Address</label>
+          <div className="col-sm-8">
             <textarea type="text" name="business_address" onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.business_address && formik.touched.business_address && "error"}`} id="business_address" placeholder="Business address" />
             {formik.errors.business_address && formik.touched.business_address && (
               <p className=" text-danger">{formik.errors.business_address}</p>
@@ -124,21 +124,21 @@ function BillingTab() {
           </div>
         </div>
         <hr className="text-lightgray" />
-        <div class="mb-3 row">
-          <label for="email" class="col-sm-4 col-form-label fs-14">Email</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="email" className="col-sm-4 col-form-label fs-14">Email</label>
+          <div className="col-sm-8">
             <input type="email" name="email" onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="abc@email.com" />
             {formik.errors.email && formik.touched.email && (
               <p className=" text-danger">{formik.errors.email}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="contact_number" class="col-sm-4 col-form-label fs-14">Contact Number</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="contact_number" className="col-sm-4 col-form-label fs-14">Contact Number</label>
+          <div className="col-sm-8">
             <PhoneInput
               country={countryCode['contact_number']}
-              containerClass="custom-phone-input"
+              containerclassName="custom-phone-input"
               enableAreaCodes={true}
               name="contact_number"
               id="contact_number"
@@ -148,21 +148,21 @@ function BillingTab() {
               value={formik.values.contact_number}
               onChange={(value, country) => handleOnChange(value, country, "contact_number")}
               inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number && formik.touched.contact_number && "error"}`}
-              dropdownClass=" border border-end-0"
+              dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country">{initials['contact_number']} <i class="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country">{initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
             {formik.errors.contact_number && formik.touched.contact_number && (
               <p className=" text-danger">{formik.errors.contact_number}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="mobile_number" class="col-sm-4 col-form-label fs-14">Mobile Number</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="mobile_number" className="col-sm-4 col-form-label fs-14">Mobile Number</label>
+          <div className="col-sm-8">
             <PhoneInput
               country={countryCode['mobile_number']}
-              containerClass="custom-phone-input"
+              containerclassName="custom-phone-input"
               enableAreaCodes={true}
               name="mobile_number"
               id="contact_number"
@@ -172,22 +172,22 @@ function BillingTab() {
               value={formik.values.mobile_number}
               onChange={(value, country) => handleOnChange(value, country, "mobile_number")}
               inputClass={` custom-phone-input form-control w-100 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`}
-              dropdownClass=" border border-end-0"
+              dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country">{initials['mobile_number']} <i class="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country">{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
 
             {formik.errors.mobile_number && formik.touched.mobile_number && (
               <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="whatsapp_number" class="col-sm-4 col-form-label fs-14">Whatsapp Number</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="whatsapp_number" className="col-sm-4 col-form-label fs-14">Whatsapp Number</label>
+          <div className="col-sm-8">
             <PhoneInput
               country={countryCode['whatsapp_number']}
-              containerClass="custom-phone-input"
+              containerclassName="custom-phone-input"
               enableAreaCodes={true}
               name="whatsapp_number"
               id="whatsapp_number"
@@ -197,18 +197,18 @@ function BillingTab() {
               value={formik.values.whatsapp_number}
               onChange={(value, country) => handleOnChange(value, country, "whatsapp_number")}
               inputClass={` custom-phone-input form-control w-100 ${formik.errors.whatsapp_number && formik.touched.whatsapp_number && "error"}`}
-              dropdownClass=" border border-end-0"
+              dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country">{initials['whatsapp_number']} <i class="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country">{initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
             {formik.errors.whatsapp_number && formik.touched.whatsapp_number && (
               <p className=" text-danger">{formik.errors.whatsapp_number}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="website" class="col-sm-4 col-form-label fs-14">Website (Optional)</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="website" className="col-sm-4 col-form-label fs-14">Website (Optional)</label>
+          <div className="col-sm-8">
             <input type="text" name="website" class={`form-control p-2 ${formik.errors.website && formik.touched.website && "error"}`} id="website" placeholder="abc.com" />
             {formik.errors.website && formik.touched.website && (
               <p className=" text-danger">{formik.errors.website}</p>
@@ -216,34 +216,34 @@ function BillingTab() {
           </div>
         </div>
         <p className="col-form-label fs-14 mb-3 ">Credit Card Details</p>
-        <div class="mb-3 row">
-          <label for="card_holder_name" class="col-sm-4 col-form-label fs-14">Card Holder Name</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="card_holder_name" className="col-sm-4 col-form-label fs-14">Card Holder Name</label>
+          <div className="col-sm-8">
             <input type="text" name="card_holder_name" onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.card_holder_name && formik.touched.card_holder_name && "error"}`} id="card_holder_name" placeholder="abc@email.com" />
             {formik.errors.card_holder_name && formik.touched.card_holder_name && (
               <p className=" text-danger">{formik.errors.card_holder_name}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="card_bank_name" class="col-sm-4 col-form-label fs-14">Card Bank Name</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="card_bank_name" className="col-sm-4 col-form-label fs-14">Card Bank Name</label>
+          <div className="col-sm-8">
             <input type="text" name="card_bank_name" onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.card_bank_name && formik.touched.card_bank_name && "error"}`} id="card_bank_name" placeholder="+601 2345 6789" />
             {formik.errors.card_bank_name && formik.touched.card_bank_name && (
               <p className=" text-danger">{formik.errors.card_bank_name}</p>
             )}
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="card_number" class="col-sm-4 col-form-label fs-14">Card Number</label>
-          <div class="col-sm-8">
+        <div className="mb-3 row">
+          <label for="card_number" className="col-sm-4 col-form-label fs-14">Card Number</label>
+          <div className="col-sm-8">
             <input type="text" name="card_number" onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.card_number && formik.touched.card_number && "error"}`} id="card_number" placeholder="+601 2345 6789" />
             {formik.errors.card_number && formik.touched.card_number && (
               <p className=" text-danger">{formik.errors.card_number}</p>
             )}
           </div>
         </div>
-        <div class="my-5 text-end">
+        <div className="my-5 text-end">
           <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
           <button type="submit" className="btn btn-primary px-3 ms-3">Save</button>
         </div>

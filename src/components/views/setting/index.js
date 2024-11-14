@@ -11,14 +11,14 @@ function Setting() {
 
     return (
         <div className="container p-3">
-            <ul class="nav nav-pills  nav-fill">
-                <li class="nav-item" onClick={() => setActiveTab("billing")}>
+            <ul className="nav nav-pills  nav-fill">
+                <li className="nav-item" onClick={() => setActiveTab("billing")}>
                     <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
                 </li>
-                <li class="nav-item" onClick={() => setActiveTab("security")}>
+                <li className="nav-item" onClick={() => setActiveTab("security")}>
                     <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
                 </li>
-                <li class="nav-item" onClick={() => setActiveTab("user")}>
+                <li className="nav-item" onClick={() => setActiveTab("user")}>
                     <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
                 </li>
             </ul>
