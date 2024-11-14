@@ -9,7 +9,7 @@ export const resetPasswordEmail = (payload, cb) => {
     axios.post('password/email', payload)
         .then((response) => {
             if (response) {
-                cb(null, response.data);
+                cb(response.data);
             }
         })
         .catch(err => {
@@ -34,7 +34,7 @@ export const signup = (payload, cb) => {
     axios.post('register', payload)
         .then((response) => {
             if (response) {
-                cb(null, response.data);
+                cb(response.data);
             }
         })
         .catch(err => {

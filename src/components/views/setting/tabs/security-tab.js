@@ -46,13 +46,13 @@ function SecurityTab() {
             <p className="fs-14 text-lightgray mb-0">Update security details here.</p>
           </div>
           <div className="ms-auto">
-            <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i class="bi bi-pencil me-2"></i>Edit</button>
+            <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i className="bi bi-pencil me-2"></i>Edit</button>
           </div>
         </div>
         <hr className="py-2" />
-        <div class="mb-3 row">
-          <label for="current_password" class="col-sm-4 col-form-label  fs-14">Change Password</label>
-          <div class="col-sm-8 password-section">
+        <div className="mb-3 row">
+          <label for="current_password" className="col-sm-4 col-form-label  fs-14">Change Password</label>
+          <div className="col-sm-8 password-section">
             <input type={showPassword.current_password ? 'text' : 'password'} name="current_password" class={`form-control p-2 ${formik.errors.current_password && formik.touched.current_password && "error"}`} id="current_password" placeholder="Enter current password" onChange={formik.handleChange} />
             <span
               className={`bi ${showPassword.current_password ? 'bi-eye-slash' : 'bi-eye'}`}
@@ -63,9 +63,9 @@ function SecurityTab() {
             <p className=" text-danger">{formik.errors.current_password}</p>
           )}
         </div>
-        <div class="mb-3 row">
-          <label for="new_password" class="col-sm-4 col-form-label  fs-14">New Password</label>
-          <div class="col-sm-8 password-section">
+        <div className="mb-3 row">
+          <label for="new_password" className="col-sm-4 col-form-label  fs-14">New Password</label>
+          <div className="col-sm-8 password-section">
             <input type={showPassword.new_password ? 'text' : 'password'} name="new_password" class={`form-control input-lg p-2 ${formik.errors.new_password && formik.touched.new_password && "error"}`} id="new_password" placeholder="Enter new password" onChange={formik.handleChange} />
             <span
               className={`bi ${showPassword.new_password ? 'bi-eye-slash' : 'bi-eye'}`}
@@ -78,9 +78,9 @@ function SecurityTab() {
             )
           }
         </div >
-        <div class="mb-3 row">
-          <label for="confirm_password" class="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
-          <div class="col-sm-8 password-section">
+        <div className="mb-3 row">
+          <label for="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
+          <div className="col-sm-8 password-section">
             <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" class={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
             <span
               className={`bi ${showPassword.confirm_password ? 'bi-eye-slash' : 'bi-eye'}`}
@@ -92,7 +92,7 @@ function SecurityTab() {
           )}
         </div>
 
-        <div class="my-5 text-end">
+        <div className="my-5 text-end">
           <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
           <button type="submit" className="btn btn-primary px-3 ms-3">Save</button>
         </div>
