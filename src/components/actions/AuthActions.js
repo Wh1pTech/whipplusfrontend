@@ -5,7 +5,7 @@ import axios from "../api/axios";
 
 
 export const resetPasswordEmail = (payload, cb) => {
-    toast.success(`Email sent Successfully to ${payload.email}`);
+    // toast.success(`Email sent Successfully to ${payload.email}`);
     axios.post('password/email', payload)
         .then((response) => {
             if (response) {
