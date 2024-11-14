@@ -1,26 +1,22 @@
 
 import { addCategory,getCategories,getCategory } from '@/components/actions/CategoryActions'
 import { useFormik } from 'formik'
-import Router from 'next/router'
-import React,{ useEffect,useState } from 'react'
+import Router,{ useRouter } from 'next/router'
+import React,{ use,useEffect,useState } from 'react'
 import * as Yup from 'yup'
 
 
 const CategoryAdd=({ type }) => {
     const [categories,setCategories]=useState([]);
-    const [category,setCategory]=useState([]);
+    const query=useRouter().query;
     useEffect(() => {
-        getCategory({ id: Router.query.id },(response,err) => {
-            if (response) {
-                setCategory(response?.category);
-            } else {
-                console.log(err);
-            }
-        });
-
         getCategories({},(response,err) => {
             if (response) {
                 setCategories(response?.categories);
+                formik.setFieldValue('parentCategory',{
+                    id: query.parent_id||null,
+                    title: response?.categories.find(category => category.id==query.parent_id)?.title||'',
+                });
             } else {
                 console.log(err);
             }
@@ -29,10 +25,10 @@ const CategoryAdd=({ type }) => {
 
     const formik=useFormik({
         initialValues: {
-            title: category?.title||'',
-            parentCategory: categories.find((category) => category.parent_id===category?.parent_id)||{
-                id: '',
-                title: 'Select Parent Category',
+            title: query.title||'',
+            parentCategory: {
+                id: query.parent_id||null,
+                title: '',
             },
         },
         validationSchema: Yup.object({
