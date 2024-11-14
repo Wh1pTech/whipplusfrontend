@@ -23,7 +23,7 @@ function Category() {
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
                             console.log(row);
-                            Router.push(`/product/Add?type=category&id=${row.id}`);
+                            Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
                             console.log(row);

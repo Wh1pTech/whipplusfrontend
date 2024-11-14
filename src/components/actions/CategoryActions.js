@@ -15,7 +15,7 @@ export const getCategories = ({ perPage, page }, cb) => {
         })
         .catch(err => {
             console.log("err ", err);
-            cb(null, err);
+            return     cb(null, err);
         })
 }
 export const addCategory = (payload, cb) => {
@@ -27,7 +27,7 @@ export const addCategory = (payload, cb) => {
         })
         .catch(err => {
             console.log("err ", err);
-            cb(null, err);
+            return   cb(null, err);
         })
 }
 export const updateCategory = (payload, cb) => {
@@ -39,7 +39,7 @@ export const updateCategory = (payload, cb) => {
         })
         .catch(err => {
             console.log("err ", err);
-            cb(null, err);
+            return   cb(null, err);
         })
 }
 export const deleteCategory = (id, cb) => {
@@ -51,7 +51,7 @@ export const deleteCategory = (id, cb) => {
         })
         .catch(err => {
             console.log("err ", err);
-            cb(null, err);
+            return    cb(null, err);
         })
 }
 
@@ -64,6 +64,6 @@ export const getCategory = (id, cb) => {
         })
         .catch(err => {
             console.log("err ", err);
-            cb(null, err);
+           return cb(null, err);
         })
 }   
