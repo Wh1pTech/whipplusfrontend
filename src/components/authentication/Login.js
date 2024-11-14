@@ -4,6 +4,7 @@ import * as yup from "yup";
 import { login } from "../actions";
 import { useDispatch } from "react-redux";
 import Router from "next/router";
+import { useState } from "react";
 
 const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
@@ -12,7 +13,7 @@ const schema = yup.object().shape({
 
 
 function Login() {
-
+    const [showPassword, setShowPassword] = useState(false);
 
     const formik = useFormik({
         initialValues: {
@@ -36,6 +37,9 @@ function Login() {
             });
         }
     });
+    const togglePasswordVisibility = () => {
+        setShowPassword(!showPassword);
+    };
 
     return (
         < div className=" d-flex  align-items-center justify-content-lg-between justify-content-center  rounded ">
@@ -55,21 +59,26 @@ function Login() {
                             value={formik.values.email}
                             onChange={formik.handleChange}
                         />
+
                         {formik.errors.email && formik.touched.email && (
                             <p className=" text-danger">{formik.errors.email}</p>
                         )}
                     </div>
 
-                    <div className="d-flex  flex-column">
+                    <div className="d-flex  flex-column password-section">
                         <input
                             className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
                             name="password"
                             placeholder="password"
                             id="password"
                             value={formik.values.password}
                             onChange={formik.handleChange}
                         />
+                        <span
+                            className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
+                            onClick={() => togglePasswordVisibility()}
+                        ></span>
                         {formik.errors.password && formik.touched.password && (
                             <p className=" text-danger">{formik.errors.password}</p>
                         )}

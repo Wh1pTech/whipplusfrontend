@@ -263,4 +263,27 @@
     cursor: pointer;
 }
 
+.password-signin {
+    position: relative;
+    display: inline-block;
+}
+
+.password-signin .bi-eye {
+    position: absolute;
+    top: 70%;
+    right: 30px;
+    /* Adjust this value to control the icon's position */
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.password-signin .bi-eye-slash {
+    position: absolute;
+    top: 70%;
+    right: 30px;
+    /* Adjust this value to control the icon's position */
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
 /* password toggle end */

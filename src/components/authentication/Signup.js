@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
 import { toast } from "react-toastify";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
@@ -18,6 +18,7 @@ const schema = yup.object().shape({
 function Signup() {
 
     const dispatch = useDispatch();
+    const [showPassword, setShowPassword] = useState(false);
 
     const formik = useFormik({
         initialValues: {
@@ -47,6 +48,10 @@ function Signup() {
             });
         }
     });
+
+    const togglePasswordVisibility = (field) => {
+        setShowPassword(!showPassword);
+    };
 
     return (
         < div className="d-flex  align-items-center justify-content-lg-between justify-content-center  rounded ">
@@ -88,17 +93,21 @@ function Signup() {
                     </div>
 
 
-                    <div className="d-flex  flex-column gap-2">
+                    <div className="d-flex  flex-column gap-2 password-signin">
                         <label htmlFor="password">Password</label>
                         <input
                             className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
                             name="password"
                             placeholder="password"
                             id="password"
                             value={formik.values.password}
                             onChange={formik.handleChange}
                         />
+                        <span
+                            className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
+                            onClick={() => togglePasswordVisibility()}
+                        ></span>
                         {formik.errors.password && formik.touched.password && (
                             <span className=" text-danger">{formik.errors.password}</span>
                         )}
