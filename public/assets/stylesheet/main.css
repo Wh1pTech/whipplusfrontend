@@ -33,6 +33,11 @@
     color: var(--font-color-black);
 }
 
+.form-control::placeholder {
+    font-size: var(--font-size-14) !important;
+    color: var(--font-color-default);
+}
+
 .btn-primary {
     background-color: var(--default-color);
     color: var(--font-color-white);
@@ -207,3 +212,48 @@
     min-height: 42px;
     /* Adjust border radius as needed */
 }
+
+.react-tel-input .flag-dropdown .flag {
+    display: none;
+}
+
+.react-tel-input .form-control {
+    padding-left: 65px !important;
+}
+
+.selected-flag.country {
+    position: relative;
+    top: -33px;
+    left: 7px;
+}
+
+.react-tel-input .selected-flag {
+    width: 55px !important;
+    background: var(--background-color);
+}
+
+/* password toggle start */
+.password-section {
+    position: relative;
+    display: inline-block;
+}
+
+.password-section .bi-eye {
+    position: absolute;
+    top: 50%;
+    right: 30px;
+    /* Adjust this value to control the icon's position */
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.password-section .bi-eye-slash {
+    position: absolute;
+    top: 50%;
+    right: 30px;
+    /* Adjust this value to control the icon's position */
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+/* password toggle end */
