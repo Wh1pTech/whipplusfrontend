@@ -23,17 +23,17 @@ function Category() {
                 return (
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
-                            console.log(row);
+
                             if (row.parent_id)
                                 Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
                             else
                                 Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
-                            console.log(row);
+
                             deleteCategory(row.id,(response,err) => {
                                 if (response) {
-                                    console.log(response);
+
                                     loadCategories({ perPage: sizePerPage,page: page });
                                 } else {
                                     console.log(err);
@@ -49,7 +49,7 @@ function Category() {
         getCategories(params,(response,err) => {
             if (response) {
                 setCategories(response?.categories);
-                console.log(response?.total);
+
                 setTotal(response?.total);
                 if (newPage)
                     setPage(newPage);
@@ -142,7 +142,7 @@ function Category() {
 
 
     const onTableChange=async (type,newState) => {
-        console.log(type,newState);
+
         if (Number(newState.page)===0) {
             newState.page=Number(newState.page)+1
         }
