@@ -60,7 +60,7 @@ function SecurityTab() {
             ></span>
           </div>
           {formik.errors.current_password && formik.touched.current_password && (
-            <p className=" text-danger">{formik.errors.current_password}</p>
+            <p className="text-end text-danger">{formik.errors.current_password}</p>
           )}
         </div>
         <div className="mb-3 row">
@@ -74,7 +74,7 @@ function SecurityTab() {
           </div>
           {
             formik.errors.new_password && formik.touched.new_password && (
-              <p className=" text-danger">{formik.errors.new_password}</p>
+              <p className="text-end text-danger">{formik.errors.new_password}</p>
             )
           }
         </div >
@@ -88,7 +88,7 @@ function SecurityTab() {
             ></span>
           </div>
           {formik.errors.confirm_password && formik.touched.confirm_password && (
-            <p className=" text-danger">{formik.errors.confirm_password}</p>
+            <p className="text-end text-danger">{formik.errors.confirm_password}</p>
           )}
         </div>
 

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Router, { useRouter } from "next/router";
 import BillingTab from "./tabs/billing-tab";
 import SecurityTab from "./tabs/security-tab";
+import UsersTab from "./tabs/users-tab";
 
 
 function Setting() {
@@ -26,6 +27,7 @@ function Setting() {
             <div className="container p-5">
                 {activeTab === "billing" && <BillingTab />}
                 {activeTab === "security" && <SecurityTab />}
+                {activeTab === "user" && <UsersTab />}
             </div>
         </div>
 

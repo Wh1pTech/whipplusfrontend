@@ -1,33 +1,45 @@
 import { resetPassword } from '@/components/actions/AuthActions';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router'
-import React from 'react'
+import React, { useState } from 'react'
 import * as Yup from 'yup';
 
-const schema=Yup.object().shape({
+const schema = Yup.object().shape({
     password: Yup.string().required('Password is required'),
-    confirmPassword: Yup.string().required('Confirm Password is required').oneOf([Yup.ref('password'),null],'Passwords must match')
+    confirmPassword: Yup.string().required('Confirm Password is required').oneOf([Yup.ref('password'), null], 'Passwords must match')
 });
 
-const ResetPassword=() => {
-    const query=useRouter().query;
-    const { email,token }=query;
+const ResetPassword = () => {
+    const query = useRouter().query;
+    const { email, token } = query;
 
-    const formik=useFormik({
+    const [showPassword, setShowPassword] = useState({
+        password: false,
+        confirmPassword: false,
+    });
+
+    const togglePasswordVisibility = (field) => {
+        setShowPassword((prevState) => ({
+            ...prevState,
+            [field]: !prevState[field],
+        }));
+    };
+
+    const formik = useFormik({
         initialValues: {
             password: '',
             confirmPassword: '',
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            let payload={
+            let payload = {
                 password: values.password,
                 password_confirmation: values.confirmPassword,
                 email: email,
                 token: token,
             }
 
-            resetPassword(payload,(response,err) => {
+            resetPassword(payload, (response, err) => {
                 if (response) {
                     console.log(response);
                 } else {
@@ -53,42 +65,39 @@ const ResetPassword=() => {
                     <h1 className="lh-lg">Insert Password</h1>
                     <div>
                         <form onSubmit={formik.handleSubmit}>
-                            <div className="form-group text-start">
+                            <div className="form-group text-start password-signin w-100 mb-3">
                                 <label className="mb-2 fs-14" htmlFor="password">Password</label>
-                                <div className="input-group mb-3">
-                                    <span className={`input-group-text bg-white ${formik.errors.password&&formik.touched.password&&"error"}`} htmlFor="password" id="password">
-                                        <svg width="18px" height="18px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#e60000"><g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#e60000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></path> <rect x="3" y="5" width="18" height="14" rx="2" stroke="#e60000" strokeWidth="2" strokeLinecap="round"></rect> </g></svg>
-                                    </span>
-                                    <input type="password"
-                                        name="password"
-                                        id="password"
-                                        className={`form-control forgot border-left-none ${formik.errors.password&&formik.touched.password&&"error"}`}
-                                        value={formik.values.password}
-                                        onChange={formik.handleChange} />
-                                </div>
-
-                                {formik.errors.password&&formik.touched.password&&(
-                                    <p className="text-danger">{formik.errors.password}</p>
-                                )}
+                                <input
+                                    name="password"
+                                    type={showPassword.password ? 'text' : 'password'}
+                                    id="password"
+                                    className={`form-control forgot  ${formik.errors.password && formik.touched.password && "error"}`}
+                                    value={formik.values.password}
+                                    onChange={formik.handleChange} />
+                                <span
+                                    className={`bi ${showPassword.password ? 'bi-eye-slash' : 'bi-eye'}`}
+                                    onClick={() => togglePasswordVisibility('password')}
+                                ></span>
                             </div>
-                            <div className="form-group text-start">
+                            {formik.errors.password && formik.touched.password && (
+                                <p className="text-danger text-start mb-0">{formik.errors.password}</p>
+                            )}
+                            <div className="form-group text-start password-signin w-100 mb-3">
                                 <label className="mb-2 fs-14" htmlFor="confirmPassword">Confirm Password</label>
-                                <div className="input-group mb-3">
-                                    <span className={`input-group-text bg-white ${formik.errors.confirmPassword&&formik.touched.confirmPassword&&"error"}`} htmlFor="confirmPassword" id="confirmPassword">
-                                        <svg width="18px" height="18px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#e60000"><g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#e60000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></path> <rect x="3" y="5" width="18" height="14" rx="2" stroke="#e60000" strokeWidth="2" strokeLinecap="round"></rect> </g></svg>
-                                    </span>
-                                    <input type="password"
-                                        name="confirmPassword"
-                                        id="confirmPassword"
-                                        className={`form-control forgot border-left-none ${formik.errors.confirmPassword&&formik.touched.confirmPassword&&"error"}`}
-                                        value={formik.values.confirmPassword}
-                                        onChange={formik.handleChange} />
-                                </div>
-
-                                {formik.errors.confirmPassword&&formik.touched.confirmPassword&&(
-                                    <p className="text-danger">{formik.errors.confirmPassword}</p>
-                                )}
+                                <input type={showPassword.confirmPassword ? 'text' : 'password'}
+                                    name="confirmPassword"
+                                    id="confirmPassword"
+                                    className={`form-control forgot  ${formik.errors.confirmPassword && formik.touched.confirmPassword && "error"}`}
+                                    value={formik.values.confirmPassword}
+                                    onChange={formik.handleChange} />
+                                <span
+                                    className={`bi ${showPassword.confirmPassword ? 'bi-eye-slash' : 'bi-eye'}`}
+                                    onClick={() => togglePasswordVisibility('confirmPassword')}
+                                ></span>
                             </div>
+                            {formik.errors.confirmPassword && formik.touched.confirmPassword && (
+                                <p className="text-danger text-start mb-0">{formik.errors.confirmPassword}</p>
+                            )}
                             <button className="fw-medium btn btn-danger w-100 my-4 p-2" type="submit">Reset Password</button>
                         </form>
                         <p className="text-center mt-5 cursor-pointer" onClick={() => Router.push('/login')}>

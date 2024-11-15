@@ -1,5 +1,4 @@
 import React,{ useEffect,useState } from 'react';
-import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
 import paginationFactory from 'react-bootstrap-table2-paginator';
 import BootstrapTable from 'react-bootstrap-table-next';
 import { deleteCategory,getCategories } from '@/components/actions/CategoryActions';
@@ -7,10 +6,12 @@ import Router from 'next/router';
 
 
 function Category() {
+
     const [categories,setCategories]=useState([]);
     const [page,setPage]=useState(1);
     const [sizePerPage,setSizePerPage]=useState(1);
     const [total,setTotal]=useState(0);
+
 
     const columns=[
         { dataField: 'id',text: 'ID' },
@@ -23,13 +24,17 @@ function Category() {
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
                             console.log(row);
-                            Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}}`);
+                            if (row.parent_id)
+                                Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
+                            else
+                                Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
                             console.log(row);
                             deleteCategory(row.id,(response,err) => {
                                 if (response) {
                                     console.log(response);
+                                    loadCategories({ perPage: sizePerPage,page: page });
                                 } else {
                                     console.log(err);
                                 }
@@ -40,11 +45,14 @@ function Category() {
             }
         }
     ];
-    function loadCategories(params) {
+    async function loadCategories(params,newPage) {
         getCategories(params,(response,err) => {
             if (response) {
                 setCategories(response?.categories);
+                console.log(response?.total);
                 setTotal(response?.total);
+                if (newPage)
+                    setPage(newPage);
             } else {
                 console.log(err);
             }
@@ -87,7 +95,7 @@ function Category() {
         };
 
         return (
-            <table>
+            <table className='' >
                 <tbody>
                     <tr className="d-flex justify-content-between p-2  align-items-center ">
                         <td>
@@ -131,46 +139,42 @@ function Category() {
         );
     };
 
-    const options={
-        pageListRenderer,
-        hideSizePerPage: true,
-        page: page,
-        sizePerPage: sizePerPage,
-        totalSize: total,
-        onPageChange: async (page,sizePerPage) => {
-            console.log(page);
-            await setPage(page);
-            await loadCategories({ perPage: sizePerPage,page: page });
-        },
 
-    };
 
-    const onTableChange=(type,newState) => {
-        console.log(newState);
-        return;
+    const onTableChange=async (type,newState) => {
+        console.log(type,newState);
         if (Number(newState.page)===0) {
             newState.page=Number(newState.page)+1
         }
-        setPage(newState.page);
+
         let data={ ...newState };
         data.perPage=newState.sizePerPage;
         delete data.data;
+        await loadCategories(data,newState.page);
 
-        // loadCategories(data);
     }
 
 
     return (
-        <div>
+        <div className='user-table'>
             <h1>Category</h1>
-            {total!=0&&<BootstrapTable
+            <BootstrapTable
                 keyField="id"
                 data={categories}
                 columns={columns}
-                pagination={paginationFactory(options)}
-            // onTableChange={onTableChange}
+                pagination={paginationFactory({
+                    pageListRenderer,
+                    hideSizePerPage: true,
+                    page: page,
+                    sizePerPage: sizePerPage,
+                    totalSize: total,
+                })}
+                remote={{
+                    pagination: true,
+                }}
+                onTableChange={onTableChange}
             />
-            }
+
         </div>
     );
 }
