@@ -1,16 +1,47 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
+import { ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
 
 const schema = yup.object().shape({
     name: yup.string().required(' Name is a required field'),
-    email: yup.email().required(' Email is a required field'),
+    email: yup.string().email().required("Email is required"),
     role: yup.string().required(' Role is a required field'),
     mobile_number: yup.string().required(' Mobile Number is a required field'),
 });
 
 function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
+
+    const token = localStorage.getItem('auth_token') || "";
+    const [userData, setUserData] = useState({});
+    const [rolesData, setRolesData] = useState({});
+
+    useEffect(() => {
+        if (userId) {
+            ViewUserDetailAction(userId, (response, err) => {
+                if (response) {
+                    console.log("*****usersdata", response[0])
+                    setUserData(response[0]);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [userId]);
+
+    useEffect(() => {
+        if (token) {
+            ViewRolesAction((response, err) => {
+                if (response) {
+                    console.log("*****roles", response)
+                    setRolesData(response.data);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
 
     const formik = useFormik({
         initialValues: {

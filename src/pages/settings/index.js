@@ -1,12 +1,11 @@
 
 import dynamic from "next/dynamic";
 
-const Setting = dynamic(() => import("../../components/views/setting/index"), { ssr: false });
-
+const UserSettingPage = dynamic(() => import("../../components/views/setting/index"), { ssr: false });
 
 function SettingPage() {
   return (
-    <Setting />
+    <UserSettingPage />
   );
 }
 
