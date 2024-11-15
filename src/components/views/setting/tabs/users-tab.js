@@ -15,7 +15,6 @@ const UsersTab = () => {
     const [sizePerPage, setSizePerPage] = useState(10);
     const [tableState, setTableState] = useState(null);
 
-    console.log("****properties", properties);
     const columns = [
         {
             dataField: 'id',

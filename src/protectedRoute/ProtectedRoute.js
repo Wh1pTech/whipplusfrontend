@@ -15,7 +15,6 @@ const ProtectedRoute = ({
     const token = localStorage.getItem('auth_token') || "";
     useEffect(() => {
         if (token) {
-            console.log("*******token 1", token);
             setProfileLoading(false);
             Router.push('/');
         } else {

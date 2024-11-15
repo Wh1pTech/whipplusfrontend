@@ -11,12 +11,10 @@ function HeaderPage() {
     const token = localStorage.getItem('auth_token') || "";
     const [count, setCount] = useState(1);
 
-    console.log("*****user***", user);
     useEffect(() => {
         if (!!token) {
             profile((response, err) => {
                 if (response) {
-                    console.log("*******token", response);
                     dispatch(setUser({ ...response?.profile }));
                 } else {
                     Router.replace('/login');

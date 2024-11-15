@@ -28,7 +28,6 @@ function Login() {
             }
             login(payload, (response, err) => {
                 if (response) {
-                    console.log("*****response", response.data)
                     Router.push('/');
                 } else {
                     console.log(err);
