@@ -40,3 +40,54 @@ export const ViewUsersAction = (payload, cb) => {
             cb(null, err);
         })
 }
+
+export const CreateAdminUserAction = (payload, cb) => {
+    axios.post('/admin/users', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const UpdateAdminUserAction = (payload, cb) => {
+    axios.put('/admin/users', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const ViewUserDetailAction = (id, cb) => {
+    axios.get(`/admin/users/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const ViewRolesAction = (cb) => {
+    axios.get('/roles')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}

@@ -6,9 +6,12 @@ import overlayFactory from 'react-bootstrap-table2-overlay';
 import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
 import Router from "next/router";
+import UpdateUser from "./users/Update";
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
+    const [showEdit, setShowEdit] = useState(false);
+    const [userId, setUserId] = useState("");
     const [properties, setProperties] = useState([]);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
@@ -60,12 +63,16 @@ const UsersTab = () => {
             formatter: (cell, row) => {
                 return <>
                     <div className="">
-                        <button onClick={() => { Router.push(`/users/update/id=${row.id}`) }} className="btn px-2 btn-white text-dark">Edit</button>
+                        <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">Edit</button>
                     </div>
                 </>
             },
         },
     ];
+
+    const updateTable = () => {
+        loadData(tableState);
+    }
 
     const loadData = (data) => {
         setLoading(true);
@@ -93,14 +100,14 @@ const UsersTab = () => {
         loadData(data);
     }
 
-    return (
-        <div>
+    return (<div>
+        {!showEdit && <div>
             <div className="mb-3">
-                <button className="btn btn-light bg-white border d-flex align-items-center">
+                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true) }}>
                     <i className="bi bi-plus fs-4"></i>
                     Add User
-                </button>
-            </div>
+                </button >
+            </div >
 
             <div className="body table-responsive user-table">
                 <BootstrapTable bootstrap4={true}
@@ -129,7 +136,10 @@ const UsersTab = () => {
                     }}
                 />
             </div>
-        </div>
+        </div >
+        }
+        {showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
+    </div>
     )
 }
 export default UsersTab;
