@@ -440,4 +440,8 @@
     border-color: var(--table-header-bg) !important;
 }
 
+.filter-label .sr-only {
+    display: none !important;
+}
+
 /* bootstrap next table */

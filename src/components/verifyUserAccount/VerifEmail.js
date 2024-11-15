@@ -7,7 +7,6 @@ import { resetPasswordEmail } from "../actions";
 function VerifyEmail() {
     const router = useRouter();
     const emailSlug = router.query.email;
-    console.log("****email", emailSlug);
 
     const resendVerificationEmail = () => {
         const payload = {
