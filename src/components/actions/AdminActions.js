@@ -20,7 +20,18 @@ export const ViewBillingAction = (cb) => {
     axios.get('/billing')
         .then((response) => {
             if (response) {
-                console.log("*****get billing", response.data);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const ViewUsersAction = (payload, cb) => {
+    axios.get('/admin/users', { params: payload })
+        .then((response) => {
+            if (response) {
                 return cb(response.data);
             }
         })
