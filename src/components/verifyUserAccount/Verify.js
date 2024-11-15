@@ -50,7 +50,7 @@ function Verify() {
             <div className="d-flex flex-wrap flex-md-nowrap justify-content-center justify-content-sm-between align-items-center">
                 <div className="custom-control custom-checkbox mr-3">
                     <input className="custom-control-input" type="checkbox" id="notify_me" checked="" />
-                    <label className="custom-control-label" for="notify_me">Notify me when order is delivered</label>
+                    <label className="custom-control-label" htmlFor="notify_me">Notify me when order is delivered</label>
                 </div>
                 <div className="text-left text-sm-right"><a className="btn btn-outline-primary btn-rounded btn-sm" href="orderDetails" data-toggle="modal" data-target="#orderDetails">View Order Details</a></div>
             </div>

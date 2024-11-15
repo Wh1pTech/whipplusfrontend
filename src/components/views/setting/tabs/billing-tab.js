@@ -121,7 +121,7 @@ function BillingTab() {
         </div>
         <hr className="py-2" />
         <div className="mb-3 row">
-          <label for="business_name" className="col-sm-4 col-form-label  fs-14">Business Name</label>
+          <label htmlFor="business_name" className="col-sm-4 col-form-label  fs-14">Business Name</label>
           <div className="col-sm-8">
             <input type="text" name="business_name" readOnly={isReadonly} value={formik.values.business_name} class={`form-control p-2 ${formik.errors.business_name && formik.touched.business_name && "error"}`} id="business_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
             {formik.errors.business_name && formik.touched.business_name && (
@@ -130,7 +130,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="business_registration_number" className="col-sm-4 col-form-label fs-14">Business Registration Number</label>
+          <label htmlFor="business_registration_number" className="col-sm-4 col-form-label fs-14">Business Registration Number</label>
           <div className="col-sm-8">
             <input type="text" name="business_registration_number" value={formik.values.business_registration_number} readOnly={isReadonly} class={`form-control p-2 ${formik.errors.business_registration_number && formik.touched.business_registration_number && "error"}`} id="business_registration_number" placeholder="Insert business registration number" onChange={formik.handleChange} />
             {formik.errors.business_registration_number && formik.touched.business_registration_number && (
@@ -139,7 +139,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="business_type" className="col-sm-4 col-form-label fs-14">Business Type</label>
+          <label htmlFor="business_type" className="col-sm-4 col-form-label fs-14">Business Type</label>
           <div className="col-sm-8">
             <Select
               type="text"
@@ -161,7 +161,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="business_address" className="col-sm-4 col-form-label fs-14">Business Address</label>
+          <label htmlFor="business_address" className="col-sm-4 col-form-label fs-14">Business Address</label>
           <div className="col-sm-8">
             <textarea type="text" name="business_address" readOnly={isReadonly} value={formik.values.business_address} onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.business_address && formik.touched.business_address && "error"}`} id="business_address" placeholder="Business address" />
             {formik.errors.business_address && formik.touched.business_address && (
@@ -171,7 +171,7 @@ function BillingTab() {
         </div>
         <hr className="text-lightgray" />
         <div className="mb-3 row">
-          <label for="email" className="col-sm-4 col-form-label fs-14">Email</label>
+          <label htmlFor="email" className="col-sm-4 col-form-label fs-14">Email</label>
           <div className="col-sm-8">
             <input type="email" name="email" readOnly={isReadonly} value={formik.values.email} onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="abc@email.com" />
             {formik.errors.email && formik.touched.email && (
@@ -180,7 +180,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="contact_number" className="col-sm-4 col-form-label fs-14">Contact Number</label>
+          <label htmlFor="contact_number" className="col-sm-4 col-form-label fs-14">Contact Number</label>
           <div className="col-sm-8">
             <PhoneInput
               disabled={isReadonly}
@@ -205,7 +205,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="mobile_number" className="col-sm-4 col-form-label fs-14">Mobile Number</label>
+          <label htmlFor="mobile_number" className="col-sm-4 col-form-label fs-14">Mobile Number</label>
           <div className="col-sm-8">
             <PhoneInput
               disabled={isReadonly}
@@ -231,7 +231,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="whatsapp_number" className="col-sm-4 col-form-label fs-14">Whatsapp Number</label>
+          <label htmlFor="whatsapp_number" className="col-sm-4 col-form-label fs-14">Whatsapp Number</label>
           <div className="col-sm-8">
             <PhoneInput
               disabled={isReadonly}
@@ -256,7 +256,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="website" className="col-sm-4 col-form-label fs-14">Website (Optional)</label>
+          <label htmlFor="website" className="col-sm-4 col-form-label fs-14">Website (Optional)</label>
           <div className="col-sm-8">
             <input type="text" readOnly={isReadonly} name="website" value={formik.values.website} onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.website && formik.touched.website && "error"}`} id="website" placeholder="abc.com" />
             {formik.errors.website && formik.touched.website && (
@@ -266,7 +266,7 @@ function BillingTab() {
         </div>
         <p className="col-form-label fs-14 mb-3 ">Credit Card Details</p>
         <div className="mb-3 row">
-          <label for="card_holder_name" className="col-sm-4 col-form-label fs-14">Card Holder Name</label>
+          <label htmlFor="card_holder_name" className="col-sm-4 col-form-label fs-14">Card Holder Name</label>
           <div className="col-sm-8">
             <input type="text" name="card_holder_name" readOnly={isReadonly} value={formik.values.card_holder_name} onChange={formik.handleChange} class={`form-control p-2 ${formik.errors.card_holder_name && formik.touched.card_holder_name && "error"}`} id="card_holder_name" placeholder="abc@email.com" />
             {formik.errors.card_holder_name && formik.touched.card_holder_name && (
@@ -275,7 +275,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="card_bank_name" className="col-sm-4 col-form-label fs-14">Card Bank Name</label>
+          <label htmlFor="card_bank_name" className="col-sm-4 col-form-label fs-14">Card Bank Name</label>
           <div className="col-sm-8">
             <input type="text" name="card_bank_name" onChange={formik.handleChange} value={formik.values.card_bank_name} class={`form-control p-2 ${formik.errors.card_bank_name && formik.touched.card_bank_name && "error"}`} id="card_bank_name" placeholder="+601 2345 6789" />
             {formik.errors.card_bank_name && formik.touched.card_bank_name && (
@@ -284,7 +284,7 @@ function BillingTab() {
           </div>
         </div>
         <div className="mb-3 row">
-          <label for="card_number" className="col-sm-4 col-form-label fs-14">Card Number</label>
+          <label htmlFor="card_number" className="col-sm-4 col-form-label fs-14">Card Number</label>
           <div className="col-sm-8">
             <input type="text" name="card_number" readOnly={isReadonly} onChange={formik.handleChange} value={formik.values.card_number} class={`form-control p-2 ${formik.errors.card_number && formik.touched.card_number && "error"}`} id="card_number" placeholder="+601 2345 6789" />
             {formik.errors.card_number && formik.touched.card_number && (
