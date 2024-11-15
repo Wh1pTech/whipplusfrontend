@@ -43,7 +43,7 @@ function Category() {
     function loadCategories(params) {
         getCategories(params,(response,err) => {
             if (response) {
-                setCategories((prev) => ([...prev,...response?.categories]));
+                setCategories(response?.categories);
                 setTotal(response?.total);
             } else {
                 console.log(err);
@@ -131,7 +131,6 @@ function Category() {
         );
     };
 
-    console.log(total)
     const options={
         pageListRenderer,
         hideSizePerPage: true,
@@ -147,6 +146,8 @@ function Category() {
     };
 
     const onTableChange=(type,newState) => {
+        console.log(newState);
+        return;
         if (Number(newState.page)===0) {
             newState.page=Number(newState.page)+1
         }
@@ -155,6 +156,7 @@ function Category() {
         data.perPage=newState.sizePerPage;
         delete data.data;
 
+        // loadCategories(data);
     }
 
 
