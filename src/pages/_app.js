@@ -4,12 +4,13 @@ import dynamic from 'next/dynamic';
 import { Fragment } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from '../../layout/Sidebar';
 import { Provider, } from 'react-redux';
 import store from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
 import { usePathname } from 'next/navigation';
+import 'react-toastify/dist/ReactToastify.css';
+import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
 
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
