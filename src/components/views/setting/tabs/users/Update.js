@@ -92,6 +92,8 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             UpdateAdminUserAction(userId, payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
+                    updateTable();
+                    setShowEdit(!showEdit);
                 } else {
                     console.log(err);
                 }

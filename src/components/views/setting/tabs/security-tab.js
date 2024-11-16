@@ -6,7 +6,8 @@ import * as yup from "yup";
 const schema = yup.object().shape({
   current_password: yup.string().required('Current password is a required field'),
   new_password: yup.string().required(' password is a required field'),
-  confirm_password: yup.string().required('Confirm password is a required field'),
+  confirm_password: yup.string()
+    .oneOf([yup.ref('new_password'), null], 'Passwords must match').required('Confirm password is a required field'),
 });
 
 function SecurityTab() {
