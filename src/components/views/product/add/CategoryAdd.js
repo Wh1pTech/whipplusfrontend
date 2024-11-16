@@ -15,7 +15,7 @@ const customStyles = {
     }),
 };
 
-const CategoryAdd = ({ type }) => {
+const CategoryAdd = () => {
     const [options, setOptions] = useState([]);
     const query = useRouter().query;
     useEffect(() => {
@@ -144,7 +144,7 @@ const CategoryAdd = ({ type }) => {
                     </div>
                 </div>
                 <div>
-                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5" >Add {type}</button>
+                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5" >Add Category</button>
                 </div>
             </form>
 
