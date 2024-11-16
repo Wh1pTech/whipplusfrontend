@@ -5,6 +5,7 @@ import * as yup from "yup";
 import { CreateAdminUserAction, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
 import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
+import Router from "next/router";
 
 const countryInitials = {
     us: 'US',
@@ -118,6 +119,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
 
     return (
         <div className="container">
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => Router.push('/settings?tab=user')}><i class="bi bi-chevron-left"></i>Back</button>
             <div>
                 <h3 className="fs-18">User</h3>
             </div>
