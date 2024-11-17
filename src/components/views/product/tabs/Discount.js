@@ -4,6 +4,7 @@ import { deleteDiscount,getDiscounts } from '@/components/actions';
 import React,{ useEffect,useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
+import Router from 'next/router';
 
 const Discount=() => {
     const [discounts,setDiscounts]=useState([]);
@@ -20,7 +21,7 @@ const Discount=() => {
     const loadDiscounts=({ perPage,page }) => {
         getDiscounts({ perPage: perPage,page: page },(response,err) => {
             if (response) {
-                setDiscounts(response);
+                setDiscounts(response?.data);
                 setTotal(response?.total);
                 setPage(page);
             } else {
@@ -32,16 +33,16 @@ const Discount=() => {
     const columns=[
         {
             text: 'Discount Name',
-            dataField: 'name',
+            dataField: 'discount_name',
         },
         {
             text: 'Discount Percentage',
-            dataField: 'percentage',
+            dataField: 'discount_percentage',
 
         },
         {
             text: 'Status',
-            dataField: 'status',
+            dataField: 'is_active',
 
         },
         {
@@ -51,18 +52,13 @@ const Discount=() => {
                 return (
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
-
-                            if (row.parent_id)
-                                Router.push(`/discount/Add?type=discount&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
-                            else
-                                Router.push(`/discount/Add?type=discount&id=${row.id}&title=${row.title}`);
+                            Router.push(`product/discount?id=${row.id}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
 
                             deleteDiscount(row.id,(response,err) => {
                                 if (response) {
-
-                                    loadCategories({ perPage: sizePerPage,page: page });
+                                    loadDiscounts({ perPage: sizePerPage,page: page });
                                 } else {
                                     console.log(err);
                                 }
@@ -107,6 +103,8 @@ const Discount=() => {
 
 
         };
+
+
 
         return (
             <table className='' >
@@ -154,8 +152,19 @@ const Discount=() => {
     };
 
 
+
+    const onTableChange=async (type,newState) => {
+        if (Number(newState.page)===0) {
+            newState.page=Number(newState.page)+1
+        }
+        let data={ ...newState };
+        data.perPage=newState.sizePerPage;
+        delete data.data;
+        await loadCategories(data);
+    }
+
     return (
-        <div>
+        <div className='user-table'>
             <h1>Discounts</h1>
 
             <BootstrapTable

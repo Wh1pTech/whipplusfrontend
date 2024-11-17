@@ -1,12 +1,12 @@
 
-import { addCategory, getCategories, updateCategory } from '@/components/actions/CategoryActions'
+import { addCategory,getCategories,updateCategory } from '@/components/actions/CategoryActions'
 import { useFormik } from 'formik'
-import Router, { useRouter } from 'next/router'
-import React, { use, useEffect, useState } from 'react'
+import Router,{ useRouter } from 'next/router'
+import React,{ use,useEffect,useState } from 'react'
 import * as Yup from 'yup'
 import Select from "react-select";
 
-const customStyles = {
+const customStyles={
     control: (styles) => ({
         ...styles,
         minHeight: '42px',
@@ -15,18 +15,29 @@ const customStyles = {
     }),
 };
 
-const CategoryAdd = () => {
-    const [options, setOptions] = useState([]);
-    const query = useRouter().query;
+const CategoryAdd=() => {
+    const [options,setOptions]=useState([]);
+
+    const query=useRouter().query;
     useEffect(() => {
-        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+        getCategories({ perPage: 10000,page: 1 },(response,err) => {
             if (response) {
                 setOptions([
                     {
                         value: null,
                         label: 'Parent Category',
                     },
-                    ...response?.categories.filter(category => category.id != query.id).map(category => {
+                    ...response?.categories.filter(category => {
+
+                        if (query.parent_id==category.id) {
+                            formik.setFieldValue('parentCategory',{
+                                value: category.id,
+                                label: category.title,
+                            });
+                        }
+                        return category.id!=query.id;
+
+                    }).map(category => {
                         return {
                             value: category.id,
                             label: category.title,
@@ -34,23 +45,15 @@ const CategoryAdd = () => {
                     }
                     )
                 ]);
-
-                if (query.parent_id) {
-                    console.log(query.parent_id);
-                    formik.setFieldValue('parentCategory', {
-                        value: query.parent_id,
-                        label: response?.categories.find(category => category.id == query.parent_id)?.title || '',
-                    });
-                }
             } else {
                 console.log(err);
             }
         });
-    }, []);
+    },[]);
 
-    const formik = useFormik({
+    const formik=useFormik({
         initialValues: {
-            title: query.title || '',
+            title: query.title||'',
             parentCategory: {
                 value: null,
                 label: 'Parent Category',
@@ -64,13 +67,13 @@ const CategoryAdd = () => {
             }).optional(),
         }),
         onSubmit: values => {
-
+            let payload={
+                title: values.title,
+                parent_id: values?.parentCategory?.value,
+            }
             if (query.id) {
-                let payload = {
-                    title: values.title,
-                    parent_id: values.parentCategory.value,
-                }
-                updateCategory({ id: query.id, ...payload }, (response, err) => {
+
+                updateCategory({ id: query.id,...payload },(response,err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
@@ -79,7 +82,7 @@ const CategoryAdd = () => {
                     }
                 });
             } else {
-                addCategory(values, (response, err) => {
+                addCategory(payload,(response,err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
@@ -96,11 +99,11 @@ const CategoryAdd = () => {
         <div className=''>
             <button className='btn btn-danger m-3' onClick={() => Router.push('/product?tab=category')}> <i class="bi bi-arrow-left mx-1"></i>Back</button>
             <form className='container-sm d-flex flex-column gap-3 ' onSubmit={formik.handleSubmit}>
-                <div className='d-flex flex-column justify-content-center align-items-start'>
+                <div className='d-flex flex-column justify-content-center align-items-start '>
                     <label>Category Name</label>
-                    <div className='mt-2'>
+                    <div className='mt-2 '>
                         <input
-                            className={`border rounded p-2 `}
+                            className={`border rounded p-2 form-control`}
                             type="text"
                             name="title"
                             placeholder='Category Name'
@@ -111,7 +114,7 @@ const CategoryAdd = () => {
                         />
 
 
-                        {formik.errors.title && formik.touched.title && (
+                        {formik.errors.title&&formik.touched.title&&(
                             <span className=" text-danger">{formik.errors
                                 .title}</span>
                         )}
@@ -125,7 +128,7 @@ const CategoryAdd = () => {
                             type="text"
                             styles={customStyles}
                             name="parentCategory"
-                            class={`form-control  p-2  ${formik.errors.parentCategory && formik.touched.parentCategory && "error"}`}
+                            class={`form-control  p-2  ${formik.errors.parentCategory&&formik.touched.parentCategory&&"error"}`}
                             id="parentCategory"
                             placeholder="Parent Category"
                             defaultValue={
@@ -136,14 +139,14 @@ const CategoryAdd = () => {
                             }
                             onChange={(e) => {
 
-                                formik.setFieldValue('parentCategory', e)
+                                formik.setFieldValue('parentCategory',e)
                             }}
                             options={options}
                         />
                     </div>
                 </div>
                 <div>
-                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >{query.id? "EDIT":"ADD"} {type}</button>
+                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >{query.id? "Edit":"Add"} Category</button>
                 </div>
             </form>
 
