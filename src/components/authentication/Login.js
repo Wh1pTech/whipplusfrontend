@@ -28,7 +28,7 @@ function Login() {
             }
             login(payload, (response, err) => {
                 if (response) {
-                    Router.push('/');
+                    Router.push('/dashboard');
                 } else {
                     console.log(err);
                 }

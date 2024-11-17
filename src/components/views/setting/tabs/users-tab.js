@@ -7,6 +7,7 @@ import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
 import Router from "next/router";
 import UpdateUser from "./users/Update";
+import CreateUser from "./users/Create";
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
@@ -139,6 +140,7 @@ const UsersTab = () => {
         </div >
         }
         {showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
+        {showEdit && !userId && <div><CreateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} updateTable={() => updateTable()} /></div>}
     </div>
     )
 }

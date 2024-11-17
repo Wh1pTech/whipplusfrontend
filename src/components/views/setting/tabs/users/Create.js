@@ -1,0 +1,239 @@
+
+import React, { useEffect, useState } from "react";
+import { useFormik } from "formik";
+import * as yup from "yup";
+import { CreateAdminUserAction, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
+import Select from "react-select";
+import PhoneInput from "react-phone-input-2";
+import Router from "next/router";
+
+const countryInitials = {
+    us: 'US',
+    in: 'IN',
+};
+
+const schema = yup.object().shape({
+    name: yup.string().required(' Name is a required field'),
+    email: yup.string().email().required("Email is required"),
+    role: yup.string().required(' Role is a required field'),
+    mobile_number: yup.string().required(' Mobile Number is a required field'),
+    password: yup.string().required('password is a required field'),
+    confirm_password: yup.string()
+        .oneOf([yup.ref('password'), null], 'Passwords must match').required('Confirm password is a required field'),
+});
+
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',  // You can modify the height here
+
+    }),
+};
+function CreateUser({ setShowEdit, showEdit, updateTable }) {
+
+    const token = localStorage.getItem('auth_token') || "";
+    const [rolesData, setRolesData] = useState([]);
+    const [showPassword, setShowPassword] = useState({
+        password: false,
+        confirm_password: false
+    });
+    const [countryCode, setCountryCode] = useState({
+        mobile_number: 'us'
+    });
+    const [initials, setInitials] = useState({
+        mobile_number: 'US'
+    }
+    );
+
+
+    const formatString = (str) =>
+        str
+            .replace(/([a-z])([A-Z])/g, '$1 $2')  // CamelCase -> space
+            .replace(/-/g, ' ')                   // Hyphen -> space
+            .replace(/^./, (match) => match.toUpperCase());
+
+
+    useEffect(() => {
+        if (token) {
+            ViewRolesAction((response, err) => {
+                if (response) {
+                    const role = response.data.map((item) => {
+                        return {
+                            value: item.name,
+                            label: formatString(item.name)
+                        }
+                    })
+                    setRolesData(role);
+
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
+
+    const formik = useFormik({
+        initialValues: {
+            name: "",
+            email: "",
+            role: "",
+            mobile_number: "",
+            password: "",
+            confirm_password: ""
+        },
+        enableReinitialize: true,
+        validationSchema: schema,
+        onSubmit: (values, actions) => {
+            let payload = values;
+            actions.setSubmitting(true);
+            CreateAdminUserAction(payload, (response, err) => {
+                if (response) {
+                    actions.setSubmitting(false);
+                    updateTable();
+                    setShowEdit(!showEdit);
+                } else {
+                    console.log(err);
+                }
+            });
+
+        }
+    });
+    const handleOnChange = (value, country, field) => {
+        formik.setFieldValue(field, value)
+        setInitials((prevState) => ({
+            ...prevState,
+            [field]: countryInitials[country.countryCode] || country.countryCode.toUpperCase(),
+        }));
+        setCountryCode((prevState) => ({
+            ...prevState,
+            [field]: country.countryCode || country.countryCode.toUpperCase(),
+        }));
+    };
+
+    const togglePasswordVisibility = (field) => {
+        setShowPassword((prevState) => ({
+            ...prevState,
+            [field]: !prevState[field],
+        }));
+    };
+
+    return (
+        <div className="container">
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => Router.push('/settings?tab=user')}><i class="bi bi-chevron-left"></i>Back</button>
+            <div>
+                <h3 className="fs-18">User</h3>
+            </div>
+            <form onSubmit={formik.handleSubmit}>
+                <div className="mb-3 col-4">
+                    <label htmlFor="name" className="col-form-label  fs-14">Name</label>
+                    <div className="">
+                        <input type='text' name="name" value={formik.values.name} class={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                        {formik.errors.name && formik.touched.name && (
+                            <p className="text-end text-danger">{formik.errors.name}</p>
+                        )}
+                    </div>
+                </div>
+                <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
+                    <div className="mb-1 flex-fill">
+                        <label htmlFor="mobile_number" className=" col-form-label fs-14">Mobile Number</label>
+                        <div className="">
+                            <PhoneInput
+                                country={countryCode['mobile_number']}
+                                containerclassName="custom-phone-input"
+                                enableAreaCodes={true}
+                                name="mobile_number"
+                                id="contact_number"
+                                placeholder="Mobile Number"
+                                disableCountryCode={false}
+                                countryCodeEditable={false}
+                                value={formik.values.mobile_number}
+                                onChange={(value, country) => handleOnChange(value, country, "mobile_number")}
+                                inputClass={` custom-phone-input form-control w-100 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`}
+                                dropdownclassName=" border border-end-0"
+                            >
+                            </PhoneInput>
+                            <span className="selected-flag  country">{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
+
+                            {formik.errors.mobile_number && formik.touched.mobile_number && (
+                                <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>
+                            )}
+                        </div>
+                    </div>
+                    <div className="mb-1 flex-fill">
+                        <div className="form-group text-start">
+                            <label className=" col-form-label fs-14" htmlFor="email">Customer’s email</label>
+                            <div className="input-group mb-3">
+                                <span className={`input-group-text bg-white ${formik.errors.email && formik.touched.email && "error"}`} htmlFor="email" id="email">
+                                    <svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#667085"><g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#667085" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></path> <rect x="3" y="5" width="18" height="14" rx="2" stroke="#667085" strokeWidth="2" strokeLinecap="round"></rect> </g></svg>
+                                </span>
+                                <input type="email"
+                                    name="email"
+                                    id="email"
+                                    placeholder="asrar@email.com"
+                                    className={`form-control email border-left-none ${formik.errors.email && formik.touched.email && "error"}`}
+                                    value={formik.values.email}
+                                    onChange={formik.handleChange} />
+                            </div>
+
+                            {formik.errors.email && formik.touched.email && (
+                                <p className="text-danger">{formik.errors.email}</p>
+                            )}
+                        </div>
+                    </div>
+                    <div className="mb-1 flex-fill">
+                        <label htmlFor="role" className="col-form-label fs-14">Roles</label>
+                        <Select
+                            type="text"
+                            name="role"
+
+                            classNames={`form-control user-form p-2 ${formik.errors.role && formik.touched.role && "error"}`}
+                            id="role"
+                            placeholder="Roles"
+                            defaultValue={rolesData?.filter((item => item.value === formik.values.role))}
+                            value={rolesData?.filter((item => item.value === formik.values.role))}
+                            onChange={(e) => formik.setFieldValue('role', e.value)}
+                            styles={customStyles}
+                            options={rolesData}
+                        />
+                        {formik.errors.role && formik.touched.role && (
+                            <p className=" text-danger">{formik.errors.role}</p>
+                        )}
+                    </div>
+                </div>
+                <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
+                    <div className="mb-1 flex-fill">
+                        <label htmlFor="password" className=" col-form-label  fs-14"> Password</label>
+                        <div className=" col-12 password-section">
+                            <input type={showPassword.password ? 'text' : 'password'} name="password" class={`form-control p-2 ${formik.errors.password && formik.touched.password && "error"}`} id="password" placeholder="Enter current password" onChange={formik.handleChange} />
+                            <span
+                                className={`bi ${showPassword.password ? 'bi-eye-slash' : 'bi-eye'}`}
+                                onClick={() => togglePasswordVisibility('password')}
+                            ></span>
+                        </div>
+                        {formik.errors.password && formik.touched.password && (
+                            <p className="text-start text-danger">{formik.errors.password}</p>
+                        )}
+                    </div>
+                    <div className="mb-1  flex-fill">
+                        <label htmlFor="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
+                        <div className="col-12 password-section">
+                            <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" class={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
+                            <span
+                                className={`bi ${showPassword.confirm_password ? 'bi-eye-slash' : 'bi-eye'}`}
+                                onClick={() => togglePasswordVisibility('confirm_password')}
+                            ></span>
+                        </div>
+                        {formik.errors.confirm_password && formik.touched.confirm_password && (
+                            <p className="text-start text-danger">{formik.errors.confirm_password}</p>
+                        )}
+                    </div>
+                </div>
+                <div className="my-5 text-end">
+                    <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
+                    <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
+                </div>
+            </form >
+        </div >
+    );
+}
+export default CreateUser;

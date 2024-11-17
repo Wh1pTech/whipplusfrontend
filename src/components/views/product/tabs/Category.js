@@ -1,40 +1,40 @@
-import React,{ useEffect,useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import paginationFactory from 'react-bootstrap-table2-paginator';
 import BootstrapTable from 'react-bootstrap-table-next';
-import { deleteCategory,getCategories } from '@/components/actions/CategoryActions';
+import { deleteCategory, getCategories } from '@/components/actions/CategoryActions';
 import Router from 'next/router';
 
 
 function Category() {
 
-    const [categories,setCategories]=useState([]);
-    const [page,setPage]=useState(1);
-    const [sizePerPage,setSizePerPage]=useState(1);
-    const [total,setTotal]=useState(0);
+    const [categories, setCategories] = useState([]);
+    const [page, setPage] = useState(1);
+    const [sizePerPage, setSizePerPage] = useState(10);
+    const [total, setTotal] = useState(0);
 
 
-    const columns=[
-        { dataField: 'id',text: 'ID' },
-        { dataField: 'title',text: 'Name' },
-        { dataField: 'products',text: 'Products' },
+    const columns = [
+        { dataField: 'id', text: 'ID' },
+        { dataField: 'title', text: 'Name' },
+        { dataField: 'products', text: 'Products' },
         {
-            dataField: null,text: 'Action'
-            ,formatter: (cellContent,row) => {
+            dataField: null, text: 'Action'
+            , formatter: (cellContent, row) => {
                 return (
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
 
                             if (row.parent_id)
-                                Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
+                                Router.push(`/product/category?id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
                             else
-                                Router.push(`/product/Add?type=category&id=${row.id}&title=${row.title}`);
+                                Router.push(`/product/category?id=${row.id}&title=${row.title}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
 
-                            deleteCategory(row.id,(response,err) => {
+                            deleteCategory(row.id, (response, err) => {
                                 if (response) {
 
-                                    loadCategories({ perPage: sizePerPage,page: page });
+                                    loadCategories({ perPage: sizePerPage, page: page });
                                 } else {
                                     console.log(err);
                                 }
@@ -58,28 +58,28 @@ function Category() {
     }
 
     useEffect(() => {
-        loadCategories({ perPage: sizePerPage,page: page });
-    },[]);
-    const pageListRenderer=({ pages,onPageChange }) => {
-        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
+        loadCategories({ perPage: sizePerPage, page: page });
+    }, []);
+    const pageListRenderer = ({ pages, onPageChange }) => {
+        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
-        const currentPage=pages.find(p => p?.active)?.page;
-        const totalPages=pageWithoutIndication.length;
+        const currentPage = pages.find(p => p?.active)?.page;
+        const totalPages = pageWithoutIndication.length;
 
-        const renderPages=() => {
-            if (totalPages>3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
-                    page: null,active: false,disabled: true,title: '...'
+        const renderPages = () => {
+            if (totalPages > 3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
+                    page: null, active: false, disabled: true, title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p,index) => (
+            return pageWithoutIndication.map((p, index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active? '#FFD6DF':'',
+                        backgroundColor: p?.active ? '#FFD6DF' : '',
                     }}
-                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -99,10 +99,10 @@ function Category() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p?.active).page;
-                                    if (num>1) onPageChange(num-1);
+                                    let num = pages.find(p => p?.active).page;
+                                    if (num > 1) onPageChange(num - 1);
                                 }}
-                                disabled={currentPage===1}
+                                disabled={currentPage === 1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -119,10 +119,10 @@ function Category() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p.active).page;
-                                    if (num<totalPages) onPageChange(num+1);
+                                    let num = pages.find(p => p.active).page;
+                                    if (num < totalPages) onPageChange(num + 1);
                                 }}
-                                disabled={currentPage===totalPages}
+                                disabled={currentPage === totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -138,14 +138,14 @@ function Category() {
 
 
 
-    const onTableChange=async (type,newState) => {
+    const onTableChange = async (type, newState) => {
 
-        if (Number(newState.page)===0) {
-            newState.page=Number(newState.page)+1
+        if (Number(newState.page) === 0) {
+            newState.page = Number(newState.page) + 1
         }
 
-        let data={ ...newState };
-        data.perPage=newState.sizePerPage;
+        let data = { ...newState };
+        data.perPage = newState.sizePerPage;
         delete data.data;
         await loadCategories(data);
 

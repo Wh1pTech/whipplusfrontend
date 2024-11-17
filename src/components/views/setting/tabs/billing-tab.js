@@ -9,7 +9,6 @@ import Select from "react-select";
 const countryInitials = {
   us: 'US',
   in: 'IN',
-  // Add more country codes and initials as needed
 };
 const options = [
   { value: 'sole_proprietorship', label: 'Sole Proprietorship' },
@@ -17,7 +16,13 @@ const options = [
   { value: 'corporation', label: 'Corporation' },
   { value: 'limited_liability_company', label: 'Limited Liability Company' },
 ];
+const customStyles = {
+  control: (styles) => ({
+    ...styles,
+    minHeight: '42px',  // You can modify the height here
 
+  }),
+};
 const schema = yup.object().shape({
   business_name: yup.string().required('Business name is a required field'),
   business_registration_number: yup.string().required('Registration number is a required field'),
@@ -143,6 +148,7 @@ function BillingTab() {
           <div className="col-sm-8">
             <Select
               type="text"
+              styles={customStyles}
               name="business_type"
               isDisabled={isReadonly}
               class={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`}

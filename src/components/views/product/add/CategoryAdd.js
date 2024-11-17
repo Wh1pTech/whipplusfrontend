@@ -1,24 +1,32 @@
 
-import { addCategory,getCategories,updateCategory } from '@/components/actions/CategoryActions'
+import { addCategory, getCategories, updateCategory } from '@/components/actions/CategoryActions'
 import { useFormik } from 'formik'
-import Router,{ useRouter } from 'next/router'
-import React,{ use,useEffect,useState } from 'react'
+import Router, { useRouter } from 'next/router'
+import React, { use, useEffect, useState } from 'react'
 import * as Yup from 'yup'
 import Select from "react-select";
 
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
 
-const CategoryAdd=({ type }) => {
-    const [options,setOptions]=useState([]);
-    const query=useRouter().query;
+    }),
+};
+
+const CategoryAdd = () => {
+    const [options, setOptions] = useState([]);
+    const query = useRouter().query;
     useEffect(() => {
-        getCategories({ perPage: 10000,page: 1 },(response,err) => {
+        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
             if (response) {
                 setOptions([
                     {
                         value: null,
                         label: 'Parent Category',
                     },
-                    ...response?.categories.filter(category => category.id!=query.id).map(category => {
+                    ...response?.categories.filter(category => category.id != query.id).map(category => {
                         return {
                             value: category.id,
                             label: category.title,
@@ -29,20 +37,20 @@ const CategoryAdd=({ type }) => {
 
                 if (query.parent_id) {
                     console.log(query.parent_id);
-                    formik.setFieldValue('parentCategory',{
+                    formik.setFieldValue('parentCategory', {
                         value: query.parent_id,
-                        label: response?.categories.find(category => category.id==query.parent_id)?.title||'',
+                        label: response?.categories.find(category => category.id == query.parent_id)?.title || '',
                     });
                 }
             } else {
                 console.log(err);
             }
         });
-    },[]);
+    }, []);
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
-            title: query.title||'',
+            title: query.title || '',
             parentCategory: {
                 value: null,
                 label: 'Parent Category',
@@ -58,11 +66,11 @@ const CategoryAdd=({ type }) => {
         onSubmit: values => {
 
             if (query.id) {
-                let payload={
+                let payload = {
                     title: values.title,
                     parent_id: values.parentCategory.value,
                 }
-                updateCategory({ id: query.id,...payload },(response,err) => {
+                updateCategory({ id: query.id, ...payload }, (response, err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
@@ -71,7 +79,7 @@ const CategoryAdd=({ type }) => {
                     }
                 });
             } else {
-                addCategory(values,(response,err) => {
+                addCategory(values, (response, err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
@@ -103,7 +111,7 @@ const CategoryAdd=({ type }) => {
                         />
 
 
-                        {formik.errors.title&&formik.touched.title&&(
+                        {formik.errors.title && formik.touched.title && (
                             <span className=" text-danger">{formik.errors
                                 .title}</span>
                         )}
@@ -115,8 +123,9 @@ const CategoryAdd=({ type }) => {
                     <div className="col-sm-3 mt-2">
                         <Select
                             type="text"
+                            styles={customStyles}
                             name="parentCategory"
-                            class={`form-control  p-2  ${formik.errors.parentCategory&&formik.touched.parentCategory&&"error"}`}
+                            class={`form-control  p-2  ${formik.errors.parentCategory && formik.touched.parentCategory && "error"}`}
                             id="parentCategory"
                             placeholder="Parent Category"
                             defaultValue={
@@ -127,7 +136,7 @@ const CategoryAdd=({ type }) => {
                             }
                             onChange={(e) => {
 
-                                formik.setFieldValue('parentCategory',e)
+                                formik.setFieldValue('parentCategory', e)
                             }}
                             options={options}
                         />

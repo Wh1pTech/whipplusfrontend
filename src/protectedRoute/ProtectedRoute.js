@@ -16,7 +16,7 @@ const ProtectedRoute = ({
     useEffect(() => {
         if (token) {
             setProfileLoading(false);
-            Router.push('/');
+            Router.push('/dashboard');
         } else {
             Router.push('/login');
         }

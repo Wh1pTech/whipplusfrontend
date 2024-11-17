@@ -54,8 +54,8 @@ export const CreateAdminUserAction = (payload, cb) => {
             cb(null, err);
         })
 }
-export const UpdateAdminUserAction = (payload, cb) => {
-    axios.put('/admin/users', payload)
+export const UpdateAdminUserAction = (id, payload, cb) => {
+    axios.put(`/admin/users/${id}`, payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -80,7 +80,7 @@ export const ViewUserDetailAction = (id, cb) => {
         })
 }
 export const ViewRolesAction = (cb) => {
-    axios.get('/roles')
+    axios.get('/roles', { params: { page: 1, per_page: 100 } })
         .then((response) => {
             if (response) {
                 return cb(response.data);
