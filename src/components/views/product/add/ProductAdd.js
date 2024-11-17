@@ -206,6 +206,7 @@ function ProductAdd() {
                 }}
                 config={{
                   plugins: [Essentials, Heading, FontSize, Bold, Italic, Paragraph, Link, List],
+                  placeholder: "Enter Product Description",
                   toolbar: [
                     'heading', 'fontSize', 'bold', 'italic', '|',
                     'link', 'numberedList', 'bulletedList'
@@ -222,11 +223,21 @@ function ProductAdd() {
                     ]
                   }
                 }}
-                data="<p>Hello from the first editor working with the context!</p>"
-                onReady={(editor) => {
-                  console.log('Editor is ready to use!', editor);
+                data={formik?.values?.description || ""}
+                onChange={(event, editor) => {
+                  const content = editor.getData();
+                  const trimmedContent = content.length > 500 ? content.slice(0, 500) : content;
+                  if (content.length > 500) {
+                    // Limit content to 500 characters by setting it back to 500
+                    editor.setData(content.slice(0, 500));
+                  } else {
+                    // Update Formik with the current editor content
+                    formik.setFieldValue('description', content);
+                  }
                 }}
               />
+              {console.log("******formik .values", formik.values.description)}
+              <p className="text-lightgray mb-0 fs-14">{Number(500) - formik.values.description.length} characters left</p>
 
               {formik.errors.description && formik.touched.description && (
                 <p className=" text-danger">{formik.errors.description}</p>
@@ -264,8 +275,8 @@ function ProductAdd() {
             <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
           </div>
         </form>
-      </div>
-    </div>
+      </div >
+    </div >
   )
 }
 

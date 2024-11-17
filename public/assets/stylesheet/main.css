@@ -470,6 +470,7 @@
 
 .ck-editor__editable {
     border-radius: 5px !important;
+    min-height: 128px !important;
 }
 
 .ck .ck-dropdown__button {
@@ -483,6 +484,11 @@
 .ck.ck-icon {
     font-size: var(--font-size-16) !important;
     font-weight: 500 !important;
+}
+
+.ck .ck-powered-by {
+    display: none !important;
+
 }
 
 .ck .ck-button__label {
