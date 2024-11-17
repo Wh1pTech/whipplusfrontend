@@ -51,13 +51,12 @@ const CategoryAdd=({ type }) => {
         validationSchema: Yup.object({
             title: Yup.string().required('Category Name is required'),
             parentCategory: Yup.object().shape({
-                value: Yup.number().nullable().required('Parent Category is required'),
-                label: Yup.string().nullable().required('Parent Category is required'),
-
-            })
+                value: Yup.number().nullable().optional(),
+                label: Yup.string().nullable().optional(),
+            }).optional(),
         }),
         onSubmit: values => {
-            console.log(values);
+
             if (query.id) {
                 let payload={
                     title: values.title,
@@ -65,7 +64,7 @@ const CategoryAdd=({ type }) => {
                 }
                 updateCategory({ id: query.id,...payload },(response,err) => {
                     if (response) {
-                        console.log(response);
+
                         Router.push('/product?tab=category')
                     } else {
                         console.log(err);
@@ -74,7 +73,7 @@ const CategoryAdd=({ type }) => {
             } else {
                 addCategory(values,(response,err) => {
                     if (response) {
-                        console.log(response);
+
                         Router.push('/product?tab=category')
                     } else {
                         console.log(err);
@@ -135,7 +134,7 @@ const CategoryAdd=({ type }) => {
                     </div>
                 </div>
                 <div>
-                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5" >Add {type}</button>
+                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >{query.id? "EDIT":"ADD"} {type}</button>
                 </div>
             </form>
 

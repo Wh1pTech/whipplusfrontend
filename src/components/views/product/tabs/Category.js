@@ -45,20 +45,17 @@ function Category() {
             }
         }
     ];
-    async function loadCategories(params,newPage) {
+    async function loadCategories(params) {
         getCategories(params,(response,err) => {
             if (response) {
                 setCategories(response?.categories);
-
                 setTotal(response?.total);
-                if (newPage)
-                    setPage(newPage);
+                setPage(params.page);
             } else {
                 console.log(err);
             }
         });
     }
-
 
     useEffect(() => {
         loadCategories({ perPage: sizePerPage,page: page });
@@ -150,7 +147,7 @@ function Category() {
         let data={ ...newState };
         data.perPage=newState.sizePerPage;
         delete data.data;
-        await loadCategories(data,newState.page);
+        await loadCategories(data);
 
     }
 

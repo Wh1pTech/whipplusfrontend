@@ -1,10 +1,180 @@
 
 
-import React from 'react'
+import { deleteDiscount,getDiscounts } from '@/components/actions';
+import React,{ useEffect,useState } from 'react'
+import BootstrapTable from 'react-bootstrap-table-next';
+import paginationFactory from 'react-bootstrap-table2-paginator';
 
 const Discount=() => {
+    const [discounts,setDiscounts]=useState([]);
+    const [page,setPage]=useState(1);
+    const [sizePerPage,setSizePerPage]=useState(1);
+    const [total,setTotal]=useState(0);
+
+    useEffect(() => {
+        loadDiscounts({ perPage: sizePerPage,page: page });
+    },[]);
+
+
+
+    const loadDiscounts=({ perPage,page }) => {
+        getDiscounts({ perPage: perPage,page: page },(response,err) => {
+            if (response) {
+                setDiscounts(response);
+                setTotal(response?.total);
+                setPage(page);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
+    const columns=[
+        {
+            text: 'Discount Name',
+            dataField: 'name',
+        },
+        {
+            text: 'Discount Percentage',
+            dataField: 'percentage',
+
+        },
+        {
+            text: 'Status',
+            dataField: 'status',
+
+        },
+        {
+            text: 'Action',
+            dataField: null,
+            formatter: (cellContent,row) => {
+                return (
+                    <div className=' '>
+                        <button className="btn btn-primary" onClick={() => {
+
+                            if (row.parent_id)
+                                Router.push(`/discount/Add?type=discount&id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
+                            else
+                                Router.push(`/discount/Add?type=discount&id=${row.id}&title=${row.title}`);
+                        }}>Edit</button>
+                        <button className="btn btn-danger m-3" onClick={() => {
+
+                            deleteDiscount(row.id,(response,err) => {
+                                if (response) {
+
+                                    loadCategories({ perPage: sizePerPage,page: page });
+                                } else {
+                                    console.log(err);
+                                }
+                            });
+                        }}>Delete</button>
+                    </div>
+                );
+            }
+        }
+
+    ]
+
+
+
+    const pageListRenderer=({ pages,onPageChange }) => {
+        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
+
+        const currentPage=pages.find(p => p?.active)?.page;
+        const totalPages=pageWithoutIndication.length;
+
+        const renderPages=() => {
+            if (totalPages>3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
+                    page: null,active: false,disabled: true,title: '...'
+                });
+            }
+
+            return pageWithoutIndication.map((p,index) => (
+                <button
+                    key={index}
+                    style={{
+                        backgroundColor: p?.active? '#FFD6DF':'',
+                    }}
+                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
+                    onClick={() => onPageChange(p.page)}
+                    disabled={p.disabled}
+                >
+                    {p.title}
+                </button>
+            ));
+
+
+
+        };
+
+        return (
+            <table className='' >
+                <tbody>
+                    <tr className="d-flex justify-content-between p-2  align-items-center ">
+                        <td>
+                            <button
+                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                                onClick={() => {
+                                    let num=pages.find(p => p?.active).page;
+                                    if (num>1) onPageChange(num-1);
+                                }}
+                                disabled={currentPage===1}
+                            >
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                                Previous
+                            </button>
+                        </td>
+                        <td>
+                            <div className="mx-3">
+                                {renderPages()}
+                            </div>
+                        </td>
+                        <td>
+                            <button
+                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                                onClick={() => {
+                                    let num=pages.find(p => p.active).page;
+                                    if (num<totalPages) onPageChange(num+1);
+                                }}
+                                disabled={currentPage===totalPages}
+                            >
+                                Next
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        );
+    };
+
+
     return (
-        <div>Discount</div>
+        <div>
+            <h1>Discounts</h1>
+
+            <BootstrapTable
+                keyField="id"
+                data={discounts}
+                columns={columns}
+                pagination={paginationFactory({
+                    pageListRenderer,
+                    hideSizePerPage: true,
+                    page: page,
+                    sizePerPage: sizePerPage,
+                    totalSize: total,
+                })}
+                remote={{
+                    pagination: true,
+                }}
+                onTableChange={onTableChange}
+            />
+        </div>
     )
 }
 
