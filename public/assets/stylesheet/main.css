@@ -32,6 +32,7 @@
     --font-size-14: 14px;
     --font-size-16: 16px;
     --font-size-18: 18px;
+    --font-size-20: 20px;
 }
 
 .bg-theme {
@@ -46,6 +47,13 @@
 .form-control::placeholder {
     font-size: var(--font-size-14) !important;
     color: var(--font-color-default);
+}
+
+.image-input {
+    background-color: var(--background-color);
+    width: 366px;
+    height: 126px;
+    align-content: center;
 }
 
 .btn-primary {
@@ -87,6 +95,23 @@
     color: var(--font-color-black);
 
 
+}
+
+.upload-font {
+    font-size: var(--font-size-20);
+    background-color: var(--body-background-color);
+    width: 40px;
+    height: 40px;
+    align-content: center;
+    border-radius: 50%;
+    justify-self: center;
+}
+
+.img-preview {
+    width: 120px;
+    height: 120px;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
 }
 
 .text-primary {
@@ -255,8 +280,12 @@
 
 .selected-flag.country {
     position: relative;
-    top: -34px;
+    top: -33px;
     left: 12px;
+}
+
+.form-control.price-field {
+    padding-left: 40px !important;
 }
 
 .react-tel-input .selected-flag {

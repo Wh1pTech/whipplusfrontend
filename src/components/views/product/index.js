@@ -48,8 +48,8 @@ function Product() {
                 </li>
                 <li className="nav-item" >
                     <button onClick={() => {
-                        Router.push(`/product/${tab}`)
-                    }} className={`btn btn-danger   p-4  mx-auto w-75 cursor-pointer `} >Add {capitalizeFirstLetter(tab)}</button>
+                        Router.push(`/product/${activeTab}`)
+                    }} className={`btn btn-danger   p-4  mx-auto w-75 cursor-pointer `} >Add {capitalizeFirstLetter(activeTab)}</button>
                 </li>
             </ul>
 
