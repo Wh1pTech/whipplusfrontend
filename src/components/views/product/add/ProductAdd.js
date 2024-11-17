@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
@@ -38,6 +38,9 @@ const schema = yup.object().shape({
 });
 
 function ProductAdd() {
+  const fileInputRef = useRef(null);
+  const [preview, setPreview] = useState([]);
+  const [selectedfiles, setSelectedfiles] = useState([]);
   const [isReadonly, setIsReadonly] = useState(true);
   const [billingData, setBillingData] = useState({});
   const token = localStorage.getItem('auth_token');
@@ -52,6 +55,23 @@ function ProductAdd() {
     mobile_number: 'US'
   }
   );
+
+  const handleDivClick = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setSelectedfiles([...selectedfiles, file])
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreview([e.target.result]);
+        // setPreview([...preview, e.target.result]);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   useEffect(() => {
     if (token) {
@@ -187,9 +207,23 @@ function ProductAdd() {
             </div>
           </div>
           <div className="mb-3 row">
-            <label htmlFor="email" className="col-sm-3 col-form-label fs-14">Product Photo</label>
+            <label htmlFor="images" className="col-sm-3 col-form-label fs-14">Product Photo</label>
             <div className="col-sm-6">
-
+              <input className="d-none" type="file" accept="image/png, image/jpeg , image/jpg" ref={fileInputRef} onChange={handleFileChange} />
+              <div className="d-flex flex-row column-gap-3">
+                {preview && preview.length > 0 && preview.map((item) => <img src={item} alt="Preview" className="img-preview img-fluid" />)}
+                <div className="text-center image-input rounded border border-1">
+                  <div className="cursor-pointer" onClick={handleDivClick} >
+                    <div className="upload-font"><i class="bi bi-cloud-upload"></i></div>
+                    <p className="mb-0 fs-14">
+                      <span className="fw-semibold text-primary cursor-pointer">Click to upload </span>
+                      or drag and drop </p>
+                    <span className="fs-12">
+                      SVG, PNG, JPG or GIF (max. 800x400px)
+                    </span>
+                  </div>
+                </div>
+              </div>
               {formik.errors.images && formik.touched.images && (
                 <p className=" text-danger">{formik.errors.images}</p>
               )}
@@ -236,7 +270,6 @@ function ProductAdd() {
                   }
                 }}
               />
-              {console.log("******formik .values", formik.values.description)}
               <p className="text-lightgray mb-0 fs-14">{Number(500) - formik.values.description.length} characters left</p>
 
               {formik.errors.description && formik.touched.description && (
@@ -245,27 +278,12 @@ function ProductAdd() {
             </div>
           </div>
           <div className="mb-3 row">
-            <label htmlFor="contact_number" className="col-sm-3 col-form-label fs-14">Contact Number</label>
+            <label htmlFor="contact_number" className="col-sm-3 col-form-label fs-14">Flat Fee</label>
             <div className="col-sm-6">
-              <PhoneInput
-
-                country={countryCode['contact_number']}
-                containerclassName="custom-phone-input"
-                enableAreaCodes={true}
-                name="contact_number"
-                id="contact_number"
-                placeholder="Contact Number"
-                disableCountryCode={false}
-                countryCodeEditable={false}
-                value={formik.values.contact_number}
-                onChange={(value, country) => handleOnChange(value, country, "contact_number")}
-                inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number && formik.touched.contact_number && "error"}`}
-                dropdownclassName=" border border-end-0"
-              >
-              </PhoneInput>
-              <span className="selected-flag  country">{initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
-              {formik.errors.contact_number && formik.touched.contact_number && (
-                <p className=" text-danger">{formik.errors.contact_number}</p>
+              <input type="text" name="price" value={formik.values.price} class={`form-control p-2 price-field ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="Insert price" onChange={formik.handleChange} />
+              <span className="selected-flag  country">RM</span>
+              {formik.errors.price && formik.touched.price && (
+                <p className=" text-danger">{formik.errors.price}</p>
               )}
             </div>
           </div>
