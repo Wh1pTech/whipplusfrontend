@@ -101,7 +101,6 @@ function ProductAdd() {
         cat.push(items.value)
       }
       payload.category = cat;
-      console.log("*****payload", payload);
       actions.setSubmitting(true);
       CreateProductAction(payload, selectedfiles, (err, response) => {
         actions.setSubmitting(false);
@@ -119,7 +118,6 @@ function ProductAdd() {
     if (file) {
       setSelectedfiles(file);
       // setSelectedfiles([...selectedfiles, file])
-      console.log("****file", file);
       formik.setFieldValue('images', file);
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -214,7 +212,6 @@ function ProductAdd() {
               )}
             </div>
           </div>
-          {console.log("*****formik.values", formik.values)}
           <div className="mb-3 row">
             <label htmlFor="images" className="col-sm-3 col-form-label fs-14">Product Photo</label>
             <div className="col-sm-6">
