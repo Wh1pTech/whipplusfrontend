@@ -22,8 +22,6 @@ function Verify() {
     }
     if (step==undefined) {
         step=2;
-    } else {
-        step++;
     }
     const [stepState,setStepState]=useState(step);
 
