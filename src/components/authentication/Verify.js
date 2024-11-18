@@ -5,24 +5,19 @@ import { useEffect,useState } from 'react';
 import { Step,Stepper } from 'react-form-stepper';
 import Documents from './Documents';
 import Agreement from './Agreement';
-import { profile,verifyEmail } from '../actions';
+import { profile,verifyEmail,verifyMobileCode } from '../actions';
 import Congratulation from './Congratulation';
+import Router from 'next/router';
 
 function Verify() {
-
-    let step=user?.step;
-    if (step<0||step>5||isNaN(step)) {
-        step=1;
-    }
-    if (step==undefined) {
-        step=2;
-    }
-
-    const [stepState,setStepState]=useState(step);
+    const [stepState,setStepState]=useState(0);
     useEffect(() => {
-        profile({},(response,err) => {
+        profile((response,err) => {
             if (response) {
-                setStepState(response?.data?.step);
+                if (response?.user?.is_approved=="approved") {
+                    Router.push('/dashboard');
+                }
+                setStepState(response?.user?.steps);
             } else {
                 console.log(err);
             }
@@ -32,10 +27,10 @@ function Verify() {
 
 
     return <div div className='px-2'>
-        <div className='container mt-2'>
-            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => { if (stepState>step) setStepState(stepState-1) }
+        {/* <div className='container mt-2'>
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => { if (stepState>=1) setStepState(stepState-1) }
             }><i class="bi bi-chevron-left"></i>Back</button>
-        </div>
+        </div> */}
         <div className='d-none d-sm-block'>
             <Stepper activeStep={stepState} >
                 <Step label="Sign Up" />
@@ -47,6 +42,12 @@ function Verify() {
                 <Step label="Complete" />
             </Stepper>
         </div>
+        {
+            stepState==0&&
+            <div className='container text-center mt-5 '>
+                <h1>Loading...</h1>
+            </div>
+        }
 
         {stepState==1&&
             <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
@@ -64,8 +65,13 @@ function Verify() {
         }
         {stepState==3&&
             <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code) => {
-                console.log(code);
-                setStepState(4);
+                verifyMobileCode({ verification_code: code },(response,err) => {
+                    if (response) {
+                        setStepState(4);
+                    } else {
+                        console.log(err);
+                    }
+                });
             }} />
 
         }

@@ -17,8 +17,11 @@ function HeaderPage({
         if (!!token) {
             profile((response,err) => {
                 if (response) {
+                    if (response?.user?.is_approved!="accepted") {
+                        Router.replace('/signup/verify');
+                    }
                     dispatch(setUser({ ...response?.user,token: response?.token,role: response?.role }));
-                    
+
                 } else {
                     Router.replace('/login');
                 }

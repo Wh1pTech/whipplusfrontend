@@ -1,17 +1,18 @@
 import { useFormik } from "formik";
 import * as     yup from "yup";
+import { AddBillingAction } from "../actions";
 const schema=yup.object().shape({
-    businessName: yup.string().required("Business Name is required"),
+    business_name: yup.string().required("Business Name is required"),
     businessLocation: yup.string().required("Business Location is required"),
     email: yup.string().email().required("Email is required"),
-    contactNumber: yup.string().required("Contact Number is required"),
+    contact_number: yup.string().required("Contact Number is required"),
     businessRegistrationNumber: yup.string().required("Business Registration Number is required"),
-    businessAddress: yup.string().required("Business Address is required"),
+    business_address: yup.string().required("Business Address is required"),
     ssmDocument: yup.string().required("SSM Document is required"),
     city: yup.string().required("City is required"),
     state: yup.string().required("State is required"),
-    postCode: yup.string().required("Post Code is required"),
-    businessType: yup.string().required("Business Type is required"),
+    postCode: yup.number().required("Post Code is required"),
+    business_type: yup.string().required("Business Type is required"),
     no_of_staff: yup.number().required("Number of Staff is required"),
 });
 
@@ -22,24 +23,28 @@ function BusinessDetails({
 }) {
     const formik=useFormik({
         initialValues: {
-            businessName: "",
-            businessLocation: "",
-            email: "",
-            contactNumber: "",
-            businessRegistrationNumber: "",
-            businessAddress: "",
+            "business_name": "",
+            "business_registration_number": "",
+            "business_type": "",
+            "business_address": "",
+            "email": "",
+            "contact_number": "",
             ssmDocument: "",
             city: "",
             state: "",
             postCode: "",
-            businessType: "",
+            business_type: "",
             no_of_staff: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
             console.log(values);
-            setStepState(5);
-            onSubmit(values);
+            AddBillingAction(values,(response,err) => {
+                if (response) {
+                    setStepState(5);
+                    onSubmit(values);
+                }
+            });
         }
     });
     return (
@@ -48,19 +53,19 @@ function BusinessDetails({
             <form onSubmit={formik.handleSubmit} className=" container-sm  d-flex  flex-wrap  justify-content-between">
 
                 <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                    <label style={{ width: "137px" }} htmlFor="businessName">Business Name</label>
+                    <label style={{ width: "137px" }} htmlFor="business_name">Business Name</label>
                     <div>
                         <input
-                            className={`border rounded p-2   ${formik.errors.businessName&&formik.touched.businessName&&"error"}`}
+                            className={`border rounded p-2   ${formik.errors.business_name&&formik.touched.business_name&&"error"}`}
                             type="text"
-                            name="businessName"
-                            id="businessName"
+                            name="business_name"
+                            id="business_name"
                             style={{ width: "303px" }}
-                            value={formik.values.businessName}
+                            value={formik.values.business_name}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.businessName&&formik.touched.businessName&&(
-                            <p className=" text-danger">{formik.errors.businessName}</p>
+                        {formik.errors.business_name&&formik.touched.business_name&&(
+                            <p className=" text-danger">{formik.errors.business_name}</p>
                         )}
                     </div>
                 </div>
@@ -101,24 +106,24 @@ function BusinessDetails({
                 </div>
 
                 <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                    <label style={{ width: "137px" }} htmlFor="contactNumber">Contact Number</label>
+                    <label style={{ width: "137px" }} htmlFor="">Contact Number</label>
                     <div  >
                         <input
-                            className={`border rounded p-2  ${formik.errors.contactNumber&&formik.touched.contactNumber&&"error"}`}
+                            className={`border rounded p-2  ${formik.errors.contact_number&&formik.touched.contact_number&&"error"}`}
                             type="text"
                             style={{ width: "303px" }}
-                            name="contactNumber"
-                            id="contactNumber"
-                            value={formik.values.contactNumber}
+                            name="contact_number"
+                            id="contact_number"
+                            value={formik.values.contact_number}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.contactNumber&&formik.touched.contactNumber&&(
-                            <p className=" text-danger">{formik.errors.contactNumber}</p>
+                        {formik.errors.contact_number&&formik.touched.contact_number&&(
+                            <p className=" text-danger">{formik.errors.contact_number}</p>
                         )}
                     </div>
                 </div>
                 <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap " style={{ width: "450px" }} >
-                    <label style={{width:"137px"}} className="width-100 " htmlFor=" businessRegistrationNumber">Business Registration Number</label>
+                    <label style={{ width: "137px" }} className="width-100 " htmlFor=" businessRegistrationNumber">Business Registration Number</label>
                     <div  >
                         <input
                             className={`border rounded p-2 ${formik.errors.businessRegistrationNumber&&formik.touched.businessRegistrationNumber&&"error"}`}
@@ -135,19 +140,19 @@ function BusinessDetails({
                     </div>
                 </div>
                 <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                    <label style={{ width: "137px" }} htmlFor="businessAddress">Business Address</label>
+                    <label style={{ width: "137px" }} htmlFor="business_address">Business Address</label>
                     <div  >
                         <input
-                            className={`border rounded p-2  ${formik.errors.businessAddress&&formik.touched.businessAddress&&"error"}`}
+                            className={`border rounded p-2  ${formik.errors.business_address&&formik.touched.business_address&&"error"}`}
                             type="text"
-                            name="businessAddress"
-                            id="businessAddress"
+                            name="business_address"
+                            id="business_address"
                             style={{ width: "303px" }}
-                            value={formik.values.businessAddress}
+                            value={formik.values.business_address}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.businessAddress&&formik.touched.businessAddress&&(
-                            <p className=" text-danger">{formik.errors.businessAddress}</p>
+                        {formik.errors.business_address&&formik.touched.business_address&&(
+                            <p className=" text-danger">{formik.errors.business_address}</p>
                         )}
                     </div>
                 </div>
@@ -187,19 +192,19 @@ function BusinessDetails({
                     </div>
                 </div>
                 <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                    <label style={{ width: "137px" }} htmlFor="businessType">Type of Business </label>
+                    <label style={{ width: "137px" }} htmlFor="business_type">Type of Business </label>
                     <div  >
                         <input
-                            className={`border rounded p-2  ${formik.errors.businessType&&formik.touched.businessType&&"error"}`}
+                            className={`border rounded p-2  ${formik.errors.business_type&&formik.touched.business_type&&"error"}`}
                             type="text"
-                            name="businessType"
-                            id="businessType"
+                            name="business_type"
+                            id="business_type"
                             style={{ width: "303px" }}
-                            value={formik.values.businessType}
+                            value={formik.values.business_type}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.businessType&&formik.touched.businessType&&(
-                            <p className=" text-danger">{formik.errors.businessType}</p>
+                        {formik.errors.business_type&&formik.touched.business_type&&(
+                            <p className=" text-danger">{formik.errors.business_type}</p>
                         )}
                     </div>
                 </div>
