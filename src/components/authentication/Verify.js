@@ -3,23 +3,34 @@ import MobileNumber from '@/components/authentication/MobileNumber';
 import VerifyEmailOtp from '@/components/authentication/VerifyEmailOtp';
 import { setUser } from '@/redux/auth/user.slice';
 import Router from 'next/router';
-import { useEffect,useState } from 'react';
+import { use,useEffect,useState } from 'react';
 import { Step,Stepper } from 'react-form-stepper';
 import { useDispatch } from 'react-redux';
 import Documents from './Documents';
 import Agreement from './Agreement';
 import { verifyEmail } from '../actions';
 import Congratulation from './Congratulation';
-
+import { useRouter } from 'next/router';
 
 
 function Verify() {
-    const [stepState,setStepState]=useState(1);
+    const query=useRouter().query;
+
+    let step=query.step;
+    if (step<0||step>5||isNaN(step)) {
+        step=0;
+    }
+    if (step==undefined) {
+        step=2;
+    } else {
+        step++;
+    }
+    const [stepState,setStepState]=useState(step);
 
 
     return <div div className='px-2'>
         <div className='container mt-2'>
-            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => { if (stepState>=2) setStepState(stepState-1) }
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => { if (stepState>step) setStepState(stepState-1) }
             }><i class="bi bi-chevron-left"></i>Back</button>
         </div>
         <div className='d-none d-sm-block'>
@@ -43,10 +54,8 @@ function Verify() {
                 //         console.log(err);
                 //     }
                 // });
-                console.log(code);
                 setStepState(2);
             }} />
-
         }
         {
             stepState==2&&<MobileNumber setStepState={setStepState} />

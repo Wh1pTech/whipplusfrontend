@@ -19,7 +19,7 @@ function MobileNumber({
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            console.log(values);
+         
             setStepState((el) => el+1);
         }
     });
