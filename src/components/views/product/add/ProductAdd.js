@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { CreateProductAction, getCategories, ViewBillingAction } from "@/components/actions";
+import { CreateProductAction, getCategories, ViewProductAction } from "@/components/actions";
 import Select from "react-select";
 import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Font, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
-import { useParams } from "next/navigation";
 
 const customStyles = {
   control: (styles) => ({
@@ -55,7 +53,7 @@ function ProductAdd() {
 
   useEffect(() => {
     if (id) {
-      ViewBillingAction((response, err) => {
+      ViewProductAction(id, (response, err) => {
         if (response) {
           setProductData(response.data);
         } else {
