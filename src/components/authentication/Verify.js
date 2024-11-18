@@ -9,6 +9,7 @@ import { useDispatch } from 'react-redux';
 import Documents from './Documents';
 import Agreement from './Agreement';
 import { verifyEmail } from '../actions';
+import Congratulation from './Congratulation';
 
 
 
@@ -65,8 +66,11 @@ function Verify() {
             stepState==5&&<Documents setStepState={setStepState} />
         }
 
-        {
+        {/* {
             stepState==6&&<Agreement setStepState={setStepState} />
+        } */}
+        {
+            stepState==6&&<Congratulation setStepState={setStepState} />
         }
 
 
