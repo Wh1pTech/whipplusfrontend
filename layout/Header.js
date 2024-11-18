@@ -17,7 +17,8 @@ function HeaderPage({
         if (!!token) {
             profile((response,err) => {
                 if (response) {
-                    dispatch(setUser({ ...response?.profile }));
+                    dispatch(setUser({ ...response?.user,token: response?.token,role: response?.role }));
+                    
                 } else {
                     Router.replace('/login');
                 }

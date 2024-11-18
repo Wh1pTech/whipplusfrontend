@@ -1,29 +1,34 @@
 import BusinessDetails from '@/components/authentication/BusinessDetails';
 import MobileNumber from '@/components/authentication/MobileNumber';
 import VerifyEmailOtp from '@/components/authentication/VerifyEmailOtp';
-import { setUser } from '@/redux/auth/user.slice';
-import Router from 'next/router';
-import { use,useEffect,useState } from 'react';
+import { useEffect,useState } from 'react';
 import { Step,Stepper } from 'react-form-stepper';
-import { useDispatch } from 'react-redux';
 import Documents from './Documents';
 import Agreement from './Agreement';
-import { verifyEmail } from '../actions';
+import { profile,verifyEmail } from '../actions';
 import Congratulation from './Congratulation';
-import { useRouter } from 'next/router';
-
 
 function Verify() {
-    const query=useRouter().query;
 
-    let step=query.step;
+    let step=user?.step;
     if (step<0||step>5||isNaN(step)) {
-        step=0;
+        step=1;
     }
     if (step==undefined) {
         step=2;
     }
+
     const [stepState,setStepState]=useState(step);
+    useEffect(() => {
+        profile({},(response,err) => {
+            if (response) {
+                setStepState(response?.data?.step);
+            } else {
+                console.log(err);
+            }
+        }
+        );
+    },[]);
 
 
     return <div div className='px-2'>
@@ -45,14 +50,13 @@ function Verify() {
 
         {stepState==1&&
             <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
-                // verifyEmail({ code: code },(response,err) => {
-                //     if (response) {
-                //         setStepState(2);
-                //     } else {
-                //         console.log(err);
-                //     }
-                // });
-                setStepState(2);
+                verifyEmail({ verification_code: code },(response,err) => {
+                    if (response) {
+                        setStepState(2);
+                    } else {
+                        console.log(err);
+                    }
+                });
             }} />
         }
         {

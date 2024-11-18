@@ -34,6 +34,7 @@ export const signup=(payload,cb) => {
     axios.post('register',payload)
         .then((response) => {
             if (response) {
+                localStorage.setItem('auth_token',response.data.data.token);
                 cb(response.data);
             }
         })
@@ -43,10 +44,11 @@ export const signup=(payload,cb) => {
         })
 }
 export const login=(payload,cb) => {
-    console.log(payload);
+    // console.log(payload);
     axios.post('login',payload)
         .then((response) => {
             if (response) {
+                console.log(response.data)
                 localStorage.setItem('auth_token',response.data.data.token);
                 toast.success(response.data.message)
                 return cb(response.data);
@@ -62,6 +64,8 @@ export const profile=(cb) => {
     axios.get('/user/user-profile')
         .then((response) => {
             if (response) {
+           
+                localStorage.setItem('auth_token',response.data.token);
                 return cb(response.data);
             }
         })
