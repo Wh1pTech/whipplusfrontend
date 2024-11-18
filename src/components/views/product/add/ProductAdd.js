@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { CreateProductAction, getCategories, ViewBillingAction } from "@/components/actions";
+import { CreateProductAction, getCategories, ViewProductAction } from "@/components/actions";
 import Select from "react-select";
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Font, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 
@@ -26,6 +25,9 @@ const schema = yup.object().shape({
 });
 
 function ProductAdd() {
+
+  const router = useRouter();
+  let id = router.query.id;
   const fileInputRef = useRef(null);
   const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
@@ -50,8 +52,8 @@ function ProductAdd() {
 
 
   useEffect(() => {
-    if (token) {
-      ViewBillingAction((response, err) => {
+    if (id) {
+      ViewProductAction(id, (response, err) => {
         if (response) {
           setProductData(response.data);
         } else {
@@ -59,7 +61,7 @@ function ProductAdd() {
         }
       });
     }
-  }, [token]);
+  }, [id]);
 
   useEffect(() => {
     getCategories({ perPage: 10000, page: 1 }, (response, err) => {

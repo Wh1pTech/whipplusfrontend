@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { CreateAdminUserAction, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
@@ -30,7 +30,7 @@ const customStyles = {
     }),
 };
 function CreateUser({ setShowEdit, showEdit, updateTable }) {
-
+    const phoneInputRef = useRef(null);
     const token = localStorage.getItem('auth_token') || "";
     const [rolesData, setRolesData] = useState([]);
     const [showPassword, setShowPassword] = useState({
@@ -117,6 +117,13 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
         }));
     };
 
+    const handleSpanClick = () => {
+        const dropdownButton = phoneInputRef.current?.querySelector('.selected-flag');
+        if (dropdownButton) {
+            dropdownButton.click();
+        }
+    };
+
     return (
         <div className="container">
             <button className="mb-3 btn btn-primary fw-semibold" onClick={() => Router.push('/settings?tab=user')}><i class="bi bi-chevron-left"></i>Back</button>
@@ -136,7 +143,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                 <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
                     <div className="mb-1 flex-fill">
                         <label htmlFor="mobile_number" className=" col-form-label fs-14">Mobile Number</label>
-                        <div className="">
+                        <div className="" ref={phoneInputRef}>
                             <PhoneInput
                                 country={countryCode['mobile_number']}
                                 containerclassName="custom-phone-input"
@@ -152,7 +159,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                                 dropdownclassName=" border border-end-0"
                             >
                             </PhoneInput>
-                            <span className="selected-flag  country">{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
+                            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick()}>{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
 
                             {formik.errors.mobile_number && formik.touched.mobile_number && (
                                 <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>

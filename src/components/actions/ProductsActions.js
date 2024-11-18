@@ -36,6 +36,18 @@ export const ViewProductsAction = (payload, cb) => {
             return cb(null, err);
         })
 }
+export const ViewProductAction = (id, cb) => {
+    axios.get(`/products/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
 
 export const UpdateProductAction = (payload, cb) => {
     axios.put(`/products/${payload.id}`, payload)

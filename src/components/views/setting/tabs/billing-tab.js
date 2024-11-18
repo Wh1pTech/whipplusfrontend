@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
@@ -43,6 +43,9 @@ const schema = yup.object().shape({
 function BillingTab() {
   const [isReadonly, setIsReadonly] = useState(true);
   const [billingData, setBillingData] = useState({});
+  const contactInputRef = useRef(null);
+  const mobileInputRef = useRef(null);
+  const whatsappInputRef = useRef(null);
   const token = localStorage.getItem('auth_token');
   const [countryCode, setCountryCode] = useState({
     whatsapp_number: 'us',
@@ -111,7 +114,27 @@ function BillingTab() {
       [field]: country.countryCode || country.countryCode.toUpperCase(),
     }));
   };
+  const handleSpanClick = (data) => {
+    if (data === "contact") {
+      const dropdownButton = contactInputRef.current?.querySelector('.selected-flag');
+      if (dropdownButton) {
+        dropdownButton.click();
+      }
+    }
+    if (data === "whatsapp") {
+      const dropdownButton = whatsappInputRef.current?.querySelector('.selected-flag');
+      if (dropdownButton) {
+        dropdownButton.click();
+      }
+    }
+    if (data === "mobile") {
+      const dropdownButton = mobileInputRef.current?.querySelector('.selected-flag');
+      if (dropdownButton) {
+        dropdownButton.click();
+      }
+    }
 
+  };
   return (
     <div>
       <form onSubmit={formik.handleSubmit}>
@@ -187,7 +210,7 @@ function BillingTab() {
         </div>
         <div className="mb-3 row">
           <label htmlFor="contact_number" className="col-sm-4 col-form-label fs-14">Contact Number</label>
-          <div className="col-sm-8">
+          <div className="col-sm-8" ref={contactInputRef}>
             <PhoneInput
               disabled={isReadonly}
               country={countryCode['contact_number']}
@@ -204,7 +227,7 @@ function BillingTab() {
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country">{initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country  cursor-pointer" onClick={() => handleSpanClick("contact")}>{initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
             {formik.errors.contact_number && formik.touched.contact_number && (
               <p className=" text-danger">{formik.errors.contact_number}</p>
             )}
@@ -212,7 +235,7 @@ function BillingTab() {
         </div>
         <div className="mb-3 row">
           <label htmlFor="mobile_number" className="col-sm-4 col-form-label fs-14">Mobile Number</label>
-          <div className="col-sm-8">
+          <div className="col-sm-8" ref={mobileInputRef}>
             <PhoneInput
               disabled={isReadonly}
               country={countryCode['mobile_number']}
@@ -220,6 +243,7 @@ function BillingTab() {
               enableAreaCodes={true}
               name="mobile_number"
               id="contact_number"
+
               placeholder="Mobile Number"
               disableCountryCode={false}
               countryCodeEditable={false}
@@ -229,7 +253,7 @@ function BillingTab() {
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country">{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick("mobile")}>{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
 
             {formik.errors.mobile_number && formik.touched.mobile_number && (
               <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>
@@ -238,7 +262,7 @@ function BillingTab() {
         </div>
         <div className="mb-3 row">
           <label htmlFor="whatsapp_number" className="col-sm-4 col-form-label fs-14">Whatsapp Number</label>
-          <div className="col-sm-8">
+          <div className="col-sm-8" ref={whatsappInputRef}>
             <PhoneInput
               disabled={isReadonly}
               country={countryCode['whatsapp_number']}
@@ -255,7 +279,7 @@ function BillingTab() {
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country">{initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick("whatsapp")}>{initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
             {formik.errors.whatsapp_number && formik.touched.whatsapp_number && (
               <p className=" text-danger">{formik.errors.whatsapp_number}</p>
             )}

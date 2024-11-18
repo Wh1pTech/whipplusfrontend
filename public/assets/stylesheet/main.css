@@ -263,6 +263,7 @@
 }
 
 .react-tel-input .flag-dropdown {
+    z-index: auto !important;
     position: absolute;
     top: 0;
     bottom: 0;
