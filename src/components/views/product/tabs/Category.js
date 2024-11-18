@@ -25,10 +25,7 @@ function Category() {
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
 
-                            if (row.parent_id)
-                                Router.push(`/product/category?id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
-                            else
-                                Router.push(`/product/category?id=${row.id}&title=${row.title}`);
+                                Router.push(`/product/category?id=${row.id}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
 
