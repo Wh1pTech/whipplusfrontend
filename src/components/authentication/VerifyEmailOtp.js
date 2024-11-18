@@ -5,7 +5,6 @@ function VerifyEmailOtp({
     heading,
     subHeading,
     onSubmit,
-    setStepState
 }) {
     const [otp,setOtp]=useState("");
 

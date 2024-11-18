@@ -17,7 +17,7 @@ function Category() {
         { dataField: 'id',text: 'ID' },
         { dataField: 'title',text: 'Name' },
         { dataField: 'products',text: 'Products' },
-        { dataField: 'parent_id',text: 'Parent ID',hidden: true },  
+        { dataField: 'parent_id',text: 'Parent ID',hidden: true },
         {
             dataField: null,text: 'Action'
             ,formatter: (cellContent,row) => {
@@ -25,10 +25,7 @@ function Category() {
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
 
-                            if (row.parent_id)
-                                Router.push(`/product/category?id=${row.id}&title=${row.title}&parent_id=${row.parent_id}`);
-                            else
-                                Router.push(`/product/category?id=${row.id}&title=${row.title}`);
+                                Router.push(`/product/category?id=${row.id}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
 
@@ -167,6 +164,9 @@ function Category() {
                     sizePerPage: sizePerPage,
                     totalSize: total,
                 })}
+                defaultSorted={[{
+                    dataField: 'id',order: 'desc',
+                }]}
                 remote={{
                     pagination: true,
                 }}
