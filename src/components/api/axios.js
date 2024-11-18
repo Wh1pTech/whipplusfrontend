@@ -24,6 +24,7 @@ axios.interceptors.response.use((response) => {
     return response
 },(axiosError) => {
     let error=axiosError;
+    return Promise.reject(error);
     let notificationParam={
         message: ''
     }

@@ -38,10 +38,9 @@ function Signup() {
             signup(payload, (response, err) => {
                 if (response) {
                     console.log(response.data);
-
                     dispatch(setUser({ ...response?.data }));
                     toast.success('Signup Successful');
-
+                    Router.push('/signup/verify');
                 } else {
                     console.log(err);
                 }
