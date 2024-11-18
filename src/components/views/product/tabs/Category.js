@@ -17,7 +17,7 @@ function Category() {
         { dataField: 'id',text: 'ID' },
         { dataField: 'title',text: 'Name' },
         { dataField: 'products',text: 'Products' },
-        { dataField: 'parent_id',text: 'Parent ID',hidden: true },  
+        { dataField: 'parent_id',text: 'Parent ID',hidden: true },
         {
             dataField: null,text: 'Action'
             ,formatter: (cellContent,row) => {
@@ -167,6 +167,9 @@ function Category() {
                     sizePerPage: sizePerPage,
                     totalSize: total,
                 })}
+                defaultSorted={[{
+                    dataField: 'id',order: 'desc',
+                }]}
                 remote={{
                     pagination: true,
                 }}

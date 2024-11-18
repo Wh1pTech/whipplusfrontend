@@ -31,6 +31,7 @@ const Discount=() => {
     }
 
     const columns=[
+        { text: 'ID',dataField: 'id',hidden: true },
         {
             text: 'Discount Name',
             dataField: 'discount_name',
@@ -178,9 +179,13 @@ const Discount=() => {
                     sizePerPage: sizePerPage,
                     totalSize: total,
                 })}
+                defaultSorted={[{
+                    dataField: 'id',order: 'desc',
+                }]  }   
                 remote={{
                     pagination: true,
                 }}
+                
                 onTableChange={onTableChange}
             />
         </div>
