@@ -538,4 +538,8 @@
     background-color: transparent !important;
 }
 
+.ck.ck-dropdown .ck-button.ck-dropdown__button {
+    z-index: 0 !important;
+}
+
 /* bootstrap next table */

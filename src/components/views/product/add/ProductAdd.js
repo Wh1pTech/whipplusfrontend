@@ -2,24 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { AddBillingAction, ViewBillingAction } from "@/components/actions";
+import { CreateProductAction, getCategories, ViewBillingAction } from "@/components/actions";
 import Select from "react-select";
-import { Router } from "next/router";
+import Router from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Font, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 
-import 'ckeditor5/ckeditor5.css';
-
-const countryInitials = {
-  us: 'US',
-  in: 'IN',
-};
-const options = [
-  { value: 'sole_proprietorship', label: 'Sole Proprietorship' },
-  { value: 'partnership', label: 'Partnership' },
-  { value: 'corporation', label: 'Corporation' },
-  { value: 'limited_liability_company', label: 'Limited Liability Company' },
-];
 const customStyles = {
   control: (styles) => ({
     ...styles,
@@ -32,16 +20,16 @@ const schema = yup.object().shape({
   sku: yup.string().required('SKU is a required field'),
   // platform_type: yup.string().required('Platform  type is a required field'),
   category: yup.array().min(1).required("Select atleast 1 category"),
-  images: yup.array().min(1).required("Atleast 1 image is required"),
+  // images: yup.array().min(1).required("Atleast 1 image is required"),
   description: yup.string().required('Description is a required field'),
   price: yup.string().required('Price is a required field')
 });
 
 function ProductAdd() {
   const fileInputRef = useRef(null);
+  const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
-  const [selectedfiles, setSelectedfiles] = useState([]);
-  const [isReadonly, setIsReadonly] = useState(true);
+  const [selectedfiles, setSelectedfiles] = useState({});
   const [billingData, setBillingData] = useState({});
   const token = localStorage.getItem('auth_token');
   const [countryCode, setCountryCode] = useState({
@@ -60,18 +48,6 @@ function ProductAdd() {
     fileInputRef.current.click();
   };
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setSelectedfiles([...selectedfiles, file])
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreview([e.target.result]);
-        // setPreview([...preview, e.target.result]);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   useEffect(() => {
     if (token) {
@@ -85,44 +61,75 @@ function ProductAdd() {
     }
   }, [token]);
 
+  useEffect(() => {
+    getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+      if (response) {
+        setOptions([
+          {
+            value: null,
+            label: 'Parent Category',
+          },
+          ...response?.categories.map(category => {
+            return {
+              value: category.id,
+              label: category.title,
+            }
+          }
+          )
+        ]);
+      }
+    })
+  }, []);
+
   const formik = useFormik({
     initialValues: {
       title: billingData && billingData.title ? billingData.title : "",
       sku: billingData && billingData.sku ? billingData.sku : "",
       // platform_type: billingData && billingData.platform_type ? billingData.platform_type : "",
       images: billingData && billingData.images ? billingData.images : "",
-      category: billingData && billingData.category ? billingData.category : "",
+      category: billingData && billingData.category ? billingData.category : [],
       description: billingData && billingData.description ? billingData.description : "",
       price: billingData && billingData.price ? billingData.price : "",
     },
     enableReinitialize: true,
     validationSchema: schema,
     onSubmit: (values, actions) => {
-      let payload = values;
+
+      const { images, category, ...payload } = values;
+      let cat = [];
+      for (let items of category) {
+        cat.push(items.value)
+      }
+      payload.category = cat;
+      console.log("*****payload", payload);
       actions.setSubmitting(true);
-      AddBillingAction(payload, (response, err) => {
-        if (response) {
-          actions.setSubmitting(false);
-          setIsReadonly(!isReadonly);
-        } else {
-          console.log(err);
+      CreateProductAction(payload, selectedfiles, (err, response) => {
+        actions.setSubmitting(false);
+        if (!err) {
+
         }
-      });
+      })
 
     }
   });
 
-  const handleOnChange = (value, country, field) => {
-    formik.setFieldValue(field, value)
-    setInitials((prevState) => ({
-      ...prevState,
-      [field]: countryInitials[country.countryCode] || country.countryCode.toUpperCase(),
-    }));
-    setCountryCode((prevState) => ({
-      ...prevState,
-      [field]: country.countryCode || country.countryCode.toUpperCase(),
-    }));
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setSelectedfiles(file);
+      // setSelectedfiles([...selectedfiles, file])
+      console.log("****file", file);
+      formik.setFieldValue('images', file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreview([e.target.result]);
+        // setPreview([...preview, e.target.result]);
+      };
+      reader.readAsDataURL(file);
+    }
   };
+
 
   return (
     <div>
@@ -140,7 +147,7 @@ function ProductAdd() {
             </div>
             <div className="ms-auto d-flex flex-row flex-wrap gap-2 mb-auto">
               <button className="btn btn- border bg-white p-2 px-3 fs-14 " onClick={() => Router.push('/product?tab=product')}>Cancel</button>
-              <button className="btn btn-primary border p-2 px-3 fs-14 " onClick={() => formik.handleSubmit} >Save</button>
+              <button className="btn btn-primary border p-2 px-3 fs-14 " disabled={formik.isSubmitting} onClick={() => formik.handleSubmit} >Save</button>
             </div>
           </div>
           <hr className="py-2" />
@@ -191,14 +198,15 @@ function ProductAdd() {
                 type="text"
                 styles={customStyles}
                 name="category"
-                is
                 class={`form-control p-2 ${formik.errors.category && formik.touched.category && "error"}`}
                 id="category"
-
+                isMulti
+                isSearchable
                 placeholder="Select or add new category"
-                defaultValue={options.filter((item => item.value === formik.values.category))}
-                value={options.filter((item => item.value === formik.values.category))}
-                onChange={(e) => formik.setFieldValue('category', e.value)}
+                value={options.find((item => formik.values.category.includes(item.value)))}
+                onChange={(e) =>
+                  formik.setFieldValue('category', e)
+                }
                 options={options}
               />
               {formik.errors.category && formik.touched.category && (
@@ -206,6 +214,7 @@ function ProductAdd() {
               )}
             </div>
           </div>
+          {console.log("*****formik.values", formik.values)}
           <div className="mb-3 row">
             <label htmlFor="images" className="col-sm-3 col-form-label fs-14">Product Photo</label>
             <div className="col-sm-6">
@@ -289,7 +298,7 @@ function ProductAdd() {
           </div>
 
           <div className="my-5 text-end">
-            <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => setIsReadonly(true)}>Cancel</button>
+            <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => Router.push('/product?tab=product')}>Cancel</button>
             <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
           </div>
         </form>

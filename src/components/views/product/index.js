@@ -12,12 +12,12 @@ function Product() {
     const [activeTab, setActiveTab] = useState(tab || "product");
 
     useEffect(() => {
-        if (tab === "product") {
-            setActiveTab("product")
+        if (tab === "discount") {
+            setActiveTab("discount")
         } else if (tab === "category") {
             setActiveTab("category")
         } else {
-            setActiveTab("discount")
+            setActiveTab("product")
         }
     }, [tab]);
 

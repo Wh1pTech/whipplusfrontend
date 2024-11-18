@@ -5,8 +5,6 @@ const Sidebar = () => {
     let router = useRouter();
     const pathName = router.asPath;
 
-    console.log("*****pathname", pathName);
-
     return (
         <div className="col-4 col-md-3 col-xl-2 col-lg-2 sticky px-0 bg-white">
             <div className="sidebar">
