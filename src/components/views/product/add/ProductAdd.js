@@ -4,9 +4,10 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { CreateProductAction, getCategories, ViewBillingAction } from "@/components/actions";
 import Select from "react-select";
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Font, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
+import { useParams } from "next/navigation";
 
 const customStyles = {
   control: (styles) => ({
@@ -26,6 +27,9 @@ const schema = yup.object().shape({
 });
 
 function ProductAdd() {
+
+  const router = useRouter();
+  let id = router.query.id;
   const fileInputRef = useRef(null);
   const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
@@ -50,7 +54,7 @@ function ProductAdd() {
 
 
   useEffect(() => {
-    if (token) {
+    if (id) {
       ViewBillingAction((response, err) => {
         if (response) {
           setProductData(response.data);
@@ -59,7 +63,7 @@ function ProductAdd() {
         }
       });
     }
-  }, [token]);
+  }, [id]);
 
   useEffect(() => {
     getCategories({ perPage: 10000, page: 1 }, (response, err) => {
