@@ -43,7 +43,7 @@ function BusinessDetails({
         }
     });
     return (
-        <div className="mt-5 d-flex flex-column align-items-center justify-content-center">
+        <div className="mt-3 mb-3 d-flex flex-column align-items-center justify-content-center">
             <h1>Business Details</h1>
             <form onSubmit={formik.handleSubmit} className=" container-sm  d-flex  flex-wrap  justify-content-between">
 
@@ -117,9 +117,8 @@ function BusinessDetails({
                         )}
                     </div>
                 </div>
-                <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                    <label style={{ width: "137px" }} htmlFor=" businessRegistrationNumber">Business Registration Number</label>
-
+                <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap " style={{ width: "450px" }} >
+                    <label style={{width:"137px"}} className="width-100 " htmlFor=" businessRegistrationNumber">Business Registration Number</label>
                     <div  >
                         <input
                             className={`border rounded p-2 ${formik.errors.businessRegistrationNumber&&formik.touched.businessRegistrationNumber&&"error"}`}

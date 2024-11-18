@@ -4,9 +4,9 @@
 
 function Agreement() {
     return (
-        <div className="mt-5 d-flex justify-content-center align-items-center flex-column">
+        <div className="mt-5  d-flex justify-content-center align-items-center flex-column">
             <h1>Agreement</h1>
-            <div className=" container-sm mt-4">
+            <div className=" container-sm mt-4  col-sm-12 col-md-12 col-lg-6">
                 <div className=" d-flex justify-content-between flex-wrap">
                     <span>Terms & Conditions</span>
                     <div className="d-flex gap-3 flex-wrap">
@@ -15,20 +15,20 @@ function Agreement() {
                     </div>
                 </div>
                 <div className="mt-3  d-flex justify-content-between flex-wrap">
-                    <span>Terms & Conditions</span>
+                    <span>Privacy Policy</span>
                     <div className="d-flex gap-3 flex-wrap">
                         <a href="#" className="text-danger">View</a>
                         <a href="#" className="text-danger">Download</a>
                     </div>
                 </div>
                 <div className="mt-3  d-flex justify-content-between flex-wrap">
-                    <span>Terms & Conditions</span>
+                    <span>Personal Data Protection</span>
                     <div className="d-flex gap-3 flex-wrap">
                         <a href="#" className="text-danger">View</a>
                         <a href="#" className="text-danger">Download</a>
                     </div>
                 </div>
-                <div className="w-100 d-flex justify-content-end mt-3">
+                <div className="w-100 d-flex justify-content-end mt-5">
                     <button type="submit" className="btn btn-danger p-2 px-5" >Next</button>
                 </div>
             </div>

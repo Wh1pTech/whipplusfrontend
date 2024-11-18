@@ -544,3 +544,18 @@
 }
 
 /* bootstrap next table */
+
+
+
+
+@media only screen and (max-width: 480px) {
+    .width-100 {
+        width: 90vw !important;
+    }
+}
+
+@media only screen and (max-width: 480px) and (min-width: 480px) {
+    .width-100 {
+        width: 137px !important;
+    }
+}

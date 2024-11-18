@@ -1,7 +1,7 @@
 
 
 import dynamic from 'next/dynamic';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
@@ -25,8 +25,8 @@ const Header = dynamic(() => import('../../layout/Header'), {
 function RootLayout({ Component }) {
 
   const pathname = usePathname();
-
-
+ const [show, setShow] = useState(false);
+ 
   // useEffect(() => {
   //   let authToken = localStorage.getItem('auth_token') || "";
   //   if (authToken) {
@@ -44,11 +44,12 @@ function RootLayout({ Component }) {
 
 
   const WithSideBar = () => {
+
     return <div className="container-fluid">
       <div className="row flex-nowrap">
-        <Sidebar />
+        <Sidebar setShow={setShow} show={show}/>
         <div className="col px-0">
-          <Header />
+          <Header setShow={setShow}/>
           <div className='layout-margin bg-theme'>
             <Component />
           </div>
