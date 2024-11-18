@@ -1,10 +1,10 @@
 
-import { useState } from "react";
-import { phone_codes } from "../api/constants";
+import { useRef,useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
+import PhoneInput from "react-phone-input-2";
 const schema=yup.object().shape({
-    phone_number: yup.string().required("Phone number is required"),
+    contact_number: yup.string().required("Phone number is required"),
 });
 
 
@@ -12,34 +12,65 @@ const schema=yup.object().shape({
 function MobileNumber({
     setStepState,
 }) {
+
     const formik=useFormik({
         initialValues: {
-            phone_number: "",
+            contact_number: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            
+            console.log(values);
+            setStepState((el) => el+1);
         }
     });
-    const [mobileNumber,setMobileNumber]=useState("");
+    const contactInputRef=useRef(null);
+    const handleSpanClick=() => {
+
+        const dropdownButton=contactInputRef.current?.querySelector('.selected-flag');
+        if (dropdownButton) {
+            dropdownButton.click();
+        }
+
+    };
     return (
-        <div className="mt-5  d-flex flex-column justify-content-center align-items-center">
+        <div className="mt-5  d-flex flex-column justify-content-center align-items-center" >
             <h1>Mobile Number</h1>
             <div className="d-flex flex-column justify-content-center align-items-end">
-                <div className="mt-3 d-flex gap-5 align-items-center justify-content-around flex-wrap ">
-                    <span className="d-sm-block d-none">Mobile number</span>
-                    <div className="d-flex gap-2 justify-content-center ">
-                        <select className="text-center p-2 rounded border-danger" style={{ width: "80px" }}>
-                            {
-                                Object.entries(phone_codes).map(([key,value],index) => (
-                                    <option key={index} value={key}>{value}</option>
-                                ))
-                            }
-                        </select>
-                        <input type="text" className="rounded border-danger p-2" value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} />
+                <form onSubmit={formik.handleSubmit}>
+                    <div className="mt-3 d-flex gap-5 align-items-center justify-content-around flex-wrap col-12">
+
+                        <span className="d-sm-block d-none">Mobile number</span>
+                        <div className="d-flex gap-2 justify-content-center mt-4 ">
+                            <div className=" " ref={contactInputRef}>
+                                <PhoneInput
+                                    disabled={false}
+                                    country={'us'}
+                                    containerclassName="custom-phone-input "
+                                    enableAreaCodes={true}
+                                    name="contact_number"
+                                    id="contact_number"
+                                    placeholder="Contact Number"
+                                    disableCountryCode={false}
+                                    countryCodeEditable={false}
+                                    value={formik.values.contact_number}
+                                    onChange={(e) => {
+                                        console.log(e);
+                                        formik.setFieldValue("contact_number",e)
+                                    }}
+                                    inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number&&formik.touched.contact_number&&"error"}`}
+                                    dropdownclassName=" border border-end-0"
+                                >
+                                </PhoneInput>
+                                <span className="selected-flag  country  cursor-pointer " onClick={() => handleSpanClick()}>Us<i className="position-absolute m-1 bi bi-chevron-down "></i></span>
+                                {formik.errors.contact_number&&formik.touched.contact_number&&(
+                                    <p className=" text-danger">{formik.errors.contact_number}</p>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <button type="button" onClick={() => { setStepState((el) => el+1) }} className="btn btn-danger px-5 p-2 mt-4">Next</button>
+                    <button type="submit" className="btn btn-danger px-5 p-2 mt-4">Next</button>
+                </form>
+
             </div>
         </div>
     )
