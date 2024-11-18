@@ -20,8 +20,8 @@ const schema = yup.object().shape({
   sku: yup.string().required('SKU is a required field'),
   // platform_type: yup.string().required('Platform  type is a required field'),
   category: yup.array().min(1).required("Select atleast 1 category"),
-  // images: yup.array().min(1).required("Atleast 1 image is required"),
-  description: yup.string().required('Description is a required field'),
+  photo: yup.object().required(" Image is required"),
+  summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
   price: yup.string().required('Price is a required field')
 });
 
@@ -30,7 +30,7 @@ function ProductAdd() {
   const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
   const [selectedfiles, setSelectedfiles] = useState({});
-  const [billingData, setBillingData] = useState({});
+  const [productData, setProductData] = useState({});
   const token = localStorage.getItem('auth_token');
   const [countryCode, setCountryCode] = useState({
     whatsapp_number: 'us',
@@ -53,7 +53,7 @@ function ProductAdd() {
     if (token) {
       ViewBillingAction((response, err) => {
         if (response) {
-          setBillingData(response.data);
+          setProductData(response.data);
         } else {
           console.log(err);
         }
@@ -83,19 +83,20 @@ function ProductAdd() {
 
   const formik = useFormik({
     initialValues: {
-      title: billingData && billingData.title ? billingData.title : "",
-      sku: billingData && billingData.sku ? billingData.sku : "",
-      // platform_type: billingData && billingData.platform_type ? billingData.platform_type : "",
-      images: billingData && billingData.images ? billingData.images : "",
-      category: billingData && billingData.category ? billingData.category : [],
-      description: billingData && billingData.description ? billingData.description : "",
-      price: billingData && billingData.price ? billingData.price : "",
+      title: productData && productData.title ? productData.title : "",
+      sku: productData && productData.sku ? productData.sku : "",
+      // platform_type: productData && productData.platform_type ? productData.platform_type : "",
+      photo: productData && productData.photo ? productData.photo : "",
+      category: productData && productData.category ? productData.category : [],
+      summary: productData && productData.summary ? productData.summary : "",
+      price: productData && productData.price ? productData.price : "",
+      condition_id: 1
     },
     enableReinitialize: true,
     validationSchema: schema,
     onSubmit: (values, actions) => {
 
-      const { images, category, ...payload } = values;
+      const { photo, category, ...payload } = values;
       let cat = [];
       for (let items of category) {
         cat.push(items.value)
@@ -118,7 +119,7 @@ function ProductAdd() {
     if (file) {
       setSelectedfiles(file);
       // setSelectedfiles([...selectedfiles, file])
-      formik.setFieldValue('images', file);
+      formik.setFieldValue('photo', file);
       const reader = new FileReader();
       reader.onload = (e) => {
         setPreview([e.target.result]);
@@ -144,8 +145,8 @@ function ProductAdd() {
               <p className="fs-14 text-lightgray mb-0">Update product photo and details here.</p>
             </div>
             <div className="ms-auto d-flex flex-row flex-wrap gap-2 mb-auto">
-              <button className="btn btn- border bg-white p-2 px-3 fs-14 " onClick={() => Router.push('/product?tab=product')}>Cancel</button>
-              <button className="btn btn-primary border p-2 px-3 fs-14 " disabled={formik.isSubmitting} onClick={() => formik.handleSubmit} >Save</button>
+              <button type="button" className="btn btn- border bg-white p-2 px-3 fs-14 " onClick={() => Router.push('/product?tab=product')}>Cancel</button>
+              <button type="submit" className="btn btn-primary border p-2 px-3 fs-14 " disabled={formik.isSubmitting} onClick={() => formik.handleSubmit} >Save</button>
             </div>
           </div>
           <hr className="py-2" />
@@ -213,7 +214,7 @@ function ProductAdd() {
             </div>
           </div>
           <div className="mb-3 row">
-            <label htmlFor="images" className="col-sm-3 col-form-label fs-14">Product Photo</label>
+            <label htmlFor="photo" className="col-sm-3 col-form-label fs-14">Product Photo</label>
             <div className="col-sm-6">
               <input className="d-none" type="file" accept="image/png, image/jpeg , image/jpg" ref={fileInputRef} onChange={handleFileChange} />
               <div className="d-flex flex-row column-gap-3">
@@ -230,13 +231,13 @@ function ProductAdd() {
                   </div>
                 </div>
               </div>
-              {formik.errors.images && formik.touched.images && (
-                <p className=" text-danger">{formik.errors.images}</p>
+              {formik.errors.photo && formik.touched.photo && (
+                <p className=" text-danger">{formik.errors.photo}</p>
               )}
             </div>
           </div>
           <div className="mb-3 row">
-            <label htmlFor="description" className="col-sm-3 col-form-label fs-14">Description<p className="text-wrap  fs-14 fw-normal">Write a short description about the <br /> product</p></label>
+            <label htmlFor="summary" className="col-sm-3 col-form-label fs-14">Description<p className="text-wrap  fs-14 fw-normal">Write a short description about the <br /> product</p></label>
             <div className="col-sm-6">
               <CKEditor
                 editor={ClassicEditor}
@@ -263,23 +264,23 @@ function ProductAdd() {
                     ]
                   }
                 }}
-                data={formik?.values?.description || ""}
+                data={formik?.values?.summary || ""}
                 onChange={(event, editor) => {
                   const content = editor.getData();
-                  const trimmedContent = content.length > 500 ? content.slice(0, 500) : content;
-                  if (content.length > 500) {
-                    // Limit content to 500 characters by setting it back to 500
-                    editor.setData(content.slice(0, 500));
-                  } else {
-                    // Update Formik with the current editor content
-                    formik.setFieldValue('description', content);
-                  }
+                  formik.setFieldValue('summary', content);
+                  // if (content.length > 500) {
+                  //   // Limit content to 500 characters by setting it back to 500
+                  //   editor.setData(content.slice(0, 500));
+                  // } else {
+                  //   // Update Formik with the current editor content
+                  //   formik.setFieldValue('summary', content);
+                  // }
                 }}
               />
-              <p className="text-lightgray mb-0 fs-14">{Number(500) - formik.values.description.length} characters left</p>
+              <p className="text-lightgray mb-0 fs-14">{Number(500) - formik.values.summary.length} characters left</p>
 
-              {formik.errors.description && formik.touched.description && (
-                <p className=" text-danger">{formik.errors.description}</p>
+              {formik.errors.summary && formik.touched.summary && (
+                <p className=" text-danger">{formik.errors.summary}</p>
               )}
             </div>
           </div>
@@ -296,7 +297,7 @@ function ProductAdd() {
 
           <div className="my-5 text-end">
             <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => Router.push('/product?tab=product')}>Cancel</button>
-            <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
+            <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3" onClick={() => formik.handleSubmit}>Save</button>
           </div>
         </form>
       </div >
