@@ -29,10 +29,13 @@ const CategoryAdd=() => {
                     },
                     ...response?.categories.filter(category => {
 
-                        if (query.parent_id==category.id) {
+                        if (query.id==category.id) {
+                            formik.setFieldValue('title',category.title);
+                        }
+                        if (query.id==category.id) {
                             formik.setFieldValue('parentCategory',{
-                                value: category.id,
-                                label: category.title,
+                                value: category.parent_id,
+                                label: response.categories.find(cat => cat.id==category.parent_id).title,
                             });
                         }
                         return category.id!=query.id;
@@ -53,7 +56,7 @@ const CategoryAdd=() => {
 
     const formik=useFormik({
         initialValues: {
-            title: query.title||'',
+            title: '',
             parentCategory: {
                 value: null,
                 label: 'Parent Category',
