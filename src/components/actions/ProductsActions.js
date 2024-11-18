@@ -36,8 +36,8 @@ export const ViewProductsAction = (payload, cb) => {
             return cb(null, err);
         })
 }
-export const ViewProductAction = (id, cb) => {
-    axios.get(`/products/${id}`)
+export const ViewProductAction = (slug, cb) => {
+    axios.get(`/product-detail/${slug}`)
         .then((response) => {
             if (response) {
                 return cb(response.data);
@@ -49,7 +49,14 @@ export const ViewProductAction = (id, cb) => {
         })
 }
 
-export const UpdateProductAction = (payload, cb) => {
+export const UpdateProductAction = (payload, file, cb) => {
+    let formdata = new FormData();
+    if (file) {
+        formdata.append("image", file);
+    }
+    for (let field in payload) {
+        formdata.append(field, payload[field]);
+    }
     axios.put(`/products/${payload.id}`, payload)
         .then((response) => {
             if (response) {

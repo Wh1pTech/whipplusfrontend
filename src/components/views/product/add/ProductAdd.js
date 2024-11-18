@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { CreateProductAction, getCategories, ViewProductAction } from "@/components/actions";
+import { CreateProductAction, getCategories, UpdateProductAction, ViewProductAction } from "@/components/actions";
 import Select from "react-select";
 import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Font, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
@@ -27,7 +27,7 @@ const schema = yup.object().shape({
 function ProductAdd() {
 
   const router = useRouter();
-  let id = router.query.id;
+  let slug = router.query.slug;
   const fileInputRef = useRef(null);
   const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
@@ -52,16 +52,16 @@ function ProductAdd() {
 
 
   useEffect(() => {
-    if (id) {
-      ViewProductAction(id, (response, err) => {
+    if (slug) {
+      ViewProductAction(slug, (response, err) => {
         if (response) {
-          setProductData(response.data);
+          setProductData(response.product_detail);
         } else {
           console.log(err);
         }
       });
     }
-  }, [id]);
+  }, [slug]);
 
   useEffect(() => {
     getCategories({ perPage: 10000, page: 1 }, (response, err) => {
@@ -105,12 +105,22 @@ function ProductAdd() {
       }
       payload.category = cat;
       actions.setSubmitting(true);
-      CreateProductAction(payload, selectedfiles, (err, response) => {
-        actions.setSubmitting(false);
-        if (!err) {
+      if (slug) {
+        UpdateProductAction(payload, selectedfiles, (err, response) => {
+          actions.setSubmitting(false);
+          if (!err) {
 
-        }
-      })
+          }
+        })
+      } else {
+        CreateProductAction(payload, selectedfiles, (err, response) => {
+          actions.setSubmitting(false);
+          if (!err) {
+
+          }
+        })
+      }
+
 
     }
   });

@@ -83,7 +83,7 @@ function Products() {
             , formatter: (cellContent, row) => {
                 return (
                     <div className=' '>
-                        <a className="cursor-pointer text-decoration-none" href={`/product/product?id=${row.id}`}>Edit</a>
+                        <a className="cursor-pointer text-decoration-none" href={`/product/product?slug=${row.slug}`}>Edit</a>
                     </div>
                 );
             }
