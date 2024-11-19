@@ -7,7 +7,8 @@ import filterFactory,{ textFilter,selectFilter } from 'react-bootstrap-table2-fi
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
-
+import DateRangePicker from 'rsuite/DateRangePicker';
+import 'rsuite/DateRangePicker/styles/index.css';
 
 function Customer() {
     const [loading,setLoading]=useState(true);
@@ -17,6 +18,27 @@ function Customer() {
     const [total,setTotal]=useState(0);
     const [sizePerPage,setSizePerPage]=useState(10);
     const [tableState,setTableState]=useState(null);
+    const [timeFilter,setTimeFilter]=useState(null);
+    const [dateFilter,setDateFilter]=useState(null);
+
+    useEffect(() => {
+
+        if (timeFilter) {
+            tableState.start_time=timeFilter[0];
+            tableState.end_time=timeFilter[1];
+        }
+        if (dateFilter) {
+
+            tableState.start_date=new Date(dateFilter[0]).toISOString();
+            tableState.end_date=new Date(dateFilter[1]).toISOString();
+        }
+
+        if (tableState?.page)
+            tableState.page=1;
+        loadData(tableState);
+        setPage(1);
+    },[timeFilter,dateFilter]);
+
 
     const columns=[
         {
@@ -68,7 +90,6 @@ function Customer() {
         } else {
             return String("request").charAt(0).toUpperCase()+String("request").slice(1);
         }
-
     }
 
     const updateTable=() => {
@@ -194,7 +215,41 @@ function Customer() {
                     className="form-control searchbar border-left-none"
                     style={{}}
                 />
+
             </div>
+            <div className="my-3 d-flex gap-3 align-items-center">
+                <div className="d-flex gap-2 justify-content-center align-items-center">
+                    <span>Time:</span>
+                    <DateRangePicker ranges={[
+                        "Today",
+                    ]} format="HH:mm:ss" onChange={(e) => {
+        
+                        if (!e==null) {
+                            return setTimeFilter(null);
+                        }
+                        let endHour=(e[1].getHours()).toString().padStart(2,'0');
+                        let endMinute=e[1].getMinutes().toString().padStart(2,'0');
+                        let endSecond=e[1].getSeconds().toString().padStart(2,'0');
+                        let startHour=e[0].getHours().toString().padStart(2,'0');
+                        let startMinute=e[0].getMinutes().toString().padStart(2,'0');
+                        let startSecond=e[0].getSeconds().toString().padStart(2,'0');
+                        let start=`${startHour}:${startMinute}:${startSecond}`;
+                        let end=`${endHour}:${endMinute}:${endSecond}`;
+                        setTimeFilter([start,end]);
+                    }} />
+                </div>
+                <div className="d-flex gap-2 justify-content-center align-items-center">
+                    <span>Date:</span>
+                    <DateRangePicker onChange={(e) => {
+                        if(e==null) {
+                            return  setDateFilter(null);
+                        }
+                        setDateFilter(e);
+                    }} />
+                </div>
+
+            </div>
+
             <div className="body table-responsive user-table">
                 <BootstrapTable bootstrap4={true}
                     keyField='id'
