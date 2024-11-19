@@ -223,7 +223,7 @@ function Customer() {
                     <DateRangePicker ranges={[
                         "Today",
                     ]} format="HH:mm:ss" onChange={(e) => {
-        
+
                         if (!e==null) {
                             return setTimeFilter(null);
                         }
@@ -241,8 +241,8 @@ function Customer() {
                 <div className="d-flex gap-2 justify-content-center align-items-center">
                     <span>Date:</span>
                     <DateRangePicker onChange={(e) => {
-                        if(e==null) {
-                            return  setDateFilter(null);
+                        if (e==null) {
+                            return setDateFilter(null);
                         }
                         setDateFilter(e);
                     }} />
