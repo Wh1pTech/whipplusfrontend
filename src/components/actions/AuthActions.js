@@ -66,9 +66,9 @@ export const profile = (cb) => {
         .then((response) => {
             if (response) {
                 const url=Router.pathname;
-                if (url!="/signup/verify"&&response?.data?.user?.is_approved=="pending")
-                    Router.push('/signup/verify')
-                localStorage.setItem('auth_token',response.data.token);
+                // if (url!="/signup/verify"&&response?.data?.user?.is_approved=="pending")
+                //     Router.push('/signup/verify')
+                // localStorage.setItem('auth_token',response.data.token);
                 return cb(response.data);
             }
         })
