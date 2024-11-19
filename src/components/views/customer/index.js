@@ -1,24 +1,24 @@
 
-import React, { useEffect, useState } from "react";
-import Router, { useRouter } from "next/router";
+import React,{ useEffect,useState } from "react";
+import Router,{ useRouter } from "next/router";
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import filterFactory,{ textFilter,selectFilter } from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
 
 
 function Customer() {
-    const [loading, setLoading] = useState(true);
-    const router = useRouter();
-    const [properties, setProperties] = useState([]);
-    const [page, setPage] = useState(1);
-    const [total, setTotal] = useState(0);
-    const [sizePerPage, setSizePerPage] = useState(10);
-    const [tableState, setTableState] = useState(null);
+    const [loading,setLoading]=useState(true);
+    const router=useRouter();
+    const [properties,setProperties]=useState([]);
+    const [page,setPage]=useState(1);
+    const [total,setTotal]=useState(0);
+    const [sizePerPage,setSizePerPage]=useState(10);
+    const [tableState,setTableState]=useState(null);
 
-    const columns = [
+    const columns=[
         {
             dataField: 'id',
             text: '#',
@@ -34,8 +34,8 @@ function Customer() {
             dataField: 'roleId',
             text: 'Role',
             // sort: true,
-            formatter: (cell, row) => {
-                return row?.roleId ? row?.roleId?.name : row.role
+            formatter: (cell,row) => {
+                return row?.roleId? row?.roleId?.name:row.role
             },
 
         },
@@ -43,7 +43,7 @@ function Customer() {
             dataField: 'created_at',
             text: 'Created On',
             // sort: true,
-            formatter: (cell, row) => {
+            formatter: (cell,row) => {
                 return moment(row.created_at).format('MM/DD/YYYY')
             }
         },
@@ -52,7 +52,7 @@ function Customer() {
             text: 'View',
             isDummyField: true,
             csvExport: false,
-            formatter: (cell, row) => {
+            formatter: (cell,row) => {
                 return <>
                     <div className="">
                         <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">View</button>
@@ -63,21 +63,21 @@ function Customer() {
     ];
 
     function capitalizeFirstLetter(val) {
-        if (val === "all") {
-            return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+        if (val==="all") {
+            return String(val).charAt(0).toUpperCase()+String(val).slice(1);
         } else {
-            return String("request").charAt(0).toUpperCase() + String("request").slice(1);
+            return String("request").charAt(0).toUpperCase()+String("request").slice(1);
         }
 
     }
 
-    const updateTable = () => {
+    const updateTable=() => {
         loadData(tableState);
     }
 
-    const loadData = (data) => {
+    const loadData=(data) => {
         setLoading(true);
-        ViewUsersAction(data, (response, err) => {
+        ViewUsersAction(data,(response,err) => {
             if (response) {
                 setProperties(response?.users);
                 setTotal(response?.total);
@@ -88,39 +88,40 @@ function Customer() {
         });
     }
 
-    const onTableChange = (type, newState) => {
-        if (Number(newState.page) === 0) {
-            newState.page = Number(newState.page) + 1
+    const onTableChange=(type,newState) => {
+        if (Number(newState.page)===0) {
+            newState.page=Number(newState.page)+1
         }
         setPage(newState.page);
         setSizePerPage(newState.sizePerPage);
-        let data = { ...newState };
-        data.per_page = newState.sizePerPage;
+        let data={ ...newState };
+        data.per_page=newState.sizePerPage;
         delete data.data;
         setTableState(data);
         loadData(data);
     }
 
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+    const pageListRenderer=({ pages,onPageChange }) => {
+        console.log(pages);
+        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
 
-        const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = pageWithoutIndication.length;
+        const currentPage=pages.find(p => p?.active)?.page;
+        const totalPages=Math.ceil(total/sizePerPage);
 
-        const renderPages = () => {
-            if (totalPages > 3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
+        const renderPages=() => {
+            if (totalPages>3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
+                    page: null,active: false,disabled: true,title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p, index) => (
+            return pageWithoutIndication.map((p,index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
+                        backgroundColor: p?.active? '#FFD6DF':'',
                     }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -142,10 +143,10 @@ function Customer() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
+                                    let num=pages.find(p => p?.active).page;
+                                    if (num>1) onPageChange(num-1);
                                 }}
-                                disabled={currentPage === 1}
+                                disabled={currentPage===1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -162,10 +163,10 @@ function Customer() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
+                                    let num=pages.find(p => p.active).page;
+                                    if (num<totalPages) onPageChange(num+1);
                                 }}
-                                disabled={currentPage === totalPages}
+                                disabled={currentPage===totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -181,7 +182,7 @@ function Customer() {
 
     return (
         <div className="container p-3 px-5">
-            <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user || 'all')}</p>
+            <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user||'all')}</p>
             <div className="input-group my-3">
                 <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
                     <i className="bi bi-search "></i>
@@ -210,7 +211,7 @@ function Customer() {
                     })}
                     filter={filterFactory()}
                     filterPosition="top"
-                    defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
+                    defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
                     overlay={overlayFactory()}
                     onTableChange={onTableChange}
                     remote={{
