@@ -14,7 +14,7 @@ function Verify() {
     useEffect(() => {
         profile((response,err) => {
             if (response) {
-                if (response?.user?.is_approved=="approved") {
+                if (response?.user?.is_approved=="accepted") {
                     Router.push('/dashboard');
                 }
                 setStepState(response?.user?.steps);
@@ -79,15 +79,14 @@ function Verify() {
         {
             stepState==4&&<BusinessDetails setStepState={setStepState} />
         }
-        {
-            stepState==5&&<Documents setStepState={setStepState} />
-        }
-
         {/* {
-            stepState==6&&<Agreement setStepState={setStepState} />
+            stepState==5&&<Documents setStepState={setStepState} />
         } */}
         {
-            stepState==6&&<Congratulation setStepState={setStepState} />
+            stepState==5&&<Agreement setStepState={setStepState} />
+        }
+        {
+            stepState==6&&<Congratulation />
         }
 
 
