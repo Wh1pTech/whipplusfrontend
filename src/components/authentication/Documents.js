@@ -1,3 +1,4 @@
+import axios from '../api/axios'
 import { useFormik } from "formik";
 import * as yup from "yup";
 
@@ -24,22 +25,39 @@ function Documents({
                 document4: null,
             },
             validationSchema: schema,
-            onSubmit: (values) => {
+            onSubmit:async (values) => {
                 const formData=new FormData();
-                formData.append("ssm",values.ssm);
-                formData.append("document2",values.document2);
-                formData.append("document3",values.document3);
-                formData.append("document4",values.document4);
-                 
+                console.log(values.ssm);
+                formData.append("file",values.ssm);
 
-                console.log(values);
+                formData.append("title",'ssm');
+                formData.append("type",values.ssm.name.split(".")[0]);
+                await axios.post("/documents",formData,{
+                    headers:{
+                        "Content-Type":"multipart/form-data"
+                    }
+                });
+                // formData=new FormData();
+                // formData.append("document2",values.document2);
+                // await axios.post("/documents",formData);
+                // formData=new FormData();
+                // formData.append("document3",values.document3);
+                // await axios.post("/documents",formData);
+                // formData=new FormData();
+                // formData.append("document4",values.document4);
+                // await axios.post("/documents",formData);
+                // setStepState(6);
+
 
             },
         }
     )
     const handleFileChange=(e) => {
         const { name,files }=e.target;
-        formik.setFieldValue(name,files[0]);
+        if (files&&files[0]) {
+            console.log('Selected file:',files[0]); // Check if file is selected
+            formik.setFieldValue(name,files[0]);
+        }
     };
 
     return (
@@ -74,7 +92,7 @@ function Documents({
                             name="document2"
                             id="document2"
                             style={{ width: "303px" }}
-                 
+
                             onChange={handleFileChange}
                         />
                         {formik.errors.document2&&formik.touched.document2&&(
@@ -107,7 +125,7 @@ function Documents({
                             name="document4"
                             id="document4"
                             style={{ width: "303px" }}
-                     
+
                             onChange={handleFileChange}
                         />
                         {formik.errors.document4&&formik.touched.document4&&(
