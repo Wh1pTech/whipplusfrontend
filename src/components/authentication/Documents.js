@@ -25,30 +25,46 @@ function Documents({
                 document4: null,
             },
             validationSchema: schema,
-            onSubmit:async (values) => {
-                const formData=new FormData();
+            onSubmit: async (values) => {
+                let formData=new FormData();
                 console.log(values.ssm);
                 formData.append("file",values.ssm);
-
                 formData.append("title",'ssm');
-                formData.append("type",values.ssm.name.split(".")[0]);
+                formData.append("type","others");
                 await axios.post("/documents",formData,{
-                    headers:{
-                        "Content-Type":"multipart/form-data"
+                    headers: {
+                        "Content-Type": "multipart/form-data"
                     }
                 });
-                // formData=new FormData();
-                // formData.append("document2",values.document2);
-                // await axios.post("/documents",formData);
-                // formData=new FormData();
-                // formData.append("document3",values.document3);
-                // await axios.post("/documents",formData);
-                // formData=new FormData();
-                // formData.append("document4",values.document4);
-                // await axios.post("/documents",formData);
-                // setStepState(6);
-
-
+                formData=new FormData();
+                formData.append("file",values.document2);
+                formData.append("title",'document2');
+                formData.append("type","others");
+                await axios.post("/documents",formData,{
+                    headers: {
+                        "Content-Type": "multipart/form-data"
+                    }
+                });
+                formData=new FormData();
+                formData.append("file",values.document3);
+                formData.append("title",'document3');
+                formData.append("type","others");
+                await axios.post("/documents",formData,{
+                    headers: {
+                        "Content-Type": "multipart/form-data"
+                    }
+                });
+                formData=new FormData();
+                formData.append("file",values.document4);
+                formData.append("title",'document4');
+                formData.append("type","others");
+                await axios.post("/documents",formData,{
+                    headers: {
+                        "Content-Type": "multipart/form-data"
+                    }
+                });
+                await axios.post("/admin/stepsUpdate",{ steps: "5" });
+                setStepState(5)
             },
         }
     )
