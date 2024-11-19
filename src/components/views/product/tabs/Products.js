@@ -94,7 +94,8 @@ function Products() {
         let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
         const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = pageWithoutIndication.length;
+        const totalPages=Math.ceil(total/perPage);
+
 
         const renderPages = () => {
             if (totalPages > 3) {
