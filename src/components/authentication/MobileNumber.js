@@ -3,8 +3,9 @@ import { useRef,useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import PhoneInput from "react-phone-input-2";
+import { verifyPhoneNumber } from "../actions";
 const schema=yup.object().shape({
-    contact_number: yup.string().required("Phone number is required"),
+    contact_number: yup.object().required("Phone number is required"),
 });
 
 
@@ -15,12 +16,22 @@ function MobileNumber({
 
     const formik=useFormik({
         initialValues: {
-            contact_number: "",
+            contact_number: {
+                countryCode: 'US',
+                dialCode: '',
+                number: '',
+            },
         },
         validationSchema: schema,
         onSubmit: (values) => {
-         
-            setStepState((el) => el+1);
+            console.log(values.contact_number);
+            verifyPhoneNumber({ "mobile_number": values.contact_number.number },(response,err) => {
+                if (response) {
+                    setStepState((el) => el+1);
+                } else {
+                    console.log(err);
+                }
+            });
         }
     });
     const contactInputRef=useRef(null);
@@ -52,16 +63,15 @@ function MobileNumber({
                                     placeholder="Contact Number"
                                     disableCountryCode={false}
                                     countryCodeEditable={false}
-                                    value={formik.values.contact_number}
-                                    onChange={(e) => {
-                                        console.log(e);
-                                        formik.setFieldValue("contact_number",e)
+                                    value={formik.values.contact_number.number}
+                                    onChange={(e,code) => {
+                                        formik.setFieldValue("contact_number",{ ...code,number: e })
                                     }}
                                     inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number&&formik.touched.contact_number&&"error"}`}
                                     dropdownclassName=" border border-end-0"
                                 >
                                 </PhoneInput>
-                                <span className="selected-flag  country  cursor-pointer " onClick={() => handleSpanClick()}>Us<i className="position-absolute m-1 bi bi-chevron-down "></i></span>
+                                <span className="selected-flag  country  cursor-pointer text-capitalize" onClick={() => handleSpanClick()}>{formik.values.contact_number.countryCode}<i className="position-absolute m-1 bi bi-chevron-down "></i></span>
                                 {formik.errors.contact_number&&formik.touched.contact_number&&(
                                     <p className=" text-danger">{formik.errors.contact_number}</p>
                                 )}
