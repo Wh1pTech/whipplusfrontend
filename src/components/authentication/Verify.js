@@ -17,7 +17,8 @@ function Verify() {
                 if (response?.user?.is_approved=="accepted") {
                     Router.push('/dashboard');
                 }
-                setStepState(response?.user?.steps);
+                setStepState(response?.user?.steps==0? 1:response?.user?.steps);
+
             } else {
                 console.log(err);
             }

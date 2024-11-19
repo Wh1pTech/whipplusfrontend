@@ -1,9 +1,9 @@
 import { toast } from "react-toastify";
 import axios from "../api/axios";
 
-export const AddBillingAction = (payload, cb) => {
+export const AddBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.post('/billing', payload)
+    axios.post('/billing',payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -11,11 +11,11 @@ export const AddBillingAction = (payload, cb) => {
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }
-export const ViewBillingAction = (cb) => {
+export const ViewBillingAction=(cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
     axios.get('/billing')
         .then((response) => {
@@ -24,25 +24,25 @@ export const ViewBillingAction = (cb) => {
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }
-export const ViewUsersAction = (payload, cb) => {
-    axios.get('/admin/users', { params: payload })
+export const ViewUsersAction=(payload,cb) => {
+    axios.get('/admin/users',{ params: payload })
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }
 
-export const CreateAdminUserAction = (payload, cb) => {
-    axios.post('/admin/users', payload)
+export const CreateAdminUserAction=(payload,cb) => {
+    axios.post('/admin/users',payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -50,12 +50,12 @@ export const CreateAdminUserAction = (payload, cb) => {
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }
-export const UpdateAdminUserAction = (id, payload, cb) => {
-    axios.put(`/admin/user/${id}`, payload)
+export const UpdateAdminUserAction=(id,payload,cb) => {
+    axios.put(`/admin/user/${id}`,payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -63,11 +63,11 @@ export const UpdateAdminUserAction = (id, payload, cb) => {
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }
-export const ViewUserDetailAction = (id, cb) => {
+export const ViewUserDetailAction=(id,cb) => {
     axios.get(`/admin/user/${id}`)
         .then((response) => {
             if (response) {
@@ -75,19 +75,20 @@ export const ViewUserDetailAction = (id, cb) => {
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }
-export const ViewRolesAction = (cb) => {
-    axios.get('/roles', { params: { page: 1, per_page: 100 } })
+
+export const ViewRolesAction=(cb) => {
+    axios.get('/roles',{ params: { page: 1,per_page: 100 } })
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ", err);
-            cb(null, err);
+            console.log("err ",err);
+            cb(null,err);
         })
 }

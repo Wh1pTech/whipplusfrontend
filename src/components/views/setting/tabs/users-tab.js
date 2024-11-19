@@ -100,27 +100,27 @@ const UsersTab=() => {
         setTableState(data);
         loadData(data);
     }
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+    const pageListRenderer=({ pages,onPageChange }) => {
+        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
 
-        const currentPage = pages.find(p => p?.active)?.page;
+        const currentPage=pages.find(p => p?.active)?.page;
         const totalPages=Math.ceil(total/sizePerPage);
 
 
-        const renderPages = () => {
-            if (totalPages > 3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
+        const renderPages=() => {
+            if (totalPages>3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
+                    page: null,active: false,disabled: true,title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p, index) => (
+            return pageWithoutIndication.map((p,index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
+                        backgroundColor: p?.active? '#FFD6DF':'',
                     }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -142,10 +142,10 @@ const UsersTab=() => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
+                                    let num=pages.find(p => p?.active).page;
+                                    if (num>1) onPageChange(num-1);
                                 }}
-                                disabled={currentPage === 1}
+                                disabled={currentPage===1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -162,10 +162,10 @@ const UsersTab=() => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
+                                    let num=pages.find(p => p.active).page;
+                                    if (num<totalPages) onPageChange(num+1);
                                 }}
-                                disabled={currentPage === totalPages}
+                                disabled={currentPage===totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -196,7 +196,7 @@ const UsersTab=() => {
                     columns={columns}
                     headerWrapperClasses="thead-light"
                     pagination={paginationFactory({
-                         pageListRenderer,
+                        pageListRenderer,
                         page,
                         sizePerPage,
                         totalSize: total,
