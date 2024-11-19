@@ -154,6 +154,11 @@
     min-height: 47px;
 }
 
+.form-control.searchbar {
+    min-height: 43px;
+    max-width: 310px;
+}
+
 .form-control.email {
     min-height: 42px;
 }
