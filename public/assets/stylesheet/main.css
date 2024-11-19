@@ -33,6 +33,7 @@
     --font-size-16: 16px;
     --font-size-18: 18px;
     --font-size-20: 20px;
+    --font-size-22: 22px;
 }
 
 .bg-theme {
@@ -118,6 +119,10 @@
     color: var(--default-color) !important;
 }
 
+
+.fs-22 {
+    font-size: var(--font-size-22);
+}
 
 .fs-18 {
     font-size: var(--font-size-18);

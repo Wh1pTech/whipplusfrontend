@@ -8,6 +8,7 @@ function Customer() {
 
     return (
         <div className="container p-3">
+            <h3></h3>
         </div>
 
     )

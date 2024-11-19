@@ -7,6 +7,11 @@ const Sidebar = ({ setShow, show }) => {
     let router = useRouter();
     const pathName = router.asPath;
 
+    useEffect(() => {
+        if (router.query.user && pathName.match('/customers')) {
+            setShowMenu(true);
+        }
+    }, [router, pathName]);
 
     return (
         <div style={{ zIndex: "9999999" }} className={`d-sm-block col-12 col-sm-4 col-md-3 col-xl-3 col-lg-3 px-0 bg-white ${show ? "position-absolute " : "d-none"}`}  >
@@ -41,10 +46,10 @@ const Sidebar = ({ setShow, show }) => {
                         </li>
 
                         <li className="nav-item w-100">
-                            <div onClick={() => setShowMenu(!showMenu)} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && "active"}`}>
+                            <a href="/customers?user=all" onClick={() => setShowMenu(!showMenu)} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-people me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Customers</div>
-                            </div>
+                            </a>
                             {showMenu && <ul className="my-3">
                                 <li className="mb-2">
                                     <a href="/customers?user=all" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && (router.query.user === "all") && "active"}`}>
