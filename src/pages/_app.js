@@ -25,8 +25,8 @@ const Header = dynamic(() => import('../../layout/Header'), {
 function RootLayout({ Component }) {
 
   const pathname = usePathname();
- const [show, setShow] = useState(false);
- 
+  const [show, setShow] = useState(false);
+
   // useEffect(() => {
   //   let authToken = localStorage.getItem('auth_token') || "";
   //   if (authToken) {
@@ -47,9 +47,9 @@ function RootLayout({ Component }) {
 
     return <div className="container-fluid">
       <div className="row flex-nowrap">
-        <Sidebar setShow={setShow} show={show}/>
+        <Sidebar setShow={setShow} show={show} />
         <div className="col px-0">
-          <Header setShow={setShow}/>
+          <Header setShow={setShow} />
           <div className='layout-margin bg-theme'>
             <Component />
           </div>

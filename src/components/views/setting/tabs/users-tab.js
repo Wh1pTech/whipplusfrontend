@@ -49,11 +49,11 @@ const UsersTab = () => {
             }
         },
         {
-            dataField: 'createdAt',
+            dataField: 'created_at',
             text: 'Created On',
             // sort: true,
             formatter: (cell, row) => {
-                return moment(row.createdAt).format('MM/DD/YYYY')
+                return moment(row.created_at).format('MM/DD/YYYY')
             }
         },
         {
@@ -126,7 +126,7 @@ const UsersTab = () => {
                     })}
                     filter={filterFactory()}
                     filterPosition="top"
-                    defaultSorted={[{ dataField: 'createdAt', order: 'desc' }]}
+                    defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
                     overlay={overlayFactory()}
                     onTableChange={onTableChange}
                     remote={{

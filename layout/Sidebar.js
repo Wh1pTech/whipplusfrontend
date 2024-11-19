@@ -1,16 +1,20 @@
-import Router,{ useRouter } from "next/router";
-import React,{ useEffect,useState } from "react";
+import Router, { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
 
 
-const Sidebar=({
-    setShow,
-    show
-}) => {
-    let router=useRouter();
-    const pathName=router.asPath;
-    console.log(show)
+const Sidebar = ({ setShow, show }) => {
+    const [showMenu, setShowMenu] = useState(false);
+    let router = useRouter();
+    const pathName = router.asPath;
+
+    useEffect(() => {
+        if (router.query.user && pathName.match('/customers')) {
+            setShowMenu(true);
+        }
+    }, [router, pathName]);
+
     return (
-        <div style={{ zIndex: "9999999" }} className={`d-sm-block col-12 col-sm-4 col-md-3 col-xl-3 col-lg-3 px-0 bg-white ${show? "position-absolute ":"d-none"}`}  >
+        <div style={{ zIndex: "9999999" }} className={`d-sm-block col-12 col-sm-4 col-md-3 col-xl-3 col-lg-3 px-0 bg-white ${show ? "position-absolute " : "d-none"}`}  >
             <div className="sidebar">
                 <div className="d-flex flex-column align-items-center align-items-sm-start  text-white min-vh-100">
                     <a href="/dashboard" className="d-flex align-items-center justify-content-center p-2 mb-md-0 me-md-auto bg-primary w-100 text-decoration-none">
@@ -35,50 +39,63 @@ const Sidebar=({
                             </div>
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/dashboard" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/dashboard')&&"active"}`} >
+                            <a href="/dashboard" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/dashboard') && "active"}`} >
                                 <div><i className="fs-4 bi bi-house me-2"></i></div>
                                 <div className="ms-1  my-auto d-sm-inline">Dashboard</div>
                             </a>
                         </li>
 
                         <li className="nav-item w-100">
-                            <a href="/customers" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/customers')&&"active"}`}>
+                            <a href="/customers?user=all" onClick={() => setShowMenu(!showMenu)} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-people me-2"></i></div>
-                                <div className="ms-1 my-auto  d-sm-inline">Customers</div></a>
+                                <div className="ms-1 my-auto  d-sm-inline">Customers</div>
+                            </a>
+                            {showMenu && <ul className="my-3">
+                                <li className="mb-2">
+                                    <a href="/customers?user=all" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && (router.query.user === "all") && "active"}`}>
+                                        All
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="/customers?user=pending" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && (router.query.user === "pending") && "active"}`}>
+                                        Request
+                                    </a>
+                                </li>
+                            </ul>}
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/transaction" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/transaction')&&"active"}`}>
+                            <a href="/transaction" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/transaction') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Transaction</div></a>
 
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/branch" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch')&&"active"}`}>
+                            <a href="/branch" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Branch</div></a>
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/report" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/report')&&"active"}`}>
+                            <a href="/report" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/report') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Report</div></a>
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/product" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/product')&&"active"}`}>
+                            <a href="/product" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/product') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Product</div></a>
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/price" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/price')&&"active"}`}>
-                                <div className="me-2" style={{ width: '24px',height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                            <a href="/price" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/price') && "active"}`}>
+                                <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Pricing</div></a>
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/notification" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification')&&"active"}`}>
+                            <a href="/notification" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Notification</div></a>
                         </li>
                         <li className="nav-item w-100">
-                            <a href="/settings" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/settings')&&"active"}`}>
+                            <a href="/settings" className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/settings') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Settings</div></a>
                         </li>
