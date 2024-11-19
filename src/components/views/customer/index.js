@@ -68,7 +68,6 @@ function Customer() {
         } else {
             return String("request").charAt(0).toUpperCase()+String("request").slice(1);
         }
-
     }
 
     const updateTable=() => {
