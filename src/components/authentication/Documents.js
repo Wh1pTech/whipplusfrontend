@@ -3,10 +3,10 @@ import * as yup from "yup";
 
 
 const schema=yup.object().shape({
-    ssm: yup.string().required("SSM is required"),
-    document2: yup.string().required("Document 2 is required"),
-    document3: yup.string().required("Document 3 is required"),
-    document4: yup.string().required("Document 4 is required"),
+    ssm: yup.mixed().required("SSM Document is required"),
+    document2: yup.mixed().required("Document 2 is required"),
+    document3: yup.mixed().required("Document 3 is required"),
+    document4: yup.mixed().required("Document 4 is required"),
 });
 
 
@@ -18,17 +18,29 @@ function Documents({
     const formik=useFormik(
         {
             initialValues: {
-                ssm: "",
-                document2: "",
-                document3: "",
-                document4: "",
+                ssm: null,
+                document2: null,
+                document3: null,
+                document4: null,
             },
             validationSchema: schema,
             onSubmit: (values) => {
+                const formData=new FormData();
+                formData.append("ssm",values.ssm);
+                formData.append("document2",values.document2);
+                formData.append("document3",values.document3);
+                formData.append("document4",values.document4);
+                 
+
                 console.log(values);
+
             },
         }
     )
+    const handleFileChange=(e) => {
+        const { name,files }=e.target;
+        formik.setFieldValue(name,files[0]);
+    };
 
     return (
         <div className="mt-5 d-flex flex-column  justify-content-end align-items-center">
@@ -40,12 +52,12 @@ function Documents({
                     <div>
                         <input
                             className={`border rounded p-2   ${formik.errors.ssm&&formik.touched.ssm&&"error"}`}
-                            type="text"
+                            type="file"
                             name="ssm"
                             id="ssm"
                             style={{ width: "303px" }}
-                            value={formik.values.ssm}
-                            onChange={formik.handleChange}
+
+                            onChange={handleFileChange}
                         />
                         {formik.errors.ssm&&formik.touched.ssm&&(
                             <p className=" text-danger">{formik.errors.ssm}</p>
@@ -58,12 +70,12 @@ function Documents({
                     <div>
                         <input
                             className={`border rounded p-2   ${formik.errors.document2&&formik.touched.document2&&"error"}`}
-                            type="text"
+                            type="file"
                             name="document2"
                             id="document2"
                             style={{ width: "303px" }}
-                            value={formik.values.document2}
-                            onChange={formik.handleChange}
+                 
+                            onChange={handleFileChange}
                         />
                         {formik.errors.document2&&formik.touched.document2&&(
                             <p className=" text-danger">{formik.errors.document2}</p>
@@ -75,12 +87,11 @@ function Documents({
                     <div>
                         <input
                             className={`border rounded p-2   ${formik.errors.document3&&formik.touched.document3&&"error"}`}
-                            type="text"
+                            type="file"
                             name="document3"
                             id="document3"
                             style={{ width: "303px" }}
-                            value={formik.values.document3}
-                            onChange={formik.handleChange}
+                            onChange={handleFileChange}
                         />
                         {formik.errors.document3&&formik.touched.document3&&(
                             <p className=" text-danger">{formik.errors.document3}</p>
@@ -92,12 +103,12 @@ function Documents({
                     <div>
                         <input
                             className={`border rounded p-2   ${formik.errors.document4&&formik.touched.document4&&"error"}`}
-                            type="text"
+                            type="file"
                             name="document4"
                             id="document4"
                             style={{ width: "303px" }}
-                            value={formik.values.document4}
-                            onChange={formik.handleChange}
+                     
+                            onChange={handleFileChange}
                         />
                         {formik.errors.document4&&formik.touched.document4&&(
                             <p className=" text-danger">{formik.errors.document4}</p>
@@ -106,9 +117,7 @@ function Documents({
                 </div>
 
                 <div className="w-100 d-flex justify-content-end mt-3">
-                    <button type="submit" className="btn btn-danger p-2 px-5" onClick={() => {
-                        setStepState((el) => el+1);
-                    }} >Next</button>
+                    <button type="submit" className="btn btn-danger p-2 px-5" >Next</button>
                 </div>
             </form>
         </div>

@@ -1,5 +1,6 @@
 import { toast } from "react-toastify";
 import axios from "../api/axios";
+import Router from "next/router";
 
 
 
@@ -34,6 +35,7 @@ export const signup = (payload, cb) => {
     axios.post('register', payload)
         .then((response) => {
             if (response) {
+                localStorage.setItem('auth_token',response.data.data.token);
                 cb(response.data);
             }
         })
@@ -42,13 +44,13 @@ export const signup = (payload, cb) => {
             cb(null, err);
         })
 }
-export const login = (payload, cb) => {
-    console.log(payload);
-    axios.post('login', payload)
+export const login=(payload,cb) => {
+    // console.log(payload);
+    axios.post('login',payload)
         .then((response) => {
             if (response) {
-                console.log("****resp", response);
-                localStorage.setItem('auth_token', response.data.data.token);
+                console.log(response.data)
+                localStorage.setItem('auth_token',response.data.data.token);
                 toast.success(response.data.message)
                 return cb(response.data);
             }
@@ -63,6 +65,10 @@ export const profile = (cb) => {
     axios.get('/user/user-profile')
         .then((response) => {
             if (response) {
+                const url=Router.pathname;
+                if (url!="/signup/verify"&&response?.data?.user?.is_approved=="pending")
+                    Router.push('/signup/verify')
+                localStorage.setItem('auth_token',response.data.token);
                 return cb(response.data);
             }
         })
@@ -90,5 +96,41 @@ export const verifyEmail = (payload, cb) => {
         })
 }
 
+export const verifyPhoneNumber=(payload,cb) => {
+    axios.post('send-code-mobile',payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
+export const verifyMobileCode=(payload,cb) => {
 
+    axios.post('verify-code-mobile',payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
 
+export const updateDocuments=(payload,cb) => {
+    axios.post('documents',payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}   
