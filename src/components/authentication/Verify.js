@@ -1,36 +1,36 @@
 import BusinessDetails from '@/components/authentication/BusinessDetails';
 import MobileNumber from '@/components/authentication/MobileNumber';
 import VerifyEmailOtp from '@/components/authentication/VerifyEmailOtp';
-import { useEffect,useState } from 'react';
-import { Step,Stepper } from 'react-form-stepper';
+import { useEffect, useState } from 'react';
+import { Step, Stepper } from 'react-form-stepper';
 import Documents from './Documents';
 import Agreement from './Agreement';
-import { profile,verifyEmail,verifyMobileCode } from '../actions';
+import { profile, verifyEmail, verifyMobileCode } from '../actions';
 import Congratulation from './Congratulation';
 import Router from 'next/router';
 
 function Verify() {
-    const [stepState,setStepState]=useState(0);
+    const [stepState, setStepState] = useState(0);
     useEffect(() => {
-        profile((response,err) => {
+        profile((response, err) => {
             if (response) {
-                if (response?.user?.is_approved=="accepted") {
+                if (response?.user?.is_approved == "accepted") {
                     Router.push('/dashboard');
                 }
-                setStepState(response?.user?.steps==0? 1:response?.user?.steps);
+                setStepState(response?.user?.steps == 0 ? 1 : response?.user?.steps);
 
             } else {
                 console.log(err);
             }
         }
         );
-    },[]);
+    }, []);
 
 
     return <div div className='px-2'>
         {/* <div className='container mt-2'>
             <button className="mb-3 btn btn-primary fw-semibold" onClick={() => { if (stepState>=1) setStepState(stepState-1) }
-            }><i class="bi bi-chevron-left"></i>Back</button>
+            }><i className="bi bi-chevron-left"></i>Back</button>
         </div> */}
         <div className='d-none d-sm-block'>
             <Stepper activeStep={stepState} >
@@ -44,15 +44,15 @@ function Verify() {
             </Stepper>
         </div>
         {
-            stepState==0&&
+            stepState == 0 &&
             <div className='container text-center mt-5 '>
                 <h1>Loading...</h1>
             </div>
         }
 
-        {stepState==1&&
+        {stepState == 1 &&
             <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
-                verifyEmail({ verification_code: code },(response,err) => {
+                verifyEmail({ verification_code: code }, (response, err) => {
                     if (response) {
                         setStepState(2);
                     } else {
@@ -62,11 +62,11 @@ function Verify() {
             }} />
         }
         {
-            stepState==2&&<MobileNumber setStepState={setStepState} />
+            stepState == 2 && <MobileNumber setStepState={setStepState} />
         }
-        {stepState==3&&
+        {stepState == 3 &&
             <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code) => {
-                verifyMobileCode({ verification_code: code },(response,err) => {
+                verifyMobileCode({ verification_code: code }, (response, err) => {
                     if (response) {
                         setStepState(4);
                     } else {
@@ -78,16 +78,16 @@ function Verify() {
         }
 
         {
-            stepState==4&&<BusinessDetails setStepState={setStepState} />
+            stepState == 4 && <BusinessDetails setStepState={setStepState} />
         }
         {/* {
             stepState==5&&<Documents setStepState={setStepState} />
         } */}
         {
-            stepState==5&&<Agreement setStepState={setStepState} />
+            stepState == 5 && <Agreement setStepState={setStepState} />
         }
         {
-            stepState==6&&<Congratulation />
+            stepState == 6 && <Congratulation />
         }
 
 

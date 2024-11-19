@@ -149,7 +149,7 @@ function ProductAdd() {
   return (
     <div>
       <div className='d-flex flex-row column-gap-2'>
-        <button className='btn btn-danger m-3 ' onClick={() => Router.push('/product?tab=product')}> <i class="bi bi-arrow-left mx-1"></i>Back</button>
+        <button className='btn btn-danger m-3 ' onClick={() => Router.push('/product?tab=product')}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
         <p className='my-auto fs-18 fw-semibold'>Add Product</p>
       </div>
 
@@ -237,7 +237,7 @@ function ProductAdd() {
                 {preview && preview.length > 0 && preview.map((item) => <img src={item} alt="Preview" className="img-preview img-fluid" />)}
                 <div className="text-center image-input rounded border border-1">
                   <div className="cursor-pointer" onClick={handleDivClick} >
-                    <div className="upload-font"><i class="bi bi-cloud-upload"></i></div>
+                    <div className="upload-font"><i className="bi bi-cloud-upload"></i></div>
                     <p className="mb-0 fs-14">
                       <span className="fw-semibold text-primary cursor-pointer">Click to upload </span>
                       or drag and drop </p>
