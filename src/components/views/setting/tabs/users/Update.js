@@ -43,8 +43,8 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
         if (userId) {
             ViewUserDetailAction(userId, (response, err) => {
                 if (response) {
-                    console.log("*****usersdata", response[0])
-                    setUserData(response[0]);
+                    console.log("*****usersdata", response)
+                    setUserData(response);
                 } else {
                     console.log(err);
                 }
@@ -80,10 +80,10 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
 
     const formik = useFormik({
         initialValues: {
-            name: userData && userData.name ? userData.name : "",
-            email: userData && userData.email ? userData.email : "",
+            name: userData && userData.user && userData.user.name ? userData.user.name : "",
+            email: userData && userData.user && userData.user.email ? userData.user.email : "",
             role: userData && userData.role ? userData.role : "",
-            mobile_number: userData && userData.mobile_number ? userData.mobile_number : ""
+            mobile_number: userData && userData.user && userData.user.mobile_number ? userData.user.mobile_number : ""
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -142,11 +142,12 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                         <label htmlFor="mobile_number" className=" col-form-label fs-14">Mobile Number</label>
                         <div className="" ref={phoneInputRef}>
                             <PhoneInput
+
                                 country={countryCode['mobile_number']}
                                 containerclassName="custom-phone-input"
                                 enableAreaCodes={true}
                                 name="mobile_number"
-                                id="contact_number"
+                                id="mobile_number"
                                 placeholder="Mobile Number"
                                 disableCountryCode={false}
                                 countryCodeEditable={false}

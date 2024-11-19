@@ -5,7 +5,6 @@ import { login } from "../actions";
 import { useDispatch } from "react-redux";
 import Router from "next/router";
 import { useState } from "react";
-import { setUser } from "@/redux/auth/user.slice";
 
 const schema=yup.object().shape({
     email: yup.string().email().required("Email is required"),
@@ -30,7 +29,17 @@ function Login() {
             }
             login(payload,(response,err) => {
                 if (response) {
-                    Router.push('/dashboard');
+                    const user = response.data.user;
+                    if (user.is_approved === "pending" && user.steps) {
+                        Router.push(`/signup/verify?step=${Number(user.steps) + Number(1)}`)
+                    }
+                    if (user.is_approved === "rejected") {
+                        toast.warning("Your are not authorised, please contact to administrator ");
+                    }
+                    if (user.is_approved === "accepted") {
+                        Router.push('/dashboard');
+                    }
+                    //
                 } else {
                     console.log(err);
                 }
