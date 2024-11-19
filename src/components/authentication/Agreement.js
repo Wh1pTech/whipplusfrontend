@@ -1,8 +1,11 @@
+import axios from "axios";
 
 
 
 
-function Agreement() {
+function Agreement({
+    setStepState
+}) {
     return (
         <div className="mt-5  d-flex justify-content-center align-items-center flex-column">
             <h1>Agreement</h1>
@@ -29,7 +32,14 @@ function Agreement() {
                     </div>
                 </div>
                 <div className="w-100 d-flex justify-content-end mt-5">
-                    <button type="submit" className="btn btn-danger p-2 px-5" >Next</button>
+                    <button onClick={() => {
+
+                        axios.post("/admin/stepsUpdate",{ steps: "6" }).then(() => {
+                            setStepState(6)
+                        }
+                        );
+
+                    }} type="submit" className="btn btn-danger p-2 px-5" >Next</button>
                 </div>
             </div>
 
