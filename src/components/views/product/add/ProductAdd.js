@@ -19,7 +19,10 @@ const schema = yup.object().shape({
   sku: yup.string().required('SKU is a required field'),
   // platform_type: yup.string().required('Platform  type is a required field'),
   category: yup.array().min(1).required("Select atleast 1 category"),
-  photo: yup.object().required(" Image is required"),
+  photo: yup.mixed().test("fileSize", "The file is too large", (value) => {
+    if (!value.length) return true // attachment is optional
+    return value[0].size <= 2000000
+  }).required("Image is required"),
   summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
   price: yup.string().required('Price is a required field')
 });
@@ -106,6 +109,7 @@ function ProductAdd() {
       payload.category = cat;
       actions.setSubmitting(true);
       if (slug) {
+        payload.id = productData.id;
         UpdateProductAction(payload, selectedfiles, (err, response) => {
           actions.setSubmitting(false);
           if (!err) {
