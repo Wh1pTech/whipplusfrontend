@@ -1,6 +1,6 @@
 
 
-import { viewRolesAction } from '@/components/actions/RoleActions';
+import { deleteRoleAction, viewRolesAction } from '@/components/actions/RoleActions';
 import React, { useEffect, useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
@@ -52,7 +52,7 @@ const RolesTab = () => {
                             setShowEdit(true);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
-                            deleteRole(row.id, (response, err) => {
+                            deleteRoleAction(row.id, (response, err) => {
                                 if (response) {
                                     loadData({ per_page: sizePerPage, page: page });
                                 } else {
