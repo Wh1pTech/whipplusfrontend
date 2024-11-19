@@ -16,6 +16,7 @@ const RolesTab = () => {
     const [roles, setRoles] = useState([]);
     const [showEdit, setShowEdit] = useState(false);
     const [currentRole, setCurrentRole] = useState({});
+    const [tableState, setTableState] = useState(null);
 
 
     const loadData = (data) => {
@@ -31,7 +32,9 @@ const RolesTab = () => {
         );
     }
 
-
+    const handleUpdateTable = () => {
+        loadData(tableState);
+    }
     useEffect(() => {
         loadData({ per_page: sizePerPage, page: page });
     }, []);
@@ -73,6 +76,7 @@ const RolesTab = () => {
         let data = { ...newState };
         data.per_page = newState.sizePerPage;
         delete data.data;
+        setTableState(data);
         loadData(data);
     }
 
@@ -178,7 +182,7 @@ const RolesTab = () => {
                 }}
             />
         </div>}
-        {showEdit && <AddRoles currentRole={currentRole} setShowEdit={setShowEdit} />}
+        {showEdit && <AddRoles currentRole={currentRole} setShowEdit={setShowEdit} updateTable={() => handleUpdateTable()} />}
 
     </>
 

@@ -12,25 +12,25 @@ const schema = yup.object().shape({
 });
 
 
-const AddRoles = ({
-    currentRole, setShowEdit
-}) => {
+const AddRoles = ({ currentRole, setShowEdit, updateTable }) => {
     const formik = useFormik({
         initialValues: {
             name: currentRole.name || "",
         },
         validationSchema: schema,
-        onSubmit: (values) => {
+        onSubmit: (values, actions) => {
             console.log(values);
             let payload = {
                 name: values.name,
                 guard_name: "api",
             }
+            actions.setSubmitting(true);
             if (currentRole.id) {
-                updateRoleAction(id, payload, (response, err) => {
+                updateRoleAction(currentRole.id, payload, (response, err) => {
                     if (response) {
                         setShowEdit(false);
-                        Router.push('/settings?tab=roles');
+                        actions.setSubmitting(false);
+                        updateTable();
                     } else {
                         console.log(err);
                     }
@@ -39,6 +39,8 @@ const AddRoles = ({
                 createRoleAction(payload, (response, err) => {
                     if (response) {
                         setShowEdit(false);
+                        actions.setSubmitting(false);
+                        updateTable();
                     } else {
                         console.log(err);
                     }
