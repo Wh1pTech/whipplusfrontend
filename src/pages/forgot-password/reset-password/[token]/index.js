@@ -1,47 +1,49 @@
 import { resetPassword } from '@/components/actions/AuthActions';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router'
-import React, { useState } from 'react'
+import React,{ useState } from 'react'
 import * as Yup from 'yup';
+import Router from 'next/router';
 
-const schema = Yup.object().shape({
+const schema=Yup.object().shape({
     password: Yup.string().required('Password is required'),
-    confirmPassword: Yup.string().required('Confirm Password is required').oneOf([Yup.ref('password'), null], 'Passwords must match')
+    confirmPassword: Yup.string().required('Confirm Password is required').oneOf([Yup.ref('password'),null],'Passwords must match')
 });
 
-const ResetPassword = () => {
-    const query = useRouter().query;
-    const { email, token } = query;
+const ResetPassword=() => {
+    const query=useRouter().query;
+    const { email,token }=query;
 
-    const [showPassword, setShowPassword] = useState({
+    const [showPassword,setShowPassword]=useState({
         password: false,
         confirmPassword: false,
     });
 
-    const togglePasswordVisibility = (field) => {
+    const togglePasswordVisibility=(field) => {
         setShowPassword((prevState) => ({
             ...prevState,
             [field]: !prevState[field],
         }));
     };
 
-    const formik = useFormik({
+    const formik=useFormik({
         initialValues: {
             password: '',
             confirmPassword: '',
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            let payload = {
+            let payload={
                 password: values.password,
                 password_confirmation: values.confirmPassword,
                 email: email,
                 token: token,
             }
 
-            resetPassword(payload, (response, err) => {
+            resetPassword(payload,(response,err) => {
                 if (response) {
                     console.log(response);
+                    Router.push('/login');
                 } else {
                     console.log(err);
 
@@ -69,33 +71,33 @@ const ResetPassword = () => {
                                 <label className="mb-2 fs-14" htmlFor="password">Password</label>
                                 <input
                                     name="password"
-                                    type={showPassword.password ? 'text' : 'password'}
+                                    type={showPassword.password? 'text':'password'}
                                     id="password"
-                                    className={`form-control forgot  ${formik.errors.password && formik.touched.password && "error"}`}
+                                    className={`form-control forgot  ${formik.errors.password&&formik.touched.password&&"error"}`}
                                     value={formik.values.password}
                                     onChange={formik.handleChange} />
                                 <span
-                                    className={`bi ${showPassword.password ? 'bi-eye-slash' : 'bi-eye'}`}
+                                    className={`bi ${showPassword.password? 'bi-eye-slash':'bi-eye'}`}
                                     onClick={() => togglePasswordVisibility('password')}
                                 ></span>
                             </div>
-                            {formik.errors.password && formik.touched.password && (
+                            {formik.errors.password&&formik.touched.password&&(
                                 <p className="text-danger text-start mb-0">{formik.errors.password}</p>
                             )}
                             <div className="form-group text-start password-signin w-100 mb-3">
                                 <label className="mb-2 fs-14" htmlFor="confirmPassword">Confirm Password</label>
-                                <input type={showPassword.confirmPassword ? 'text' : 'password'}
+                                <input type={showPassword.confirmPassword? 'text':'password'}
                                     name="confirmPassword"
                                     id="confirmPassword"
-                                    className={`form-control forgot  ${formik.errors.confirmPassword && formik.touched.confirmPassword && "error"}`}
+                                    className={`form-control forgot  ${formik.errors.confirmPassword&&formik.touched.confirmPassword&&"error"}`}
                                     value={formik.values.confirmPassword}
                                     onChange={formik.handleChange} />
                                 <span
-                                    className={`bi ${showPassword.confirmPassword ? 'bi-eye-slash' : 'bi-eye'}`}
+                                    className={`bi ${showPassword.confirmPassword? 'bi-eye-slash':'bi-eye'}`}
                                     onClick={() => togglePasswordVisibility('confirmPassword')}
                                 ></span>
                             </div>
-                            {formik.errors.confirmPassword && formik.touched.confirmPassword && (
+                            {formik.errors.confirmPassword&&formik.touched.confirmPassword&&(
                                 <p className="text-danger text-start mb-0">{formik.errors.confirmPassword}</p>
                             )}
                             <button className="fw-medium btn btn-danger w-100 my-4 p-2" type="submit">Reset Password</button>

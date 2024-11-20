@@ -1,9 +1,8 @@
 
 import { useFormik } from "formik";
-import Router from "next/router";
 import * as yup from "yup";
 import { resetPasswordEmail } from "../actions";
-
+import Router from "next/router";
 
 const schema = yup.object().shape({
     email: yup.string().email('Invalid email address').required("Email is Required"),
@@ -23,13 +22,14 @@ function ForgotPassword() {
             }
             resetPasswordEmail(payload, (response, err) => {
                 if (response) {
+                    Router.push(`forgot-password/${values.email}`);
                     console.log(response);
                 } else {
                     console.log(err);
                 }
             });
 
-            Router.push(`forgot-password/${values.email}`);
+    
         }
     });
 
