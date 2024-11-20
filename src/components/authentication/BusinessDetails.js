@@ -1,6 +1,6 @@
 import { useFormik } from "formik";
 import * as     yup from "yup";
-import { AddBillingAction,ViewBillingAction } from "../actions";
+import { AddBillingAction,getBillingAction } from "../actions";
 import { useEffect,useState } from "react";
 import Documents from "./Documents";
 
@@ -11,7 +11,6 @@ const schema=yup.object().shape({
     contact_number: yup.string().required("Contact Number is required"),
     businessRegistrationNumber: yup.string().required("Business Registration Number is required"),
     business_address: yup.string().required("Business Address is required"),
-    ssmDocument: yup.string().required("SSM Document is required"),
     city: yup.string().required("City is required"),
     state: yup.string().required("State is required"),
     postCode: yup.number().required("Post Code is required"),
@@ -29,17 +28,16 @@ function BusinessDetails({
 
     const formik=useFormik({
         initialValues: {
-            "business_name": "",
-            "business_registration_number": "",
-            "business_type": "",
-            "business_address": "",
-            "email": "",
-            "contact_number": "",
-            ssmDocument: "",
+            business_name: "",
+            business_registration_number: "",
+            business_type: "",
+            businessLocation: "",
+            business_address: "",
+            email: "",
+            contact_number: "",
             city: "",
             state: "",
             postCode: "",
-            business_type: "",
             no_of_staff: "",
         },
         validationSchema: schema,
@@ -55,12 +53,10 @@ function BusinessDetails({
     });
 
     useEffect(() => {
-        ViewBillingAction((response) => {
+        getBillingAction((response) => {
             if (response?.data?.id) {
                 setShowDocs(true)
-
             }
-
         });
     },[])
 
@@ -171,23 +167,6 @@ function BusinessDetails({
                             />
                             {formik.errors.business_address&&formik.touched.business_address&&(
                                 <p className=" text-danger">{formik.errors.business_address}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                        <label style={{ width: "137px" }} htmlFor="ssmDocument">SSM Document</label>
-                        <div  >
-                            <input
-                                className={`border rounded p-2 ${formik.errors.ssmDocument&&formik.touched.ssmDocument&&"error"}`}
-                                type="text"
-                                name="ssmDocument"
-                                id="ssmDocument"
-                                style={{ width: "303px" }}
-                                value={formik.values.ssmDocument}
-                                onChange={formik.handleChange}
-                            />
-                            {formik.errors.ssmDocument&&formik.touched.ssmDocument&&(
-                                <p className=" text-danger">{formik.errors.ssmDocument}</p>
                             )}
                         </div>
                     </div>
