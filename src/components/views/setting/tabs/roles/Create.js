@@ -51,7 +51,7 @@ const AddRoles = ({ currentRole, setShowEdit, updateTable }) => {
     });
     return (
         <div>
-            <button className="btn btn-primary my-5" onClick={() => showEdit(false)}>Back</button>
+            <button className="btn btn-primary my-5" onClick={() => setShowEdit(false)}>Back</button>
             <form onSubmit={formik.handleSubmit}>
                 <div className="d-flex flex-row align-items-center">
                     <label htmlFor="name" className="col-sm-1 col-form-label  fs-14">Name</label>
