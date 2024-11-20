@@ -9,6 +9,7 @@ export const resetPasswordEmail=(payload,cb) => {
     axios.post('password/email',payload)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message);
                 cb(response.data);
             }
         })
@@ -22,6 +23,7 @@ export const resetPassword=(payload,cb) => {
     axios.post('/password/reset',payload)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message);
                 cb(response.data);
             }
         })

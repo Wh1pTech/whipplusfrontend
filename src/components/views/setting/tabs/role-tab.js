@@ -1,7 +1,7 @@
 
 
-import { deleteRoleAction, viewRolesAction } from '@/components/actions/RoleActions';
-import React, { useEffect, useState } from 'react'
+import { deleteRoleAction,viewRolesAction } from '@/components/actions/RoleActions';
+import React,{ useEffect,useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
 import AddRoles from './roles/Create';
@@ -9,18 +9,18 @@ import AddRoles from './roles/Create';
 
 
 
-const RolesTab = () => {
-    const [page, setPage] = useState(1);
-    const [sizePerPage, setSizePerPage] = useState(10);
-    const [total, setTotal] = useState(0);
-    const [roles, setRoles] = useState([]);
-    const [showEdit, setShowEdit] = useState(false);
-    const [currentRole, setCurrentRole] = useState({});
-    const [tableState, setTableState] = useState(null);
+const RolesTab=() => {
+    const [page,setPage]=useState(1);
+    const [sizePerPage,setSizePerPage]=useState(10);
+    const [total,setTotal]=useState(0);
+    const [roles,setRoles]=useState([]);
+    const [showEdit,setShowEdit]=useState(false);
+    const [currentRole,setCurrentRole]=useState({});
+    const [tableState,setTableState]=useState(null);
 
 
-    const loadData = (data) => {
-        viewRolesAction(data, (response, err) => {
+    const loadData=(data) => {
+        viewRolesAction(data,(response,err) => {
             if (response) {
                 setRoles(response?.data);
                 setTotal(response?.meta?.total);
@@ -32,14 +32,14 @@ const RolesTab = () => {
         );
     }
 
-    const handleUpdateTable = () => {
+    const handleUpdateTable=() => {
         loadData(tableState);
     }
     useEffect(() => {
-        loadData({ per_page: sizePerPage, page: page });
-    }, []);
-    const columns = [
-        { text: 'ID', dataField: 'id' },
+        loadData({ per_page: sizePerPage,page: page });
+    },[]);
+    const columns=[
+        { text: 'ID',dataField: 'id' },
         {
             text: 'Role Name',
             dataField: 'name',
@@ -47,17 +47,17 @@ const RolesTab = () => {
         {
             text: 'Actions',
             dataField: null,
-            formatter: (cellContent, row) => {
+            formatter: (cellContent,row) => {
                 return (
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
-                            setCurrentRole({ id: row.id, name: row.name });
+                            setCurrentRole({ id: row.id,name: row.name });
                             setShowEdit(true);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
-                            deleteRoleAction(row.id, (response, err) => {
+                            deleteRoleAction(row.id,(response,err) => {
                                 if (response) {
-                                    loadData({ per_page: sizePerPage, page: page });
+                                    loadData({ per_page: sizePerPage,page: page });
                                 } else {
                                     console.log(err);
                                 }
@@ -68,13 +68,12 @@ const RolesTab = () => {
             }
         }
     ];
-    const onTableChange = (type, newState) => {
-        if (Number(newState.page) === 0) {
-            newState.page = Number(newState.page) + 1
+    const onTableChange=(type,newState) => {
+        if (Number(newState.page)===0) {
+            newState.page=Number(newState.page)+1
         }
-        setPage(newState.page);
-        let data = { ...newState };
-        data.per_page = newState.sizePerPage;
+        let data={ ...newState };
+        data.per_page=newState.sizePerPage;
         delete data.data;
         setTableState(data);
         loadData(data);
@@ -82,27 +81,27 @@ const RolesTab = () => {
 
 
 
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+    const pageListRenderer=({ pages,onPageChange }) => {
+        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
 
-        const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = Math.ceil(total / sizePerPage);
+        const currentPage=pages.find(p => p?.active)?.page;
+        const totalPages=Math.ceil(total/sizePerPage);
 
 
-        const renderPages = () => {
-            if (totalPages > 3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
+        const renderPages=() => {
+            if (totalPages>3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
+                    page: null,active: false,disabled: true,title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p, index) => (
+            return pageWithoutIndication.map((p,index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
+                        backgroundColor: p?.active? '#FFD6DF':'',
                     }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -119,10 +118,10 @@ const RolesTab = () => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
+                                    let num=pages.find(p => p?.active).page;
+                                    if (num>1) onPageChange(num-1);
                                 }}
-                                disabled={currentPage === 1}
+                                disabled={currentPage===1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -139,10 +138,10 @@ const RolesTab = () => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
+                                    let num=pages.find(p => p.active).page;
+                                    if (num<totalPages) onPageChange(num+1);
                                 }}
-                                disabled={currentPage === totalPages}
+                                disabled={currentPage===totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -156,7 +155,7 @@ const RolesTab = () => {
         );
     };
     return <>
-        {!showEdit && <div className="body table-responsive user-table">
+        {!showEdit&&<div className="body table-responsive user-table">
             {/* create button */}
             <div className="d-flex justify-content-between mb-3">
                 <button className="btn btn-primary" onClick={() => setShowEdit(true)}>Add Role</button>
@@ -174,7 +173,7 @@ const RolesTab = () => {
                     totalSize: total,
                 })}
                 filterPosition="top"
-                defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
+                defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
                 onTableChange={onTableChange}
                 remote={{
                     pagination: true,
@@ -182,7 +181,7 @@ const RolesTab = () => {
                 }}
             />
         </div>}
-        {showEdit && <AddRoles currentRole={currentRole} setShowEdit={setShowEdit} updateTable={() => handleUpdateTable()} />}
+        {showEdit&&<AddRoles currentRole={currentRole} setShowEdit={setShowEdit} updateTable={() => handleUpdateTable()} />}
 
     </>
 
