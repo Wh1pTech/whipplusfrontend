@@ -1,4 +1,3 @@
-
 import React,{ useEffect,useState } from "react";
 import Router,{ useRouter } from "next/router";
 import BootstrapTable from 'react-bootstrap-table-next';
@@ -9,6 +8,7 @@ import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
 import 'rsuite/DateRangePicker/styles/index.css';
+import CustomerRequest from "./edit";
 
 function Customer() {
     const [loading,setLoading]=useState(true);
@@ -20,6 +20,9 @@ function Customer() {
     const [tableState,setTableState]=useState(null);
     const [timeFilter,setTimeFilter]=useState(null);
     const [dateFilter,setDateFilter]=useState(null);
+    const [showEdit,setShowEdit]=useState(false);
+    const [currentUser,setCurrentUser]=useState(null);
+    const query=useRouter().query;
 
     useEffect(() => {
 
@@ -77,7 +80,7 @@ function Customer() {
             formatter: (cell,row) => {
                 return <>
                     <div className="">
-                        <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">View</button>
+                        <button onClick={() => { setShowEdit(true); setCurrentUser(row) }} className="btn px-2 btn-white text-dark">View</button>
                     </div>
                 </>
             },
@@ -98,6 +101,10 @@ function Customer() {
 
     const loadData=(data) => {
         setLoading(true);
+        if (query.user) {
+            if (!data) data={};
+            data["filters[is_approved][filterVal]"]="pending"
+        }
         ViewUsersAction(data,(response,err) => {
             if (response) {
                 setProperties(response?.users);
@@ -202,82 +209,90 @@ function Customer() {
     };
 
     return (
-        <div className="container p-3 px-5">
-            <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user||'all')}</p>
-            <div className="input-group my-3">
-                <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
-                    <i className="bi bi-search "></i>
-                </span>
-                <input type="search"
-                    name="search"
-                    placeholder="Search here"
-                    id="search"
-                    className="form-control searchbar border-left-none"
-                    style={{}}
-                />
+        <>
+            {
+                !showEdit&&<div className="container p-3 px-5">
+                    <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user||'all')}</p>
+                    <div className="input-group my-3">
+                        <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
+                            <i className="bi bi-search "></i>
+                        </span>
+                        <input type="search"
+                            name="search"
+                            placeholder="Search here"
+                            id="search"
+                            className="form-control searchbar border-left-none"
+                            style={{}}
+                        />
 
-            </div>
-            <div className="my-3 d-flex gap-3 align-items-center">
-                <div className="d-flex gap-2 justify-content-center align-items-center">
-                    <span>Time:</span>
-                    <DateRangePicker ranges={[
-                        "Today",
-                    ]} format="HH:mm:ss" onChange={(e) => {
+                    </div>
+                    <div className="my-3 d-flex gap-3 align-items-center">
+                        <div className="d-flex gap-2 justify-content-center align-items-center">
+                            <span>Time:</span>
+                            <DateRangePicker ranges={[
+                                "Today",
+                            ]} format="HH:mm:ss" onChange={(e) => {
 
-                        if (!e==null) {
-                            return setTimeFilter(null);
-                        }
-                        let endHour=(e[1].getHours()).toString().padStart(2,'0');
-                        let endMinute=e[1].getMinutes().toString().padStart(2,'0');
-                        let endSecond=e[1].getSeconds().toString().padStart(2,'0');
-                        let startHour=e[0].getHours().toString().padStart(2,'0');
-                        let startMinute=e[0].getMinutes().toString().padStart(2,'0');
-                        let startSecond=e[0].getSeconds().toString().padStart(2,'0');
-                        let start=`${startHour}:${startMinute}:${startSecond}`;
-                        let end=`${endHour}:${endMinute}:${endSecond}`;
-                        setTimeFilter([start,end]);
-                    }} />
+                                if (!e==null) {
+                                    return setTimeFilter(null);
+                                }
+                                let endHour=(e[1].getHours()).toString().padStart(2,'0');
+                                let endMinute=e[1].getMinutes().toString().padStart(2,'0');
+                                let endSecond=e[1].getSeconds().toString().padStart(2,'0');
+                                let startHour=e[0].getHours().toString().padStart(2,'0');
+                                let startMinute=e[0].getMinutes().toString().padStart(2,'0');
+                                let startSecond=e[0].getSeconds().toString().padStart(2,'0');
+                                let start=`${startHour}:${startMinute}:${startSecond}`;
+                                let end=`${endHour}:${endMinute}:${endSecond}`;
+                                setTimeFilter([start,end]);
+                            }} />
+                        </div>
+                        <div className="d-flex gap-2 justify-content-center align-items-center">
+                            <span>Date:</span>
+                            <DateRangePicker onChange={(e) => {
+                                if (e==null) {
+                                    return setDateFilter(null);
+                                }
+                                setDateFilter(e);
+                            }} />
+                        </div>
+
+                    </div>
+
+                    <div className="body table-responsive user-table">
+                        <BootstrapTable bootstrap4={true}
+                            keyField='id'
+                            loading={loading}
+                            data={properties}
+                            columns={columns}
+                            headerWrapperClasses="thead-light"
+                            pagination={paginationFactory({
+                                pageListRenderer,
+                                hideSizePerPage: true,
+                                page: page,
+                                sizePerPage: sizePerPage,
+                                totalSize: total,
+                            })}
+                            filter={filterFactory()}
+                            filterPosition="top"
+                            defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
+                            overlay={overlayFactory()}
+                            onTableChange={onTableChange}
+                            remote={{
+                                filter: true,
+                                pagination: true,
+                                sort: true,
+                                cellEdit: false
+                            }}
+                        />
+                    </div>
                 </div>
-                <div className="d-flex gap-2 justify-content-center align-items-center">
-                    <span>Date:</span>
-                    <DateRangePicker onChange={(e) => {
-                        if (e==null) {
-                            return setDateFilter(null);
-                        }
-                        setDateFilter(e);
-                    }} />
-                </div>
+            }
 
-            </div>
-
-            <div className="body table-responsive user-table">
-                <BootstrapTable bootstrap4={true}
-                    keyField='id'
-                    loading={loading}
-                    data={properties}
-                    columns={columns}
-                    headerWrapperClasses="thead-light"
-                    pagination={paginationFactory({
-                        pageListRenderer,
-                        hideSizePerPage: true,
-                        page: page,
-                        sizePerPage: sizePerPage,
-                        totalSize: total,
-                    })}
-                    filter={filterFactory()}
-                    filterPosition="top"
-                    defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
-                    overlay={overlayFactory()}
-                    onTableChange={onTableChange}
-                    remote={{
-                        filter: true,
-                        pagination: true,
-                        sort: true,
-                        cellEdit: false
-                    }}
-                />
-            </div>
-        </div>
+            {
+                showEdit&&<CustomerRequest currentUser={currentUser} />
+            }
+        </>
 
     )
 
