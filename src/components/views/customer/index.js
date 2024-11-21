@@ -65,6 +65,11 @@ function Customer() {
 
         },
         {
+            dataField: 'is_approved',
+            text: 'Status',
+
+        },
+        {
             dataField: 'created_at',
             text: 'Created On',
             // sort: true,
