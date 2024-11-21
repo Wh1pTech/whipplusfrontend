@@ -35,9 +35,6 @@ const CustomerRequest=({
             console.log(values);
 
             await updateStatus("accepted",values.role.label);
-            await updateTable();
-            setShowEdit(false);
-
         }
     });
 
