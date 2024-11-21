@@ -28,6 +28,19 @@ export const ViewBillingAction=(payload,cb) => {
             cb(null,err);
         })
 }
+export const ViewUserBillingAction=(id,cb) => {
+    // toast.success(`Email sent Successfully to ${payload.email}`);
+    axios.get('/billing/'+id)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}
 export const getBillingAction=(cb) => {
     axios.get(`/billing`,{ params: { self: true } })
         .then((response) => {

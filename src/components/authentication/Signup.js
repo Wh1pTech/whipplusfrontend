@@ -17,7 +17,6 @@ const schema=yup.object().shape({
 
 function Signup() {
 
-    const dispatch=useDispatch();
     const [showPassword,setShowPassword]=useState(false);
 
     const formik=useFormik({
