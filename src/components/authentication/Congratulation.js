@@ -1,7 +1,7 @@
 
 
 import Router from 'next/router';
-import React,{ useEffect, useState } from 'react'
+import React,{ useEffect,useState } from 'react'
 import { profile } from '../actions';
 
 const Congratulation=() => {
@@ -10,9 +10,8 @@ const Congratulation=() => {
     useEffect(() => {
         profile((response) => {
             if (response) {
-                if (response.data) {
-                    setIsApproved(response.data.is_approved)
-                }
+                if(response.user.is_approved=="accepted")
+                setIsApproved(true)
             }
         })
     }
