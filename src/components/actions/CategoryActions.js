@@ -1,6 +1,7 @@
 
 
 
+
 import axios from '../api/axios';
 
 
@@ -43,6 +44,7 @@ export const updateCategory=(payload,cb) => {
         })
 }
 export const deleteCategory=(id,cb) => {
+
     axios.delete('categories/'+id)
         .then((response) => {
             if (response) {

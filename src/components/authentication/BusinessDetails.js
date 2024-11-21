@@ -6,16 +6,16 @@ import Documents from "./Documents";
 
 const schema=yup.object().shape({
     business_name: yup.string().required("Business Name is required"),
-    businessLocation: yup.string().required("Business Location is required"),
+    business_location: yup.string().required("Business Location is required"),
     email: yup.string().email().required("Email is required"),
     contact_number: yup.string().required("Contact Number is required"),
     business_registration_number: yup.string().required("Business Registration Number is required"),
     business_address: yup.string().required("Business Address is required"),
     city: yup.string().required("City is required"),
     state: yup.string().required("State is required"),
-    postCode: yup.number().required("Post Code is required"),
+    post_code: yup.number().required("Post Code is required"),
     business_type: yup.string().required("Business Type is required"),
-    no_of_staff: yup.number().required("Number of Staff is required"),
+    number_of_staff: yup.number().required("Number of Staff is required"),
 });
 
 
@@ -31,14 +31,14 @@ function BusinessDetails({
             business_name: "",
             business_registration_number: "",
             business_type: "",
-            businessLocation: "",
+            business_location: "",
             business_address: "",
             email: "",
             contact_number: "",
             city: "",
             state: "",
-            postCode: "",
-            no_of_staff: "",
+            post_code: "",
+            number_of_staff: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -101,20 +101,20 @@ function BusinessDetails({
                         </div>
                     </div>
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                        <label style={{ width: "137px" }} htmlFor="businessLocation">Business Location</label>
+                        <label style={{ width: "137px" }} htmlFor="business_location">Business Location</label>
                         <div  >
                             <input
-                                className={`border rounded p-2  ${formik.errors.businessLocation&&formik.touched.businessLocation&&"error"}`}
+                                className={`border rounded p-2  ${formik.errors.business_location&&formik.touched.business_location&&"error"}`}
                                 style={{ width: "303px" }}
                                 type="text"
-                                name="businessLocation"
-                                id="businessLocation"
+                                name="business_location"
+                                id="business_location"
 
-                                value={formik.values.businessLocation}
+                                value={formik.values.business_location}
                                 onChange={formik.handleChange}
                             />
-                            {formik.errors.businessLocation&&formik.touched.businessLocation&&(
-                                <p className=" text-danger">{formik.errors.businessLocation}</p>
+                            {formik.errors.business_location&&formik.touched.business_location&&(
+                                <p className=" text-danger">{formik.errors.business_location}</p>
                             )}
                         </div>
                     </div>
@@ -206,37 +206,37 @@ function BusinessDetails({
                         </div>
                     </div>
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                        <label style={{ width: "137px" }} htmlFor="postCode"></label>
+                        <label style={{ width: "137px" }} htmlFor="post_code"></label>
                         <div  >
                             <input
-                                className={`border rounded p-2  ${formik.errors.postCode&&formik.touched.postCode&&"error"}`}
+                                className={`border rounded p-2  ${formik.errors.post_code&&formik.touched.post_code&&"error"}`}
                                 type="text"
-                                name="postCode"
-                                id="postCode"
+                                name="post_code"
+                                id="post_code"
                                 style={{ width: "303px" }}
                                 placeholder="Post Code"
-                                value={formik.values.postCode}
+                                value={formik.values.post_code}
                                 onChange={formik.handleChange}
                             />
-                            {formik.errors.postCode&&formik.touched.postCode&&(
-                                <p className=" text-danger">{formik.errors.postCode}</p>
+                            {formik.errors.post_code&&formik.touched.post_code&&(
+                                <p className=" text-danger">{formik.errors.post_code}</p>
                             )}
                         </div>
                     </div>
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
-                        <label style={{ width: "137px" }} htmlFor="no_of_staff">No. of Staff</label>
+                        <label style={{ width: "137px" }} htmlFor="number_of_staff">No. of Staff</label>
                         <div  >
                             <input
-                                className={`border rounded p-2 ${formik.errors.no_of_staff&&formik.touched.no_of_staff&&"error"}`}
+                                className={`border rounded p-2 ${formik.errors.number_of_staff&&formik.touched.number_of_staff&&"error"}`}
                                 type="text"
-                                name="no_of_staff"
-                                id="no_of_staff"
+                                name="number_of_staff"
+                                id="number_of_staff"
                                 style={{ width: "303px" }}
-                                value={formik.values.no_of_staff}
+                                value={formik.values.number_of_staff}
                                 onChange={formik.handleChange}
                             />
-                            {formik.errors.no_of_staff&&formik.touched.no_of_staff&&(
-                                <p className=" text-danger">{formik.errors.no_of_staff}</p>
+                            {formik.errors.number_of_staff&&formik.touched.number_of_staff&&(
+                                <p className=" text-danger">{formik.errors.number_of_staff}</p>
                             )}
                         </div>
                     </div>
