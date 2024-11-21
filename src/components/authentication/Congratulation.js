@@ -1,7 +1,7 @@
 
 
 import Router from 'next/router';
-import React,{ useEffect } from 'react'
+import React,{ useEffect, useState } from 'react'
 import { profile } from '../actions';
 
 const Congratulation=() => {
