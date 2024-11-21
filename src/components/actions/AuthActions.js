@@ -70,7 +70,8 @@ export const profile=(cb) => {
                 const url=Router.pathname;
                 if (url!="/signup/verify"&&response?.data?.user?.is_approved=="pending")
                     Router.push('/signup/verify')
-                return cb(response.data);
+                localStorage.setItem('auth_profile',JSON.stringify(response.data?.data?.user));
+                return cb(response.data?.data);
             }
         })
         .catch(err => {

@@ -95,14 +95,15 @@ function Customer() {
         }
     }
 
-    const updateTable=() => {
+    const updateTable=async () => {
         loadData(tableState);
     }
 
     const loadData=(data) => {
         setLoading(true);
-        if (query.user) {
+        if (query.user=="pending") {
             if (!data) data={};
+            console.log("data");
             data["filters[is_approved][filterVal]"]="pending"
         }
         ViewUsersAction(data,(response,err) => {
@@ -290,7 +291,7 @@ function Customer() {
             }
 
             {
-                showEdit&&<CustomerRequest currentUser={currentUser} />
+                showEdit&&<CustomerRequest currentUser={currentUser} setShowEdit={setShowEdit} updateTable={updateTable} />
             }
         </>
 
