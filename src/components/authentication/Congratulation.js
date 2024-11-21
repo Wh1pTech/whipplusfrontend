@@ -10,7 +10,8 @@ const Congratulation=() => {
     useEffect(() => {
         profile((response) => {
             if (response) {
-                    setIsApproved(response.user.is_approved)
+                if(response.user.is_approved=="accepted")
+                setIsApproved(true)
             }
         })
     }
