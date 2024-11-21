@@ -9,7 +9,7 @@ const schema=yup.object().shape({
     businessLocation: yup.string().required("Business Location is required"),
     email: yup.string().email().required("Email is required"),
     contact_number: yup.string().required("Contact Number is required"),
-    businessRegistrationNumber: yup.string().required("Business Registration Number is required"),
+    business_registration_number: yup.string().required("Business Registration Number is required"),
     business_address: yup.string().required("Business Address is required"),
     city: yup.string().required("City is required"),
     state: yup.string().required("State is required"),
@@ -137,19 +137,19 @@ function BusinessDetails({
                         </div>
                     </div>
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap " style={{ width: "450px" }} >
-                        <label style={{ width: "137px" }} className="width-100 " htmlFor=" businessRegistrationNumber">Business Registration Number</label>
+                        <label style={{ width: "137px" }} className="width-100 " htmlFor=" business_registration_number">Business Registration Number</label>
                         <div  >
                             <input
-                                className={`border rounded p-2 ${formik.errors.businessRegistrationNumber&&formik.touched.businessRegistrationNumber&&"error"}`}
+                                className={`border rounded p-2 ${formik.errors.business_registration_number&&formik.touched.business_registration_number&&"error"}`}
                                 type="text"
                                 style={{ width: "303px" }}
-                                name="businessRegistrationNumber"
-                                id="businessRegistrationNumber"
-                                value={formik.values.businessRegistrationNumber}
+                                name="business_registration_number"
+                                id="business_registration_number"
+                                value={formik.values.business_registration_number}
                                 onChange={formik.handleChange}
                             />
-                            {formik.errors.businessRegistrationNumber&&formik.touched.businessRegistrationNumber&&(
-                                <p className=" text-danger">{formik.errors.businessRegistrationNumber}</p>
+                            {formik.errors.business_registration_number&&formik.touched.business_registration_number&&(
+                                <p className=" text-danger">{formik.errors.business_registration_number}</p>
                             )}
                         </div>
                     </div>
