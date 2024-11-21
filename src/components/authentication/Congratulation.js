@@ -11,7 +11,7 @@ const Congratulation=() => {
         profile((response) => {
             if (response) {
                 if (response.data) {
-                    Router.push('/dashboard')
+                    setIsApproved(response.data.is_approved)
                 }
             }
         })
