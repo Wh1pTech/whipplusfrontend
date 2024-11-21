@@ -9,6 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@casl/ability": "^6.7.2",
+    "@casl/react": "^4.0.0",
     "@ckeditor/ckeditor5-react": "^9.3.1",
     "@reduxjs/toolkit": "^2.3.0",
     "axios": "^1.7.7",
