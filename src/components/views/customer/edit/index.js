@@ -25,7 +25,7 @@ const CustomerRequest=({
     const [billingDetails,setBillingDetails]=useState(null);
     const formik=useFormik({
         initialValues: {
-            role: { value: 1,label: currentUser?.role },
+            role: { value: 1,label: "Select a role" },
         },
         enableReinitialize: true,
         validationSchema: yup.object({
@@ -49,6 +49,9 @@ const CustomerRequest=({
                 console.log(response)
                 setDocuments(response.data);
             });
+            if (currentUser?.role) {
+                formik.setFieldValue('role',{ value: 1,label: currentUser?.role });
+            }
 
         }
 
@@ -217,7 +220,7 @@ const CustomerRequest=({
                             name="role"
                             class={`form-control  p-2  ${formik.errors.role&&formik.touched.role&&"error"}`}
                             id="role"
-                            placeholder="Select Role"
+                            placeholder="select Role"
                             value={
                                 formik.values.role
                             }
