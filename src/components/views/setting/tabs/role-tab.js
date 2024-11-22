@@ -52,7 +52,7 @@ const RolesTab=() => {
                 return (
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
-                            setCurrentRole({ id: row.id,name: row.name });
+                            setCurrentRole(row);
                             setShowEdit(true);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
@@ -174,7 +174,7 @@ const RolesTab=() => {
     return <>
         {!showEdit&&<div className="body table-responsive user-table">
             {/* create button */}
-            <div className="d-flex justify-content-between mb-3">
+            <div className="d-flex justify-content-end  mb-3">
                 <button className="btn btn-primary" onClick={() => setShowEdit(true)}>Add Role</button>
             </div>
             <BootstrapTable bootstrap4={true}
