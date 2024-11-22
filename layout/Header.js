@@ -20,7 +20,7 @@ function HeaderPage({
                     if (response?.user?.is_approved!="accepted") {
                         Router.push('/signup/verify');
                     }
-                    dispatch(setUser({ ...response?.user,token: response?.token,role: response?.role }));
+                    dispatch(setUser({ ...response?.user,token: response?.token }));
 
                 } else {
                     Router.replace('/login');
