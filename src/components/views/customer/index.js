@@ -62,7 +62,10 @@ function Customer() {
             formatter: (cell,row) => {
                 return row?.roleId? row?.roleId?.name:row.role
             },
-
+        },
+        {
+            dataField: 'is_approved',
+            text: 'Status',
         },
         {
             dataField: 'created_at',
@@ -95,14 +98,15 @@ function Customer() {
         }
     }
 
-    const updateTable=() => {
+    const updateTable=async () => {
         loadData(tableState);
     }
 
     const loadData=(data) => {
         setLoading(true);
-        if (query.user) {
+        if (query.user=="pending") {
             if (!data) data={};
+            console.log("data");
             data["filters[is_approved][filterVal]"]="pending"
         }
         ViewUsersAction(data,(response,err) => {
@@ -213,7 +217,7 @@ function Customer() {
             {
                 !showEdit&&<div className="container p-3 px-5">
                     <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user||'all')}</p>
-                    <div className="input-group my-3">
+                    {/* <div className="input-group my-3">
                         <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
                             <i className="bi bi-search "></i>
                         </span>
@@ -225,8 +229,8 @@ function Customer() {
                             style={{}}
                         />
 
-                    </div>
-                    <div className="my-3 d-flex gap-3 align-items-center">
+                    </div> */}
+                    <div className="my-5 d-flex gap-3 align-items-center">
                         <div className="d-flex gap-2 justify-content-center align-items-center">
                             <span>Time:</span>
                             <DateRangePicker ranges={[
@@ -234,7 +238,10 @@ function Customer() {
                             ]} format="HH:mm:ss" onChange={(e) => {
 
                                 if (!e==null) {
-                                    return setTimeFilter(null);
+                                    setTimeFilter(null);
+                                    delete tableState.start_time;
+                                    delete tableState.end_time;
+                                    return
                                 }
                                 let endHour=(e[1].getHours()).toString().padStart(2,'0');
                                 let endMinute=e[1].getMinutes().toString().padStart(2,'0');
@@ -251,12 +258,14 @@ function Customer() {
                             <span>Date:</span>
                             <DateRangePicker onChange={(e) => {
                                 if (e==null) {
-                                    return setDateFilter(null);
+                                    setDateFilter(null);
+                                    delete tableState.start_date;
+                                    delete tableState.end_date;
+                                    return
                                 }
                                 setDateFilter(e);
                             }} />
                         </div>
-
                     </div>
 
                     <div className="body table-responsive user-table">
@@ -290,7 +299,7 @@ function Customer() {
             }
 
             {
-                showEdit&&<CustomerRequest currentUser={currentUser} />
+                showEdit&&<CustomerRequest currentUser={currentUser} setShowEdit={setShowEdit} updateTable={updateTable} />
             }
         </>
 

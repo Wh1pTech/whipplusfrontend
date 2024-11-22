@@ -3,6 +3,7 @@ import paginationFactory from 'react-bootstrap-table2-paginator';
 import BootstrapTable from 'react-bootstrap-table-next';
 import { deleteCategory,getCategories } from '@/components/actions/CategoryActions';
 import Router from 'next/router';
+import { confirmAlert } from 'react-confirm-alert';
 
 
 function Category() {
@@ -25,18 +26,33 @@ function Category() {
                     <div className=' '>
                         <button className="btn btn-primary" onClick={() => {
 
-                                Router.push(`/product/category?id=${row.id}`);
+                            Router.push(`/product/category?id=${row.id}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
 
-                            deleteCategory(row.id,(response,err) => {
-                                if (response) {
+                            confirmAlert({
+                                title: 'Category',
+                                message: 'Are you sure. You want to  delete this category.',
+                                buttons: [
+                                    {
+                                        label: 'Yes',
+                                        onClick: () => deleteCategory(row.id,(response,err) => {
+                                            if (response) {
 
-                                    loadCategories({ perPage: sizePerPage,page: page });
-                                } else {
-                                    console.log(err);
-                                }
+                                                loadCategories({ perPage: sizePerPage,page: page });
+                                            } else {
+                                                console.log(err);
+                                            }
+                                        })
+                                    },
+                                    {
+                                        label: 'No',
+                                        onClick: () => { }
+                                    }
+                                ]
                             });
+
+
                         }}>Delete</button>
                     </div>
                 );

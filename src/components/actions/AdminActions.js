@@ -117,3 +117,18 @@ export const ViewRolesAction=(cb) => {
             cb(null,err);
         })
 }
+
+export const updateRequestStatus=(id,payload,cb) => {
+
+    axios.put(`/admin/profileApproved/${id}`,payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response?.data?.message||"Status Updated Successfully");
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}   
