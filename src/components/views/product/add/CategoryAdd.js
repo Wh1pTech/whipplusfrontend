@@ -22,20 +22,23 @@ const CategoryAdd=() => {
     useEffect(() => {
         getCategories({ perPage: 10000,page: 1 },(response,err) => {
             if (response) {
+                let pId=response?.categories?.find(category => category.id==query.id)?.parent_id;
+
+
                 setOptions([
 
                     ...response?.categories.filter(category => {
-
                         if (query.id==category.id) {
                             formik.setFieldValue('title',category.title);
+                            if (category.parent_id) {
+                                formik.setFieldValue('parentCategory',{
+                                    value: category.parent_id,
+                                    label: response.categories.find(cat => cat?.id==category?.parent_id)?.title,
+                                });
+
+                            }
                         }
-                        if (query.id==category.id) {
-                            formik.setFieldValue('parentCategory',{
-                                value: category.parent_id,
-                                label: response.categories.find(cat => cat.id==category.parent_id).title,
-                            });
-                        }
-                        return category.id!=query.id;
+                        return category.id!=query.id&&category.id!=pId;
 
                     }).map(category => {
                         return {
@@ -45,6 +48,7 @@ const CategoryAdd=() => {
                     }
                     )
                 ]);
+
             } else {
                 console.log(err);
             }
@@ -59,6 +63,7 @@ const CategoryAdd=() => {
         validationSchema: Yup.object({
             title: Yup.string().required('Category Name is required'),
         }),
+
         onSubmit: values => {
 
             let payload={
@@ -132,7 +137,6 @@ const CategoryAdd=() => {
                                 formik.values.parentCategory
                             }
                             onChange={(e) => {
-                                console.log(e);
                                 formik.setFieldValue('parentCategory',e)
                             }}
                             options={options}

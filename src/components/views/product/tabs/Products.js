@@ -47,7 +47,6 @@ function Products() {
 
         {
             dataField: 'categories',text: 'Category',formatter: (cellContent,row) => {
-                console.log(row);
                 return (
 
                     <div>

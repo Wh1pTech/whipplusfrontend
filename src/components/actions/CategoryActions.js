@@ -2,6 +2,7 @@
 
 
 
+import { toast } from 'react-toastify';
 import axios from '../api/axios';
 
 
@@ -23,6 +24,7 @@ export const addCategory=(payload,cb) => {
     axios.post('categories',payload)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message);
                 return cb(response.data);
             }
         })
@@ -35,6 +37,7 @@ export const updateCategory=(payload,cb) => {
     axios.put('categories/'+payload.id,payload)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message);
                 return cb(response.data);
             }
         })
@@ -48,6 +51,7 @@ export const deleteCategory=(id,cb) => {
     axios.delete('categories/'+id)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message);
                 return cb(response.data);
             }
         })
