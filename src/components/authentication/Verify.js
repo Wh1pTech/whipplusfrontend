@@ -16,11 +16,7 @@ function Verify() {
         profile((response, err) => {
             if (response) {
                 console.log(response);
-<<<<<<< HEAD
                 if (response?.user?.is_approved=="accepted") {
-=======
-                if (response) {
->>>>>>> 279ef535dc3e0aad6883c3216ed9cef70e4c533d
                     Router.push('/dashboard');
                 }
                 setStepState(response?.user?.steps == 0 ? 1 : response?.user?.steps);
@@ -56,16 +52,10 @@ function Verify() {
             </div>
         }
 
-<<<<<<< HEAD
         {stepState==1&&
             <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code,setLoading) => {
                 setLoading(true);
                 verifyEmail({ verification_code: code },(response,err) => {
-=======
-        {stepState == 1 &&
-            <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
-                verifyEmail({ verification_code: code }, (response, err) => {
->>>>>>> 279ef535dc3e0aad6883c3216ed9cef70e4c533d
                     if (response) {
                         setStepState(2);
                         setLoading(false);
