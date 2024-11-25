@@ -99,10 +99,12 @@ function ProductAdd() {
 
       const { photo,category,...payload }=values;
       let cat=[];
+
       for (let items of category) {
         cat.push(items.value)
       }
       payload.category=cat;
+
       actions.setSubmitting(true);
       if (slug) {
         payload.id=productData.id;
@@ -114,6 +116,7 @@ function ProductAdd() {
           }
         })
       } else {
+
         CreateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
           if (response) {
