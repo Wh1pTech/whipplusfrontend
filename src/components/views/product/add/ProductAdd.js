@@ -309,7 +309,9 @@ function ProductAdd() {
 
           <div className="my-5 text-end">
             <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => Router.push('/product?tab=product')}>Cancel</button>
-            <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3" onClick={() => formik.handleSubmit}>Save</button>
+            <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3" onClick={() => formik.handleSubmit}>
+              {formik.isSubmitting? 'Loading...':'Save'}
+            </button>
           </div>
         </form>
       </div >

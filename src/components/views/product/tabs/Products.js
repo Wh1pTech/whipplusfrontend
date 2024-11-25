@@ -15,8 +15,8 @@ function Products() {
 
     const loadProducts = async (params) => {
         ViewProductsAction(params, (data) => {
-            setProducts(data?.data);
-            setTotal(data?.meta.total);
+            setProducts(data?.data || []);
+            setTotal(data?.meta.total || 1);
             setPage(params.page);
         });
 
@@ -97,8 +97,8 @@ function Products() {
 
 
         const renderPages = () => {
-            if (totalPages > 3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
+            if (totalPages > 3 && pageWithoutIndication) {
+                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
                     page: null, active: false, disabled: true, title: '...'
                 });
             }
@@ -116,9 +116,6 @@ function Products() {
                     {p.title}
                 </button>
             ));
-
-
-
         };
 
 

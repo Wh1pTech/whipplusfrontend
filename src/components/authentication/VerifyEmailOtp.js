@@ -7,7 +7,7 @@ function VerifyEmailOtp({
     onSubmit,
 }) {
     const [otp,setOtp]=useState("");
-
+    const [loading,setLoading]=useState(false);
 
     return (
         <div className="m-5 d-flex justify-content-center flex-column align-items-center">
@@ -31,7 +31,12 @@ function VerifyEmailOtp({
 
                     />}
                 />
-                <button type="button" onClick={() => { onSubmit(otp) }} className="btn btn-danger px-5 p-2 mt-4">Next</button>
+                <button disabled={loading} type="button" onClick={ () => {
+                         onSubmit(otp,setLoading)
+                  
+                }} className="btn btn-danger px-5 p-2 mt-4">
+                    <span>{loading? 'loading...':'Next'}</span>
+                </button>
             </div>
         </div>
     );
