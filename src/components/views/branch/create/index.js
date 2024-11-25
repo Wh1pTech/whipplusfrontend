@@ -38,6 +38,9 @@ const Create=({
             state: currentBranch?.state||"",
         },
         validationSchema: schema,
+        onSubmit: (values) => {
+            console.log(values);
+        }
     });
 
     useEffect(() => {
@@ -58,7 +61,7 @@ const Create=({
                         <div className='col-8'>
                             <input type="text" name="business_name" className={`form-control p-2  col-1${formik.errors.business_name&&formik.touched.business_name&&"error"}`} id="business_name" placeholder="Enter business name" onChange={formik.handleChange} value={formik.values.business_name} />
                             {formik.errors.business_name&&formik.touched.business_name&&(
-                                  <p className="text-danger">{formik.errors.business_name}</p>
+                                <p className="text-danger">{formik.errors.business_name}</p>
                             )}
                         </div>
                     </div>
@@ -67,7 +70,7 @@ const Create=({
                         <div className='col-8'>
                             <input type="text" name="business_location" className={`form-control p-2  col-1${formik.errors.business_location&&formik.touched.business_location&&"error"}`} id="business_location" placeholder="Enter business location" onChange={formik.handleChange} value={formik.values.business_location} />
                             {formik.errors.business_location&&formik.touched.business_location&&(
-                                   <p className="text-danger">{formik.errors.business_location}</p>
+                                <p className="text-danger">{formik.errors.business_location}</p>
                             )}
                         </div>
                     </div>
@@ -77,7 +80,7 @@ const Create=({
                         <div className='col-8'>
                             <input type="text" name="business_registration_number" className={`form-control p-2  col-1${formik.errors.business_registration_number&&formik.touched.business_registration_number&&"error"}`} id="business_registration_number" placeholder="Enter business registration number" onChange={formik.handleChange} value={formik.values.business_registration_number} />
                             {formik.errors.business_registration_number&&formik.touched.business_registration_number&&(
-                               <p className="text-danger">{formik.errors.business_registration_number}</p>
+                                <p className="text-danger">{formik.errors.business_registration_number}</p>
                             )}
                         </div>
                     </div>
@@ -86,7 +89,7 @@ const Create=({
                         <div className='col-8'>
                             <input type="text" name="business_type" className={`form-control p-2  col-1${formik.errors.business_type&&formik.touched.business_type&&"error"}`} id="business_type" placeholder="Enter business type" onChange={formik.handleChange} value={formik.values.business_type} />
                             {formik.errors.business_type&&formik.touched.business_type&&(
-                               <p className="text-danger">{formik.errors.business_type}</p>
+                                <p className="text-danger">{formik.errors.business_type}</p>
                             )}
 
                         </div>
@@ -115,7 +118,7 @@ const Create=({
                         <div className='col-8'>
                             <input type="text" name="contact_number" className={`form-control p-2  col-1${formik.errors.contact_number&&formik.touched.contact_number&&"error"}`} id="contact_number" placeholder="Enter contact number" onChange={formik.handleChange} value={formik.values.contact_number} />
                             {formik.errors.contact_number&&formik.touched.contact_number&&(
-                                  <p className="text-danger">{formik.errors.contact_number}</p>
+                                <p className="text-danger">{formik.errors.contact_number}</p>
                             )}
                         </div>
                     </div>
@@ -124,7 +127,7 @@ const Create=({
                         <div className='col-8'>
                             <input type="text" name="business_address" className={`form-control p-2  col-1${formik.errors.business_address&&formik.touched.business_address&&"error"}`} id="business_address" placeholder="Enter business address" onChange={formik.handleChange} value={formik.values.business_address} />
                             {formik.errors.business_address&&formik.touched.business_address&&(
-                                  <p className="text-danger">{formik.errors.business_address}</p>
+                                <p className="text-danger">{formik.errors.business_address}</p>
                             )}
                         </div>
                     </div>
@@ -177,8 +180,8 @@ const Create=({
 
 
                     <div className='d-flex justify-content-end mt-5 gap-2  col-7 mx-auto'>
-                        <button type="submit" className="btn btn-primary">Approve</button>
-                        <button type="submit" className="btn btn-primary">Reject</button>
+                        <button type="button" className="btn btn-primary">Approve</button>
+                        <button type="button" className="btn btn-primary">Reject</button>
                         <button type="submit" className="btn btn-primary">Save</button>
                     </div>
                 </form>

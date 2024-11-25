@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useState } from "react";
 
 
 
@@ -6,6 +7,7 @@ import axios from "axios";
 function Agreement({
     setStepState
 }) {
+    const [loading,setLoading]=useState(false);
     return (
         <div className="mt-5  d-flex justify-content-center align-items-center flex-column">
             <h1>Agreement</h1>
@@ -33,13 +35,21 @@ function Agreement({
                 </div>
                 <div className="w-100 d-flex justify-content-end mt-5">
                     <button onClick={() => {
-
+                        setLoading(true);
                         axios.post("/admin/stepsUpdate",{ steps: "6" }).then(() => {
                             setStepState(6)
+                            setLoading(false)
                         }
-                        );
+                        ).catch((err) => {
+                            console.log(err);
+                            setLoading(false)
+                        }).finally(() => {
+                            setLoading(false);
+                        });
 
-                    }} type="submit" className="btn btn-danger p-2 px-5" >Next</button>
+                    }} type="submit" disabled={loading} className="btn btn-danger p-2 px-5" >
+                        <span>{loading? 'loading...':'Next'}</span>
+                    </button>
                 </div>
             </div>
 

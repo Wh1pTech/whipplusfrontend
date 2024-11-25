@@ -33,13 +33,19 @@ function Documents({
             },
             validationSchema: schema,
             onSubmit: async (values) => {
-                const doc1=uploadDocument("ssm",values.ssm,"others");
-                const doc2=uploadDocument("document2",values.document2,"others");
-                const doc3=uploadDocument("document3",values.document3,"others");
-                const doc4=uploadDocument("document4",values.document3,"others")
-                await Promise.all([doc1,doc2,doc3,doc4]);
-                await axios.post("/admin/stepsUpdate",{ steps: "5" });
-                setStepState(5)
+                try {
+                    const doc1=uploadDocument("ssm",values.ssm,"others");
+                    const doc2=uploadDocument("document2",values.document2,"others");
+                    const doc3=uploadDocument("document3",values.document3,"others");
+                    const doc4=uploadDocument("document4",values.document3,"others")
+                    await Promise.all([doc1,doc2,doc3,doc4]);
+                    await axios.post("/admin/stepsUpdate",{ steps: "5" });
+                    setStepState(5)
+                    formik.setSubmitting(false);
+                } catch (err) {
+                    console.log(err);
+                    formik.setSubmitting(false);
+                }
             },
         }
     )
@@ -126,7 +132,9 @@ function Documents({
                 </div>
 
                 <div className="w-100 d-flex justify-content-end mt-3">
-                    <button type="submit" className="btn btn-danger p-2 px-5" >Next</button>
+                    <button disabled={formik.isSubmitting} type="submit" className="btn btn-danger p-2 px-5" >
+                        <span>{formik.isSubmitting? 'loading...':'Next'}</span>
+                    </button>
                 </div>
             </form>
         </div>

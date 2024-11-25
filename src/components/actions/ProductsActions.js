@@ -57,7 +57,7 @@ export const UpdateProductAction = (payload, file, cb) => {
     for (let field in payload) {
         formdata.append(field, payload[field]);
     }
-    axios.put(`/products/${payload.id}`, payload)
+    axios.post(`/products/${payload.id}`, payload)
         .then((response) => {
             if (response) {
                 return cb(response.data);

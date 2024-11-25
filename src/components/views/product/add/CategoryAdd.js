@@ -58,23 +58,21 @@ const CategoryAdd=() => {
         },
         validationSchema: Yup.object({
             title: Yup.string().required('Category Name is required'),
-            parentCategory: Yup.object({
-                value: Yup.number().required('Parent Category is required'),
-                label: Yup.string().required('Parent Category is required'),
-            }).required('Parent Category is required'),
         }),
         onSubmit: values => {
+
             let payload={
                 title: values.title,
                 parent_id: values?.parentCategory?.value,
             }
             if (query.id) {
-
                 updateCategory({ id: query.id,...payload },(response,err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
+                        formik.setSubmitting(false);
                     } else {
+                        formik.setSubmitting(false);
                         console.log(err);
                     }
                 });
@@ -83,7 +81,9 @@ const CategoryAdd=() => {
                     if (response) {
 
                         Router.push('/product?tab=category')
+                        formik.setSubmitting(false);
                     } else {
+                        formik.setSubmitting(false);
                         console.log(err);
                     }
                 })
@@ -143,7 +143,9 @@ const CategoryAdd=() => {
                     </div>
                 </div>
                 <div>
-                    <button type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >{query.id? "Edit":"Add"} Category</button>
+                    <button disabled={formik.isSubmitting} type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >
+                        <span>{formik.isSubmitting? 'loading...':query.id? "Edit Category":"Add Category"}</span>
+                    </button>
                 </div>
             </form>
 

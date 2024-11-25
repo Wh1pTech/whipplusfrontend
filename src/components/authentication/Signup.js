@@ -18,7 +18,7 @@ const schema=yup.object().shape({
 function Signup() {
 
     const [showPassword,setShowPassword]=useState(false);
-
+    const [loading,setLoading]=useState(false);
     const formik=useFormik({
         initialValues: {
             email: "",
@@ -27,6 +27,7 @@ function Signup() {
         },
         validationSchema: schema,
         onSubmit: (values) => {
+            setLoading(true);
             let payload={
                 email: values.email,
                 password: values.password,
@@ -39,6 +40,7 @@ function Signup() {
                     toast.success('Signup Successful');
                     Router.push('/signup/verify');
                 } else {
+                    setLoading(false);
                     console.log(err);
                 }
             });
@@ -112,7 +114,9 @@ function Signup() {
                         <input type="checkbox" name="emailCheckbox" id="emailCheckbox" className="mt-1" />
                         <span className="">Get emails from Whip about product updates, industry, news, and events. You can unsubscribe at any time. Privacy Policy. </span>
                     </div>
-                    <button type="submit" className="p-2 btn btn-danger" >Next</button>
+                    <button disabled={loading} type="submit" className="p-2 btn btn-danger" >
+                        <span>{loading? 'loading...':'Next'}</span>
+                    </button>
                 </form>
             </div>
 

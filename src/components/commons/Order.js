@@ -1,0 +1,94 @@
+import React from 'react'
+
+const Order=() => {
+    return (
+        <div className=''>
+            <div className='d-flex gap-5 align-items-center justify-content-between'>
+                <h5>Order #112</h5>
+                <button className='btn btn-primary px-2'>+ Customer</button>
+            </div>
+            <div className='mt-3'>
+                <div className='d-flex gap-3 justify-content-between'>
+                    <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>
+                    <button className='btn bg-white px-2  px-3 py-2 rounded-pill' >Dine In</button>
+                    <button className='btn bg-white px-2  px-3 py-2 rounded-pill'>Take-away</button>
+                </div>
+
+
+                <div className='bg-white border d-flex justify-content-between rounded p-2 mt-3'>
+                    <span>Hot  Mocha Latte R  <span className=''>x1</span></span>
+                    <span>RM18.50</span>
+                </div>
+
+                <div className='bg-white border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3'>
+                    <div className='d-flex justify-content-between'>
+                        <span>Subtotal</span>
+                        <span>RM0.00</span>
+                    </div>
+
+                    <div className='d-flex justify-content-between '>
+                        <span>Tax10%</span>
+                        <span>RM0.00</span>
+                    </div>
+                    {/* breaker */}
+                    <div className='' style={{ borderBottom: "1px dashed gray" }} />
+                    <div className='d-flex justify-content-between '>
+                        <span>Total</span>
+                        <span>RM0.00</span>
+                    </div>
+                    <div className='d-flex justify-content-center'>
+                        <button className='border-0 py-2 w-100'>+  Add Discount</button>
+                    </div>
+                    <div className='d-flex flex-column'>
+                        <span>Payment Method</span>
+                        <div className='d-flex gap-3'>
+                            <div className='d-flex flex-column align-items-center justify-content-center'>
+                                <div className='border px-5  py-3 rounded'>
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke="#303030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+
+                                </div>
+                                <span>Cash</span>
+                            </div>
+                            <div className='d-flex flex-column align-items-center justify-content-center'>
+                                <div className='border px-5  py-3 rounded'>
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke="#303030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+
+
+                                </div>
+                                <span>Card</span>
+                            </div>
+                            <div className='d-flex flex-column align-items-center justify-content-center'>
+                                <div className='border px-5  py-3 rounded'>
+                                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M6 0C7.10457 0 8 0.895431 8 2V6C8 7.10457 7.10457 8 6 8H2C0.895431 8 0 7.10457 0 6V2C0 0.89543 0.895431 0 2 0H6ZM6 2H2V6H6V2Z" fill="#303030" />
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M16 0C17.1046 0 18 0.895431 18 2V6C18 7.10457 17.1046 8 16 8H12C10.8954 8 10 7.10457 10 6V2C10 0.89543 10.8954 0 12 0H16ZM16 2H12V6H16V2Z" fill="#303030" />
+                                        <path d="M12 11C12 10.4477 11.5523 10 11 10C10.4477 10 10 10.4477 10 11V17C10 17.5523 10.4477 18 11 18C11.5523 18 12 17.5523 12 17V11Z" fill="#303030" />
+                                        <path d="M15 11C15 10.4477 14.5523 10 14 10C13.4477 10 13 10.4477 13 11V12.5C13 13.0523 13.4477 13.5 14 13.5C14.5523 13.5 15 13.0523 15 12.5V11Z" fill="#303030" />
+                                        <path d="M14 14.5C14.5523 14.5 15 14.9477 15 15.5V17C15 17.5523 14.5523 18 14 18C13.4477 18 13 17.5523 13 17V15.5C13 14.9477 13.4477 14.5 14 14.5Z" fill="#303030" />
+                                        <path d="M18 11C18 10.4477 17.5523 10 17 10C16.4477 10 16 10.4477 16 11V17C16 17.5523 16.4477 18 17 18C17.5523 18 18 17.5523 18 17V11Z" fill="#303030" />
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M6 10C7.10457 10 8 10.8954 8 12V16C8 17.1046 7.10457 18 6 18H2C0.895431 18 0 17.1046 0 16V12C0 10.8954 0.895431 10 2 10H6ZM6 12H2V16H6V12Z" fill="#303030" />
+                                    </svg>
+
+
+
+                                </div>
+                                <span>E-Wallet</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div>
+                <button className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2'>Total Order</button>
+            </div>
+        </div>
+    )
+}
+
+export default Order

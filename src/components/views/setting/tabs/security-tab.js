@@ -1,22 +1,22 @@
 
-import React, { useState } from "react";
+import React,{ useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 
-const schema = yup.object().shape({
+const schema=yup.object().shape({
   current_password: yup.string().required('Current password is a required field'),
   new_password: yup.string().required(' password is a required field'),
   confirm_password: yup.string()
-    .oneOf([yup.ref('new_password'), null], 'Passwords must match').required('Confirm password is a required field'),
+    .oneOf([yup.ref('new_password'),null],'Passwords must match').required('Confirm password is a required field'),
 });
 
 function SecurityTab() {
-  const [showPassword, setShowPassword] = useState({
+  const [showPassword,setShowPassword]=useState({
     new_password: false,
     current_password: false,
     confirm_password: false
   });
-  const formik = useFormik({
+  const formik=useFormik({
     initialValues: {
       current_password: "",
       new_password: "",
@@ -24,14 +24,15 @@ function SecurityTab() {
     },
     validationSchema: schema,
     onSubmit: (values) => {
-      let payload = {
+      let payload={
         email: values.email,
       }
+
 
     }
   });
 
-  const togglePasswordVisibility = (field) => {
+  const togglePasswordVisibility=(field) => {
     setShowPassword((prevState) => ({
       ...prevState,
       [field]: !prevState[field],
@@ -52,29 +53,29 @@ function SecurityTab() {
         </div>
         <hr className="py-2" />
         <div className="mb-3 row">
-          <label htmlFor="current_password" className="col-sm-4 col-form-label  fs-14">Change Password</label>
+          <label htmlFor="current_password" className="col-sm-4 col-form-label  fs-14">Current Password</label>
           <div className="col-sm-8 password-section">
-            <input type={showPassword.current_password ? 'text' : 'password'} name="current_password" class={`form-control p-2 ${formik.errors.current_password && formik.touched.current_password && "error"}`} id="current_password" placeholder="Enter current password" onChange={formik.handleChange} />
+            <input type={showPassword.current_password? 'text':'password'} name="current_password" class={`form-control p-2 ${formik.errors.current_password&&formik.touched.current_password&&"error"}`} id="current_password" placeholder="Enter current password" onChange={formik.handleChange} />
             <span
-              className={`bi ${showPassword.current_password ? 'bi-eye-slash' : 'bi-eye'}`}
+              className={`bi ${showPassword.current_password? 'bi-eye-slash':'bi-eye'}`}
               onClick={() => togglePasswordVisibility('current_password')}
             ></span>
           </div>
-          {formik.errors.current_password && formik.touched.current_password && (
+          {formik.errors.current_password&&formik.touched.current_password&&(
             <p className="text-end text-danger">{formik.errors.current_password}</p>
           )}
         </div>
         <div className="mb-3 row">
           <label htmlFor="new_password" className="col-sm-4 col-form-label  fs-14">New Password</label>
           <div className="col-sm-8 password-section">
-            <input type={showPassword.new_password ? 'text' : 'password'} name="new_password" class={`form-control input-lg p-2 ${formik.errors.new_password && formik.touched.new_password && "error"}`} id="new_password" placeholder="Enter new password" onChange={formik.handleChange} />
+            <input type={showPassword.new_password? 'text':'password'} name="new_password" class={`form-control input-lg p-2 ${formik.errors.new_password&&formik.touched.new_password&&"error"}`} id="new_password" placeholder="Enter new password" onChange={formik.handleChange} />
             <span
-              className={`bi ${showPassword.new_password ? 'bi-eye-slash' : 'bi-eye'}`}
+              className={`bi ${showPassword.new_password? 'bi-eye-slash':'bi-eye'}`}
               onClick={() => togglePasswordVisibility('new_password')}
             ></span>
           </div>
           {
-            formik.errors.new_password && formik.touched.new_password && (
+            formik.errors.new_password&&formik.touched.new_password&&(
               <p className="text-end text-danger">{formik.errors.new_password}</p>
             )
           }
@@ -82,20 +83,22 @@ function SecurityTab() {
         <div className="mb-3 row">
           <label htmlFor="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
           <div className="col-sm-8 password-section">
-            <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" class={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
+            <input type={showPassword.confirm_password? 'text':'password'} name="confirm_password" class={`form-control p-2 ${formik.errors.confirm_password&&formik.touched.confirm_password&&"error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
             <span
-              className={`bi ${showPassword.confirm_password ? 'bi-eye-slash' : 'bi-eye'}`}
+              className={`bi ${showPassword.confirm_password? 'bi-eye-slash':'bi-eye'}`}
               onClick={() => togglePasswordVisibility('confirm_password')}
             ></span>
           </div>
-          {formik.errors.confirm_password && formik.touched.confirm_password && (
+          {formik.errors.confirm_password&&formik.touched.confirm_password&&(
             <p className="text-end text-danger">{formik.errors.confirm_password}</p>
           )}
         </div>
 
         <div className="my-5 text-end">
           <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
-          <button type="submit" className="btn btn-primary px-3 ms-3">Save</button>
+          <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary px-3 ms-3">
+            <span>{formik.isSubmitting? 'loading...':'Save'}</span>
+          </button>
         </div>
       </form >
     </div >
