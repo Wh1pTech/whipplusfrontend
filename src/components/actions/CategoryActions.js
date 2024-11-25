@@ -43,6 +43,7 @@ export const updateCategory=(payload,cb) => {
         })
         .catch(err => {
             console.log("err ",err);
+
             return cb(null,err);
         })
 }
