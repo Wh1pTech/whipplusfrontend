@@ -3,7 +3,6 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { uploadDocument } from '../actions/DocumentActions';
 
-
 const schema=yup.object().shape({
     ssm: yup.mixed().required("SSM Document is required"),
     document2: yup.mixed().required("Document 2 is required"),
@@ -11,14 +10,7 @@ const schema=yup.object().shape({
     document4: yup.mixed().required("Document 4 is required"),
 });
 
-function docsData(title,file,type) {
-    const formData=new FormData();
-    formData.append("file",file);
-    formData.append("title",title);
-    formData.append("type",type);
-    return formData;
 
-}
 
 function Documents({
     setStepState,
@@ -52,7 +44,7 @@ function Documents({
     const handleFileChange=(e) => {
         const { name,files }=e.target;
         if (files&&files[0]) {
-            console.log('Selected file:',files[0]); // Check if file is selected
+            console.log('Selected file:',files[0]);
             formik.setFieldValue(name,files[0]);
         }
     };
@@ -62,62 +54,74 @@ function Documents({
             <h1>Documents</h1>
             <form className="mt-3 container-sm col-sm-12 col-lg-6  d-flex  flex-wrap  justify-content-between" onSubmit={formik.handleSubmit}>
 
-                <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
                     <label style={{ width: "137px" }} htmlFor="ssm">SSM Document</label>
                     <div>
                         <input
-                            className={`border rounded p-2   ${formik.errors.ssm&&formik.touched.ssm&&"error"}`}
+                            hidden
                             type="file"
                             name="ssm"
                             id="ssm"
                             style={{ width: "303px" }}
-
                             onChange={handleFileChange}
                         />
+                        <label htmlFor="ssm" className="border rounded p-2 " >
+                            <i className="bi bi-upload  mx-2"></i>
+                        </label>
+                        <span className='m-1 .text-truncate'>{formik.values?.ssm?.name}</span>
+
                         {formik.errors.ssm&&formik.touched.ssm&&(
                             <p className=" text-danger">{formik.errors.ssm}</p>
                         )}
                     </div>
                 </div>
 
-                <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
                     <label style={{ width: "137px" }} htmlFor="document2">Document 2</label>
                     <div>
                         <input
-                            className={`border rounded p-2   ${formik.errors.document2&&formik.touched.document2&&"error"}`}
+
                             type="file"
                             name="document2"
                             id="document2"
                             style={{ width: "303px" }}
-
+                            hidden
                             onChange={handleFileChange}
                         />
+                        <label htmlFor="document2" className="border rounded p-2 " >
+                            <i className="bi bi-upload  mx-2"></i>
+                        </label>
+                        <span className='m-1 text-truncate' style={{ maxWidth: "10px",display: "inline-block" }}>sdajdhajshddsfdsfdsfsadasdasdasdsadasdasdsadasdkasjdhkahdjk</span>
                         {formik.errors.document2&&formik.touched.document2&&(
                             <p className=" text-danger">{formik.errors.document2}</p>
                         )}
                     </div>
                 </div>
-                <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
                     <label style={{ width: "137px" }} htmlFor="document3">Document 3</label>
                     <div>
                         <input
-                            className={`border rounded p-2   ${formik.errors.document3&&formik.touched.document3&&"error"}`}
+                            hidden
                             type="file"
                             name="document3"
                             id="document3"
                             style={{ width: "303px" }}
                             onChange={handleFileChange}
                         />
+                        <label htmlFor="document3" className="border rounded p-2 " >
+                            <i className="bi bi-upload  mx-2"></i>
+                        </label>
+                        <span className='m-1'>{formik.values?.document3?.name}</span>
                         {formik.errors.document3&&formik.touched.document3&&(
                             <p className=" text-danger">{formik.errors.document3}</p>
                         )}
                     </div>
                 </div>
-                <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
                     <label style={{ width: "137px" }} htmlFor="document4">Document 4</label>
                     <div>
                         <input
-                            className={`border rounded p-2   ${formik.errors.document4&&formik.touched.document4&&"error"}`}
+                            hidden
                             type="file"
                             name="document4"
                             id="document4"
@@ -125,6 +129,10 @@ function Documents({
 
                             onChange={handleFileChange}
                         />
+                        <label htmlFor="document4" className="border rounded p-2 " >
+                            <i className="bi bi-upload  mx-2"></i>
+                        </label>
+                        <span className='m-1'>{formik.values?.document4?.name}</span>
                         {formik.errors.document4&&formik.touched.document4&&(
                             <p className=" text-danger">{formik.errors.document4}</p>
                         )}
