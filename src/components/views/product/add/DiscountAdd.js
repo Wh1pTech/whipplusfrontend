@@ -24,7 +24,6 @@ const DiscountAdd = () => {
     },
     validationSchema: schema,
     onSubmit: values => {
-      console.log(values);
       let payload = {
         discount_name: values.name,
         discount_percentage: values.percentage,

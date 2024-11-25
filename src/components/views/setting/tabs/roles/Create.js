@@ -1,14 +1,14 @@
 
 
 
-import React,{ useState } from 'react'
+import React, { useState } from 'react'
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import { createRoleAction,updateRoleAction } from '@/components/actions/RoleActions';
+import { createRoleAction, updateRoleAction } from '@/components/actions/RoleActions';
 import Router from 'next/router';
 import Select from 'react-select';
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     name: yup.string().required('Name is a required field'),
     permissions: yup.array().of(
         yup.object().shape({
@@ -19,7 +19,7 @@ const schema=yup.object().shape({
 });
 
 
-const customStyles={
+const customStyles = {
     control: (styles) => ({
         ...styles,
         minHeight: '42px',
@@ -28,9 +28,9 @@ const customStyles={
     }),
 };
 
-const AddRoles=({ currentRole,setShowEdit,updateTable }) => {
-    const [options,setOptions]=useState(currentRole?.permissions?.map((el) => {
-      return {
+const AddRoles = ({ currentRole, setShowEdit, updateTable }) => {
+    const [options, setOptions] = useState(currentRole?.permissions?.map((el) => {
+        return {
             value: el.id,
             label: el?.name,
         }
@@ -38,22 +38,21 @@ const AddRoles=({ currentRole,setShowEdit,updateTable }) => {
 
 
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
-            name: currentRole.name||"",
+            name: currentRole.name || "",
             permissions: null,
         },
         validationSchema: schema,
         enableReinitialize: true,
-        onSubmit: (values,actions) => {
-            console.log(values);
-            let payload={
+        onSubmit: (values, actions) => {
+            let payload = {
                 name: values.name,
                 guard_name: "api",
             }
             actions.setSubmitting(true);
             if (currentRole.id) {
-                updateRoleAction(currentRole.id,payload,(response,err) => {
+                updateRoleAction(currentRole.id, payload, (response, err) => {
                     if (response) {
                         setShowEdit(false);
                         actions.setSubmitting(false);
@@ -63,7 +62,7 @@ const AddRoles=({ currentRole,setShowEdit,updateTable }) => {
                     }
                 });
             } else {
-                createRoleAction(payload,(response,err) => {
+                createRoleAction(payload, (response, err) => {
                     if (response) {
                         setShowEdit(false);
                         actions.setSubmitting(false);
@@ -84,8 +83,8 @@ const AddRoles=({ currentRole,setShowEdit,updateTable }) => {
                     <div className=' d-flex align-items-center col-12'>
                         <label htmlFor="name" className="col-2">Name</label>
                         <div className="col-4">
-                            <input type="text" name="name" className={`form-control p-2 ${formik.errors.name&&formik.touched.name&&"error"}`} id="name" placeholder="Enter role name" onChange={formik.handleChange} value={formik.values.name} />
-                            {formik.errors.name&&formik.touched.name&&(
+                            <input type="text" name="name" className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter role name" onChange={formik.handleChange} value={formik.values.name} />
+                            {formik.errors.name && formik.touched.name && (
                                 <p className="text-danger">{formik.errors.name}</p>
                             )}
                         </div>
@@ -97,7 +96,7 @@ const AddRoles=({ currentRole,setShowEdit,updateTable }) => {
                                 type="text"
                                 styles={customStyles}
                                 name="permissions"
-                                class={`form-control  p-2  ${formik.errors.permissions&&formik.touched.permissions&&"error"}`}
+                                class={`form-control  p-2  ${formik.errors.permissions && formik.touched.permissions && "error"}`}
                                 id="permissions"
                                 placeholder="Permissions"
                                 isMulti
@@ -105,11 +104,11 @@ const AddRoles=({ currentRole,setShowEdit,updateTable }) => {
                                     formik.values.permissions
                                 }
                                 onChange={(e) => {
-                                    formik.setFieldValue('permissions',e)
+                                    formik.setFieldValue('permissions', e)
                                 }}
                                 options={options}
                             />
-                            {formik.errors.permissions&&formik.touched.permissions&&(
+                            {formik.errors.permissions && formik.touched.permissions && (
                                 <p className="text-danger">{formik.errors.permissions}</p>
                             )}
                         </div>
