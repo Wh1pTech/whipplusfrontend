@@ -42,12 +42,17 @@ function BusinessDetails({
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            console.log(values);
+
             AddBillingAction(values,(response,err) => {
                 if (response) {
                     // setStepState(5);
                     setShowDocs(true);
+                    formik.setSubmitting(false);
+                } else {
+                    formik.setSubmitting(false);
+                    console.log(err);
                 }
+
             });
         }
     });
@@ -259,7 +264,9 @@ function BusinessDetails({
                         </div>
                     </div>
                     <div className="w-100 d-flex justify-content-end mt-3">
-                        <button type="submit" className="btn btn-danger p-2 px-5" >Next</button>
+                        <button disabled={formik.isSubmitting} type="submit" className="btn btn-danger p-2 px-5" >
+                            <span>{formik.isSubmitting? 'loading...':'Next'}</span>
+                        </button>
                     </div>
                 </form>
 

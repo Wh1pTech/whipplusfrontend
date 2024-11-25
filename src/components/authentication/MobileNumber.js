@@ -4,6 +4,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import PhoneInput from "react-phone-input-2";
 import { verifyPhoneNumber } from "../actions";
+
 const schema=yup.object().shape({
     contact_number: yup.object().required("Phone number is required"),
 });
@@ -13,7 +14,7 @@ const schema=yup.object().shape({
 function MobileNumber({
     setStepState,
 }) {
-
+    const [loading,setLoading]=useState(false);
     const formik=useFormik({
         initialValues: {
             contact_number: {
@@ -24,11 +25,13 @@ function MobileNumber({
         },
         validationSchema: schema,
         onSubmit: (values) => {
+            setLoading(true);
             console.log(values.contact_number);
             verifyPhoneNumber({ "mobile_number": values.contact_number.number },(response,err) => {
                 if (response) {
                     setStepState((el) => el+1);
                 } else {
+                    setLoading(false);
                     console.log(err);
                 }
             });
@@ -78,7 +81,9 @@ function MobileNumber({
                             </div>
                         </div>
                     </div>
-                    <button type="submit" className="btn btn-danger px-5 p-2 mt-4">Next</button>
+                    <button disabled={loading} type="submit" className="btn btn-danger px-5 p-2 mt-4">
+                        <span>{loading? 'loading...':'Next'}</span>
+                    </button>
                 </form>
 
             </div>

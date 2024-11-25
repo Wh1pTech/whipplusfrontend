@@ -9,12 +9,13 @@ import { profile,verifyEmail,verifyMobileCode } from '../actions';
 import Congratulation from './Congratulation';
 import Router from 'next/router';
 
+
 function Verify() {
     const [stepState,setStepState]=useState(0);
     useEffect(() => {
         profile((response,err) => {
             if (response) {
-               console.log(response);   
+                console.log(response);
                 if (response?.user?.is_approved=="accepted") {
                     Router.push('/dashboard');
                 }
@@ -52,11 +53,14 @@ function Verify() {
         }
 
         {stepState==1&&
-            <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code) => {
+            <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code,setLoading) => {
+                setLoading(true);
                 verifyEmail({ verification_code: code },(response,err) => {
                     if (response) {
                         setStepState(2);
+                        setLoading(false);
                     } else {
+                        setLoading(false);
                         console.log(err);
                     }
                 });
@@ -66,11 +70,14 @@ function Verify() {
             stepState==2&&<MobileNumber setStepState={setStepState} />
         }
         {stepState==3&&
-            <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code) => {
+            <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code,setLoading) => {
+                setLoading(true);
                 verifyMobileCode({ verification_code: code },(response,err) => {
                     if (response) {
                         setStepState(4);
+                        setLoading(false);
                     } else {
+                        setLoading(false);
                         console.log(err);
                     }
                 });
