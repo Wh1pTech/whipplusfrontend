@@ -62,9 +62,12 @@ axios.interceptors.response.use((response) => {
         else {
             Router.push('/login');
         }
+        return Promise.reject(error);
     }
     if (notificationParam.message) {
         toast.error(notificationParam?.message);
+    } else {
+        toast.error('Something Went Wrong');
     }
 
 
