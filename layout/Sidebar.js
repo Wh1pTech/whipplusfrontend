@@ -42,18 +42,18 @@ const Sidebar=({ setShow,show }) => {
                                 />
                             </div>
                         </li>
-                        {user?.role=='super-admin'&&<li className="nav-item w-100">
+                        <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/dashboard');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/dashboard')&&"active"}`} >
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/dashboard')&&"active"}`} >
                                 <div><i className="fs-4 bi bi-house me-2"></i></div>
                                 <div className="ms-1  my-auto d-sm-inline">Dashboard</div>
                             </span>
-                        </li>}
+                        </li>
                         {user?.role=='retailer'&&<li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/menu');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/menu')&&"active"}`} >
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/menu')&&"active"}`} >
                                 <div><i className="fs-4 bi bi-house me-2"></i></div>
                                 <div className="ms-1  my-auto d-sm-inline">Menu</div>
                             </span>
@@ -62,7 +62,7 @@ const Sidebar=({ setShow,show }) => {
                             <span onClick={() => {
                                 router.push('/customers?user=all');
                                 setShowMenu(!showMenu)
-                            }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/customers')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-people me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Customers</div>
                             </span>
@@ -88,7 +88,7 @@ const Sidebar=({ setShow,show }) => {
                                 () => {
                                     router.push('/transaction');
                                 }
-                            } className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/transaction')&&"active"}`}>
+                            } className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/transaction')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
@@ -96,42 +96,42 @@ const Sidebar=({ setShow,show }) => {
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/branch');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
                         </li>
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/report');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/report')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/report')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Report</div></span>
                         </li>
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/product');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/product')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/product')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
                         </li>
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/price');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/price')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/price')&&"active"}`}>
                                 <div className="me-2" style={{ width: '24px',height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
                         </li>
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/notification');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                         </li>
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 router.push('/settings');
-                            }} className={`nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/settings')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/settings')&&"active"}`}>
                                 <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                         </li>

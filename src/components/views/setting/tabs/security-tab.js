@@ -2,6 +2,7 @@
 import React,{ useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
+import { changePassword } from "@/components/actions";
 
 const schema=yup.object().shape({
   current_password: yup.string().required('Current password is a required field'),
@@ -25,8 +26,20 @@ function SecurityTab() {
     validationSchema: schema,
     onSubmit: (values) => {
       let payload={
-        email: values.email,
+        current_password: values.current_password,
+        new_password: values.new_password,
+        new_password_confirmation: values.confirm_password,
       }
+      changePassword(payload,(response,err) => {
+        if (response) {
+          console.log(response);
+          formik.setSubmitting(false);
+        } else {
+          formik.setSubmitting(false);
+          console.log(err);
+        }
+      }
+      )
 
 
     }
