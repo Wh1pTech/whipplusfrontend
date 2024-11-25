@@ -60,6 +60,7 @@ export const UpdateProductAction = (payload, file, cb) => {
     axios.post(`/products/${payload.id}`, payload)
         .then((response) => {
             if (response) {
+                toast.success(response.data?.message);
                 return cb(response.data);
             }
         })

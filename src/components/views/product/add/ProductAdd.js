@@ -88,7 +88,7 @@ function ProductAdd() {
       sku: productData&&productData.sku? productData.sku:"",
       // platform_type: productData && productData.platform_type ? productData.platform_type : "",
       photo: productData&&productData.photo? productData.photo:"",
-      category: productData&&productData.category? productData.category:[],
+      category: productData?.categories?.map(el => el.id)||[],
       summary: productData&&productData.summary? productData.summary:"",
       price: productData&&productData.price? productData.price:"",
       condition_id: 1
@@ -106,17 +106,18 @@ function ProductAdd() {
       actions.setSubmitting(true);
       if (slug) {
         payload.id=productData.id;
-        UpdateProductAction(payload,selectedfiles,(err,response) => {
+        UpdateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
-          if (!err) {
+          if (response) {
+            Router.push('/product?tab=product');
 
           }
         })
       } else {
-        CreateProductAction(payload,selectedfiles,(err,response) => {
+        CreateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
-          if (!err) {
-
+          if (response) {
+            Router.push('/product?tab=product');
           }
         })
       }
