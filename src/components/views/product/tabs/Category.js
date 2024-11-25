@@ -29,25 +29,26 @@ function Category() {
                             Router.push(`/product/category?id=${row.id}`);
                         }}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
-
                             confirmAlert({
                                 title: 'Category',
                                 message: 'Are you sure. You want to  delete this category.',
                                 buttons: [
                                     {
                                         label: 'Yes',
-                                        onClick: () => deleteCategory(row.id,(response,err) => {
+                                        onClick: () => deleteCategory(row.id,async (response,err) => {
                                             if (response) {
-
-                                                loadCategories({ perPage: sizePerPage,page: page });
+                                                await loadCategories({ perPage: sizePerPage,page: page });
                                             } else {
                                                 console.log(err);
+
                                             }
                                         })
                                     },
                                     {
                                         label: 'No',
-                                        onClick: () => { }
+                                        onClick: () => {
+                                            setLoading(false);
+                                        }
                                     }
                                 ]
                             });
