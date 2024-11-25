@@ -10,6 +10,7 @@
     --default-color: #D61B44;
     --body-background-color: #F8F8F8;
     --background-color: #ffffff;
+    --hover-color: #c6c5c5;
     --color-light-green-10: #6DC24B1A;
     --color-light-red-100: #ff0000;
     --color-light-red-50: #FFD6DF;
@@ -55,6 +56,28 @@
     width: 366px;
     height: 126px;
     align-content: center;
+}
+
+.filter-pill {
+    min-width: 163px;
+    min-height: 67px;
+    background-color: var(--background-color);
+    border: 1px solid #C6C5C5;
+    border-radius: 20px;
+    text-align: center;
+    align-content: center;
+    cursor: pointer;
+}
+
+.filter-pill:hover {
+    background-color: var(--hover-color);
+    cursor: pointer;
+}
+
+.filter-pill.active {
+    background-color: var(--default-color);
+    color: var(--font-color-white);
+    cursor: pointer;
 }
 
 .btn-primary {
