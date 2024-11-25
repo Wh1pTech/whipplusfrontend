@@ -5,9 +5,11 @@ import SecurityTab from "./tabs/security-tab";
 import UsersTab from "./tabs/users-tab";
 import Router,{ useRouter } from "next/router";
 import RolesTab from "./tabs/role-tab";
+import { useSelector } from "react-redux";
 
 
 const UserSettings=() => {
+    const user=useSelector(state => state.user);
 
     const router=useRouter();
     const [activeTab,setActiveTab]=useState('billing');
@@ -49,9 +51,9 @@ const UserSettings=() => {
             <li className="nav-item" onClick={() => { setActiveTab("user"); Router.push('/settings?tab=user') }}>
                 <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab==="user"&&"active"}`} >User</div>
             </li>
-            <li className="nav-item" onClick={() => { setActiveTab("roles"); Router.push('/settings?tab=roles') }}>
+            {(user?.role=='super-admin'||user?.role=='logistic'||user?.role=='retailer')&&<li className="nav-item" onClick={() => { setActiveTab("roles"); Router.push('/settings?tab=roles') }}>
                 <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab==="roles"&&"active"}`} >Roles</div>
-            </li>
+            </li>}
         </ul>
         <div className="container p-5">
             {getActiveTab()}
