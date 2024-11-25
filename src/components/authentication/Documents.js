@@ -52,9 +52,9 @@ function Documents({
     return (
         <div className="mt-5 d-flex flex-column  justify-content-end align-items-center">
             <h1>Documents</h1>
-            <form className="mt-3 container-sm col-sm-12 col-lg-6  d-flex  flex-wrap  justify-content-between" onSubmit={formik.handleSubmit}>
+            <form className=" mt-3 container-sm col-sm-12 col-lg-4 align-items-start d-flex  flex-wrap flex-column justify-content-center" onSubmit={formik.handleSubmit}>
 
-                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className=" mt-4 d-flex justify-content- align-items-center flex-wrap">
                     <label style={{ width: "137px" }} htmlFor="ssm">SSM Document</label>
                     <div>
                         <input
@@ -68,7 +68,7 @@ function Documents({
                         <label htmlFor="ssm" className="border rounded p-2 " >
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
-                        <span className='m-1 .text-truncate'>{formik.values?.ssm?.name}</span>
+                        <span className='m-1 signupDocuments text-truncate text-primary ' >{formik.values?.ssm?.name}</span>
 
                         {formik.errors.ssm&&formik.touched.ssm&&(
                             <p className=" text-danger">{formik.errors.ssm}</p>
@@ -76,11 +76,10 @@ function Documents({
                     </div>
                 </div>
 
-                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap"  >
                     <label style={{ width: "137px" }} htmlFor="document2">Document 2</label>
                     <div>
                         <input
-
                             type="file"
                             name="document2"
                             id="document2"
@@ -91,13 +90,13 @@ function Documents({
                         <label htmlFor="document2" className="border rounded p-2 " >
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
-                        <span className='m-1 text-truncate' style={{ maxWidth: "10px",display: "inline-block" }}>sdajdhajshddsfdsfdsfsadasdasdasdsadasdasdsadasdkasjdhkahdjk</span>
+                        <span className='signupDocuments m-1 text-truncate text-primary '  >{formik?.values?.document2?.name}</span>
                         {formik.errors.document2&&formik.touched.document2&&(
                             <p className=" text-danger">{formik.errors.document2}</p>
                         )}
                     </div>
                 </div>
-                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" >
                     <label style={{ width: "137px" }} htmlFor="document3">Document 3</label>
                     <div>
                         <input
@@ -111,13 +110,13 @@ function Documents({
                         <label htmlFor="document3" className="border rounded p-2 " >
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
-                        <span className='m-1'>{formik.values?.document3?.name}</span>
+                        <span className='signupDocuments m-1 text-truncate text-primary ' >{formik.values?.document3?.name}</span>
                         {formik.errors.document3&&formik.touched.document3&&(
                             <p className=" text-danger">{formik.errors.document3}</p>
                         )}
                     </div>
                 </div>
-                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" style={{ width: "450px" }} >
+                <div className="mt-4 d-flex justify-content- align-items-center flex-wrap" >
                     <label style={{ width: "137px" }} htmlFor="document4">Document 4</label>
                     <div>
                         <input
@@ -132,14 +131,14 @@ function Documents({
                         <label htmlFor="document4" className="border rounded p-2 " >
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
-                        <span className='m-1'>{formik.values?.document4?.name}</span>
+                        <span className='signupDocuments m-1 text-truncate text-primary ' >{formik.values?.document4?.name}</span>
                         {formik.errors.document4&&formik.touched.document4&&(
                             <p className=" text-danger">{formik.errors.document4}</p>
                         )}
                     </div>
                 </div>
 
-                <div className="w-100 d-flex justify-content-end mt-3">
+                <div className=" w-100 d-flex justify-content-end mt-3 ">
                     <button disabled={formik.isSubmitting} type="submit" className="btn btn-danger p-2 px-5" >
                         <span>{formik.isSubmitting? 'loading...':'Next'}</span>
                     </button>

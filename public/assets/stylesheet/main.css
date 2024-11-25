@@ -553,15 +553,11 @@
     z-index: 0 !important;
 }
 
-.inputfile {
-	width: 0.1px;
-	height: 0.1px;
-	opacity: 0;
-	overflow: hidden;
-	position: absolute;
-	z-index: -1;
+.signupDocuments {
+    max-width: 200px;
+    display: inline-block;
+    vertical-align: middle
 }
-
 
 @media only screen and (max-width: 480px) {
     .width-100 {
