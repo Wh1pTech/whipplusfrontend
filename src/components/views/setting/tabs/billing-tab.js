@@ -5,6 +5,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { AddBillingAction,getBillingAction } from "@/components/actions";
 import Select from "react-select";
+import parsePhoneNumber from 'libphonenumber-js'
 
 const countryInitials={
   us: 'US',
@@ -222,12 +223,14 @@ function BillingTab() {
               disableCountryCode={false}
               countryCodeEditable={false}
               value={formik.values.contact_number}
-              onChange={(value,country) => handleOnChange(value,country,"contact_number")}
+              onChange={(value,country) => {
+                handleOnChange(value,country,"contact_number")
+              }}
               inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number&&formik.touched.contact_number&&"error"}`}
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country  cursor-pointer" onClick={() => handleSpanClick("contact")}>{initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('contact')}>{parsePhoneNumber("+"+formik.values?.contact_number)?.country||initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
             {formik.errors.contact_number&&formik.touched.contact_number&&(
               <p className=" text-danger">{formik.errors.contact_number}</p>
             )}
@@ -253,7 +256,7 @@ function BillingTab() {
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick("mobile")}>{initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('mobile')}>{parsePhoneNumber("+"+formik.values?.mobile_number)?.country||initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
 
             {formik.errors.mobile_number&&formik.touched.mobile_number&&(
               <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>
@@ -279,7 +282,8 @@ function BillingTab() {
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick("whatsapp")}>{initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('whatsapp')}>{parsePhoneNumber("+"+formik.values?.whatsapp_number)?.country||initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
+
             {formik.errors.whatsapp_number&&formik.touched.whatsapp_number&&(
               <p className=" text-danger">{formik.errors.whatsapp_number}</p>
             )}
