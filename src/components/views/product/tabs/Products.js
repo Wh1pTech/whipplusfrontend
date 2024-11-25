@@ -15,9 +15,8 @@ function Products() {
 
     const loadProducts = async (params) => {
         ViewProductsAction(params, (data) => {
-
-            setProducts(data.data);
-            setTotal(data.meta.total);
+            setProducts(data?.data);
+            setTotal(data?.meta.total);
             setPage(params.page);
         });
 
@@ -94,7 +93,7 @@ function Products() {
         let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
         const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages=Math.ceil(total/perPage);
+        const totalPages = Math.ceil(total / perPage);
 
 
         const renderPages = () => {
