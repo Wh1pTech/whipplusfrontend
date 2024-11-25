@@ -3,6 +3,7 @@ import { getDocuments } from '@/components/actions/DocumentActions';
 import { useFormik } from 'formik';
 import React,{ useEffect,useState } from 'react'
 import Select from "react-select";
+
 import * as yup from 'yup';
 const customStyles={
     control: (styles) => ({
@@ -18,7 +19,7 @@ const CustomerRequest=({
     setShowEdit,
     updateTable
 }) => {
-    console.log(currentUser);
+    const [loading,setLoading]=useState(false);
     const [options,setOptions]=useState([
     ]);
     const [documents,setDocuments]=useState([]);
@@ -32,7 +33,6 @@ const CustomerRequest=({
             role: yup.object().required('Role is required'),
         }),
         onSubmit: async (values) => {
-            console.log(values);
 
             await updateStatus("accepted",values.role.label);
         }
@@ -71,11 +71,15 @@ const CustomerRequest=({
 
 
     async function updateStatus(status,role) {
+        setLoading(true)
         updateRequestStatus(currentUser?.id,{ is_approved: status,role },async (response,err) => {
             if (response) {
 
                 await updateTable();
                 setShowEdit(false);
+                setLoading(false)
+            } else {
+                setLoading(false)
             }
         })
     }
@@ -235,8 +239,10 @@ const CustomerRequest=({
                     </div>
                 </div>
                 <div className='mt-3 d-flex gap-3   align-items-center justify-content-end'>
-                    <button type="button" className='btn btn-primary' onClick={() => updateStatus("rejected")}>Reject</button>
-                    <button type='submit' className='btn btn-primary' >Approve</button>
+                    <button disabled={loading} type="button" className='btn btn-primary' onClick={() => updateStatus("rejected")}>
+                        <span>{loading? 'loading...':'Reject'}</span>
+                    </button>
+                    <button disabled={loading} type='submit' className='btn btn-primary' >Approve</button>
                 </div>
 
             </form>
