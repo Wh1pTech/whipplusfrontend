@@ -173,7 +173,7 @@ function Products() {
             newState.page = Number(newState.page) + 1
         }
         let data = { ...newState };
-        data.perPage = newState.sizePerPage;
+        data.per_page = newState.sizePerPage;
         delete data.data;
         await loadProducts(data);
     }
