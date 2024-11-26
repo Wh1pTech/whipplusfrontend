@@ -1,8 +1,8 @@
 import React from 'react'
 
-const Order=() => {
+const Order = () => {
     return (
-        <div className=''>
+        <div className='pt-2'>
             <div className='d-flex gap-5 align-items-center justify-content-between'>
                 <h5>Order #112</h5>
                 <button className='btn btn-primary px-2'>+ Customer</button>
@@ -10,17 +10,17 @@ const Order=() => {
             <div className='mt-3'>
                 <div className='d-flex gap-3 justify-content-between'>
                     <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>
-                    <button className='btn bg-white px-2  px-3 py-2 rounded-pill' >Dine In</button>
-                    <button className='btn bg-white px-2  px-3 py-2 rounded-pill'>Take-away</button>
+                    <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>
+                    <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>
                 </div>
 
 
-                <div className='bg-white border d-flex justify-content-between rounded p-2 mt-3'>
+                <div className=' border d-flex justify-content-between rounded p-2 mt-3'>
                     <span>Hot  Mocha Latte R  <span className=''>x1</span></span>
                     <span>RM18.50</span>
                 </div>
 
-                <div className='bg-white border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3'>
+                <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3'>
                     <div className='d-flex justify-content-between'>
                         <span>Subtotal</span>
                         <span>RM0.00</span>
@@ -41,7 +41,7 @@ const Order=() => {
                     </div>
                     <div className='d-flex flex-column'>
                         <span>Payment Method</span>
-                        <div className='d-flex gap-3'>
+                        <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3'>
                             <div className='d-flex flex-column align-items-center justify-content-center'>
                                 <div className='border px-5  py-3 rounded'>
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

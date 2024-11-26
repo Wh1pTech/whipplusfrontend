@@ -1,6 +1,8 @@
 
 export const ROLE = {
-    "SUPERADMIN": "SuperAdmin",
+    "SUPERADMIN": "super-admin",
     "ADMIN": "Admin",
-    "CLIENT": "Client"
+    "CLIENT": "Client",
+    "RETAILER": "retailer",
+    "LOGISTICS": "logistics"
 };

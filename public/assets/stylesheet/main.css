@@ -35,10 +35,22 @@
     --font-size-18: 18px;
     --font-size-20: 20px;
     --font-size-22: 22px;
+    --font-size-30: 30px;
+
+    /* sidebar */
+    --logistic-sidebar-width: 250px;
+}
+
+.logistics-sidebar {
+    max-width: var(--logistic-sidebar-width);
+}
+
+.offcanvas-backdrop.fade {
+    opacity: 0 !important;
 }
 
 .bg-theme {
-    background-color: var(--body-background-color);
+    background-color: var(--body-background-color) !important;
     color: var(--font-color-black);
 }
 
@@ -142,6 +154,10 @@
     color: var(--default-color) !important;
 }
 
+
+.fs-30 {
+    font-size: var(--font-size-30);
+}
 
 .fs-22 {
     font-size: var(--font-size-22);
