@@ -1,0 +1,113 @@
+import { ViewProductCategoryAction } from "@/components/actions";
+import ProductCard from "@/components/cards/ProductCard";
+import { useRouter } from "next/router";
+import React, { useState, useEffect } from "react";
+import InfiniteScroll from 'react-infinite-scroll-component';
+
+const Product = ({ showProduct, setShowProduct }) => {
+    const router = useRouter();
+    let slug = router.query.slug;
+    const [productsListData, setProductsListData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [pageSize, setPageSize] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [perPageSize, setPerPageSize] = useState(10);
+
+
+    const loadData = (isOverite = false) => {
+        let payload = {
+            page: isOverite ? 1 : pageSize,
+            per_page: perPageSize,
+        };
+        setLoading(true);
+        ViewProductCategoryAction(slug, payload, (response, err) => {
+            if (response) {
+                if (isOverite) {
+                    setProductsListData(response.products.data);
+                } else {
+                    setProductsListData([...productsListData, ...response.products.data]);
+                }
+
+                setTotalPages(response.products.total);
+                setLoading(false);
+            }
+        });
+    };
+    useEffect(() => {
+        if (pageSize > 1) {
+            loadData();
+        }
+
+    }, [pageSize]);
+
+    useEffect(() => {
+        setPageSize(1);
+        loadData(true);
+    }, [slug]);
+
+    const loadFunc = () => {
+        if (productsListData.length <= totalPages) {
+            setPageSize(pageSize + 1);
+        }
+    };
+    function debounce(fn, delay) {
+        let timer;
+        return function () {
+            let context = this,
+                args = arguments;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                fn.apply(context, args);
+            }, delay);
+        };
+    };
+    const getMoreProducts = () => {
+        let pages = Math.ceil(totalPages / 10);
+        if (loading) {
+            return false
+        } else {
+            if (pageSize < pages) {
+                debounce(loadFunc(), 3000);
+            } else if (pages === pageSize) {
+                return false;
+            } else {
+                return false;
+            }
+        }
+    }
+    console.log("****products data", productsListData);
+    return (
+        <div className="mx-auto ">
+            <InfiniteScroll
+                // height={'95vh'}
+                // className="my-scroll"
+                loader={loading ? <div className="text-center"><div class="spinner-border text-info" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div></div> : null}
+                hasMore={(totalPages !== productsListData?.length && (totalPages > perPageSize)) ? true : false}
+                dataLength={productsListData?.length}
+                onScroll={() => getMoreProducts()}
+                // scrollableTarget="scrollableDiv4"
+                endMessage={
+                    <div className="text-center">
+                        <h5 className="mx-auto">
+                            No more products to show
+                        </h5>
+                    </div>
+                }
+                style={{ msOverflowY: "hidden", overflow: 'unset', }}
+                next={loadFunc}>
+
+                <div className="d-flex flex-row flex-wrap  gap-3"   >
+                    {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
+                        return <div className="product-card col-lg-3 col-md-4 col-6 mb-3" key={index}>
+                            <ProductCard data={item} index={index}></ProductCard>
+                        </div>
+                    })}
+                    {(totalPages !== productsListData?.length && (totalPages > perPageSize)) && <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
+                </div>
+            </InfiniteScroll>
+        </div >
+    )
+}
+export default Product;
