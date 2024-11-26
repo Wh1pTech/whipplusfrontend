@@ -67,7 +67,9 @@ export const UpdateProductAction=(payload,file,cb) => {
 
     for (let field in payload) {
         if (field=="category") {
-            formdata.append(field,[payload[field]]);
+            for (let i=0; i<payload[field].length; i++) {
+                formdata.append(field+"[]",payload[field][i]);
+            }
         } else {
             formdata.append(field,payload[field]);
         }

@@ -53,7 +53,11 @@ function ProductAdd() {
     fileInputRef.current.click();
   };
 
-
+  useEffect(() => {
+    if (options?.length>0) {
+      options.filter((item => item.value===formik.values.platform_type))
+    }
+  },options)
   useEffect(() => {
     if (slug) {
       ViewProductAction(slug,(response,err) => {
@@ -82,13 +86,14 @@ function ProductAdd() {
     })
   },[]);
 
+  
   const formik=useFormik({
     initialValues: {
       title: productData&&productData.title? productData.title:"",
       sku: productData&&productData.sku? productData.sku:"",
       // platform_type: productData && productData.platform_type ? productData.platform_type : "",
       photo: productData&&productData.photo? productData.photo:"",
-      category: productData?.categories?.map(el => el.id)||[],
+      category: productData?.categories?.map(el =>({ value:el?.id,label:el?.title}))||[],
       summary: productData&&productData.summary? productData.summary:"",
       price: productData&&productData.price? productData.price:"",
       condition_id: 1
@@ -99,7 +104,7 @@ function ProductAdd() {
 
       const { photo,category,...payload }=values;
       let cat=[];
-
+      console.log(payload)
       for (let items of category) {
         cat.push(items.value)
       }
@@ -128,7 +133,7 @@ function ProductAdd() {
 
     }
   });
-
+  console.log(formik.values)
 
   const handleFileChange=(event) => {
     const file=event.target.files[0];
@@ -218,7 +223,7 @@ function ProductAdd() {
                 isMulti
                 isSearchable
                 placeholder="Select or add new category"
-                value={options.find((item => formik.values.category.includes(item.value)))}
+                value={formik.values.category}
                 onChange={(e) =>
                   formik.setFieldValue('category',e)
                 }
