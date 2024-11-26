@@ -45,6 +45,16 @@
     max-width: var(--logistic-sidebar-width);
 }
 
+.category-box {
+    height: 191px;
+    width: 273px;
+    cursor: pointer
+}
+
+.category-box.active {
+    background-color: #FFD6DF;
+}
+
 .offcanvas-backdrop.fade {
     opacity: 0 !important;
 }
