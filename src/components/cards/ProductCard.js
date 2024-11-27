@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { AddToCartAction } from "../actions";
 
-const ProductCard = ({ index, data }) => {
+const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
     const [quantity, setQuantity] = useState(0);
 
     const handleAddQuantity = (data) => {
@@ -28,7 +28,7 @@ const ProductCard = ({ index, data }) => {
     };
 
     return (
-        <div key={index} className="p-2 d-flex flex-column gap-1">
+        <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
             <div className="d-flex  flex-row gap-4 ">
                 <div>
                     <img
@@ -62,7 +62,7 @@ const ProductCard = ({ index, data }) => {
                     <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
                 </div>
                 <div className="col-4">
-                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer">
+                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: true, productId: data.id }) }}>
                         <i class="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
                         <div className="fs-14 option-text">+ Note</div></div>
                 </div>
