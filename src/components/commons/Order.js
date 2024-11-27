@@ -1,16 +1,22 @@
-import React,{ useEffect,useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { ViewAddedCartAction } from '../actions';
 
-const Order=() => {
-    const [cartData,setCartData]=useState([]);
-    const [loading,setLoading]=useState(true);
-    let token=localStorage.getItem('auth_token');
+const Order = () => {
+    const [cartData, setCartData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [cartAmount, setCartAmount] = useState({});
+    let token = localStorage.getItem('auth_token');
 
-    const loadData=() => {
+    const loadData = () => {
         setLoading(true);
-        ViewAddedCartAction((response,err) => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
+
                 setCartData(response?.cart_items);
+                let { cart_items, total_items, message, status, ...amount } = response;
+                console.log("***amount**", amount);
+                setCartAmount(amount);
+
                 setLoading(false);
             } else {
                 console.log(err);
@@ -20,8 +26,8 @@ const Order=() => {
     }
     useEffect(() => {
         loadData();
-    },[token]);
-
+    }, [token]);
+    console.log("****cartItems", cartData);
     return (
         <>
             <div className='pt-2'>
@@ -37,15 +43,19 @@ const Order=() => {
                     </div>
 
 
-                    <div className=' border d-flex justify-content-between rounded p-2 mt-3 bg-gray-40'>
-                        <span>Hot  Mocha Latte R  <span className=''>x1</span></span>
-                        <span>RM18.50</span>
-                    </div>
+                    {cartData && cartData.length > 0 && cartData.map((item) => < div className=' border d-flex justify-content-between rounded p-2 mt-3 bg-gray-40'>
+                        <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
+                        <span>RM{item.amount}</span>
+                    </div>)}
 
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM0.00</span>
+                            <span>RM{cartAmount?.gross_amount}</span>
+                        </div>
+                        <div className='d-flex justify-content-between'>
+                            <span>Discount</span>
+                            <span>RM{cartAmount?.discount_amount}</span>
                         </div>
 
                         <div className='d-flex justify-content-between '>
@@ -56,11 +66,11 @@ const Order=() => {
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            <span>RM0.00</span>
+                            <span>RM{cartAmount?.total_amount}</span>
                         </div>
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
-                            
+
                             <button className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column'>
@@ -111,7 +121,7 @@ const Order=() => {
                 <div>
                     <button className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2'>Total Order</button>
                 </div>
-            </div>
+            </div >
 
         </>
     )

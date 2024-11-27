@@ -48,7 +48,7 @@ const Product = ({ showProduct, setShowProduct }) => {
     }, [slug]);
 
     const loadFunc = () => {
-        if (productsListData.length <= totalPages) {
+        if (productsListData.length <= totalPages && !loading) {
             setPageSize(pageSize + 1);
         }
     };
@@ -69,7 +69,7 @@ const Product = ({ showProduct, setShowProduct }) => {
             return false
         } else {
             if (pageSize < pages) {
-                debounce(loadFunc(), 3000);
+                debounce(loadFunc(), 5000);
             } else if (pages === pageSize) {
                 return false;
             } else {
@@ -79,7 +79,11 @@ const Product = ({ showProduct, setShowProduct }) => {
     }
     console.log("****products data", showNote, selectedProduct);
     return (
-        <div className="mx-auto ">
+        <div id="scrollableDiv" className="mx-auto " style={{
+            height: "100vh",
+            overflow: 'auto',
+            display: 'flex'
+        }}>
             <InfiniteScroll
                 // height={'95vh'}
                 // className="my-scroll"
@@ -89,7 +93,7 @@ const Product = ({ showProduct, setShowProduct }) => {
                 hasMore={(totalPages !== productsListData?.length && (totalPages > perPageSize)) ? true : false}
                 dataLength={productsListData?.length}
                 onScroll={() => getMoreProducts()}
-                // scrollableTarget="scrollableDiv4"
+                scrollableTarget="scrollableDiv"
                 endMessage={
                     <div className="text-center">
                         <h5 className="mx-auto">
