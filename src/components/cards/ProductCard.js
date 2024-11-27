@@ -2,9 +2,21 @@ import React, { useState } from "react";
 
 const ProductCard = ({ index, data }) => {
     const [quantity, setQuantity] = useState(0);
+
+    const handleAddQuantity = (data) => {
+        setQuantity(quantity + 1);
+    }
+    const handleRemoveQuantity = (data) => {
+        if (quantity > 0) {
+            setQuantity(quantity - 1);
+        } else {
+            setQuantity(0);
+        }
+    }
+
     return (
-        <div key={index} className="p-2">
-            <div className="d-flex  flex-row gap-4">
+        <div key={index} className="p-2 d-flex flex-column gap-1">
+            <div className="d-flex  flex-row gap-4 ">
                 <div>
                     <img
                         style={{ width: '67px', height: "90px", objectFit: 'cover' }}
@@ -19,9 +31,9 @@ const ProductCard = ({ index, data }) => {
                     />
                 </div>
                 <div>
-                    <div>{data?.title}</div>
-                    <div className="text-primary">RM {data?.price}</div>
-                    <div className="truncate-text-4">{data?.description}</div>
+                    <div className="fs-16">{data?.title}</div>
+                    <div className="text-primary fs-15">RM {data?.price}</div>
+                    <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 
             </div>
@@ -31,16 +43,16 @@ const ProductCard = ({ index, data }) => {
                 <div className="col-4">Large</div>
             </div>
             <div className="d-flex flex-row my-2">
-                <div className="flex-grow-1 d-flex flex-row gap-4 mx-auto justify-content-center">
-                    <div>-</div>
+                <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
+                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(quantity - 1)}>-</div>
                     <div>{quantity}</div>
-                    <div>+</div>
+                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
                 </div>
                 <div className="col-4">
                     note
                 </div>
             </div>
-            <div className="text-center">
+            <div className="text-center mt-auto">
                 <button className="btn btn-primary rounded-pill px-4">Add to cart</button>
             </div>
 

@@ -21,16 +21,19 @@
 
     /* border color */
     --input-border-color: #e5e5e5;
+    --cart-btn-border-color: #EBEBEB;
     /* border color */
 
     /* font colors */
     --font-color-default: #B3B4BA;
     --font-color-white: #ffffff;
     --font-color-black: #000000;
+    --font-color-gray-40: #707070;
 
     /* font sizes */
     --font-size-12: 12px;
     --font-size-14: 14px;
+    --font-size-15: 15px;
     --font-size-16: 16px;
     --font-size-18: 18px;
     --font-size-20: 20px;
@@ -57,10 +60,22 @@
 }
 
 .product-card {
-    min-height: 280px;
+    min-height: 260px;
     min-width: 274px;
     border: 1px solid #C6C5C5;
     border-radius: 7px;
+}
+
+.product-card .description {
+    color: var(--font-color-gray-40);
+}
+
+.btn-add {
+    width: 28.26px;
+    height: 28.26px;
+    border: 1px solid var(--cart-btn-border-color) !important;
+    background: var(--background-color);
+    border-radius: 50%;
 }
 
 .truncate-text-4 {
@@ -159,6 +174,7 @@
 
 }
 
+
 .upload-font {
     font-size: var(--font-size-20);
     background-color: var(--body-background-color);
@@ -191,6 +207,14 @@
 
 .fs-18 {
     font-size: var(--font-size-18);
+}
+
+.fs-16 {
+    font-size: var(--font-size-16);
+}
+
+.fs-15 {
+    font-size: var(--font-size-15);
 }
 
 .fs-14 {
