@@ -2,7 +2,7 @@ import React,{ useState } from 'react'
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Input } from 'rsuite';
-import 'rsuite/DatePicker/styles/index.css';
+
 const schema=Yup.object().shape({
     phone_number: Yup.string().required('Phone number is Required'),
 });
