@@ -1,9 +1,9 @@
-import React,{ useState } from 'react'
+import React, { useState } from 'react'
 
-const DiscountPopup=() => {
-  const [loading,setLoading]=useState(false);
+const DiscountPopup = () => {
+  const [loading, setLoading] = useState(false);
   return (
-    <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="discountModalLabel" aria-hidden="true">
+    <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="discountModalLabel" aria-hidden="true">
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content">
 
@@ -41,7 +41,7 @@ const DiscountPopup=() => {
               </div>
 
               <div className=' d-flex gap-3 justify-content-between'>
-                <button type="button" class="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
                 <button className='btn btn-light  px-5' disabled={loading} onClick={() => setOpen(false)}>Update</button>
               </div>
 

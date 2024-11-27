@@ -86,8 +86,8 @@ const Product = ({ showProduct, setShowProduct }) => {
             <InfiniteScroll
                 // height={'95vh'}
                 // className="my-scroll"
-                loader={loading ? <div className="text-center"><div class="spinner-border text-info" role="status">
-                    <span class="visually-hidden">Loading...</span>
+                loader={loading ? <div className="text-center"><div className="spinner-border text-info" role="status">
+                    <span className="visually-hidden">Loading...</span>
                 </div></div> : null}
                 hasMore={(totalPages !== productsListData?.length && (totalPages > perPageSize)) ? true : false}
                 dataLength={productsListData?.length}
@@ -111,7 +111,7 @@ const Product = ({ showProduct, setShowProduct }) => {
                                 <div className="mb-3">
                                     <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
                                     <div className="mb-2">
-                                        <textarea type="text" name="title" class="form-control note p-2 " id="title" />
+                                        <textarea type="text" name="title" className="form-control note p-2 " id="title" />
                                     </div>
                                     <div className="text-end">
                                         <button type="button" className="btn btn-primary rounded-pill px-5">Save</button>

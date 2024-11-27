@@ -30,15 +30,15 @@ const LogisticsSidebar = () => {
     }, [router, pathName]);
     return (
         <div className=" position-fixed w-100 bg-white z-3" >
-            <div class="d-flex flex-row gap-3 align-items-center">
+            <div className="d-flex flex-row gap-3 align-items-center">
                 <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
                 <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{user?.name}</div>
             </div>
-            <div class="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabindex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
-                {/* <div class="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                    <div class="offcanvas-title cursor-pointer d-flex flex-row gap-3  align-items-center" id="offcanvasScrollingLabel" > <i className="bi bi-list fs-3"></i> <p className="mb-0">{user?.name}</p></div>
+            <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
+                {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                    <div className="offcanvas-title cursor-pointer d-flex flex-row gap-3  align-items-center" id="offcanvasScrollingLabel" > <i className="bi bi-list fs-3"></i> <p className="mb-0">{user?.name}</p></div>
                 </div> */}
-                <div class="offcanvas-body overflow-y-auto">
+                <div className="offcanvas-body overflow-y-auto">
                     <ul className="nav nav-pills w-100 mx-auto mt-3 flex-column mb-sm-auto mb-0 align-items-start list-unstyled" id="menu">
                         {userData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => Router.push('/logistics/menu')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/menu') && "active"}`} >
@@ -105,7 +105,7 @@ const LogisticsSidebar = () => {
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => LogoutAction()} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
-                                <div><i class="fs-4 me-2 bi bi-box-arrow-right"></i></div>
+                                <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Sign Out</div></span>
                         </li>
                     </ul>

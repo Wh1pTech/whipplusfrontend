@@ -63,7 +63,7 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
                 </div>
                 <div className="col-4">
                     <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: true, productId: data.id }) }}>
-                        <i class="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
+                        <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
                         <div className="fs-14 option-text">+ Note</div></div>
                 </div>
             </div>
