@@ -13,6 +13,8 @@ import { usePathname } from 'next/navigation';
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
 import 'react-bootstrap-table2-paginator/dist/react-bootstrap-table2-paginator.min.css';
+import 'rsuite/DateRangePicker/styles/index.css';
+import 'rsuite/DatePicker/styles/index.css';
 import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { ROLE } from '@/components/constants/AppConstant';
