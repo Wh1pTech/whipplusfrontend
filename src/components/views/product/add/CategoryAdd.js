@@ -22,8 +22,6 @@ const CategoryAdd=() => {
     useEffect(() => {
         getCategories({ perPage: 10000,page: 1 },(response,err) => {
             if (response) {
-                let pId=response?.categories?.find(category => category.id==query.id)?.parent_id;
-
 
                 setOptions([
 
@@ -38,7 +36,7 @@ const CategoryAdd=() => {
 
                             }
                         }
-                        return category.id!=query.id&&category.id!=pId;
+                        return category.id!=query.id&&query.id!=category.parent_id;
 
                     }).map(category => {
                         return {
