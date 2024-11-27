@@ -15,6 +15,8 @@
     --color-light-red-100: #ff0000;
     --color-light-red-50: #FFD6DF;
     --color-light-gray-10: #667080;
+    --color-light-gray-40: #EFEFEF;
+    --color-dark-gray: #303030;
     --default-color-100: #bc032b;
     --default-color-30: #d34564;
     --table-header-bg: #F9FAFB;
@@ -70,12 +72,32 @@
     color: var(--font-color-gray-40);
 }
 
+.product-card .bi-clipboard::before {
+    font-weight: bolder !important;
+}
+
+.product-card .option-text {
+    color: var(--color-dark-gray);
+    opacity: 50%;
+}
+
+.product-card .option-text.active {
+    color: var(--color-dark-gray);
+    opacity: 100%;
+}
+
 .btn-add {
     width: 28.26px;
     height: 28.26px;
     border: 1px solid var(--cart-btn-border-color) !important;
     background: var(--background-color);
     border-radius: 50%;
+}
+
+.product-card .border-input {
+    border: 1px solid var(--cart-btn-border-color) !important;
+    background: var(--background-color);
+    border-radius: 6px;
 }
 
 .truncate-text-4 {
@@ -170,8 +192,11 @@
 .bg-white {
     background: var(--background-color) !important;
     color: var(--font-color-black);
+}
 
-
+.bg-gray-40 {
+    background: var(--color-light-gray-40) !important;
+    color: var(--font-color-black);
 }
 
 

@@ -1,8 +1,28 @@
-import React,{ useState } from 'react'
+import React,{ useEffect, useState } from 'react'
+import { ViewAddedCartAction } from '../actions';
 
 const Order=({
     setOpen
 }) => {
+    const [cartData,setCartData]=useState([]);
+    const [loading,setLoading]=useState(true);
+    let token=localStorage.getItem('auth_token');
+
+    const loadData=() => {
+        setLoading(true);
+        ViewAddedCartAction((response,err) => {
+            if (response) {
+                setCartData(response?.cart_items);
+                setLoading(false);
+            } else {
+                console.log(err);
+                setLoading(false);
+            }
+        });
+    }
+    useEffect(() => {
+        loadData();
+    },[token]);
 
     return (
         <>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AddToCartAction } from "../actions";
 
 const ProductCard = ({ index, data }) => {
     const [quantity, setQuantity] = useState(0);
@@ -13,6 +14,18 @@ const ProductCard = ({ index, data }) => {
             setQuantity(0);
         }
     }
+
+    const addToCart = (slug) => {
+        let payload = {
+            quantity: quantity
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+            } else {
+                console.log(err);
+            }
+        })
+    };
 
     return (
         <div key={index} className="p-2 d-flex flex-column gap-1">
@@ -38,9 +51,9 @@ const ProductCard = ({ index, data }) => {
 
             </div>
             <div className="row text-center">
-                <div className="col-4">Small</div>
-                <div className="col-4">Regular</div>
-                <div className="col-4">Large</div>
+                <div className="col-4 option-text">Small</div>
+                <div className="col-4 option-text active">Regular</div>
+                <div className="col-4 option-text">Large</div>
             </div>
             <div className="d-flex flex-row my-2">
                 <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
@@ -49,11 +62,13 @@ const ProductCard = ({ index, data }) => {
                     <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
                 </div>
                 <div className="col-4">
-                    note
+                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer">
+                        <i class="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
+                        <div className="fs-14 option-text">+ Note</div></div>
                 </div>
             </div>
             <div className="text-center mt-auto">
-                <button className="btn btn-primary rounded-pill px-4">Add to cart</button>
+                <button className="btn btn-primary rounded-pill px-4" onClick={() => addToCart(data.slug)}>Add to cart</button>
             </div>
 
         </div>
