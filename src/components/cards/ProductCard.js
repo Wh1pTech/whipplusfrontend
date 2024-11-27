@@ -1,8 +1,11 @@
 import React, { useState } from "react";
-import { AddToCartAction } from "../actions";
+import { AddToCartAction, ViewAddedCartAction } from "../actions";
+import { setActiveOrderItems } from "@/redux/auth/user.slice";
+import { useDispatch } from "react-redux";
 
 const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
-    const [quantity, setQuantity] = useState(0);
+    const [quantity, setQuantity] = useState(1);
+    const dispatch = useDispatch();
 
     const handleAddQuantity = (data) => {
         setQuantity(quantity + 1);
@@ -15,12 +18,22 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
         }
     }
 
-    const addToCart = (slug) => {
-        // let payload = {
-        //     quantity: quantity
-        // }
-        AddToCartAction(slug, (response, err) => {
+    const updateCartItems = () => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
+                dispatch(setActiveOrderItems(response.total_items));
+            }
+        });
+    };
+
+    const addToCart = (slug) => {
+        let payload = {
+            quantity: quantity,
+            product_slug: slug
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+                updateCartItems();
             } else {
                 console.log(err);
             }

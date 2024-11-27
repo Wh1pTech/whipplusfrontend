@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AddToCartAction, ViewAddedCartAction } from '../actions';
+import { useDispatch, useSelector } from 'react-redux';
+import { setActiveOrderItems } from '@/redux/auth/user.slice';
 
 const Order = () => {
     const [cartData, setCartData] = useState([]);
@@ -7,6 +9,9 @@ const Order = () => {
     const [cartAmount, setCartAmount] = useState({});
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
     const [selectedProduct, setSelectedProduct] = useState({});
+    const activeOrderItems = useSelector(state => state.activeOrderItems);
+    const dispatch = useDispatch();
+
 
     let token = localStorage.getItem('auth_token');
 
@@ -29,26 +34,41 @@ const Order = () => {
     useEffect(() => {
         loadData();
     }, [token]);
+    useEffect(() => {
+        loadData();
+    }, [activeOrderItems]);
 
     const handleAddQuantity = (data, slug) => {
-        addToCart(slug);
+        addToCart(data, slug);
     }
     const handleRemoveQuantity = (data, slug) => {
         if (data > 0) {
-
+            addToCart(data - 1, slug);
         } else {
-
+            addToCart(0, slug);
         }
     }
     const deleteCartItem = (slug) => {
+        addToCart(0, slug)
+    };
 
-    }
-    const addToCart = (slug) => {
-        // let payload = {
-        //     quantity: quantity
-        // }
-        AddToCartAction(slug, (response, err) => {
+    const updateCartItems = () => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
+                dispatch(setActiveOrderItems(response.total_items));
+            }
+        });
+    }
+
+    const addToCart = (quantity, slug) => {
+        let payload = {
+            quantity: quantity,
+            product_slug: slug
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+
+                updateCartItems();
             } else {
                 console.log(err);
             }

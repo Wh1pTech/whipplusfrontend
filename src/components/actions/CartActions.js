@@ -2,10 +2,10 @@ import { toast } from "react-toastify";
 import axios from "../api/axios";
 
 export const AddToCartAction = (payload, cb) => {
-    axios.get(`/add-to-cart/${payload}`,)
+
+    axios.post('/add-to-cart-product', payload)
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
                 return cb(response.data);
             }
         })
