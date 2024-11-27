@@ -3,7 +3,6 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import 'rsuite/DateRangePicker/styles/index.css';
 import { ViewTransactionsAction } from "@/components/actions";
 
 

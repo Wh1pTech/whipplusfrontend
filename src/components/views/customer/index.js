@@ -7,7 +7,6 @@ import overlayFactory from 'react-bootstrap-table2-overlay';
 import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import 'rsuite/DateRangePicker/styles/index.css';
 import CustomerRequest from "./edit";
 
 function Customer() {

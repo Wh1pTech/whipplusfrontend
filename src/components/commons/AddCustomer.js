@@ -1,8 +1,8 @@
 import React,{ useState } from 'react'
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { DatePicker } from 'rsuite';
-import 'rsuite/DatePicker/styles/index.css';
+import { Input } from 'rsuite';
+
 const schema=Yup.object().shape({
     phone_number: Yup.string().required('Phone number is Required'),
 });
@@ -35,7 +35,7 @@ function getConfirmCustomer(
                 </div>
                 <div className='d-flex flex-column'>
                     <label className='my-2 text-secondary'>Birthday</label>
-                    <DatePicker />
+                    <Input type='date' />
                 </div>
             </form>
         </div>
