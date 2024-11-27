@@ -1,14 +1,14 @@
-import React,{ useEffect,useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { ViewAddedCartAction } from '../actions';
 
-const Order=() => {
-    const [cartData,setCartData]=useState([]);
-    const [loading,setLoading]=useState(true);
-    let token=localStorage.getItem('auth_token');
+const Order = () => {
+    const [cartData, setCartData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    let token = localStorage.getItem('auth_token');
 
-    const loadData=() => {
+    const loadData = () => {
         setLoading(true);
-        ViewAddedCartAction((response,err) => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
                 setCartData(response?.cart_items);
                 setLoading(false);
@@ -20,7 +20,7 @@ const Order=() => {
     }
     useEffect(() => {
         loadData();
-    },[token]);
+    }, [token]);
 
     return (
         <>
@@ -37,12 +37,12 @@ const Order=() => {
                     </div>
 
 
-                    <div className=' border d-flex justify-content-between rounded p-2 mt-3'>
+                    <div className=' border d-flex justify-content-between rounded p-2 mt-3 bg-gray-40'>
                         <span>Hot  Mocha Latte R  <span className=''>x1</span></span>
                         <span>RM18.50</span>
                     </div>
 
-                    <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3'>
+                    <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
                             <span>RM0.00</span>
@@ -58,9 +58,9 @@ const Order=() => {
                             <span>Total</span>
                             <span>RM0.00</span>
                         </div>
-                        <div className='d-flex justify-content-center' data-bs-toggle="modal" data-bs-target="#discountModal"
+                        <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
-                            <button className='border-0 py-2 w-100'>+  Add Discount</button>
+                            <button className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column'>
                             <span>Payment Method</span>
