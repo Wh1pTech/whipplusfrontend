@@ -86,14 +86,14 @@ function ProductAdd() {
     })
   },[]);
 
-  
+
   const formik=useFormik({
     initialValues: {
       title: productData&&productData.title? productData.title:"",
       sku: productData&&productData.sku? productData.sku:"",
       // platform_type: productData && productData.platform_type ? productData.platform_type : "",
       photo: productData&&productData.photo? productData.photo:"",
-      category: productData?.categories?.map(el =>({ value:el?.id,label:el?.title}))||[],
+      category: productData?.categories?.map(el => ({ value: el?.id,label: el?.title }))||[],
       summary: productData&&productData.summary? productData.summary:"",
       price: productData&&productData.price? productData.price:"",
       condition_id: 1

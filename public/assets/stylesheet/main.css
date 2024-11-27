@@ -676,6 +676,8 @@
     vertical-align: middle
 }
 
+
+
 @media only screen and (max-width: 480px) {
     .width-100 {
         width: 90vw !important;

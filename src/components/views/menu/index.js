@@ -1,13 +1,14 @@
 import Order from '@/components/commons/Order';
-import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react'
+import Router,{ useRouter } from 'next/router';
+import React,{ useEffect,useState } from 'react'
 import Category from './Category';
 import Product from './Product';
+import DiscountPopup from '@/components/commons/DiscountPopup';
 
-const Menu = () => {
-    const router = useRouter();
-    const [showProduct, setShowProduct] = useState(false);
-    let slug = router.query.slug;
+const Menu=() => {
+    const router=useRouter();
+    const [showProduct,setShowProduct]=useState(false);
+    let slug=router.query.slug;
 
 
 
@@ -15,21 +16,22 @@ const Menu = () => {
         if (slug) {
             setShowProduct(true);
         }
-    }, [slug]);
+    },[slug]);
 
 
 
 
     return (
-        <div className=' d-flex flex-row flex-wrap'>
+        <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
-                    {!showProduct && <Category showProduct={showProduct} setShowProduct={(data) => setShowProduct(data)} />}
-                    {showProduct && <Product showProduct={showProduct} setShowProduct={(data) => setShowProduct(data)} />}
+                    {!showProduct&&<Category showProduct={showProduct} setShowProduct={(data) => setShowProduct(data)} />}
+                    {showProduct&&<Product showProduct={showProduct} setShowProduct={(data) => setShowProduct(data)} />}
                 </div>
             </div>
+            <DiscountPopup  />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order />
+                <Order  />
             </div>
         </div>
     )
