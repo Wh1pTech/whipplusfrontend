@@ -38,9 +38,9 @@ const ProductCard = ({ index, data }) => {
 
             </div>
             <div className="row text-center">
-                <div className="col-4">Small</div>
-                <div className="col-4">Regular</div>
-                <div className="col-4">Large</div>
+                <div className="col-4 option-text">Small</div>
+                <div className="col-4 option-text active">Regular</div>
+                <div className="col-4 option-text">Large</div>
             </div>
             <div className="d-flex flex-row my-2">
                 <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
@@ -49,7 +49,9 @@ const ProductCard = ({ index, data }) => {
                     <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
                 </div>
                 <div className="col-4">
-                    note
+                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer">
+                        <i class="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
+                        <div className="fs-14 option-text">+ Note</div></div>
                 </div>
             </div>
             <div className="text-center mt-auto">
