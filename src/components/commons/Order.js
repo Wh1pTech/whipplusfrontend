@@ -1,6 +1,26 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { ViewAddedCartAction } from '../actions';
 
 const Order = () => {
+    const [cartData, setCartData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    let token = localStorage.getItem('auth_token');
+
+    const loadData = () => {
+        setLoading(true);
+        ViewAddedCartAction((response, err) => {
+            if (response) {
+                setCartData(response?.cart_items);
+                setLoading(false);
+            } else {
+                console.log(err);
+                setLoading(false);
+            }
+        });
+    }
+    useEffect(() => {
+        loadData();
+    }, [token]);
     return (
         <div className='pt-2'>
             <div className='d-flex gap-5 align-items-center justify-content-between'>
@@ -15,12 +35,12 @@ const Order = () => {
                 </div>
 
 
-                <div className=' border d-flex justify-content-between rounded p-2 mt-3'>
+                <div className='bg-gray-40 border d-flex justify-content-between rounded p-2 mt-3'>
                     <span>Hot  Mocha Latte R  <span className=''>x1</span></span>
                     <span>RM18.50</span>
                 </div>
 
-                <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3'>
+                <div className=' border bg-gray-40 flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3'>
                     <div className='d-flex justify-content-between'>
                         <span>Subtotal</span>
                         <span>RM0.00</span>
@@ -36,8 +56,8 @@ const Order = () => {
                         <span>Total</span>
                         <span>RM0.00</span>
                     </div>
-                    <div className='d-flex justify-content-center'>
-                        <button className='border-0 py-2 w-100'>+  Add Discount</button>
+                    <div className='d-flex justify-content-center '>
+                        <button className='border-0 py-2 w-100 bg-white rounded'>+  Add Discount</button>
                     </div>
                     <div className='d-flex flex-column'>
                         <span>Payment Method</span>

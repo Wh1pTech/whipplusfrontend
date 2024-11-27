@@ -15,6 +15,7 @@
     --color-light-red-100: #ff0000;
     --color-light-red-50: #FFD6DF;
     --color-light-gray-10: #667080;
+    --color-light-gray-40: #EFEFEF;
     --color-dark-gray: #303030;
     --default-color-100: #bc032b;
     --default-color-30: #d34564;
@@ -191,8 +192,11 @@
 .bg-white {
     background: var(--background-color) !important;
     color: var(--font-color-black);
+}
 
-
+.bg-gray-40 {
+    background: var(--color-light-gray-40) !important;
+    color: var(--font-color-black);
 }
 
 

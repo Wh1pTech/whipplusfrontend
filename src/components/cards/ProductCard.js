@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AddToCartAction } from "../actions";
 
 const ProductCard = ({ index, data }) => {
     const [quantity, setQuantity] = useState(0);
@@ -13,6 +14,18 @@ const ProductCard = ({ index, data }) => {
             setQuantity(0);
         }
     }
+
+    const addToCart = (slug) => {
+        let payload = {
+            quantity: quantity
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+            } else {
+                console.log(err);
+            }
+        })
+    };
 
     return (
         <div key={index} className="p-2 d-flex flex-column gap-1">
@@ -55,7 +68,7 @@ const ProductCard = ({ index, data }) => {
                 </div>
             </div>
             <div className="text-center mt-auto">
-                <button className="btn btn-primary rounded-pill px-4">Add to cart</button>
+                <button className="btn btn-primary rounded-pill px-4" onClick={() => addToCart(data.slug)}>Add to cart</button>
             </div>
 
         </div>
