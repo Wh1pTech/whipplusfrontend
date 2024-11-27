@@ -105,7 +105,6 @@ function Customer() {
         setLoading(true);
         if (query.user == "pending") {
             if (!data) data = {};
-            console.log("data");
             data["filters[is_approved][filterVal]"] = "pending"
         }
         ViewUsersAction(data, (response, err) => {

@@ -52,7 +52,6 @@ export const login = (payload, cb) => {
     axios.post('login', payload)
         .then((response) => {
             if (response) {
-                console.log(response.data)
                 localStorage.setItem('auth_token', response.data.data.token);
                 toast.success(response.data.message)
                 return cb(response.data);

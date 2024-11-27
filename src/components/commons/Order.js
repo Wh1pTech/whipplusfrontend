@@ -14,7 +14,6 @@ const Order = () => {
 
                 setCartData(response?.cart_items);
                 let { cart_items, total_items, message, status, ...amount } = response;
-                console.log("***amount**", amount);
                 setCartAmount(amount);
 
                 setLoading(false);
@@ -27,7 +26,6 @@ const Order = () => {
     useEffect(() => {
         loadData();
     }, [token]);
-    console.log("****cartItems", cartData);
     return (
         <>
             <div className='pt-2'>

@@ -15,7 +15,6 @@ const Branch = () => {
     function loadData(data) {
         ViewBillingAction(data, (response, err) => {
             if (response) {
-                console.log(response);
                 setBranch(response.data);
                 setTotal(response.total);
                 setPage(data.page);

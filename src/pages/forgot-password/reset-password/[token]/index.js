@@ -42,7 +42,6 @@ const ResetPassword = () => {
 
             resetPassword(payload, (response, err) => {
                 if (response) {
-                    console.log(response);
                     Router.push('/login');
                 } else {
                     console.log(err);

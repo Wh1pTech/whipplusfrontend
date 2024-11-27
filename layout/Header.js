@@ -20,7 +20,6 @@ function HeaderPage({
                     // if (response?.user?.is_approved!="accepted") {
                     //     Router.push('/signup/verify');
                     // }
-                    console.log("***profileRes", response);
                     dispatch(setUser({ ...response?.user, token: response?.token }));
 
                 } else {

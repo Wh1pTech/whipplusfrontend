@@ -21,7 +21,6 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
         // }
         AddToCartAction(slug, (response, err) => {
             if (response) {
-                console.log("**response", response);
             } else {
                 console.log(err);
             }

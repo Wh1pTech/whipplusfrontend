@@ -1,4 +1,4 @@
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
@@ -7,34 +7,33 @@ import { ViewTransactionsAction } from "@/components/actions";
 
 
 function Transaction() {
-    const [transactions,setTransactions]=useState([]);
-    const [loading,setLoading]=useState(true);
-    const [page,setPage]=useState(1);
-    const [total,setTotal]=useState(0);
-    const [perPage,setPerPage]=useState(10);
-    const [tableState,setTableState]=useState(null);
-    const [timeFilter,setTimeFilter]=useState(null);
-    const [dateFilter,setDateFilter]=useState(null);
+    const [transactions, setTransactions] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [perPage, setPerPage] = useState(10);
+    const [tableState, setTableState] = useState(null);
+    const [timeFilter, setTimeFilter] = useState(null);
+    const [dateFilter, setDateFilter] = useState(null);
 
 
-    const loadTransactions=async (params) => {
-        ViewTransactionsAction(params,(data) => {
-            setTransactions(data?.data||[]);
-            setTotal(data?.meta?.total||1);
+    const loadTransactions = async (params) => {
+        ViewTransactionsAction(params, (data) => {
+            setTransactions(data?.data || []);
+            setTotal(data?.meta?.total || 1);
             setPage(params?.page);
         });
 
     }
     useEffect(() => {
-        loadTransactions({ page: page,per_page: perPage });
-    },[]);
-    console.log(transactions);
-    const columns=[
+        loadTransactions({ page: page, per_page: perPage });
+    }, []);
+    const columns = [
 
-        { dataField: 'id',text: '#',},
-        { dataField: 'id',text: 'Id',sort: true },
+        { dataField: 'id', text: '#', },
+        { dataField: 'id', text: 'Id', sort: true },
         {
-            dataField: null,text: 'Amount',formatter: (cellContent,row) => {
+            dataField: null, text: 'Amount', formatter: (cellContent, row) => {
                 return (
                     <div>
                         RM{row.price}
@@ -43,7 +42,7 @@ function Transaction() {
             }
         },
         {
-            dataField: 'method',text: 'Payment Method',formatter: (cellContent,row) => {
+            dataField: 'method', text: 'Payment Method', formatter: (cellContent, row) => {
                 return (
                     <div>
                         RM{row.method}
@@ -51,39 +50,39 @@ function Transaction() {
                 );
             }
         },
-        { dataField: 'email',text: 'Customer' },
+        { dataField: 'email', text: 'Customer' },
         {
             dataField: 'created_at',
             text: 'Date',
             // sort: true,
-            formatter: (cell,row) => {
+            formatter: (cell, row) => {
                 return moment(row.created_at).format('MM/DD/YYYY')
             }
         },
 
     ];
 
-    const pageListRenderer=({ pages,onPageChange }) => {
-        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
+    const pageListRenderer = ({ pages, onPageChange }) => {
+        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
-        const currentPage=pages.find(p => p?.active)?.page;
-        const totalPages=Math.ceil(total/perPage);
+        const currentPage = pages.find(p => p?.active)?.page;
+        const totalPages = Math.ceil(total / perPage);
 
 
-        const renderPages=() => {
-            if (totalPages>3&&pageWithoutIndication) {
-                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length/2),0,{
-                    page: null,active: false,disabled: true,title: '...'
+        const renderPages = () => {
+            if (totalPages > 3 && pageWithoutIndication) {
+                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
+                    page: null, active: false, disabled: true, title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p,index) => (
+            return pageWithoutIndication.map((p, index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active? '#FFD6DF':'',
+                        backgroundColor: p?.active ? '#FFD6DF' : '',
                     }}
-                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -102,10 +101,10 @@ function Transaction() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p?.active).page;
-                                    if (num>1) onPageChange(num-1);
+                                    let num = pages.find(p => p?.active).page;
+                                    if (num > 1) onPageChange(num - 1);
                                 }}
-                                disabled={currentPage===1}
+                                disabled={currentPage === 1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -122,10 +121,10 @@ function Transaction() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p.active).page;
-                                    if (num<totalPages) onPageChange(num+1);
+                                    let num = pages.find(p => p.active).page;
+                                    if (num < totalPages) onPageChange(num + 1);
                                 }}
-                                disabled={currentPage===totalPages}
+                                disabled={currentPage === totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -139,12 +138,12 @@ function Transaction() {
         );
     };
 
-    const onTableChange=async (type,newState) => {
-        if (Number(newState.page)===0) {
-            newState.page=Number(newState.page)+1
+    const onTableChange = async (type, newState) => {
+        if (Number(newState.page) === 0) {
+            newState.page = Number(newState.page) + 1
         }
-        let data={ ...newState };
-        data.per_page=newState.sizePerPage;
+        let data = { ...newState };
+        data.per_page = newState.sizePerPage;
         delete data.data;
         await loadTransactions(data);
     }
@@ -152,20 +151,20 @@ function Transaction() {
     useEffect(() => {
 
         if (timeFilter) {
-            tableState.start_time=timeFilter[0];
-            tableState.end_time=timeFilter[1];
+            tableState.start_time = timeFilter[0];
+            tableState.end_time = timeFilter[1];
         }
         if (dateFilter) {
 
-            tableState.start_date=new Date(dateFilter[0]).toISOString();
-            tableState.end_date=new Date(dateFilter[1]).toISOString();
+            tableState.start_date = new Date(dateFilter[0]).toISOString();
+            tableState.end_date = new Date(dateFilter[1]).toISOString();
         }
 
         if (tableState?.page)
-            tableState.page=1;
+            tableState.page = 1;
         loadTransactions(tableState);
         setPage(1);
-    },[timeFilter,dateFilter]);
+    }, [timeFilter, dateFilter]);
 
 
     return (
@@ -186,27 +185,27 @@ function Transaction() {
                             "Today",
                         ]} format="HH:mm:ss" onChange={(e) => {
 
-                            if (!e==null) {
+                            if (!e == null) {
                                 setTimeFilter(null);
                                 delete tableState.start_time;
                                 delete tableState.end_time;
                                 return
                             }
-                            let endHour=(e[1].getHours()).toString().padStart(2,'0');
-                            let endMinute=e[1].getMinutes().toString().padStart(2,'0');
-                            let endSecond=e[1].getSeconds().toString().padStart(2,'0');
-                            let startHour=e[0].getHours().toString().padStart(2,'0');
-                            let startMinute=e[0].getMinutes().toString().padStart(2,'0');
-                            let startSecond=e[0].getSeconds().toString().padStart(2,'0');
-                            let start=`${startHour}:${startMinute}:${startSecond}`;
-                            let end=`${endHour}:${endMinute}:${endSecond}`;
-                            setTimeFilter([start,end]);
+                            let endHour = (e[1].getHours()).toString().padStart(2, '0');
+                            let endMinute = e[1].getMinutes().toString().padStart(2, '0');
+                            let endSecond = e[1].getSeconds().toString().padStart(2, '0');
+                            let startHour = e[0].getHours().toString().padStart(2, '0');
+                            let startMinute = e[0].getMinutes().toString().padStart(2, '0');
+                            let startSecond = e[0].getSeconds().toString().padStart(2, '0');
+                            let start = `${startHour}:${startMinute}:${startSecond}`;
+                            let end = `${endHour}:${endMinute}:${endSecond}`;
+                            setTimeFilter([start, end]);
                         }} />
                     </div>
                     <div className="d-flex gap-2 justify-content-center align-items-center">
                         <span>Date:</span>
                         <DateRangePicker onChange={(e) => {
-                            if (e==null) {
+                            if (e == null) {
                                 setDateFilter(null);
                                 delete tableState.start_date;
                                 delete tableState.end_date;
@@ -230,7 +229,7 @@ function Transaction() {
                         pagination: true,
                     }}
                     defaultSorted={[{
-                        dataField: 'id',order: 'desc',
+                        dataField: 'id', order: 'desc',
                     }]
 
                     }

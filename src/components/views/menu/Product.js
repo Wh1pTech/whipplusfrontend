@@ -77,7 +77,6 @@ const Product = ({ showProduct, setShowProduct }) => {
             }
         }
     }
-    console.log("****products data", showNote, selectedProduct);
     return (
         <div id="scrollableDiv" className="mx-auto " style={{
             height: "100vh",
