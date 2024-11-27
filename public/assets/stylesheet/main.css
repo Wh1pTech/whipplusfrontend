@@ -680,7 +680,15 @@
     vertical-align: middle
 }
 
-
+.rs-stack-item {
+    z-index: 9999999999999999999999999999999999 !important;
+    /* Adjust the value as needed */
+    position: static;
+    border: 1px red
+}
+.bg-success-light{
+    background-color: #75f599 !important;
+}
 
 @media only screen and (max-width: 480px) {
     .width-100 {

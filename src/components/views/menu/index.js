@@ -4,6 +4,7 @@ import React,{ useEffect,useState } from 'react'
 import Category from './Category';
 import Product from './Product';
 import DiscountPopup from '@/components/commons/DiscountPopup';
+import AddCustomer from '@/components/commons/AddCustomer';
 
 const Menu=() => {
     const router=useRouter();
@@ -30,6 +31,7 @@ const Menu=() => {
                 </div>
             </div>
             <DiscountPopup  />
+            <AddCustomer  />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 <Order  />
             </div>

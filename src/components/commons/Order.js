@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React,{ useEffect,useState } from 'react'
 import { ViewAddedCartAction } from '../actions';
 
-const Order = () => {
-    const [cartData, setCartData] = useState([]);
-    const [loading, setLoading] = useState(true);
-    let token = localStorage.getItem('auth_token');
+const Order=() => {
+    const [cartData,setCartData]=useState([]);
+    const [loading,setLoading]=useState(true);
+    let token=localStorage.getItem('auth_token');
 
-    const loadData = () => {
+    const loadData=() => {
         setLoading(true);
-        ViewAddedCartAction((response, err) => {
+        ViewAddedCartAction((response,err) => {
             if (response) {
                 setCartData(response?.cart_items);
                 setLoading(false);
@@ -20,14 +20,14 @@ const Order = () => {
     }
     useEffect(() => {
         loadData();
-    }, [token]);
+    },[token]);
 
     return (
         <>
             <div className='pt-2'>
                 <div className='d-flex gap-5 align-items-center justify-content-between'>
                     <h5>Order #112</h5>
-                    <button className='btn btn-primary px-2'>+ Customer</button>
+                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">+ Customer</button>
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
@@ -60,6 +60,7 @@ const Order = () => {
                         </div>
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
+                            
                             <button className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column'>
