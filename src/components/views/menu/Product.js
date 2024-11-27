@@ -107,9 +107,11 @@ const Product = ({ showProduct, setShowProduct }) => {
                             {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1 align-self-end me-3 ">
                                 <div className="mb-3">
                                     <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
-                                    <div className="">
-                                        <input type="text" name="title" class="form-control note p-2 " id="title" />
-
+                                    <div className="mb-2">
+                                        <textarea type="text" name="title" class="form-control note p-2 " id="title" />
+                                    </div>
+                                    <div className="text-end">
+                                        <button type="button" className="btn btn-primary rounded-pill px-5">Save</button>
                                     </div>
                                 </div>
                             </div>}
