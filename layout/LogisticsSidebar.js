@@ -4,7 +4,7 @@ import { PROFILE_KEY } from "@/components/constants/AuthConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
 
 const LogisticsSidebar = () => {
@@ -12,7 +12,6 @@ const LogisticsSidebar = () => {
     const [showMenu, setShowMenu] = useState(false);
     const pathName = router.asPath;
     const dispatch = useDispatch();
-    const user = useSelector(state => state.user);
 
     const [userData, setUserData] = useState({});
 
@@ -28,11 +27,12 @@ const LogisticsSidebar = () => {
             setShowMenu(true);
         }
     }, [router, pathName]);
+
     return (
         <div className=" position-fixed w-100 bg-white z-3" >
             <div className="d-flex flex-row gap-3 align-items-center">
                 <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
-                <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{user?.name}</div>
+                <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{userData?.name}</div>
             </div>
             <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
                 {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">

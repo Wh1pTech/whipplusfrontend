@@ -61,6 +61,11 @@
     border: 3px solid var(--default-color) !important;
 }
 
+.quantity-add {
+    background-color: var(--color-light-red-50) !important;
+    border: 1px solid var(--default-color) !important;
+}
+
 .card-width {
     height: 260px;
     width: 274px;
@@ -85,6 +90,16 @@
 }
 
 .product-card .option-text.active {
+    color: var(--color-dark-gray);
+    opacity: 100%;
+}
+
+.cart-option {
+    color: var(--color-dark-gray);
+    opacity: 50%;
+}
+
+.cart-option.active {
     color: var(--color-dark-gray);
     opacity: 100%;
 }
@@ -686,7 +701,8 @@
     position: static;
     border: 1px red
 }
-.bg-success-light{
+
+.bg-success-light {
     background-color: #75f599 !important;
 }
 

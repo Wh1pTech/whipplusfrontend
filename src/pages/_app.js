@@ -6,7 +6,7 @@ import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
 import LogisticsSidebar from '../../layout/LogisticsSidebar';
-import { Provider, useSelector } from 'react-redux';
+import { Provider } from 'react-redux';
 import store from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
 import { usePathname } from 'next/navigation';
@@ -17,10 +17,7 @@ import 'rsuite/DateRangePicker/styles/index.css';
 import 'rsuite/DatePicker/styles/index.css';
 import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
-import { ROLE } from '@/components/constants/AppConstant';
-import { PROFILE_KEY } from '@/components/constants/AuthConstant';
-import Router from 'next/router';
-
+import { profile } from '@/components/actions';
 
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
@@ -34,24 +31,23 @@ function RootLayout({ Component }) {
 
   const pathname = usePathname();
   const [show, setShow] = useState(false);
-  const [userData, setUserData] = useState({});
 
 
 
-  // useEffect(() => {
-  //   let authToken = localStorage.getItem('auth_token') || "";
-  //   if (authToken) {
-  //     setToken(authToken)
-  //   } else {
-  //     setToken(null);
-  //     if (Router.pathname == '/signup')
-  //       Router.replace('/signup');
-  //     else if (Router.pathname == '/login')
-  //       Router.replace('/login');
-  //     else if (Router.pathname == '/forgot-password')
-  //       Router.replace('/forgot-password');
-  //   }
-  // }, []);
+  useEffect(() => {
+
+    let authToken = localStorage.getItem('auth_token') || "";
+    if (authToken) {
+      profile((response, err) => {
+        if (response) {
+
+          // localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
+        } else {
+          Router.replace('/login');
+        }
+      });
+    }
+  }, []);
 
 
   const WithSideBar = () => {

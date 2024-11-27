@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { ViewAddedCartAction } from '../actions';
+import { AddToCartAction, ViewAddedCartAction } from '../actions';
 
 const Order = () => {
     const [cartData, setCartData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [cartAmount, setCartAmount] = useState({});
+    const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
+    const [selectedProduct, setSelectedProduct] = useState({});
+
     let token = localStorage.getItem('auth_token');
 
     const loadData = () => {
@@ -26,6 +29,32 @@ const Order = () => {
     useEffect(() => {
         loadData();
     }, [token]);
+
+    const handleAddQuantity = (data, slug) => {
+        addToCart(slug);
+    }
+    const handleRemoveQuantity = (data, slug) => {
+        if (data > 0) {
+
+        } else {
+
+        }
+    }
+    const deleteCartItem = (slug) => {
+
+    }
+    const addToCart = (slug) => {
+        // let payload = {
+        //     quantity: quantity
+        // }
+        AddToCartAction(slug, (response, err) => {
+            if (response) {
+            } else {
+                console.log(err);
+            }
+        })
+    };
+
     return (
         <>
             <div className='pt-2'>
@@ -41,9 +70,33 @@ const Order = () => {
                     </div>
 
 
-                    {cartData && cartData.length > 0 && cartData.map((item, index) => < div key={index} className=' border d-flex justify-content-between rounded p-2 mt-3 bg-gray-40'>
-                        <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
-                        <span>RM{item.amount}</span>
+                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 ' onClick={() => { setSelectedProduct(item); setShowDetail({ show: true, productId: item?.product?.id }) }}>
+                        {showDetail && (showDetail.productId === item.product.id) ? <div>
+                            <div className='p-2 d-flex flex-column  quantity-add rounded'>
+                                <div className='d-flex flex-row '>
+                                    <div className='flex-grow-1'>{item?.product?.title}</div>
+                                    <div className='cursor-pointer' onClick={() => deleteCartItem(item?.product?.slug)}><i class="bi bi-trash"></i></div>
+                                </div>
+                            </div>
+
+                            <div className="d-flex flex-row my-2">
+                                <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
+                                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(item.quantity, item?.product.slug)}>-</div>
+                                    <div>{item.quantity}</div>
+                                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(item.quantity, item?.product?.slug)}>+</div>
+                                </div>
+                            </div>
+                            <div className="row text-center">
+                                <div className="col-4 cart-option">Small</div>
+                                <div className="col-4 cart-option active">Regular</div>
+                                <div className="col-4 cart-option">Large</div>
+                            </div>
+                            <div className='my-3' style={{ borderBottom: "1px dashed gray" }} />
+                            <button className='border-1 py-2 w-100 bg-white btn mb-3 border-light-subtle rounded'>Update</button>
+                        </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
+                            <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
+                            <span>RM{item.amount}</span>
+                        </div>}
                     </div>)}
 
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
