@@ -16,11 +16,12 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
     }
 
     const addToCart = (slug) => {
-        let payload = {
-            quantity: quantity
-        }
-        AddToCartAction(payload, (response, err) => {
+        // let payload = {
+        //     quantity: quantity
+        // }
+        AddToCartAction(slug, (response, err) => {
             if (response) {
+                console.log("**response", response);
             } else {
                 console.log(err);
             }
