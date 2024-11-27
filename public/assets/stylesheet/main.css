@@ -115,6 +115,10 @@
     opacity: 0 !important;
 }
 
+.form-control.note {
+    height: 156px;
+}
+
 .bg-theme {
     background-color: var(--body-background-color) !important;
     color: var(--font-color-black);

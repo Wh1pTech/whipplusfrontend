@@ -102,9 +102,17 @@ const Product = ({ showProduct, setShowProduct }) => {
 
                 <div className="d-flex flex-row flex-wrap  gap-3"   >
                     {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
-                        return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-2" : ""}`} key={index}>
+                        return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
                             <ProductCard data={item} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} />
-                            {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1  ">raman</div>}
+                            {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1 align-self-end me-3 ">
+                                <div className="mb-3">
+                                    <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
+                                    <div className="">
+                                        <input type="text" name="title" class="form-control note p-2 " id="title" />
+
+                                    </div>
+                                </div>
+                            </div>}
 
                         </div>
                     })}
