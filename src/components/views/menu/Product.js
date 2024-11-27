@@ -12,6 +12,8 @@ const Product = ({ showProduct, setShowProduct }) => {
     const [pageSize, setPageSize] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [perPageSize, setPerPageSize] = useState(10);
+    const [showNote, setShowNote] = useState({ show: false, productId: '' });
+    const [selectedProduct, setSelectedProduct] = useState({});
 
 
     const loadData = (isOverite = false) => {
@@ -75,7 +77,7 @@ const Product = ({ showProduct, setShowProduct }) => {
             }
         }
     }
-    console.log("****products data", productsListData);
+    console.log("****products data", showNote, selectedProduct);
     return (
         <div className="mx-auto ">
             <InfiniteScroll
@@ -100,11 +102,14 @@ const Product = ({ showProduct, setShowProduct }) => {
 
                 <div className="d-flex flex-row flex-wrap  gap-3"   >
                     {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
-                        return <div className="product-card col-lg-3 col-md-4 col-6 mb-3" key={index}>
-                            <ProductCard data={item} index={index}></ProductCard>
+                        return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-2" : ""}`} key={index}>
+                            <ProductCard data={item} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} />
+                            {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1  ">raman</div>}
+
                         </div>
                     })}
                     {(totalPages !== productsListData?.length && (totalPages > perPageSize)) && <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
+
                 </div>
             </InfiniteScroll>
         </div >
