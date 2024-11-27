@@ -104,7 +104,6 @@ function ProductAdd() {
 
       const { photo, category, ...payload } = values;
       let cat = [];
-      console.log(payload)
       for (let items of category) {
         cat.push(items.value)
       }
