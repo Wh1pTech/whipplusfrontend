@@ -686,7 +686,9 @@
     position: static;
     border: 1px red
 }
-
+.bg-success-light{
+    background-color: #75f599 !important;
+}
 
 @media only screen and (max-width: 480px) {
     .width-100 {

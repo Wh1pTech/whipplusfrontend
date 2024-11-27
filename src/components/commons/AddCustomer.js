@@ -22,20 +22,19 @@ function getConfirmCustomer(
                 <div className=''>
                     <label className='my-2 text-secondary'>Registered Name</label>
                     <div>
-                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-3 px-5' name='name' onChange={formik2.handleChange} value={formik2.values.name} />
+                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-2 px-5' name='name' onChange={formik2.handleChange} value={formik2.values.name} />
                         {formik2.errors.name&&formik2.touched.name&&<p className='text-danger'>{formik2.errors.name}</p>}
                     </div>
                 </div>
                 <div>
                     <label className='my-2 text-secondary'>Registered Phone Number</label>
                     <div>
-                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-3 px-5' name='phone_number' onChange={formik2.handleChange} value={formik2.values.phone_number} />
+                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-2 px-5' name='phone_number' onChange={formik2.handleChange} value={formik2.values.phone_number} />
                         {formik2.errors.phone_number&&formik2.touched.phone_number&&<p className='text-danger'>{formik2.errors.phone_number}</p>}
                     </div>
                 </div>
                 <div className='d-flex flex-column'>
                     <label className='my-2 text-secondary'>Birthday</label>
-
                     <DatePicker />
                 </div>
             </form>
@@ -91,7 +90,8 @@ const AddCustomer=() => {
 
                             <div className=' d-flex gap-3 justify-content-between'>
                                 <button type="button" class="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
-                                <button className='btn btn-light  px-5' disabled={loading} onClick={() => setConfirmCustomer(true)}>Continue</button>
+                                {!confirmCustomer&&<button className='btn btn-light  px-5' disabled={loading} onClick={() => setConfirmCustomer(true)}>Continue</button>}
+                                {confirmCustomer&&<button className='btn    bg-success-light  px-5' disabled={loading} onClick={() => setConfirmCustomer(true)}>Confirm</button>}
                             </div>
 
                         </div>
