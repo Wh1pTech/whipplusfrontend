@@ -1,9 +1,7 @@
-import React,{ useEffect, useState } from 'react'
+import React,{ useEffect,useState } from 'react'
 import { ViewAddedCartAction } from '../actions';
 
-const Order=({
-    setOpen
-}) => {
+const Order=() => {
     const [cartData,setCartData]=useState([]);
     const [loading,setLoading]=useState(true);
     let token=localStorage.getItem('auth_token');
@@ -60,10 +58,8 @@ const Order=({
                             <span>Total</span>
                             <span>RM0.00</span>
                         </div>
-                        <div className='d-flex justify-content-center' onClick={() => {
-                            setOpen(true);
-                        }
-                        }>
+                        <div className='d-flex justify-content-center' data-bs-toggle="modal" data-bs-target="#discountModal"
+                        >
                             <button className='border-0 py-2 w-100'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column'>
