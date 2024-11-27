@@ -7,7 +7,6 @@ import DiscountPopup from '@/components/commons/DiscountPopup';
 
 const Menu=() => {
     const router=useRouter();
-    const [open,setOpen]=useState(true);
     const [showProduct,setShowProduct]=useState(false);
     let slug=router.query.slug;
 
@@ -30,9 +29,9 @@ const Menu=() => {
                     {showProduct&&<Product showProduct={showProduct} setShowProduct={(data) => setShowProduct(data)} />}
                 </div>
             </div>
-            {open&&<DiscountPopup setOpen={setOpen} />}
+            <DiscountPopup  />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order setOpen={setOpen} />
+                <Order  />
             </div>
         </div>
     )
