@@ -252,6 +252,10 @@
     font-size: var(--font-size-22);
 }
 
+.fs-20 {
+    font-size: var(--font-size-20);
+}
+
 .fs-18 {
     font-size: var(--font-size-18);
 }

@@ -4,5 +4,5 @@ export const ROLE = {
     "ADMIN": "Admin",
     "CLIENT": "Client",
     "RETAILER": "retailer",
-    "LOGISTICS": "logistic"
+    "LOGISTICS": "logistics"
 };
