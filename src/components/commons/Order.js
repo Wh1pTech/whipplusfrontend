@@ -70,7 +70,6 @@ const Order = () => {
             }
         })
     };
-    console.log("*****quanity", quantity);
     return (
         <>
             <div className='pt-2'>
@@ -105,10 +104,8 @@ const Order = () => {
                                     <div type="button" className="btn-add" onClick={(e) => {
                                         e.stopPropagation();
                                         if (quantity.quantity > 0 && item.quantity > 1) {
-                                            console.log("*****quantity.quantity > 0 || item.quantity > 0", quantity.quantity, item.quantity)
                                             handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
                                         } else {
-                                            console.log("*****called", quantity.quantity, item.quantity)
                                             setQuantity({ quantity: 0, product_slug: '' })
                                             deleteCartItem(item?.product.slug);
                                         }
