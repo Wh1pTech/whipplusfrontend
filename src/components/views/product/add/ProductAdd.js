@@ -1,67 +1,67 @@
-import React, { useEffect, useRef, useState } from "react";
+import React,{ useEffect,useRef,useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { CreateProductAction, getCategories, UpdateProductAction, ViewProductAction } from "@/components/actions";
+import { CreateProductAction,getCategories,UpdateProductAction,ViewProductAction } from "@/components/actions";
 import Select from "react-select";
-import Router, { useRouter } from "next/router";
-import { ClassicEditor, Heading, Bold, FontSize, Font, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
+import Router,{ useRouter } from "next/router";
+import { ClassicEditor,Heading,Bold,FontSize,Font,Essentials,Italic,Paragraph,Link,List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 
-const customStyles = {
+const customStyles={
   control: (styles) => ({
     ...styles,
     minHeight: '42px',  // You can modify the height here
 
   }),
 };
-const schema = yup.object().shape({
+const schema=yup.object().shape({
   title: yup.string().required('Product name is a required field'),
   sku: yup.string().required('SKU is a required field'),
   // platform_type: yup.string().required('Platform  type is a required field'),
   category: yup.array().min(1).required("Select atleast 1 category"),
-  photo: yup.mixed().test("fileSize", "The file is too large", (value) => {
-    if (!value.length) return true // attachment is optional
-    return value[0].size <= 2000000
-  }).required("Image is required"),
-  summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
+  length: yup.number().required('Length is a required field'),
+  width: yup.number().required('Width is a required field'),
+  height: yup.number().required('Height is a required field'),
+  photo: yup.array().min(1,"Please upload atleast one Image"),
+  summary: yup.string().max(500,"Maximum 500 characters allowed").required('Description is a required field'),
   price: yup.string().required('Price is a required field')
 });
 
 function ProductAdd() {
 
-  const router = useRouter();
-  const pathName = router.asPath;
-  let slug = router.query.slug;
-  const fileInputRef = useRef(null);
-  const [options, setOptions] = useState([]);
-  const [preview, setPreview] = useState([]);
-  const [selectedfiles, setSelectedfiles] = useState({});
-  const [productData, setProductData] = useState({});
-  const token = localStorage.getItem('auth_token');
-  const [countryCode, setCountryCode] = useState({
+  const router=useRouter();
+  const pathName=router.asPath;
+  let slug=router.query.slug;
+  const fileInputRef=useRef(null);
+  const [options,setOptions]=useState([]);
+  const [preview,setPreview]=useState([]);
+  const [selectedfiles,setSelectedfiles]=useState();
+  const [productData,setProductData]=useState({});
+  const token=localStorage.getItem('auth_token');
+  const [countryCode,setCountryCode]=useState({
     whatsapp_number: 'us',
     contact_number: 'us',
     mobile_number: 'us'
   }); // Default country code
-  const [initials, setInitials] = useState({
+  const [initials,setInitials]=useState({
     whatsapp_number: 'US',
     contact_number: 'US',
     mobile_number: 'US'
   }
   );
 
-  const handleDivClick = () => {
+  const handleDivClick=() => {
     fileInputRef.current.click();
   };
 
   useEffect(() => {
-    if (options?.length > 0) {
-      options.filter((item => item.value === formik.values.platform_type))
+    if (options?.length>0) {
+      options.filter((item => item.value===formik.values.platform_type))
     }
-  }, options)
+  },options)
   useEffect(() => {
     if (slug) {
-      ViewProductAction(slug, (response, err) => {
+      ViewProductAction(slug,(response,err) => {
         if (response) {
           setProductData(response.product_detail);
         } else {
@@ -69,10 +69,10 @@ function ProductAdd() {
         }
       });
     }
-  }, [slug]);
+  },[slug]);
 
   useEffect(() => {
-    getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+    getCategories({ perPage: 10000,page: 1 },(response,err) => {
       if (response) {
         setOptions([
           ...response?.categories.map(category => {
@@ -85,35 +85,41 @@ function ProductAdd() {
         ]);
       }
     })
-  }, []);
+  },[]);
 
 
-  const formik = useFormik({
+  const formik=useFormik({
     initialValues: {
-      title: productData && productData.title ? productData.title : "",
-      sku: productData && productData.sku ? productData.sku : "",
+      title: productData&&productData.title? productData.title:"",
+      sku: productData&&productData.sku? productData.sku:"",
       // platform_type: productData && productData.platform_type ? productData.platform_type : "",
-      photo: productData && productData.photo ? productData.photo : "",
-      category: productData?.categories?.map(el => ({ value: el?.id, label: el?.title })) || [],
-      summary: productData && productData.summary ? productData.summary : "",
-      price: productData && productData.price ? productData.price : "",
+      photo: productData?.image_url? [productData.image_url]:[],
+      category: productData?.categories?.map(el => ({ value: el?.id,label: el?.title }))||[],
+      summary: productData&&productData.summary? productData.summary:"",
+      price: productData&&productData.price? productData.price:"",
+      length: productData&&productData.length? productData.length:"",
+      width: productData&&productData.width? productData.width:"",
+      height: productData&&productData.height? productData.height:"",
       condition_id: 1
     },
     enableReinitialize: true,
     validationSchema: schema,
-    onSubmit: (values, actions) => {
+    onSubmit: (values,actions) => {
 
-      const { photo, category, ...payload } = values;
-      let cat = [];
+      const { photo,category,...payload }=values;
+
+      let cat=[];
       for (let items of category) {
         cat.push(items.value)
       }
-      payload.category = cat;
+      payload.category=cat;
 
       actions.setSubmitting(true);
       if (slug) {
-        payload.id = productData.id;
-        UpdateProductAction(payload, selectedfiles, (response, err) => {
+
+        payload.id=productData.id;
+        console.log(selectedfiles)
+        UpdateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
           if (response) {
             Router.push('/product?tab=product');
@@ -122,7 +128,7 @@ function ProductAdd() {
         })
       } else {
 
-        CreateProductAction(payload, selectedfiles, (response, err) => {
+        CreateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
           if (response) {
             Router.push('/product?tab=product');
@@ -133,23 +139,27 @@ function ProductAdd() {
 
     }
   });
-
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
+  console.log(formik.values)
+  const handleFileChange=(event) => {
+    const file=event.target.files[0];
     if (file) {
       setSelectedfiles(file);
       // setSelectedfiles([...selectedfiles, file])
-      formik.setFieldValue('photo', file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
+      if (file.size>5000000) {
+        formik.setFieldError('photo','File size should not exceed 5MB');
+        return;
+      }
+      const reader=new FileReader();
+      reader.onload=(e) => {
         setPreview([e.target.result]);
+        formik.setFieldValue('photo',[e.target.result]);
         // setPreview([...preview, e.target.result]);
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const redirectUrl = () => {
+  const redirectUrl=() => {
     if (pathName.match('/logistics')) {
       Router.push('/logistics/product?tab=product')
     } else {
@@ -201,17 +211,47 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="title" className="col-sm-3 col-form-label  fs-14">Product Name</label>
             <div className="col-sm-6">
-              <input type="text" name="title" value={formik.values.title} class={`form-control p-2 ${formik.errors.title && formik.touched.title && "error"}`} id="title" placeholder="ABC Enterprise" onChange={formik.handleChange} />
-              {formik.errors.title && formik.touched.title && (
+              <input type="text" name="title" value={formik.values.title} class={`form-control p-2 ${formik.errors.title&&formik.touched.title&&"error"}`} id="title" placeholder="ABC Enterprise" onChange={formik.handleChange} />
+              {formik.errors.title&&formik.touched.title&&(
                 <p className=" text-danger">{formik.errors.title}</p>
               )}
             </div>
           </div>
           <div className="mb-3 row">
+            <label htmlFor="length" className="col-sm-3 col-form-label fs-14">Length</label>
+            <div className="col-sm-6">
+              <input type="text" name="length" value={formik.values.length} class={`form-control p-2 ${formik.errors.length&&formik.touched.length&&"error"}`} id="length" placeholder="Insert length" onChange={formik.handleChange} />
+              {formik.errors.length&&formik.touched.length&&(
+                <p className=" text-danger">{formik.errors.length}</p>
+              )}
+            </div>
+          </div>
+          <div className="mb-3 row">
+            <label htmlFor="width" className="col-sm-3 col-form-label fs-14">Width</label>
+            <div className="col-sm-6">
+              <input type="text" name="width" value={formik.values.width} class={`form-control p-2 ${formik.errors.width&&formik.touched.width&&"error"}`} id="width" placeholder="Insert width" onChange={formik.handleChange} />
+              {formik.errors.width&&formik.touched.width&&(
+                <p className=" text-danger">{formik.errors.width}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="mb-3 row">
+            <label htmlFor="height" className="col-sm-3 col-form-label fs-14">Height</label>
+            <div className="col-sm-6">
+              <input type="text" name="height" value={formik.values.height} class={`form-control p-2 ${formik.errors.height&&formik.touched.height&&"error"}`} id="height" placeholder="Insert height" onChange={formik.handleChange} />
+              {formik.errors.height&&formik.touched.height&&(
+                <p className=" text-danger">{formik.errors.height}</p>
+              )}
+            </div>
+          </div>
+
+
+          <div className="mb-3 row">
             <label htmlFor="sku" className="col-sm-3 col-form-label fs-14">SKU</label>
             <div className="col-sm-6">
-              <input type="text" name="sku" value={formik.values.sku} class={`form-control p-2 ${formik.errors.sku && formik.touched.sku && "error"}`} id="sku" placeholder="Insert SKU" onChange={formik.handleChange} />
-              {formik.errors.sku && formik.touched.sku && (
+              <input type="text" name="sku" value={formik.values.sku} class={`form-control p-2 ${formik.errors.sku&&formik.touched.sku&&"error"}`} id="sku" placeholder="Insert SKU" onChange={formik.handleChange} />
+              {formik.errors.sku&&formik.touched.sku&&(
                 <p className=" text-danger">{formik.errors.sku}</p>
               )}
             </div>
@@ -223,18 +263,18 @@ function ProductAdd() {
                 type="text"
                 styles={customStyles}
                 name="category"
-                class={`form-control p-2 ${formik.errors.category && formik.touched.category && "error"}`}
+                class={`form-control p-2 ${formik.errors.category&&formik.touched.category&&"error"}`}
                 id="category"
                 isMulti
                 isSearchable
                 placeholder="Select or add new category"
                 value={formik.values.category}
                 onChange={(e) =>
-                  formik.setFieldValue('category', e)
+                  formik.setFieldValue('category',e)
                 }
                 options={options}
               />
-              {formik.errors.category && formik.touched.category && (
+              {formik.errors.category&&formik.touched.category&&(
                 <p className=" text-danger">{formik.errors.category}</p>
               )}
             </div>
@@ -244,7 +284,7 @@ function ProductAdd() {
             <div className="col-sm-6">
               <input className="d-none" type="file" accept="image/png, image/jpeg , image/jpg" ref={fileInputRef} onChange={handleFileChange} />
               <div className="d-flex flex-row column-gap-3">
-                {preview && preview.length > 0 && preview.map((item) => <img src={item} alt="Preview" className="img-preview img-fluid" />)}
+                {formik.values.photo.length>0&&formik.values.photo.map((item) => <img src={item} alt="Preview" className="img-preview img-fluid" />)}
                 <div className="text-center image-input rounded border border-1">
                   <div className="cursor-pointer" onClick={handleDivClick} >
                     <div className="upload-font"><i className="bi bi-cloud-upload"></i></div>
@@ -257,7 +297,7 @@ function ProductAdd() {
                   </div>
                 </div>
               </div>
-              {formik.errors.photo && formik.touched.photo && (
+              {formik.errors.photo&&formik.touched.photo&&(
                 <p className=" text-danger">{formik.errors.photo}</p>
               )}
             </div>
@@ -272,28 +312,28 @@ function ProductAdd() {
                   backgroundColor: 'transparent',
                 }}
                 config={{
-                  plugins: [Essentials, Heading, FontSize, Bold, Italic, Paragraph, Link, List],
+                  plugins: [Essentials,Heading,FontSize,Bold,Italic,Paragraph,Link,List],
                   placeholder: "Enter Product Description",
                   toolbar: [
-                    'heading', 'fontSize', 'bold', 'italic', '|',
-                    'link', 'numberedList', 'bulletedList'
+                    'heading','fontSize','bold','italic','|',
+                    'link','numberedList','bulletedList'
                   ],
                   heading: {
                     options: [
-                      { model: 'paragraph', title: 'Normal Text', class: 'ck-heading_paragraph' },
-                      { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
-                      { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
-                      { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
-                      { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
-                      { model: 'heading5', view: 'h5', title: 'Heading 5', class: 'ck-heading_heading5' },
-                      { model: 'heading6', view: 'h6', title: 'Heading 6', class: 'ck-heading_heading6' }
+                      { model: 'paragraph',title: 'Normal Text',class: 'ck-heading_paragraph' },
+                      { model: 'heading1',view: 'h1',title: 'Heading 1',class: 'ck-heading_heading1' },
+                      { model: 'heading2',view: 'h2',title: 'Heading 2',class: 'ck-heading_heading2' },
+                      { model: 'heading3',view: 'h3',title: 'Heading 3',class: 'ck-heading_heading3' },
+                      { model: 'heading4',view: 'h4',title: 'Heading 4',class: 'ck-heading_heading4' },
+                      { model: 'heading5',view: 'h5',title: 'Heading 5',class: 'ck-heading_heading5' },
+                      { model: 'heading6',view: 'h6',title: 'Heading 6',class: 'ck-heading_heading6' }
                     ]
                   }
                 }}
-                data={formik?.values?.summary || ""}
-                onChange={(event, editor) => {
-                  const content = editor.getData();
-                  formik.setFieldValue('summary', content);
+                data={formik?.values?.summary||""}
+                onChange={(event,editor) => {
+                  const content=editor.getData();
+                  formik.setFieldValue('summary',content);
                   // if (content.length > 500) {
                   //   // Limit content to 500 characters by setting it back to 500
                   //   editor.setData(content.slice(0, 500));
@@ -303,9 +343,9 @@ function ProductAdd() {
                   // }
                 }}
               />
-              <p className="text-lightgray mb-0 fs-14">{Number(500) - formik.values.summary.length} characters left</p>
+              <p className="text-lightgray mb-0 fs-14">{Number(500)-formik.values.summary.length} characters left</p>
 
-              {formik.errors.summary && formik.touched.summary && (
+              {formik.errors.summary&&formik.touched.summary&&(
                 <p className=" text-danger">{formik.errors.summary}</p>
               )}
             </div>
@@ -313,9 +353,9 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="contact_number" className="col-sm-3 col-form-label fs-14">Flat Fee</label>
             <div className="col-sm-6">
-              <input type="text" name="price" value={formik.values.price} class={`form-control p-2 price-field ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="Insert price" onChange={formik.handleChange} />
+              <input type="text" name="price" value={formik.values.price} class={`form-control p-2 price-field ${formik.errors.price&&formik.touched.price&&"error"}`} id="price" placeholder="Insert price" onChange={formik.handleChange} />
               <span className="selected-flag  country">RM</span>
-              {formik.errors.price && formik.touched.price && (
+              {formik.errors.price&&formik.touched.price&&(
                 <p className=" text-danger">{formik.errors.price}</p>
               )}
             </div>
@@ -324,7 +364,7 @@ function ProductAdd() {
           <div className="my-5 text-end">
             <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => redirectUrl()}>Cancel</button>
             <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3" onClick={() => formik.handleSubmit}>
-              {formik.isSubmitting ? 'Loading...' : 'Save'}
+              {formik.isSubmitting? 'Loading...':'Save'}
             </button>
           </div>
         </form>
