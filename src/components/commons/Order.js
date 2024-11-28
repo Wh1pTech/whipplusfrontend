@@ -5,6 +5,7 @@ import { setActiveOrderItems } from '@/redux/auth/user.slice';
 
 const Order = () => {
     const [cartData, setCartData] = useState([]);
+    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [loading, setLoading] = useState(true);
     const [cartAmount, setCartAmount] = useState({});
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
@@ -38,20 +39,19 @@ const Order = () => {
         loadData();
     }, [activeOrderItems]);
 
-    const handleAddQuantity = (data, slug) => {
-        addToCart(data, slug);
+    const handleAddQuantity = (payload) => {
+        setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
     }
-    const handleRemoveQuantity = (data, slug) => {
-        if (data > 0) {
-            addToCart(data - 1, slug);
+    const handleRemoveQuantity = (payload) => {
+        if (payload.quantity > 0 && quantity.quantity > 0) {
+            setQuantity({ quantity: payload.quantity - 1, product_slug: payload.product_slug });
         } else {
-            addToCart(0, slug);
+            setQuantity({ quantity: 0, product_slug: payload.product_slug });
         }
     }
     const deleteCartItem = (slug) => {
-        addToCart(0, slug)
+        addToCart({ quantity: 0, product_slug: slug })
     };
-
     const updateCartItems = () => {
         ViewAddedCartAction((response, err) => {
             if (response) {
@@ -60,11 +60,7 @@ const Order = () => {
         });
     }
 
-    const addToCart = (quantity, slug) => {
-        let payload = {
-            quantity: quantity,
-            product_slug: slug
-        }
+    const addToCart = (payload) => {
         AddToCartAction(payload, (response, err) => {
             if (response) {
 
@@ -74,7 +70,7 @@ const Order = () => {
             }
         })
     };
-
+    console.log("*****quanity", quantity);
     return (
         <>
             <div className='pt-2'>
@@ -90,8 +86,13 @@ const Order = () => {
                     </div>
 
 
-                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 ' onClick={() => { setSelectedProduct(item); setShowDetail({ show: true, productId: item?.product?.id }) }}>
-                        {showDetail && (showDetail.productId === item.product.id) ? <div>
+                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 '
+                        onClick={() => {
+                            setSelectedProduct(item);
+                            setShowDetail({ show: true, productId: item?.product?.id })
+                            setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
+                        }}>
+                        {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
                             <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                 <div className='d-flex flex-row '>
                                     <div className='flex-grow-1'>{item?.product?.title}</div>
@@ -101,9 +102,26 @@ const Order = () => {
 
                             <div className="d-flex flex-row my-2">
                                 <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
-                                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(item.quantity, item?.product.slug)}>-</div>
-                                    <div>{item.quantity}</div>
-                                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(item.quantity, item?.product?.slug)}>+</div>
+                                    <div type="button" className="btn-add" onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (quantity.quantity > 0 && item.quantity > 1) {
+                                            console.log("*****quantity.quantity > 0 || item.quantity > 0", quantity.quantity, item.quantity)
+                                            handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
+                                        } else {
+                                            console.log("*****called", quantity.quantity, item.quantity)
+                                            setQuantity({ quantity: 0, product_slug: '' })
+                                            deleteCartItem(item?.product.slug);
+                                        }
+
+                                    }}
+                                    >-</div>
+                                    <div>{quantity.quantity || 0}</div>
+                                    <div type="button" className="btn-add"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
+                                        }}
+                                    >+</div>
                                 </div>
                             </div>
                             <div className="row text-center">
@@ -112,7 +130,12 @@ const Order = () => {
                                 <div className="col-4 cart-option">Large</div>
                             </div>
                             <div className='my-3' style={{ borderBottom: "1px dashed gray" }} />
-                            <button className='border-1 py-2 w-100 bg-white btn mb-3 border-light-subtle rounded'>Update</button>
+                            <button className='border-1 py-2 w-100 bg-white btn mb-3 border-light-subtle rounded'
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    addToCart(quantity);
+                                    setShowDetail({ show: false, productId: item?.product?.id })
+                                }}>Update</button>
                         </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
                             <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
                             <span>RM{item.amount}</span>
@@ -188,7 +211,7 @@ const Order = () => {
                         </div>
                     </div>
 
-                </div>
+                </div >
                 <div>
                     <button className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2'>Total Order</button>
                 </div>
