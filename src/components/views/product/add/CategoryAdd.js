@@ -73,7 +73,7 @@ const CategoryAdd = () => {
                 updateCategory({ id: query.id, ...payload }, (response, err) => {
                     if (response) {
 
-                        Router.push('/product?tab=category')
+                        redirectUrl();
                         formik.setSubmitting(false);
                     } else {
                         formik.setSubmitting(false);
@@ -84,7 +84,7 @@ const CategoryAdd = () => {
                 addCategory(payload, (response, err) => {
                     if (response) {
 
-                        Router.push('/product?tab=category')
+                        redirectUrl();
                         formik.setSubmitting(false);
                     } else {
                         formik.setSubmitting(false);

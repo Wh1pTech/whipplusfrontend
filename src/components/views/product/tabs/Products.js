@@ -1,3 +1,4 @@
+import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
@@ -11,6 +12,8 @@ function Products() {
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [perPage, setPerPage] = useState(10);
+    const router = useRouter();
+    const pathName = router.asPath;
 
 
     const loadProducts = async (params) => {
@@ -25,6 +28,13 @@ function Products() {
         loadProducts({ page: page, per_page: perPage });
     }, []);
 
+    const redirectUrl = (row) => {
+        if (pathName.match('/logistics')) {
+            Router.push(`/logistics/product/product?slug=${row.slug}`);
+        } else {
+            Router.push(`/product/product?slug=${row.slug}`);
+        }
+    }
     const columns = [
         { dataField: 'id', text: 'ID', hidden: true, sort: true },
         {
@@ -83,7 +93,7 @@ function Products() {
             , formatter: (cellContent, row) => {
                 return (
                     <div className=' '>
-                        <a className="cursor-pointer text-decoration-none" href={`/product/product?slug=${row.slug}`}>Edit</a>
+                        <span className="cursor-pointer text-primary" onClick={() => redirectUrl(row)}>Edit</span>
                     </div>
                 );
             }

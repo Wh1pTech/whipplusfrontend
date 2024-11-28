@@ -1,26 +1,36 @@
 
 
-import { deleteDiscount,getDiscounts } from '@/components/actions';
-import React,{ useEffect,useState } from 'react'
+import { deleteDiscount, getDiscounts } from '@/components/actions';
+import React, { useEffect, useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { confirmAlert } from 'react-confirm-alert';
 
-const Discount=() => {
-    const [discounts,setDiscounts]=useState([]);
-    const [page,setPage]=useState(1);
-    const [sizePerPage,setSizePerPage]=useState(1);
-    const [total,setTotal]=useState(0);
+const Discount = () => {
+    const [discounts, setDiscounts] = useState([]);
+    const [page, setPage] = useState(1);
+    const [sizePerPage, setSizePerPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const router = useRouter();
+    const pathName = router.asPath;
+
+    const redirectUrl = (id) => {
+        if (pathName.match('/logistics')) {
+            Router.push(`/logistics/product/discount?id=${id}`);
+        } else {
+            Router.push(`/product/discount?id=${id}`);
+        }
+    }
 
     useEffect(() => {
-        loadDiscounts({ perPage: sizePerPage,page: page });
-    },[]);
+        loadDiscounts({ perPage: sizePerPage, page: page });
+    }, []);
 
 
 
-    const loadDiscounts=({ perPage,page }) => {
-        getDiscounts({ perPage: perPage,page: page },(response,err) => {
+    const loadDiscounts = ({ perPage, page }) => {
+        getDiscounts({ perPage: perPage, page: page }, (response, err) => {
             if (response) {
                 setDiscounts(response?.data);
                 setTotal(response?.total);
@@ -31,8 +41,8 @@ const Discount=() => {
         });
     }
 
-    const columns=[
-        { text: 'ID',dataField: 'id',hidden: true },
+    const columns = [
+        { text: 'ID', dataField: 'id', hidden: true },
         {
             text: 'Discount Name',
             dataField: 'discount_name',
@@ -50,12 +60,10 @@ const Discount=() => {
         {
             text: 'Action',
             dataField: null,
-            formatter: (cellContent,row) => {
+            formatter: (cellContent, row) => {
                 return (
                     <div className=' '>
-                        <button className="btn btn-primary" onClick={() => {
-                            Router.push(`product/discount?id=${row.id}`);
-                        }}>Edit</button>
+                        <button className="btn btn-primary" onClick={() => redirectUrl(row.id)}>Edit</button>
                         <button className="btn btn-danger m-3" onClick={() => {
                             confirmAlert({
                                 title: 'Discount',
@@ -63,9 +71,9 @@ const Discount=() => {
                                 buttons: [
                                     {
                                         label: 'Yes',
-                                        onClick: () => deleteDiscount(row.id,(response,err) => {
+                                        onClick: () => deleteDiscount(row.id, (response, err) => {
                                             if (response) {
-                                                loadDiscounts({ perPage: sizePerPage,page: page });
+                                                loadDiscounts({ perPage: sizePerPage, page: page });
                                             } else {
                                                 console.log(err);
                                             }
@@ -89,27 +97,27 @@ const Discount=() => {
 
 
 
-    const pageListRenderer=({ pages,onPageChange }) => {
-        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
+    const pageListRenderer = ({ pages, onPageChange }) => {
+        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
-        const currentPage=pages.find(p => p?.active)?.page;
-        const totalPages=Math.ceil(total/sizePerPage);
+        const currentPage = pages.find(p => p?.active)?.page;
+        const totalPages = Math.ceil(total / sizePerPage);
 
 
-        const renderPages=() => {
-            if (totalPages>3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
-                    page: null,active: false,disabled: true,title: '...'
+        const renderPages = () => {
+            if (totalPages > 3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
+                    page: null, active: false, disabled: true, title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p,index) => (
+            return pageWithoutIndication.map((p, index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active? '#FFD6DF':'',
+                        backgroundColor: p?.active ? '#FFD6DF' : '',
                     }}
-                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -131,10 +139,10 @@ const Discount=() => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p?.active).page;
-                                    if (num>1) onPageChange(num-1);
+                                    let num = pages.find(p => p?.active).page;
+                                    if (num > 1) onPageChange(num - 1);
                                 }}
-                                disabled={currentPage===1}
+                                disabled={currentPage === 1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -151,10 +159,10 @@ const Discount=() => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p.active).page;
-                                    if (num<totalPages) onPageChange(num+1);
+                                    let num = pages.find(p => p.active).page;
+                                    if (num < totalPages) onPageChange(num + 1);
                                 }}
-                                disabled={currentPage===totalPages}
+                                disabled={currentPage === totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -170,12 +178,12 @@ const Discount=() => {
 
 
 
-    const onTableChange=async (type,newState) => {
-        if (Number(newState.page)===0) {
-            newState.page=Number(newState.page)+1
+    const onTableChange = async (type, newState) => {
+        if (Number(newState.page) === 0) {
+            newState.page = Number(newState.page) + 1
         }
-        let data={ ...newState };
-        data.perPage=newState.sizePerPage;
+        let data = { ...newState };
+        data.perPage = newState.sizePerPage;
         delete data.data;
         await loadCategories(data);
     }
@@ -196,7 +204,7 @@ const Discount=() => {
                     totalSize: total,
                 })}
                 defaultSorted={[{
-                    dataField: 'id',order: 'desc',
+                    dataField: 'id', order: 'desc',
                 }]}
                 remote={{
                     pagination: true,
