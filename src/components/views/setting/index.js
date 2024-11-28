@@ -1,25 +1,26 @@
 
-import React,{ useEffect,useState } from "react";
+import React, { useEffect, useState } from "react";
 import BillingTab from "./tabs/billing-tab";
 import SecurityTab from "./tabs/security-tab";
 import UsersTab from "./tabs/users-tab";
-import Router,{ useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import RolesTab from "./tabs/role-tab";
 import { useSelector } from "react-redux";
 
 
-const UserSettings=() => {
-    const user=useSelector(state => state.user);
+const UserSettings = () => {
+    const user = useSelector(state => state.user);
 
-    const router=useRouter();
-    const [activeTab,setActiveTab]=useState('billing');
+    const router = useRouter();
+    const pathName = router.asPath;
+    const [activeTab, setActiveTab] = useState('billing');
 
-    const getActiveTab=() => {
-        if (activeTab==="billing") {
+    const getActiveTab = () => {
+        if (activeTab === "billing") {
             return <BillingTab />
-        } else if (activeTab==="security") {
+        } else if (activeTab === "security") {
             return <SecurityTab />
-        } else if (activeTab==="user") {
+        } else if (activeTab === "user") {
             return <UsersTab />
         } else {
             return <RolesTab />
@@ -28,31 +29,44 @@ const UserSettings=() => {
     }
     useEffect(() => {
         if (router) {
-            if (router.query.tab==="user") {
+            if (router.query.tab === "user") {
                 setActiveTab("user");
-            } else if (router.query.tab==="security") {
+            } else if (router.query.tab === "security") {
                 setActiveTab("security");
-            } else if (router.query.tab==="roles") {
+            } else if (router.query.tab === "roles") {
                 setActiveTab("roles");
             } else {
                 setActiveTab("billing");
             }
         }
-    },[router]);
+    }, [router]);
 
-    return (<div className="container p-3">
+    const redirectUrl = (tab) => {
+        if (pathName.match('/logistics')) {
+            Router.push(`/logistics/settings?tab=${tab}`)
+        } else {
+            Router.push(`/settings?tab=${tab}`)
+
+        }
+    };
+
+    return (<div className="">
         <ul className="nav nav-pills  nav-fill">
-            <li className="nav-item" onClick={() => { setActiveTab("billing"); Router.push('/settings?tab=billing') }}>
-                <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab==="billing"&&"active"}`}>Billing</div>
+            <li className="nav-item"
+                onClick={() => { setActiveTab("billing"); redirectUrl('billing'); }}>
+                <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
             </li>
-            <li className="nav-item" onClick={() => { setActiveTab("security"); Router.push('/settings?tab=security') }}>
-                <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab==="security"&&"active"}`}>Security</div>
+            <li className="nav-item"
+                onClick={() => { setActiveTab("security"); redirectUrl('security'); }}>
+                <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
             </li>
-            <li className="nav-item" onClick={() => { setActiveTab("user"); Router.push('/settings?tab=user') }}>
-                <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab==="user"&&"active"}`} >User</div>
+            <li className="nav-item"
+                onClick={() => { setActiveTab("user"); redirectUrl('user'); }}>
+                <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
             </li>
-            {(user?.role=='super-admin'||user?.role=='logistic'||user?.role=='retailer')&&<li className="nav-item" onClick={() => { setActiveTab("roles"); Router.push('/settings?tab=roles') }}>
-                <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab==="roles"&&"active"}`} >Roles</div>
+            {(user?.role == 'super-admin' || user?.role == 'logistic' || user?.role == 'retailer') && <li className="nav-item"
+                onClick={() => { setActiveTab("roles"); redirectUrl('roles'); }}>
+                <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "roles" && "active"}`} >Roles</div>
             </li>}
         </ul>
         <div className="container p-5">

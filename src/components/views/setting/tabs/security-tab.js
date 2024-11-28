@@ -60,7 +60,7 @@ function SecurityTab() {
             <p className="fs-14 text-lightgray mb-0">Update security details here.</p>
           </div>
           <div className="ms-auto">
-            <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i className="bi bi-pencil me-2"></i>Edit</button>
+            <button type="button" className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold"><i className="bi bi-pencil me-2"></i>Edit</button>
           </div>
         </div>
         <hr className="py-2" />

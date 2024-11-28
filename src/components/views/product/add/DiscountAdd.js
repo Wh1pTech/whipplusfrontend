@@ -75,7 +75,7 @@ const DiscountAdd = () => {
 
   const redirectUrl = () => {
     if (pathName.match('/logistics')) {
-      router.push('/logistics/product?tab=discount')
+      Router.push('/logistics/product?tab=discount')
     } else {
       Router.push('/product?tab=discount')
     }

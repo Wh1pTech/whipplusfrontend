@@ -5,7 +5,9 @@ const UserSettingPage = dynamic(() => import("../../components/views/setting/ind
 
 function SettingPage() {
   return (
-    <UserSettingPage />
+    <div className="container px-4">
+      <UserSettingPage />
+    </div>
   );
 }
 

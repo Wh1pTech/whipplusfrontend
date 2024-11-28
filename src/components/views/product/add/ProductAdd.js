@@ -151,7 +151,7 @@ function ProductAdd() {
 
   const redirectUrl = () => {
     if (pathName.match('/logistics')) {
-      router.push('/logistics/product?tab=product')
+      Router.push('/logistics/product?tab=product')
     } else {
       Router.push('/product?tab=product')
     }

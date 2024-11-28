@@ -5,7 +5,9 @@ const UserSettingPage = dynamic(() => import("../../../components/views/setting/
 
 function SettingPage() {
   return (
-    <UserSettingPage />
+    <div className=" py-3">
+      <UserSettingPage />
+    </div>
   );
 }
 
