@@ -1,11 +1,11 @@
-import { updateRequestStatus, ViewRolesAction, ViewUserBillingAction } from '@/components/actions';
+import { updateRequestStatus,ViewRolesAction,ViewUserBillingAction } from '@/components/actions';
 import { getDocuments } from '@/components/actions/DocumentActions';
 import { useFormik } from 'formik';
-import React, { useEffect, useState } from 'react'
+import React,{ useEffect,useState } from 'react'
 import Select from "react-select";
 
 import * as yup from 'yup';
-const customStyles = {
+const customStyles={
     control: (styles) => ({
         ...styles,
         minHeight: '42px',
@@ -14,19 +14,19 @@ const customStyles = {
     }),
 };
 
-const CustomerRequest = ({
+const CustomerRequest=({
     currentUser,
     setShowEdit,
     updateTable
 }) => {
-    const [loading, setLoading] = useState(false);
-    const [options, setOptions] = useState([
+    const [loading,setLoading]=useState(false);
+    const [options,setOptions]=useState([
     ]);
-    const [documents, setDocuments] = useState([]);
-    const [billingDetails, setBillingDetails] = useState(null);
-    const formik = useFormik({
+    const [documents,setDocuments]=useState([]);
+    const [billingDetails,setBillingDetails]=useState(null);
+    const formik=useFormik({
         initialValues: {
-            role: { value: 1, label: "Select a role" },
+            role: { value: 1,label: "Select a role" },
         },
         enableReinitialize: true,
         validationSchema: yup.object({
@@ -34,31 +34,32 @@ const CustomerRequest = ({
         }),
         onSubmit: async (values) => {
 
-            await updateStatus("accepted", values.role.label);
+            await updateStatus("accepted",values.role.label);
+
         }
     });
 
     useEffect(() => {
         if (currentUser) {
-            ViewUserBillingAction(currentUser?.id, (response, err) => {
+            ViewUserBillingAction(currentUser?.id,(response,err) => {
                 if (response) {
                     setBillingDetails(response?.data)
                 }
             })
-            getDocuments({ user_id: currentUser?.id }, (response) => {
+            getDocuments({ user_id: currentUser?.id },(response) => {
                 setDocuments(response.data);
             });
             if (currentUser?.role) {
-                formik.setFieldValue('role', { value: 1, label: currentUser?.role });
+                formik.setFieldValue('role',{ value: 1,label: currentUser?.role });
             }
 
         }
 
-    }, [currentUser])
+    },[currentUser])
     useEffect(() => {
-        ViewRolesAction((response, err) => {
+        ViewRolesAction((response,err) => {
             if (response) {
-                setOptions(response?.data.filter((el) => el.name != "super-admin").map(role => {
+                setOptions(response?.data.filter((el) => el.name!="super-admin").map(role => {
                     return {
                         value: role.id,
                         label: role.name,
@@ -66,19 +67,21 @@ const CustomerRequest = ({
                 }));
             }
         });
-    }, []);
+    },[]);
 
 
-    async function updateStatus(status, role) {
+    async function updateStatus(status,role) {
         setLoading(true)
-        updateRequestStatus(currentUser?.id, { is_approved: status, role }, async (response, err) => {
+        updateRequestStatus(currentUser?.id,{ is_approved: status,role },async (response,err) => {
             if (response) {
 
                 await updateTable();
                 setShowEdit(false);
                 setLoading(false)
+                formik.setSubmitting(false);
             } else {
                 setLoading(false)
+                formik.setSubmitting(false);
             }
         })
     }
@@ -169,9 +172,9 @@ const CustomerRequest = ({
                         <div className='d-flex mt-3 col-10'>
                             <label htmlFor={document.title} className='col-5  d-flex justify-content-start align-items-center'>{document.title}</label>
                             <div className='d-flex gap-5'>
-                                <a href={"http://localhost:8000/storage/" + document.file_path} target="_blank" className='text-primary'>View</a>
-                                <a href={"http://localhost:8000/storage/" + document.file_path} download={true} className='text-primary'>Download</a>
-                                <a href={"http://localhost:8000/storage/" + document.file_path} download={true} className='text-primary'>Action</a>
+                                <a href={"http://localhost:8000/storage/"+document.file_path} target="_blank" className='text-primary'>View</a>
+                                <a href={"http://localhost:8000/storage/"+document.file_path} download={true} className='text-primary'>Download</a>
+                                <a href={"http://localhost:8000/storage/"+document.file_path} download={true} className='text-primary'>Action</a>
                             </div>
                         </div>
                     ))
@@ -221,27 +224,29 @@ const CustomerRequest = ({
                             type="text"
                             styles={customStyles}
                             name="role"
-                            class={`form-control  p-2  ${formik.errors.role && formik.touched.role && "error"}`}
+                            class={`form-control  p-2  ${formik.errors.role&&formik.touched.role&&"error"}`}
                             id="role"
                             placeholder="select Role"
                             value={
                                 formik.values.role
                             }
                             onChange={(e) => {
-                                formik.setFieldValue('role', e)
+                                formik.setFieldValue('role',e)
                             }}
                             options={options}
                         />
-                        {formik.errors.role && formik.touched.role && (
+                        {formik.errors.role&&formik.touched.role&&(
                             <span className=" text-danger">{formik.errors.role}</span>
                         )}
                     </div>
                 </div>
                 <div className='mt-3 d-flex gap-3   align-items-center justify-content-end'>
                     <button disabled={loading} type="button" className='btn btn-primary' onClick={() => updateStatus("rejected")}>
-                        <span>{loading ? 'loading...' : 'Reject'}</span>
+                        <span>{loading? 'loading...':'Reject'}</span>
                     </button>
-                    <button disabled={loading} type='submit' className='btn btn-primary' >Approve</button>
+                    <button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
+                        <span>{formik.isSubmitting? 'loading...':'Approve'}</span>
+                    </button>
                 </div>
 
             </form>
