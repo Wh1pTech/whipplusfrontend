@@ -7,7 +7,7 @@ const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email().required("Email is required"),
-    house_number: yup.string().required('House Number is  required'),
+    house_number: yup.string().required('Unit Number is  required'),
     street_name: yup.string().required("Street name is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
@@ -42,7 +42,13 @@ const SendersDetail = () => {
         onSubmit: (values, actions) => {
             let payload = values;
             actions.setSubmitting(true);
-            // AddBillingAction(payload, (response, err) => {
+
+
+            Router.push(`/logistics/menu/${categorySlug}/receiver-detail`)
+
+            // change this route 
+
+            // Chnage this router(payload, (response, err) => {
             //     if (response) {
             //         actions.setSubmitting(false);
             //         setIsReadonly(!isReadonly);
