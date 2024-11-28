@@ -21,7 +21,7 @@ const Category = ({ showProduct, setShowProduct }) => {
         });
     }, []);
     return (
-        <> {!loading ? <div className='w-100 text-center'>
+        <> {loading ? <div className='w-100 text-center'>
             <div class="spinner-border text-danger" role="status">
                 <span class="visually-hidden">Loading...</span>
             </div></div> :
