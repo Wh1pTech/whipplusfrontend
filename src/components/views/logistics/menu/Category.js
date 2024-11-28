@@ -21,7 +21,10 @@ const Category = ({ showProduct, setShowProduct }) => {
         });
     }, []);
     return (
-        <> {!loading ? <div className='w-100 text-center mt-5 pt-5'><div className="loader" /></div> :
+        <> {!loading ? <div className='w-100 text-center'>
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div></div> :
             <>{categories?.map((cat, index) => {
                 return (
                     <div key={index}
