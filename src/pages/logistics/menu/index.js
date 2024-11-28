@@ -1,10 +1,10 @@
 import dynamic from 'next/dynamic'
 import React from 'react'
 
-const Menu=dynamic(() => import('@/components/views/menu/index'),{ ssr: false });
+const Menu = dynamic(() => import('@/components/views/logistics/menu/index'), { ssr: false });
 
 
-const MenuPage=() => {
+const MenuPage = () => {
     return (
         <Menu />
     )

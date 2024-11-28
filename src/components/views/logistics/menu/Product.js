@@ -96,7 +96,7 @@ const Product = ({ showProduct, setShowProduct }) => {
                 endMessage={
                     <div className="text-center">
                         <h5 className="mx-auto">
-                            No more products to show
+                            {loading ? "Loading products... Please hold on, we're fetching the best for you! 😊" : "No more products to show"}
                         </h5>
                     </div>
                 }
