@@ -6,7 +6,9 @@ const Menu = dynamic(() => import('@/components/views/logistics/menu/index'), { 
 
 const MenuPage = () => {
     return (
-        <Menu />
+        <div className=" py-3">
+            <Menu />
+        </div>
     )
 }
 

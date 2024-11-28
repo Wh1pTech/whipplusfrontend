@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { AddToCartAction, ViewAddedCartAction } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
+import { useRouter } from 'next/router';
 
 const Order = () => {
     const [cartData, setCartData] = useState([]);
@@ -12,6 +13,8 @@ const Order = () => {
     const [selectedProduct, setSelectedProduct] = useState({});
     const activeOrderItems = useSelector(state => state.activeOrderItems);
     const dispatch = useDispatch();
+    const router = useRouter();
+    const pathName = router.asPath;
 
 
     let token = localStorage.getItem('auth_token');
@@ -70,6 +73,7 @@ const Order = () => {
             }
         })
     };
+
     return (
         <>
             <div className='pt-2'>
@@ -79,9 +83,9 @@ const Order = () => {
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
-                        <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>
-                        <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>
-                        <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>
+                        {pathName.match('/logistics') && <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
+                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
+                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
                     </div>
 
 
