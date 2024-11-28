@@ -14,7 +14,9 @@ const schema = Yup.object().shape({
 
 
 const DiscountAdd = () => {
-  const query = useRouter().query;
+  const router = useRouter();
+  const query = router.query;
+  const pathName = router.asPath;
   const formik = useFormik({
     initialValues: {
       name: '',
@@ -71,11 +73,18 @@ const DiscountAdd = () => {
   }, []);
 
 
-
+  const redirectUrl = () => {
+    if (pathName.match('/logistics')) {
+      router.push('/logistics/product?tab=discount')
+    } else {
+      Router.push('/product?tab=discount')
+    }
+  };
 
   return (
     <div className="container">
-      <button className='btn btn-danger my-3' onClick={() => Router.push('/product?tab=discount')}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+      <button className='btn btn-danger my-3' onClick={() => redirectUrl()}>
+        <i className="bi bi-arrow-left mx-1"></i>Back</button>
       <div className="row">
         <div className="col-md-12">
           <div className="">
@@ -136,7 +145,7 @@ const DiscountAdd = () => {
           </div>
         </div>
       </div>
-    </div>
+    </div >
   )
 }
 

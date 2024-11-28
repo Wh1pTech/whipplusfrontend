@@ -30,6 +30,7 @@ const schema = yup.object().shape({
 function ProductAdd() {
 
   const router = useRouter();
+  const pathName = router.asPath;
   let slug = router.query.slug;
   const fileInputRef = useRef(null);
   const [options, setOptions] = useState([]);
@@ -148,11 +149,17 @@ function ProductAdd() {
     }
   };
 
-
+  const redirectUrl = () => {
+    if (pathName.match('/logistics')) {
+      router.push('/logistics/product?tab=product')
+    } else {
+      Router.push('/product?tab=product')
+    }
+  }
   return (
     <div>
       <div className='d-flex flex-row column-gap-2'>
-        <button className='btn btn-danger m-3 ' onClick={() => Router.push('/product?tab=product')}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+        <button className='btn btn-danger m-3 ' onClick={() => redirectUrl()}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
         <p className='my-auto fs-18 fw-semibold'>Add Product</p>
       </div>
 
@@ -315,7 +322,7 @@ function ProductAdd() {
           </div>
 
           <div className="my-5 text-end">
-            <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => Router.push('/product?tab=product')}>Cancel</button>
+            <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => redirectUrl()}>Cancel</button>
             <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3" onClick={() => formik.handleSubmit}>
               {formik.isSubmitting ? 'Loading...' : 'Save'}
             </button>

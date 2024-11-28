@@ -1,12 +1,12 @@
 
-import { addCategory,getCategories,updateCategory } from '@/components/actions/CategoryActions'
+import { addCategory, getCategories, updateCategory } from '@/components/actions/CategoryActions'
 import { useFormik } from 'formik'
-import Router,{ useRouter } from 'next/router'
-import React,{ use,useEffect,useState } from 'react'
+import Router, { useRouter } from 'next/router'
+import React, { use, useEffect, useState } from 'react'
 import * as Yup from 'yup'
 import Select from "react-select";
 
-const customStyles={
+const customStyles = {
     control: (styles) => ({
         ...styles,
         minHeight: '42px',
@@ -15,28 +15,29 @@ const customStyles={
     }),
 };
 
-const CategoryAdd=() => {
-    const [options,setOptions]=useState([]);
-
-    const query=useRouter().query;
+const CategoryAdd = () => {
+    const [options, setOptions] = useState([]);
+    const router = useRouter();
+    const query = router.query;
+    const pathName = router.asPath;
     useEffect(() => {
-        getCategories({ perPage: 10000,page: 1 },(response,err) => {
+        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
             if (response) {
 
                 setOptions([
 
                     ...response?.categories.filter(category => {
-                        if (query.id==category.id) {
-                            formik.setFieldValue('title',category.title);
+                        if (query.id == category.id) {
+                            formik.setFieldValue('title', category.title);
                             if (category.parent_id) {
-                                formik.setFieldValue('parentCategory',{
+                                formik.setFieldValue('parentCategory', {
                                     value: category.parent_id,
-                                    label: response.categories.find(cat => cat?.id==category?.parent_id)?.title,
+                                    label: response.categories.find(cat => cat?.id == category?.parent_id)?.title,
                                 });
 
                             }
                         }
-                        return category.id!=query.id&&query.id!=category.parent_id;
+                        return category.id != query.id && query.id != category.parent_id;
 
                     }).map(category => {
                         return {
@@ -51,9 +52,9 @@ const CategoryAdd=() => {
                 console.log(err);
             }
         });
-    },[]);
+    }, []);
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
             title: '',
             parentCategory: null,
@@ -64,12 +65,12 @@ const CategoryAdd=() => {
 
         onSubmit: values => {
 
-            let payload={
+            let payload = {
                 title: values.title,
                 parent_id: values?.parentCategory?.value,
             }
             if (query.id) {
-                updateCategory({ id: query.id,...payload },(response,err) => {
+                updateCategory({ id: query.id, ...payload }, (response, err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
@@ -80,7 +81,7 @@ const CategoryAdd=() => {
                     }
                 });
             } else {
-                addCategory(payload,(response,err) => {
+                addCategory(payload, (response, err) => {
                     if (response) {
 
                         Router.push('/product?tab=category')
@@ -94,10 +95,17 @@ const CategoryAdd=() => {
 
         }
     })
-
+    const redirectUrl = () => {
+        if (pathName.match('/logistics')) {
+            router.push('/logistics/product?tab=category')
+        } else {
+            Router.push('/product?tab=category')
+        }
+    };
     return (
         <div className=''>
-            <button className='btn btn-danger m-3' onClick={() => Router.push('/product?tab=category')}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+            <button className='btn btn-danger m-3' onClick={() => redirectUrl()}>
+                <i className="bi bi-arrow-left mx-1"></i>Back</button>
             <form className='container-sm d-flex flex-column gap-3 ' onSubmit={formik.handleSubmit}>
                 <div className='d-flex flex-column justify-content-center align-items-start '>
                     <label>Category Name</label>
@@ -114,7 +122,7 @@ const CategoryAdd=() => {
                         />
 
 
-                        {formik.errors.title&&formik.touched.title&&(
+                        {formik.errors.title && formik.touched.title && (
                             <span className=" text-danger">{formik.errors
                                 .title}</span>
                         )}
@@ -128,25 +136,25 @@ const CategoryAdd=() => {
                             type="text"
                             styles={customStyles}
                             name="parentCategory"
-                            class={`form-control  p-2  ${formik.errors.parentCategory&&formik.touched.parentCategory&&"error"}`}
+                            class={`form-control  p-2  ${formik.errors.parentCategory && formik.touched.parentCategory && "error"}`}
                             id="parentCategory"
                             placeholder="Parent Category"
                             value={
                                 formik.values.parentCategory
                             }
                             onChange={(e) => {
-                                formik.setFieldValue('parentCategory',e)
+                                formik.setFieldValue('parentCategory', e)
                             }}
                             options={options}
                         />
-                        {formik.errors.parentCategory&&formik.touched.parentCategory&&(
+                        {formik.errors.parentCategory && formik.touched.parentCategory && (
                             <p className="text-danger">{formik.errors.parentCategory}</p>
                         )}
                     </div>
                 </div>
                 <div>
                     <button disabled={formik.isSubmitting} type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >
-                        <span>{formik.isSubmitting? 'loading...':query.id? "Edit Category":"Add Category"}</span>
+                        <span>{formik.isSubmitting ? 'loading...' : query.id ? "Edit Category" : "Add Category"}</span>
                     </button>
                 </div>
             </form>

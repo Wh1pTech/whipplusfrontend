@@ -5,7 +5,9 @@ const Product = dynamic(() => import("../../../components/views/product/index"),
 
 function ProductPage() {
     return (
-        <Product />
+        <div className=" py-3">
+            <Product />
+        </div>
     );
 }
 

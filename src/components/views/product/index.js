@@ -8,6 +8,7 @@ import Products from "./tabs/Products";
 
 function Product() {
     const router = useRouter();
+    const pathName = router.asPath;
     const { tab } = router.query;
     const [activeTab, setActiveTab] = useState(tab || "product");
 
@@ -20,35 +21,56 @@ function Product() {
             setActiveTab("product")
         }
     }, [tab]);
+    useEffect(() => {
+        if (pathName.match('/logistics')) {
 
-    function capitalizeFirstLetter(val) {
-        return String(val).charAt(0).toUpperCase() + String(val).slice(1);
-    }
+        }
+    }, [router, pathName]);
+
 
     return (
-        <div className="container p-3">
+        <div className="">
             <ul className="nav nav-pills  nav-fill">
                 <li className="nav-item" onClick={() => {
-                    router.push("/product?tab=product");
+                    if (pathName.match('/logistics')) {
+                        router.push("/logistics/product?tab=product");
+                    } else {
+                        router.push("/product?tab=product");
+                    }
+
                     setActiveTab("product")
                 }}>
                     <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "product" && "active"}`}>All Products</div>
                 </li>
                 <li className="nav-item" onClick={() => {
-                    router.push("/product?tab=category");
+                    if (pathName.match('/logistics')) {
+                        router.push("/logistics/product?tab=category");
+                    } else {
+                        router.push("/product?tab=category");
+                    }
                     setActiveTab("category")
                 }}>
                     <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "category" && "active"}`}>Category</div>
                 </li>
                 <li className="nav-item" onClick={() => {
-                    router.push("/product?tab=discount");
+                    if (pathName.match('/logistics')) {
+                        router.push("/logistics/product?tab=discount");
+                    } else {
+                        router.push("/product?tab=discount");
+                    }
                     setActiveTab("discount")
-                }}>
+                }
+                }>
                     <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "discount" && "active"}`} >Discount</div>
                 </li>
                 <li className="nav-item" >
                     <button onClick={() => {
-                        Router.push(`/product/${tab || 'product'}`)
+                        if (pathName.match('/logistics')) {
+                            router.push(`/logistics/product/${tab || 'product'}`)
+                        } else {
+                            Router.push(`/product/${tab || 'product'}`)
+                        }
+
                     }} className={`btn btn-danger   p-4  mx-auto w-75 cursor-pointer text-capitalize`} >Add {tab || "product"}</button>
                 </li>
             </ul>

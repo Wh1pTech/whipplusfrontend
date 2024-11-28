@@ -1,12 +1,14 @@
-const { default: dynamic }=require("next/dynamic");
+const { default: dynamic } = require("next/dynamic");
 
 
-const Product=dynamic(() => import("../../components/views/product/index"),{ ssr: false });
+const Product = dynamic(() => import("../../components/views/product/index"), { ssr: false });
 
 function ProductPage() {
     return (
-        <Product />
+        <div className="container px-4">
+            <Product />
+        </div>
     );
-}   
+}
 
-export  default ProductPage;    
+export default ProductPage;    
