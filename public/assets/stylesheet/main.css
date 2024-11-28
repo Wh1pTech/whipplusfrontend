@@ -706,6 +706,35 @@
     background-color: #75f599 !important;
 }
 
+/* loader */
+
+/* HTML: <div class="loader"></div> */
+.loader {
+    font-weight: bold;
+    font-family: monospace;
+    font-size: 40px;
+    display: inline-grid;
+}
+
+.loader:before,
+.loader:after {
+    content: "Loading...";
+    grid-area: 1/1;
+    -webkit-mask: linear-gradient(90deg, #000 50%, #0000 0) 0 50%/2ch 100%;
+    animation: l11 1.3s infinite cubic-bezier(0.5, 400, 0.5, -400);
+}
+
+.loader:after {
+    -webkit-mask-position: 1ch 50%;
+    --s: -1;
+}
+
+@keyframes l11 {
+    100% {
+        transform: translateY(calc(var(--s, 1)*0.1%));
+    }
+}
+
 @media only screen and (max-width: 480px) {
     .width-100 {
         width: 90vw !important;
