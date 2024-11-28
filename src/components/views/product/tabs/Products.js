@@ -6,6 +6,7 @@ import paginationFactory from "react-bootstrap-table2-paginator";
 const { ViewProductsAction } = require("@/components/actions");
 
 
+
 function Products() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -212,4 +213,5 @@ function Products() {
         </div>
     );
 }
+
 export default Products;
