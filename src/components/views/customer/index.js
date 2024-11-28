@@ -212,7 +212,7 @@ function Customer() {
     return (
         <>
             {
-                !showEdit && <div className="container p-3 px-5">
+                !showEdit && <div className="">
                     <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user || 'all')}</p>
                     {/* <div className="input-group my-3">
                         <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
@@ -265,7 +265,7 @@ function Customer() {
                         </div>
                     </div>
 
-                    <div className="body table-responsive user-table">
+                    <div className="body table-responsive user-table px-2">
                         <BootstrapTable bootstrap4={true}
                             keyField='id'
                             loading={loading}

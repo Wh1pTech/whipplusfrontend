@@ -81,7 +81,7 @@ export const profile = (cb) => {
 export const LogoutAction = () => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
-    toast.success("You have been logged out successfully. See you again soon! 😊");
+    toast.success("You have been logged out successfully. See you soon again! 😊");
     Router.replace('/login');
 
 }

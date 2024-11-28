@@ -161,7 +161,7 @@ const Branch = () => {
 
     return (
         <>
-            {!showEdit && <div className="container p-3 px-5">
+            {!showEdit && <div>
                 <p className="fs-22 fw-bold">Branch</p>
                 <div className="d-flex justify-content-between flex-wrap align-items-center">
                     <div className="input-group my-3  w-75">

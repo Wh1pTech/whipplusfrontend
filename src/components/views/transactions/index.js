@@ -168,7 +168,7 @@ function Transaction() {
 
 
     return (
-        <div className="container px-4">
+        <div className="">
             <div className="user-table">
                 <p className="fs-22 fw-bold">Transaction</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3">

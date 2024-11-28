@@ -7,7 +7,10 @@ const Branch = dynamic(() => import('../../../components/views/branch/index'), {
 
 
 const BranchPage = () => {
-    return (<Branch />
+    return (
+        <div className=" py-3">
+            <Branch />
+        </div>
     )
 }
 
