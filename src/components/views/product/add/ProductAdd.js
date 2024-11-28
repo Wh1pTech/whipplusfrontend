@@ -122,8 +122,7 @@ function ProductAdd() {
         UpdateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
           if (response) {
-            Router.push('/product?tab=product');
-
+            redirectUrl();
           }
         })
       } else {
@@ -131,7 +130,7 @@ function ProductAdd() {
         CreateProductAction(payload,selectedfiles,(response,err) => {
           actions.setSubmitting(false);
           if (response) {
-            Router.push('/product?tab=product');
+            redirectUrl();
           }
         })
       }
@@ -181,7 +180,7 @@ function ProductAdd() {
               <p className="fs-14 text-lightgray mb-0">Update product photo and details here.</p>
             </div>
             <div className="ms-auto d-flex flex-row flex-wrap gap-2 mb-auto">
-              <button type="button" className="btn btn- border bg-white p-2 px-3 fs-14 " onClick={() => Router.push('/product?tab=product')}>Cancel</button>
+              <button type="button" className="btn btn- border bg-white p-2 px-3 fs-14 " onClick={() => redirectUrl()}>Cancel</button>
               <button type="submit" className="btn btn-primary border p-2 px-3 fs-14 " disabled={formik.isSubmitting} onClick={() => formik.handleSubmit} >Save</button>
             </div>
           </div>

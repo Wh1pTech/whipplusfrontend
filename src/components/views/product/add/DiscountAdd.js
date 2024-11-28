@@ -35,7 +35,7 @@ const DiscountAdd = () => {
       if (query.id) {
         updateDiscount({ id: query.id, ...payload }, (response, err) => {
           if (response) {
-            Router.push('/product?tab=discount')
+            redirectUrl();
           } else {
             console.log(err);
           }
@@ -43,7 +43,7 @@ const DiscountAdd = () => {
       } else {
         addDiscount(payload, (response, err) => {
           if (response) {
-            Router.push('/product?tab=discount')
+            redirectUrl();
           } else {
             console.log(err);
           }
