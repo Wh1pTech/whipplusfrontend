@@ -17,6 +17,7 @@ import 'rsuite/DateRangePicker/styles/index.css';
 import 'rsuite/DatePicker/styles/index.css';
 import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
+import Router from 'next/router';
 
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
@@ -33,20 +34,20 @@ function RootLayout({ Component }) {
 
 
 
-  // useEffect(() => {
+  useEffect(() => {
 
-  //   let authToken = localStorage.getItem('auth_token') || "";
-  //   if (authToken) {
-  //     profile((response, err) => {
-  //       if (response) {
+    let authToken = localStorage.getItem('auth_token') || "";
+    if (authToken) {
+      profile((response, err) => {
+        if (response) {
 
-  //         // localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
-  //       } else {
-  //         Router.replace('/login');
-  //       }
-  //     });
-  //   }
-  // }, []);
+          localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
+        } else {
+          Router.replace('/login');
+        }
+      });
+    }
+  }, []);
 
 
   const WithSideBar = () => {

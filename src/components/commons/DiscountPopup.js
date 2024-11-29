@@ -1,9 +1,24 @@
 import React,{ useEffect,useState } from 'react'
 import { getDiscounts } from '../actions';
+import { useDispatch } from 'react-redux';
+import { setActiveOrderItems } from '@/redux/auth/user.slice';
 
 const DiscountPopup=() => {
   const [loading,setLoading]=useState(false);
+  const dispatch=useDispatch();
+  const activeOrderItems=useSelector(state => state.activeOrderItems);
   const [discounts,setDiscounts]=useState([]);
+  const [selectedDiscount,setSelectedDiscount]=useState('');
+
+  function handleClickUpdate() {
+    if (activeOrderItems) {
+      setLoading(true);
+      dispatch(setActiveOrderItems(activeOrderItems+1));
+      document.getElementById('closeDiscountModal').click();
+      setLoading(false);
+    }
+  
+  }
 
   useEffect(() => {
     console.log("getDiscounts");
@@ -31,21 +46,21 @@ const DiscountPopup=() => {
                   {
                     discounts?.map((discount,index) => {
                       return (
-                        <div key={index} className='bg-light col-3 py-4 d-flex justify-content-center align-items-center'>
+                        <div onClick={() => setSelectedDiscount(discount?.coupon_code)} key={index} className={`rounded ${selectedDiscount==discount?.coupon_code? "bg-primary":"bg-light"} col-3 py-4 d-flex justify-content-center align-items-center`}>
                           {discount.discount_name}
                         </div>
                       )
                     })
                   }
                 </div>
-                <div className='bg-light col-3 py-4 d-flex justify-content-center align-items-center'>
-                  55YURR865
+                <div className='bg-light col-3 py-4 d-flex justify-content-center align-items-center rounded'>
+                  {selectedDiscount}
                 </div>
               </div>
 
               <div className=' d-flex gap-3 justify-content-between'>
-                <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
-                <button className='btn btn-light  px-5' disabled={loading} onClick={() => { }}>Update</button>
+                <button id="closeDiscountModal" type="button" className="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
+                <button className='btn btn-light  px-5' disabled={loading} onClick={handleClickUpdate}>Update</button>
               </div>
 
             </div>
