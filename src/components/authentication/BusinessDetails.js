@@ -1,6 +1,6 @@
 import { useFormik } from "formik";
 import * as     yup from "yup";
-import { AddBillingAction,getBillingAction } from "../actions";
+import { AddUserBillingAction,getBillingAction } from "../actions";
 import { useEffect,useState } from "react";
 import Documents from "./Documents";
 
@@ -43,7 +43,7 @@ function BusinessDetails({
         validationSchema: schema,
         onSubmit: (values) => {
 
-            AddBillingAction(values,(response,err) => {
+            AddUserBillingAction(values,(response,err) => {
                 if (response) {
                     // setStepState(5);
                     setShowDocs(true);
@@ -52,7 +52,6 @@ function BusinessDetails({
                     formik.setSubmitting(false);
                     console.log(err);
                 }
-
             });
         }
     });
