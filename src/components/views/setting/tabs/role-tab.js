@@ -64,7 +64,7 @@ const RolesTab = () => {
                                         label: 'Yes',
                                         onClick: () => deleteRoleAction(row.id, (response, err) => {
                                             if (response) {
-                                                loadData({ per_page: sizePerPage, page: page });
+                                                loadData({ per_page: sizePerPage, page: 1 });
                                             } else {
                                                 console.log(err);
                                             }

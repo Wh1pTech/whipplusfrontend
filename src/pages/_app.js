@@ -35,20 +35,20 @@ function RootLayout({ Component }) {
 
 
 
-  useEffect(() => {
+  // useEffect(() => {
 
-    let authToken = localStorage.getItem('auth_token') || "";
-    if (authToken) {
-      profile((response, err) => {
-        if (response) {
+  //   let authToken = localStorage.getItem('auth_token') || "";
+  //   if (authToken) {
+  //     profile((response, err) => {
+  //       if (response) {
 
-          // localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
-        } else {
-          Router.replace('/login');
-        }
-      });
-    }
-  }, []);
+  //         // localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
+  //       } else {
+  //         Router.replace('/login');
+  //       }
+  //     });
+  //   }
+  // }, []);
 
 
   const WithSideBar = () => {

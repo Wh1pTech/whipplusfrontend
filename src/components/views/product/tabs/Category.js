@@ -43,7 +43,7 @@ function Category() {
                                         label: 'Yes',
                                         onClick: () => deleteCategory(row.id, async (response, err) => {
                                             if (response) {
-                                                await loadCategories({ perPage: sizePerPage, page: page });
+                                                await loadCategories({ perPage: sizePerPage, page: 1 });
                                             } else {
                                                 console.log(err);
 

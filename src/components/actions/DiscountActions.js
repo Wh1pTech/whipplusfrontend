@@ -1,8 +1,8 @@
 import axios from '../api/axios';
 
 
-export const getDiscounts=({ perPage,page },cb) => {
-    axios.get(`discounts?per_page=${perPage}&page=${page}`)
+export const getDiscounts=({  business_id,per_page,page },cb) => {
+    axios.get('discounts',{ params: { per_page,page,business_id } })
         .then((response) => {
             if (response) {
                 return cb(response.data);

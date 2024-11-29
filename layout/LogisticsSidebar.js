@@ -21,6 +21,20 @@ const LogisticsSidebar=() => {
             setUserData(JSON.parse(userDetail));
         }
     },[]);
+    useEffect(() => {
+        const token=localStorage.getItem('auth_token')||"";
+        if (!!token) {
+            profile((response,err) => {
+                if (response) {
+                    dispatch(setUser({ ...response?.user,token: response?.token }));
+                } else {
+                    Router.replace('/login');
+                }
+            });
+        } else {
+            Router.replace('/login');
+        }
+    },[]);
 
     useEffect(() => {
         if (router.query.user&&pathName.match('/customers')) {
