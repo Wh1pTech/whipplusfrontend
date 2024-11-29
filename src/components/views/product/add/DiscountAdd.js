@@ -8,11 +8,6 @@ const schema=Yup.object().shape({
   name: Yup.string().required('Name is required'),
   status: Yup.boolean().required('Status is required'),
   type: Yup.string().required('Type is required'),
-  value: Yup.number().when('type',{
-    is: 'percentage',
-    then: Yup.number().required('Value is required').max(100,'Value must be less than 100'),
-    otherwise: Yup.number().required('Value is required')
-  }),
   description: Yup.string(),
 
 });
@@ -43,16 +38,21 @@ const DiscountAdd=() => {
       if (query.id) {
         updateDiscount({ id: query.id,...payload },(response,err) => {
           if (response) {
+            formik.setSubmitting(false);
             redirectUrl();
+
           } else {
+            formik.setSubmitting(false);
             console.log(err);
           }
         });
       } else {
         addDiscount(payload,(response,err) => {
           if (response) {
+            formik.setSubmitting(false);
             redirectUrl();
           } else {
+            formik.setSubmitting(false);
             console.log(err);
           }
         }
@@ -163,7 +163,7 @@ const DiscountAdd=() => {
                       .status}</span>
                   )}
                 </div>
-                <div><button type="submit " className="btn btn-primary">{query.id? "Edit":"Add"} Discount</button></div>
+                <div><button disabled={formik.isSubmitting} type="submit " className="btn btn-primary">{query.id? "Edit":"Add"} Discount</button></div>
               </form>
             </div>
           </div>
