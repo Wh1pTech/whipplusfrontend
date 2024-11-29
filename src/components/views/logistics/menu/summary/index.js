@@ -5,6 +5,7 @@ import * as yup from "yup";
 import PaymentModal from '@/components/modals/PaymentModal';
 import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
 import CashReceiptModal from '@/components/modals/CashReceiptModal';
+import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -35,6 +36,7 @@ const OrderSummary = () => {
     const categorySlug = router.query.category;
     const [paymentType, setPaymentType] = useState("Cash")
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const formik = useFormik({
         initialValues: {
             mobile_number: "",
@@ -106,6 +108,14 @@ const OrderSummary = () => {
 
         }
     }, [hidePaymentModal]);
+    useEffect(() => {
+        if (emailReceiptModal) {
+            setEmailReceiptModal(false);
+            const modalReferenceElement = document.getElementById('emailReceiptModal');
+            const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+            referencemodal.show();
+        }
+    }, [emailReceiptModal]);
 
 
     return (
@@ -374,7 +384,8 @@ const OrderSummary = () => {
             </div>
             <PaymentModal type={paymentType} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
             <PaymentReferenceModal />
-            <CashReceiptModal />
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
+            <EmailReceiptModal />
         </div>
     )
 }

@@ -2,7 +2,7 @@ import Router from "next/router";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
 
-const CashReceiptModal = () => {
+const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const [loading, setLoading] = useState(false);
     const confirmCheckout = () => {
         setLoading(true);
@@ -10,6 +10,7 @@ const CashReceiptModal = () => {
         if (button) {
             button.click(); // Trigger the click event
         }
+        setEmailReceiptModal(true)
         setLoading(false);
     }
 
@@ -26,7 +27,7 @@ const CashReceiptModal = () => {
                         <button type="button" class=" btn  bg-success-light px-5 py-3 " >Print Receipt</button>
                     </div>
                     <div className="mb-5">
-                        <button type="button" class="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal">Email Receipt</button>
+                        <button type="button" disabled={loading} class="btn btn-light bg-white px-5 py-3 border  border-light-subtle" onClick={() => confirmCheckout()}>Email Receipt</button>
                     </div>
                 </div>
             </div>
