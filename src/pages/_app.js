@@ -18,6 +18,7 @@ import 'rsuite/DatePicker/styles/index.css';
 import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { profile } from '@/components/actions';
+import Router from 'next/router';
 
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false

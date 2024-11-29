@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const PaymentModal = ({ type }) => {
+const PaymentModal = ({ type, setHidePaymentModal }) => {
     const [display, setDisplay] = useState("");
     const [total, setTotal] = useState(0);
 
@@ -27,7 +27,7 @@ const PaymentModal = ({ type }) => {
     };
 
     return (
-        <div class="modal fade modal-lg" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal fade modal-xl" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
             <div class="modal-dialog ">
                 <div class="modal-content p-3  text-center">
 
@@ -91,7 +91,7 @@ const PaymentModal = ({ type }) => {
                     </div>
                     <div class=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                         <button type="button" class="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" class=" btn  bg-success-light px-5 py-3 ">Paid</button>
+                        <button type="button" class=" btn  bg-success-light px-5 py-3 " onClick={() => setHidePaymentModal(true)}>Paid</button>
                     </div>
                 </div>
             </div>

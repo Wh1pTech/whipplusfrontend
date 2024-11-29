@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
 import PaymentModal from '@/components/modals/PaymentModal';
+import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
+import CashReceiptModal from '@/components/modals/CashReceiptModal';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -31,7 +33,8 @@ const OrderSummary = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
-
+    const [paymentType, setPaymentType] = useState("Cash")
+    const [hidePaymentModal, setHidePaymentModal] = useState(false);
     const formik = useFormik({
         initialValues: {
             mobile_number: "",
@@ -82,6 +85,27 @@ const OrderSummary = () => {
         }
     });
 
+
+    useEffect(() => {
+        if (hidePaymentModal) {
+            // Get the modal instance
+            const modalElement = document.getElementById('paymentModal');
+            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
+            modal.hide(); // Hide the modal
+            setHidePaymentModal(false);
+            if (paymentType === "Card") {
+                const modalReferenceElement = document.getElementById('paymentReferenceModal');
+                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+                referencemodal.show();
+            } else {
+                const modalReferenceElement = document.getElementById('cashReceiptModal');
+                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+                referencemodal.show();
+            }
+
+
+        }
+    }, [hidePaymentModal]);
 
 
     return (
@@ -348,7 +372,9 @@ const OrderSummary = () => {
                     </div>
                 </div>
             </div>
-            <PaymentModal />
+            <PaymentModal type={paymentType} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentReferenceModal />
+            <CashReceiptModal />
         </div>
     )
 }
