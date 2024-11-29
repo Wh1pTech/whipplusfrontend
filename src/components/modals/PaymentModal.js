@@ -1,0 +1,101 @@
+import React, { useState } from "react";
+
+const PaymentModal = ({ type }) => {
+    const [display, setDisplay] = useState("");
+    const [total, setTotal] = useState(0);
+
+    const handleKeyPress = (value) => {
+        if (value === "=") {
+            try {
+                setDisplay(eval(display).toString()); // Evaluate the expression
+            } catch (error) {
+                setDisplay("Error");
+            }
+        } else if (value === "C") {
+            // Remove the last character from the display
+            setDisplay(display.slice(0, -1));
+        } else if (value === ".") {
+            // Prevent multiple decimal points in the current number
+            const parts = display.split(/[\+\-\*\/]/); // Split by operators
+            const currentPart = parts[parts.length - 1];
+            if (!currentPart.includes(".")) {
+                setDisplay(display + value);
+            }
+        } else {
+            setDisplay(display + value); // Append the pressed key to the display
+        }
+    };
+
+    return (
+        <div class="modal fade modal-lg" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+            <div class="modal-dialog ">
+                <div class="modal-content p-3  text-center">
+
+                    <div class="modal-body mb-3 px-5">
+                        <p className="fs-2">Payment {type}</p>
+                        <div className="d-flex flex-column gap-0 row-gap-2">
+                            <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
+                                <div className="flex-grow-1 text-start fs-22">Amount Due</div>
+                                <div className="fs-4">{display}</div>
+                            </div>
+                            <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(1)}>
+                                    1
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(2)} >
+                                    2
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(3)} >
+                                    3
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(4)} >
+                                    4
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(5)} >
+                                    5
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(6)} >
+                                    6
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(7)} >
+                                    7
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(8)} >
+                                    8
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(9)} >
+                                    9
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress('.')} >
+                                    .
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(0)} >
+                                    0
+                                </div>
+                                <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress("C")} >
+                                    C
+                                </div>
+                            </div>
+                            <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
+                                <div className="payment-price-keys align-content-center d-flex flex-column p-1">
+                                    <div className="fs-16">Amount Paid</div>
+                                    <div className="fs-4">{total - Number(display)}</div>
+                                </div>
+                                <div className="payment-price-keys align-content-center d-flex flex-column p-1">
+                                    <div className="fs-16">Balance Return</div>
+                                    <div className="fs-4">{Number(display) - total}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
+                        <button type="button" class="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class=" btn  bg-success-light px-5 py-3 ">Paid</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+export default PaymentModal;
