@@ -64,7 +64,7 @@ const UserSettings = () => {
                 onClick={() => { setActiveTab("user"); redirectUrl('user'); }}>
                 <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
             </li>
-            {(user?.role == 'super-admin' || user?.role == 'logistic' || user?.role == 'retailer') && <li className="nav-item"
+            {(user?.role == 'super-admin' || user?.role == 'logistics' || user?.role == 'retailer') && <li className="nav-item"
                 onClick={() => { setActiveTab("roles"); redirectUrl('roles'); }}>
                 <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "roles" && "active"}`} >Roles</div>
             </li>}

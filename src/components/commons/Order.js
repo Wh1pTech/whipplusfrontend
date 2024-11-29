@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { AddToCartAction, ViewAddedCartAction } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
-import { useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
 
 const Order = () => {
     const [cartData, setCartData] = useState([]);
@@ -15,6 +15,7 @@ const Order = () => {
     const dispatch = useDispatch();
     const router = useRouter();
     const pathName = router.asPath;
+    let slug = router.query.category;
 
 
     let token = localStorage.getItem('auth_token');
@@ -214,7 +215,7 @@ const Order = () => {
 
                 </div >
                 <div>
-                    <button className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2'>Total Order</button>
+                    <button type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => Router.push(`/logistics/menu/${slug}/sender-detail`)}>Total Order</button>
                 </div>
             </div >
 
