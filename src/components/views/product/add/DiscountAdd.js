@@ -1,39 +1,47 @@
-import { addDiscount, getDiscount, updateDiscount } from '@/components/actions';
+import { addDiscount,getDiscount,updateDiscount } from '@/components/actions';
 import { useFormik } from 'formik'
-import Router, { useRouter } from 'next/router';
-import React, { useEffect } from 'react'
+import Router,{ useRouter } from 'next/router';
+import React,{ useEffect } from 'react'
 import * as Yup from 'yup'
 
-const schema = Yup.object().shape({
+const schema=Yup.object().shape({
   name: Yup.string().required('Name is required'),
-  percentage: Yup.number().min(0).max(100).required('Percentage is required'),
   status: Yup.boolean().required('Status is required'),
+  type: Yup.string().required('Type is required'),
+  value: Yup.number().when('type',{
+    is: 'percentage',
+    then: Yup.number().required('Value is required').max(100,'Value must be less than 100'),
+    otherwise: Yup.number().required('Value is required')
+  }),
   description: Yup.string(),
+
 });
 
 
 
-const DiscountAdd = () => {
-  const router = useRouter();
-  const query = router.query;
-  const pathName = router.asPath;
-  const formik = useFormik({
+const DiscountAdd=() => {
+  const router=useRouter();
+  const query=router.query;
+  const pathName=router.asPath;
+  const formik=useFormik({
     initialValues: {
       name: '',
-      percentage: '',
+      value: 0,
       status: true,
       description: '',
+      type: 'percentage',
     },
     validationSchema: schema,
     onSubmit: values => {
-      let payload = {
+      let payload={
         discount_name: values.name,
-        discount_percentage: values.percentage,
+        value: values.value,
         is_active: values.status,
         description: values.description,
+        type: values.type
       }
       if (query.id) {
-        updateDiscount({ id: query.id, ...payload }, (response, err) => {
+        updateDiscount({ id: query.id,...payload },(response,err) => {
           if (response) {
             redirectUrl();
           } else {
@@ -41,7 +49,7 @@ const DiscountAdd = () => {
           }
         });
       } else {
-        addDiscount(payload, (response, err) => {
+        addDiscount(payload,(response,err) => {
           if (response) {
             redirectUrl();
           } else {
@@ -56,24 +64,25 @@ const DiscountAdd = () => {
 
   useEffect(() => {
     if (query.id) {
-      getDiscount(query.id, (response, err) => {
+      getDiscount(query.id,(response,err) => {
         if (response) {
 
           formik.setValues({
             name: response.discount_name,
-            percentage: response.discount_percentage,
+            value: response.value,
             status: response.is_active,
             description: response.description,
+            type: response.type
           });
         } else {
           console.log(err);
         }
       });
     }
-  }, []);
+  },[]);
 
 
-  const redirectUrl = () => {
+  const redirectUrl=() => {
     if (pathName.match('/logistics')) {
       Router.push('/logistics/product?tab=discount')
     } else {
@@ -95,7 +104,7 @@ const DiscountAdd = () => {
                   <label htmlFor="name m-2">Discount Name</label>
                   <div>
                     <input placeholder='Name' type="text " className="form-control" id="name" name="name" onChange={formik.handleChange} value={formik.values.name} />
-                    {formik.errors.name && formik.touched.name && (
+                    {formik.errors.name&&formik.touched.name&&(
                       <span className=" text-danger">{formik.errors
                         .name}</span>
                     )}
@@ -103,12 +112,12 @@ const DiscountAdd = () => {
                 </div>
 
                 <div className="d-flex flex-column gap-2">
-                  <label htmlFor="percentage">Discount Percentage</label>
+                  <label htmlFor="value">Discount</label>
                   <div>
-                    <input placeholder='Percentage' type="number" className="form-control" id="percentage" name="percentage" onChange={formik.handleChange} value={formik.values.percentage} />
-                    {formik.errors.percentage && formik.touched.percentage && (
+                    <input placeholder='Discount' type="number" className="form-control" id="value" name="value" onChange={formik.handleChange} value={formik.values.value} />
+                    {formik.errors.value&&formik.touched.value&&(
                       <span className=" text-danger">{formik.errors
-                        .percentage}</span>
+                        .value}</span>
                     )}
                   </div>
                 </div>
@@ -117,12 +126,27 @@ const DiscountAdd = () => {
                   <label htmlFor="description">Description</label>
                   <div>
                     <textarea placeholder='Description' className="form-control" id="description" name="description" onChange={formik.handleChange} value={formik.values.description} />
-                    {formik.errors.description && formik.touched.description && (
+                    {formik.errors.description&&formik.touched.description&&(
                       <span className=" text-danger">{formik.errors
                         .description}</span>
                     )}
                   </div>
                 </div>
+                <div className="d-flex flex-column gap-2">
+                  <label htmlFor="type">Type</label>
+                  <div className='col-5'>
+                    <select className="form-select" id="type" name="type" onChange={formik.handleChange} value={formik.values.type}>
+
+                      <option defaultChecked value="percentage" selected={formik.values.type=="percentage"}>Percentage</option>
+                      <option value="amount" selected={formik.values.type=="cash"}>Amount</option>
+                    </select>
+                  </div>
+                  {formik.errors.type&&formik.touched.type&&(
+                    <span className=" text-danger">{formik.errors
+                      .type}</span>
+                  )}
+                </div>
+
 
 
                 <div className="d-flex flex-column gap-2">
@@ -134,12 +158,12 @@ const DiscountAdd = () => {
                       <option value={0} selected={!formik.values.status}>Inactive</option>
                     </select>
                   </div>
-                  {formik.errors.status && formik.touched.status && (
+                  {formik.errors.status&&formik.touched.status&&(
                     <span className=" text-danger">{formik.errors
                       .status}</span>
                   )}
                 </div>
-                <div><button type="submit " className="btn btn-primary">{query.id ? "Edit" : "Add"} Discount</button></div>
+                <div><button type="submit " className="btn btn-primary">{query.id? "Edit":"Add"} Discount</button></div>
               </form>
             </div>
           </div>
