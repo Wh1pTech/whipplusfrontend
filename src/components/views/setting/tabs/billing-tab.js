@@ -3,7 +3,7 @@ import React,{ useEffect,useRef,useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { AddBillingAction,getBillingAction } from "@/components/actions";
+import { getBillingAction,UpdateUserBillingAction } from "@/components/actions";
 import Select from "react-select";
 import parsePhoneNumber from 'libphonenumber-js'
 
@@ -92,7 +92,7 @@ function BillingTab() {
     onSubmit: (values,actions) => {
       let payload=values;
       actions.setSubmitting(true);
-      AddBillingAction(payload,(response,err) => {
+      UpdateUserBillingAction({ ...payload,id: billingData.id },(response,err) => {
         if (response) {
           actions.setSubmitting(false);
           setIsReadonly(!isReadonly);
