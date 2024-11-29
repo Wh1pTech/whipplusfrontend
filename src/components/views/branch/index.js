@@ -159,7 +159,9 @@ const Branch=() => {
         );
     };
 
-
+    const updateTable = async () => {
+       await loadData({ page: page,per_page: sizePerPage });
+    }
 
     return (
         <>
@@ -206,7 +208,7 @@ const Branch=() => {
                 </div>
             </div>}
 
-            {showEdit&&<Create setShowEdit={setShowEdit} currentBranch={currentBranch} />}
+            {showEdit&&<Create updateTable={updateTable} setShowEdit={setShowEdit} currentBranch={currentBranch} />}
         </>
     )
 }

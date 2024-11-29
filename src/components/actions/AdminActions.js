@@ -3,7 +3,35 @@ import axios from "../api/axios";
 
 export const AddBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
+    axios.post('/billing/add',payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}
+export const AddUserBillingAction=(payload,cb) => {
+    // toast.success(`Email sent Successfully to ${payload.email}`);
     axios.post('/billing',payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}
+export const UpdateUserBillingAction=(payload,cb) => {
+    // toast.success(`Email sent Successfully to ${payload.email}`);
+    axios.put('/billing',payload,{ params: { id:payload.id } })
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
