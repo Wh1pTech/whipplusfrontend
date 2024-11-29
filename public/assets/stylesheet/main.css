@@ -710,6 +710,37 @@
     background-color: #75f599 !important;
 }
 
+/* payment Modal Start */
+
+.payment-key-box {
+    max-width: 92%;
+    min-height: 70px;
+    border: 1px solid #DEDEDE;
+    background: var(--body-background-color);
+    color: var(--color-dark-gray);
+    border-radius: 4px;
+    margin-inline: auto;
+}
+
+.payment-keys {
+    cursor: pointer;
+    min-width: 30%;
+    min-height: 70px;
+    background: var(--body-background-color);
+    color: var(--color-dark-gray);
+    border-radius: 4px;
+}
+
+.payment-price-keys {
+    min-width: 45.5%;
+    min-height: 70px;
+    background: var(--body-background-color);
+    color: var(--color-dark-gray);
+    border-radius: 4px;
+}
+
+/* payment Modal End */
+
 
 @media only screen and (max-width: 480px) {
     .width-100 {

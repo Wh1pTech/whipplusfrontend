@@ -25,8 +25,8 @@ const Order = () => {
         ViewAddedCartAction((response, err) => {
             if (response) {
 
-                setCartData(response?.cart_items);
-                let { cart_items, total_items, message, status, ...amount } = response;
+                setCartData(response?.data);
+                let { data, total_items, message, status, ...amount } = response;
                 setCartAmount(amount);
 
                 setLoading(false);
