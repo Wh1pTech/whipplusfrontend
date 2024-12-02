@@ -66,43 +66,44 @@ const AddCustomer=({
 
     const [confirmCustomer,setConfirmCustomer]=useState(false);
 
-    const formik=useFormik({
-        initialValues: {
-            phone_number: '',
-        },
-        validationSchema: schema,
-        onSubmit: values => {
-            createCustomerAction(values,(response,error) => {
-                if (response) {
-                    formik2.setValues({ name: response?.data?.name,phone_number: response?.data?.phone_number,dob: response?.data?.dob });
-                    localStorage.setItem('customer',JSON.stringify(response?.data));
-                    setConfirmCustomer(true);
-                    formik.setSubmitting(false);
-                }
-                else {
+    // const formik=useFormik({
+    //     initialValues: {
+    //         phone_number: '',
+    //     },
+    //     validationSchema: schema,
+    //     onSubmit: values => {
+    //         createCustomerAction(values,(response,error) => {
+    //             if (response) {
+    //                 formik2.setValues({ name: response?.data?.name,phone_number: response?.data?.phone_number,dob: response?.data?.dob });
+    //                 localStorage.setItem('customer',JSON.stringify(response?.data));
+    //                 setConfirmCustomer(true);
+    //                 formik.setSubmitting(false);
+    //             }
+    //             else {
 
-                }
-            }
-            );
+    //             }
+    //         }
+    //         );
 
-        },
-    });
+    //     },
+    // });
 
     const formik2=useFormik({
         initialValues: {
             name: '',
-            phone_number: formik.values.phone_number,
+            phone_number: '',
             dob: '',
         },
-        validationSchema: schema2,
+        validationSchema: confirmCustomer? schema2:schema,
         enableReinitialize: true,
         onSubmit: values => {
-            document.getElementById('closeCustomerModal').click();
+
             createCustomerAction(values,(response,error) => {
                 if (response) {
                     localStorage.setItem('customer',JSON.stringify(response?.data));
                     setConfirmCustomer(true);
                     formik2.setSubmitting(false);
+                    document.getElementById('closeCustomerModal').click();
                 }
                 else {
                     formik2.setSubmitting(false);
@@ -119,18 +120,18 @@ const AddCustomer=({
                 <div className="modal-content">
                     <div className="modal-body">
                         <div className=' p-5  d-flex flex-column align-items-center  gap-5 overflow-auto'>
-                            {!confirmCustomer&&<form onSubmit={formik.handleSubmit} className=' col-sm-10 col-12 d-flex flex-column  justify-content-center align-items-center gap-4'>
+                            {!confirmCustomer&&<form onSubmit={formik2.handleSubmit} className=' col-sm-10 col-12 d-flex flex-column  justify-content-center align-items-center gap-4'>
                                 <h4 className='text-center'>Enter New Customer Phone Number</h4>
                                 <div className=' d-flex    gap-4 flex-wrap col-10   align-items-center justify-content-center' >
                                     <div >
-                                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-3 px-5 ' name='phone_number' onChange={formik.handleChange} value={formik.values.phone_number} />
-                                        {formik.errors.phone_number&&formik.touched.phone_number&&<p className='text-danger'>{formik.errors.phone_number}</p>}
+                                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-3 px-5 ' name='phone_number' onChange={formik2.handleChange} value={formik2.values.phone_number} />
+                                        {formik2.errors.phone_number&&formik2.touched.phone_number&&<p className='text-danger'>{formik2.errors.phone_number}</p>}
                                     </div>
                                 </div>
                                 <div className=' d-flex gap-3 justify-content-between'>
                                     <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                                    <button className='btn btn-light  px-5' type='submit' disabled={formik.isSubmitting}>{
-                                        formik.isSubmitting? 'loading...':'Continue'
+                                    <button className='btn btn-light  px-5' type='submit' disabled={formik2.isSubmitting}>{
+                                        formik2.isSubmitting? 'loading...':'Continue'
                                     }</button>
                                 </div>
                             </form>}
