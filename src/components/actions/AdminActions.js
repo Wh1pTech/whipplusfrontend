@@ -81,6 +81,19 @@ export const getBillingAction=(cb) => {
             cb(null,err);
         })
 }
+export const updateBranchStatus=(id,payload,cb) => {
+    axios.put(`billing/approved/${id}`,payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
 export const ViewUsersAction=(payload,cb) => {
     axios.get('/admin/users',{ params: payload })
         .then((response) => {
