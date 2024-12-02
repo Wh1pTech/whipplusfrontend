@@ -1,9 +1,21 @@
-import Router from "next/router";
+import Router, { useRouter } from "next/router";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
+import { useFormik } from "formik";
+import * as     yup from "yup";
+
+const schema = yup.object().shape({
+    name: yup.string().required("Name is required"),
+    email: yup.string().email("Invalid email format").required("Email is required"),
+});
 
 const EmailReceiptModal = () => {
     const [loading, setLoading] = useState(false);
+    const [showReceiptPage, setShowReceiptPage] = useState(false);
+    const router = useRouter();
+    let categorySlug = router.query.category;
+
+
     const confirmCheckout = () => {
         setLoading(true);
         const button = document.getElementById('cancelEmailRecRef'); // Access the button by ID
@@ -12,24 +24,87 @@ const EmailReceiptModal = () => {
         }
         setLoading(false);
     }
+    const formik = useFormik({
+        initialValues: {
+            name: "",
+            email: ""
+        },
+        validationSchema: schema,
+        onSubmit: (values) => {
+            setLoading(true);
+            setShowReceiptPage(true)
+            setLoading(false);
+
+        }
+    });
 
     return (
         <div class="modal fade modal-xl" id="emailReceiptModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
             <div class="modal-dialog ">
-                <div class="modal-content p-3  text-center">
+                {showReceiptPage ? <div className=" container-sm  d-flex  flex-wrap  justify-content-between">
+                    <div class="modal-content p-5  text-center">
 
-                    <div class="modal-body mb-3 px-5">
-                        <p className="fs-2">Please insert the reference Number</p>
-                        <div className='d-flex flex-column flex-wrap text-start mb-4'>
-                            <label className="mb-2">Reference Number</label>
-                            <input type="text" className='form-control w-100 payment-key-box fs-4' style={{ maxWidth: "100%", textAlign: 'center' }} />
+                        <div class="modal-body mb-2 px-5">
+                            <i class="bi bi-check2-circle  check-icon"></i>
+                            <p className="fs-2">Receipt has been sent!</p>
+                        </div>
+                        <div class=" d-flex flex-row flex-wrap justify-content-center mb-3">
+                            <button type="button" class=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " onClick={() => Router.push('/logistics/menu')} >Done</button>
                         </div>
                     </div>
-                    <div class=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                        <button type="button" id="cancelEmailRecRef" class="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" disabled={loading} class=" btn  bg-success-light px-5 py-3 " onClick={() => confirmCheckout()}>{loading ? "Loading..." : "Confirm"}</button>
-                    </div>
-                </div>
+                </div> :
+                    <form onSubmit={formik.handleSubmit} className=" container-sm  d-flex  flex-wrap  justify-content-between">
+                        <div class="modal-content p-3  text-center">
+
+                            <div class="modal-body mb-3 px-5">
+
+                                <p className="fs-2">Enter Customer Name and Email</p>
+
+                                <div className='d-flex flex-row flex-wrap gap-3 justify-content-center mb-4'>
+                                    <div className="flex-fill">
+                                        <div class="form-floating">
+                                            <input type="text"
+                                                style={{ maxWidth: "100%", textAlign: 'center' }}
+                                                className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.name && formik.touched.name && "is-invalid"}`}
+                                                id="name"
+                                                placeholder="Adam"
+                                                name="name"
+
+                                                value={formik.values.name}
+                                                onChange={formik.handleChange}
+                                            />
+                                            <label for="name">Name</label>
+                                        </div>
+                                        {formik.errors.name && formik.touched.name && (
+                                            <p className=" text-danger">{formik.errors.name}</p>
+                                        )}
+                                    </div>
+                                    <div className="flex-fill">
+                                        <div class="form-floating">
+                                            <input type="email"
+                                                style={{ maxWidth: "100%", textAlign: 'center' }}
+                                                className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.email && formik.touched.email && "is-invalid"}`}
+                                                id="email"
+                                                placeholder="abc@mail.com"
+                                                name="email"
+
+                                                value={formik.values.email}
+                                                onChange={formik.handleChange}
+                                            />
+                                            <label for="name">Email (optional)</label>
+                                        </div>
+                                        {formik.errors.email && formik.touched.email && (
+                                            <p className=" text-danger">{formik.errors.email}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
+                                <button type="button" id="cancelEmailRecRef" class="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" disabled={loading} class=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
+                            </div>
+                        </div>
+                    </form>}
             </div>
         </div>
     )
