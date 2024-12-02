@@ -39,7 +39,7 @@ const EmailReceiptModal = () => {
     });
 
     return (
-        <div class="modal fade modal-xl" id="emailReceiptModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal fade modal-xl" id="emailReceiptModal" tabindex="-1" aria-labelledby="paymentModalLabel" >
             <div class="modal-dialog ">
                 {showReceiptPage ? <div className=" container-sm  d-flex  flex-wrap  justify-content-between">
                     <div class="modal-content p-5  text-center">
