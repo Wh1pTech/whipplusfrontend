@@ -1,6 +1,6 @@
 import React,{ useEffect,useState } from 'react'
-import { getDiscounts } from '../actions';
-import { useDispatch } from 'react-redux';
+import { applyDiscount,getDiscounts } from '../actions';
+import { useDispatch,useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
 
 const DiscountPopup=() => {
@@ -11,13 +11,24 @@ const DiscountPopup=() => {
   const [selectedDiscount,setSelectedDiscount]=useState('');
 
   function handleClickUpdate() {
-    if (activeOrderItems) {
+    console.log(activeOrderItems);
+    if (activeOrderItems!=undefined||activeOrderItems!=null
+    ) {
       setLoading(true);
-      dispatch(setActiveOrderItems(activeOrderItems+1));
-      document.getElementById('closeDiscountModal').click();
-      setLoading(false);
+      applyDiscount({ discount_code: selectedDiscount },(response,err) => {
+        if (response) {
+          dispatch(setActiveOrderItems(activeOrderItems+1));
+          document.getElementById('closeDiscountModal').click();
+          setLoading(false);
+        } else {
+          setLoading(false);
+        }
+      }
+      );
+
+
     }
-  
+
   }
 
   useEffect(() => {
@@ -34,7 +45,7 @@ const DiscountPopup=() => {
   },[])
 
   return (
-    <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="discountModalLabel" aria-hidden="true">
+    <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="discountModalLabel" >
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content">
 
@@ -53,9 +64,9 @@ const DiscountPopup=() => {
                     })
                   }
                 </div>
-                <div className='bg-light col-3 py-4 d-flex justify-content-center align-items-center rounded'>
+                {selectedDiscount.length>0&&<div className='bg-light col-3 py-4 d-flex justify-content-center align-items-center rounded'>
                   {selectedDiscount}
-                </div>
+                </div>}
               </div>
 
               <div className=' d-flex gap-3 justify-content-between'>

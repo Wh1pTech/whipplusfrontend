@@ -31,7 +31,7 @@ export const AddUserBillingAction=(payload,cb) => {
 }
 export const UpdateUserBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.put('/billing',payload,{ params: { id:payload.id } })
+    axios.put('/billing',payload,{ params: { id: payload.id } })
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
