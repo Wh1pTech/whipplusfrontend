@@ -22,8 +22,8 @@ const Order=({
 
     let token=localStorage.getItem('auth_token');
 
-    let customerData=JSON.parse(localStorage.getItem('customer'))||null;
-    // const [customerData,setCustomerData]=useState(null);
+
+    const [customerData,setCustomerData]=useState(JSON.parse(localStorage.getItem('customer'))||null);
 
     // useEffect(() => {
     //     if (customerId) {
