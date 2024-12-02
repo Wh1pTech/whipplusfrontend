@@ -1,54 +1,41 @@
-import React,{ useEffect,useState } from 'react'
-import { AddToCartAction,customerProfileAction,ViewAddedCartAction } from '../actions';
-import { useDispatch,useSelector } from 'react-redux';
+import React, { useEffect, useState } from 'react'
+import { AddToCartAction, customerProfileAction, ViewAddedCartAction } from '../actions';
+import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
-import Router,{ useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
+import { saveOrderAction } from '../actions/OrderActions';
+import { toast } from 'react-toastify';
 
-const Order=({
+const Order = ({
     currentCustomer
 }) => {
-    const [cartData,setCartData]=useState([]);
-    const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
-    const [loading,setLoading]=useState(true);
-    const [cartAmount,setCartAmount]=useState({});
-    const [showDetail,setShowDetail]=useState({ show: false,productId: '' });
-    const [selectedProduct,setSelectedProduct]=useState({});
-    const activeOrderItems=useSelector(state => state.activeOrderItems);
-    const dispatch=useDispatch();
-    const router=useRouter();
-    const pathName=router.asPath;
-    let slug=router.query.category;
+    const [cartData, setCartData] = useState([]);
+    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
+    const [loading, setLoading] = useState(true);
+    const [cartAmount, setCartAmount] = useState({});
+    const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
+    const [selectedProduct, setSelectedProduct] = useState({});
+    const [paymentType, setPaymentType] = useState('cod');
+    const activeOrderItems = useSelector(state => state.activeOrderItems);
+    const dispatch = useDispatch();
+    const router = useRouter();
+    const pathName = router.asPath;
+    let slug = router.query.category;
+    let token = localStorage.getItem('auth_token');
+    const [customerData, setCustomerData] = useState(JSON.parse(localStorage.getItem('customer')) || null);
 
-
-    let token=localStorage.getItem('auth_token');
-
-
-    const [customerData,setCustomerData]=useState(JSON.parse(localStorage.getItem('customer'))||null);
-
-    // useEffect(() => {
-    //     if (customerId) {
-    //         customerProfileAction(customerId,(response,err) => {
-    //             if (response) {
-    //                 console.log(response);
-    //                 setCustomerData(response);
-    //             } else {
-    //                 console.log(err);
-    //             }
-    //         });
-    //     }
-    // },[customerId]);
     useEffect(() => {
         if (currentCustomer) {
             setCustomerData(currentCustomer);
         }
-    },[currentCustomer]);
+    }, [currentCustomer]);
 
-    const loadData=() => {
+    const loadData = () => {
         setLoading(true);
-        ViewAddedCartAction((response,err) => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
                 setCartData(response?.data);
-                let { data,total_items,message,status,...amount }=response;
+                let { data, total_items, message, status, ...amount } = response;
                 setCartAmount(amount);
                 setLoading(false);
             } else {
@@ -60,34 +47,34 @@ const Order=({
 
     useEffect(() => {
         loadData();
-    },[token]);
+    }, [token]);
     useEffect(() => {
         loadData();
-    },[activeOrderItems]);
+    }, [activeOrderItems]);
 
-    const handleAddQuantity=(payload) => {
-        setQuantity({ quantity: payload.quantity+1,product_slug: payload.product_slug });
+    const handleAddQuantity = (payload) => {
+        setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
     }
-    const handleRemoveQuantity=(payload) => {
-        if (payload.quantity>0&&quantity.quantity>0) {
-            setQuantity({ quantity: payload.quantity-1,product_slug: payload.product_slug });
+    const handleRemoveQuantity = (payload) => {
+        if (payload.quantity > 0 && quantity.quantity > 0) {
+            setQuantity({ quantity: payload.quantity - 1, product_slug: payload.product_slug });
         } else {
-            setQuantity({ quantity: 0,product_slug: payload.product_slug });
+            setQuantity({ quantity: 0, product_slug: payload.product_slug });
         }
     }
-    const deleteCartItem=(slug) => {
-        addToCart({ quantity: 0,product_slug: slug })
+    const deleteCartItem = (slug) => {
+        addToCart({ quantity: 0, product_slug: slug })
     };
-    const updateCartItems=() => {
-        ViewAddedCartAction((response,err) => {
+    const updateCartItems = () => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
                 dispatch(setActiveOrderItems(response.total_items));
             }
         });
     }
 
-    const addToCart=(payload) => {
-        AddToCartAction(payload,(response,err) => {
+    const addToCart = (payload) => {
+        AddToCartAction(payload, (response, err) => {
             if (response) {
 
                 updateCartItems();
@@ -96,31 +83,52 @@ const Order=({
             }
         })
     };
+    const redirectUrl = () => {
+        Router.push(`/logistics/menu/${slug}/sender-detail`);
+    }
+    const handleSaveOrder = () => {
+        let payload = {
+            payment_method: paymentType,
+            customer_id: customerData.id
+        }
+        if (!payload.customer_id) {
+            return toast.error('Please choose customer before placing a order');
+        } else {
+            saveOrderAction(payload, (response, err) => {
+                if (response) {
+                    redirectUrl();
+                } else {
+                    console.log(err);
+                }
+            }
+            )
+        }
 
-
+    }
+    console.log("****customer", customerData);
     return (
         <>
             <div className='pt-2'>
                 <div className='d-flex gap-5 align-items-center justify-content-between'>
                     <h5>Order #112</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData? customerData?.name:"+ Customer"}</button>
+                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.name : "+ Customer"}</button>
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
-                        {pathName.match('/logistics')&&<button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
+                        {pathName.match('/logistics') && <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
 
-                        {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
-                        {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
+                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
+                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
                     </div>
 
 
-                    {cartData&&cartData.length>0&&cartData.map((item,index) => <div key={index} className='  cursor-pointer   mt-3 '
+                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 '
                         onClick={() => {
                             setSelectedProduct(item);
-                            setShowDetail({ show: true,productId: item?.product?.id })
-                            setQuantity({ quantity: item.quantity,product_slug: item?.product?.slug });
+                            setShowDetail({ show: true, productId: item?.product?.id })
+                            setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
                         }}>
-                        {showDetail&&(showDetail.productId===item.product.id)&&showDetail.show? <div>
+                        {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
                             <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                 <div className='d-flex flex-row '>
                                     <div className='flex-grow-1'>{item?.product?.title}</div>
@@ -132,20 +140,20 @@ const Order=({
                                 <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
                                     <div type="button" className="btn-add" onClick={(e) => {
                                         e.stopPropagation();
-                                        if (quantity.quantity>0&&item.quantity>1) {
-                                            handleRemoveQuantity({ quantity: quantity.quantity||item.quantity,product_slug: item?.product.slug })
+                                        if (quantity.quantity > 0 && item.quantity > 1) {
+                                            handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
                                         } else {
-                                            setQuantity({ quantity: 0,product_slug: '' })
+                                            setQuantity({ quantity: 0, product_slug: '' })
                                             deleteCartItem(item?.product.slug);
                                         }
 
                                     }}
                                     >-</div>
-                                    <div>{quantity.quantity||0}</div>
+                                    <div>{quantity.quantity || 0}</div>
                                     <div type="button" className="btn-add"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            handleAddQuantity({ quantity: quantity.quantity||item.quantity,product_slug: item?.product?.slug })
+                                            handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
                                         }}
                                     >+</div>
                                 </div>
@@ -160,9 +168,9 @@ const Order=({
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     addToCart(quantity);
-                                    setShowDetail({ show: false,productId: item?.product?.id })
+                                    setShowDetail({ show: false, productId: item?.product?.id })
                                 }}>Update</button>
-                        </div>:< div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
+                        </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
                             <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
                             <span>RM{item.amount}</span>
                         </div>}
@@ -193,29 +201,29 @@ const Order=({
 
                             <button className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
-                        <div className='d-flex flex-column'>
+                        <div className='d-flex flex-column '>
                             <span>Payment Method</span>
-                            <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3'>
-                                <div className='d-flex flex-column align-items-center justify-content-center'>
-                                    <div className='border px-5  py-3 rounded'>
+                            <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
+                                <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType === 'cod' && "btn-primary"}`} onClick={() => setPaymentType('cod')}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke="#303030" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType === 'cod' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
                                     </div>
-                                    <span>Cash</span>
+                                    <span className='cursor-pointer' onClick={() => setPaymentType('cod')}>Cash</span>
                                 </div>
-                                <div className='d-flex flex-column align-items-center justify-content-center'>
-                                    <div className='border px-5  py-3 rounded'>
+                                <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType === 'stripe' && "btn-primary"}`} onClick={() => setPaymentType('stripe')}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke="#303030" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType === 'stripe' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
 
                                     </div>
-                                    <span>Card</span>
+                                    <span className='cursor-pointer' onClick={() => setPaymentType('stripe')}>Card</span>
                                 </div>
-                                <div className='d-flex flex-column align-items-center justify-content-center'>
+                                {/* <div className='d-flex flex-column align-items-center justify-content-center'>
                                     <div className='border px-5  py-3 rounded'>
                                         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path fillRule="evenodd" clipRule="evenodd" d="M6 0C7.10457 0 8 0.895431 8 2V6C8 7.10457 7.10457 8 6 8H2C0.895431 8 0 7.10457 0 6V2C0 0.89543 0.895431 0 2 0H6ZM6 2H2V6H6V2Z" fill="#303030" />
@@ -226,12 +234,9 @@ const Order=({
                                             <path d="M18 11C18 10.4477 17.5523 10 17 10C16.4477 10 16 10.4477 16 11V17C16 17.5523 16.4477 18 17 18C17.5523 18 18 17.5523 18 17V11Z" fill="#303030" />
                                             <path fillRule="evenodd" clipRule="evenodd" d="M6 10C7.10457 10 8 10.8954 8 12V16C8 17.1046 7.10457 18 6 18H2C0.895431 18 0 17.1046 0 16V12C0 10.8954 0.895431 10 2 10H6ZM6 12H2V16H6V12Z" fill="#303030" />
                                         </svg>
-
-
-
                                     </div>
                                     <span>E-Wallet</span>
-                                </div>
+                                </div> */}
 
                             </div>
                         </div>
@@ -239,7 +244,7 @@ const Order=({
 
                 </div >
                 <div>
-                    <button type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => Router.push(`/logistics/menu/${slug}/sender-detail`)}>Total Order</button>
+                    <button type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>Total Order</button>
                 </div>
             </div >
 
