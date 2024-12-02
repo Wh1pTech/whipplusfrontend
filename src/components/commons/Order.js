@@ -5,7 +5,6 @@ import { setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router,{ useRouter } from 'next/router';
 
 const Order=({
-    currentCustomer,
 }) => {
     const [cartData,setCartData]=useState([]);
     const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
@@ -21,6 +20,17 @@ const Order=({
 
 
     let token=localStorage.getItem('auth_token');
+
+    const [currentCustomer,setCustomer]=useState({
+        ...JSON.parse(localStorage.getItem('customer'))
+    });
+
+    function getCurrentCustomer() {
+        let customer=localStorage.getItem('customer');
+        if (customer) {
+            setCustomer(JSON.parse(customer));
+        }
+    }
 
     const loadData=() => {
         setLoading(true);

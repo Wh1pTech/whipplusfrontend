@@ -48,8 +48,9 @@ function getConfirmCustomer(
                 </div>
 
                 <div className=' d-flex gap-3 justify-content-between'>
-                    <button type="button" className="btn btn-light px-5" disabled={formik2.isSubmitting} data-bs-dismiss="modal" id="closeCustomerModal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                    <button className='btn    bg-success-light  px-5' type='submit'>{
+                    <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" id="closeCustomerModal"
+                        onClick={() => setConfirmCustomer(false)}>Cancel</button>
+                    <button disabled={formik2.isSubmitting} className='btn    bg-success-light  px-5' type='submit'>{
                         formik2.isSubmitting? 'loading...':'Confirm'
                     }</button>
                 </div>
@@ -60,7 +61,7 @@ function getConfirmCustomer(
 
 
 const AddCustomer=({
-    setCurrentCustomer
+
 }) => {
 
     const [confirmCustomer,setConfirmCustomer]=useState(false);
@@ -71,12 +72,12 @@ const AddCustomer=({
         },
         validationSchema: schema,
         onSubmit: values => {
-            createCustomerAction(values,async (response,error) => {
+            createCustomerAction(values,(response,error) => {
                 if (response) {
-                    console.log(response);
-                    await formik2.setValues({ name: response?.data?.name,phone_number: response?.data?.phone_number,dob: response?.data?.dob });
-
-                    await setConfirmCustomer(true);
+                    formik2.setValues({ name: response?.data?.name,phone_number: response?.data?.phone_number,dob: response?.data?.dob });
+                    localStorage.setItem('customer',JSON.stringify(response?.data));
+                    setConfirmCustomer(true);
+                    formik.setSubmitting(false);
                 }
                 else {
 
@@ -96,13 +97,15 @@ const AddCustomer=({
         validationSchema: schema2,
         enableReinitialize: true,
         onSubmit: values => {
+            document.getElementById('closeCustomerModal').click();
             createCustomerAction(values,(response,error) => {
                 if (response) {
-                    setCurrentCustomer(response?.data);
-                    document.getElementById('closeCustomerModal').click();
+                    localStorage.setItem('customer',JSON.stringify(response?.data));
                     setConfirmCustomer(true);
+                    formik2.setSubmitting(false);
                 }
                 else {
+                    formik2.setSubmitting(false);
 
                 }
             }
@@ -125,8 +128,10 @@ const AddCustomer=({
                                     </div>
                                 </div>
                                 <div className=' d-flex gap-3 justify-content-between'>
-                                    <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" id="closeCustomerModal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                                    <button className='btn btn-light  px-5' type='submit'>Continue</button>
+                                    <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
+                                    <button className='btn btn-light  px-5' type='submit' disabled={formik.isSubmitting}>{
+                                        formik.isSubmitting? 'loading...':'Continue'
+                                    }</button>
                                 </div>
                             </form>}
                             {
