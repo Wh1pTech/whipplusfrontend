@@ -134,7 +134,7 @@ const DiscountAdd=() => {
                 </div>
                 <div className="d-flex flex-column gap-2">
                   <label htmlFor="type">Type</label>
-                  <div className='col-5'>
+                  <div className='col-6'>
                     <select className="form-select" id="type" name="type" onChange={formik.handleChange} value={formik.values.type}>
 
                       <option defaultChecked value="percentage" selected={formik.values.type=="percentage"}>Percentage</option>

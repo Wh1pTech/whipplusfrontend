@@ -3,7 +3,7 @@ import axios from "../api/axios";
 
 export const AddBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.post('/billing/add',payload)
+    axios.post('/branch/add',payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -17,7 +17,7 @@ export const AddBillingAction=(payload,cb) => {
 }
 export const AddUserBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.post('/billing',payload)
+    axios.post('/branch',payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -31,7 +31,7 @@ export const AddUserBillingAction=(payload,cb) => {
 }
 export const UpdateUserBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.put('/billing',payload,{ params: { id: payload.id } })
+    axios.put('/branch',payload,{ params: { id: payload.id } })
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -45,7 +45,7 @@ export const UpdateUserBillingAction=(payload,cb) => {
 }
 export const ViewBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.get('/billing',{ params: payload })
+    axios.get('/branch',{ params: payload })
         .then((response) => {
             if (response) {
                 return cb(response.data);
@@ -58,7 +58,7 @@ export const ViewBillingAction=(payload,cb) => {
 }
 export const ViewUserBillingAction=(id,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.get('/billing/'+id)
+    axios.get('/branch/'+id)
         .then((response) => {
             if (response) {
                 return cb(response.data);
@@ -70,7 +70,7 @@ export const ViewUserBillingAction=(id,cb) => {
         })
 }
 export const getBillingAction=(cb) => {
-    axios.get(`/billing`,{ params: { self: true } })
+    axios.get(`/branch`,{ params: { self: true } })
         .then((response) => {
             if (response) {
                 return cb(response.data);
@@ -82,7 +82,7 @@ export const getBillingAction=(cb) => {
         })
 }
 export const updateBranchStatus=(id,payload,cb) => {
-    axios.put(`billing/approved/${id}`,payload)
+    axios.put(`branch/approved/${id}`,payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
