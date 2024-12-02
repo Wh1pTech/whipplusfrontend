@@ -39,7 +39,7 @@ const Order=({
     // },[customerId]);
     useEffect(() => {
         if (currentCustomer) {
-            setCurrentCustomer(currentCustomer);
+            setCustomerData(currentCustomer);
         }
     },[currentCustomer]);
 
