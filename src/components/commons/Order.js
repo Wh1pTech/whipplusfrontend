@@ -5,7 +5,6 @@ import { setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router,{ useRouter } from 'next/router';
 
 const Order=({
-    refresh
 }) => {
     const [cartData,setCartData]=useState([]);
     const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
@@ -22,6 +21,17 @@ const Order=({
 
     let token=localStorage.getItem('auth_token');
 
+    const [currentCustomer,setCustomer]=useState({
+        ...JSON.parse(localStorage.getItem('customer'))
+    });
+
+    function getCurrentCustomer() {
+        let customer=localStorage.getItem('customer');
+        if (customer) {
+            setCustomer(JSON.parse(customer));
+        }
+    }
+
     const loadData=() => {
         setLoading(true);
         ViewAddedCartAction((response,err) => {
@@ -36,7 +46,7 @@ const Order=({
             }
         });
     }
-    
+
     useEffect(() => {
         loadData();
     },[token]);
@@ -81,11 +91,12 @@ const Order=({
             <div className='pt-2'>
                 <div className='d-flex gap-5 align-items-center justify-content-between'>
                     <h5>Order #112</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">+ Customer</button>
+                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{currentCustomer?.id? currentCustomer?.name:"+ Customer"}</button>
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
                         {pathName.match('/logistics')&&<button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
+
                         {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
                         {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
                     </div>
