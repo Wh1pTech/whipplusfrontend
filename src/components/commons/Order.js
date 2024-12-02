@@ -5,6 +5,7 @@ import { setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router,{ useRouter } from 'next/router';
 
 const Order=({
+    currentCustomer
 }) => {
     const [cartData,setCartData]=useState([]);
     const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
@@ -21,22 +22,26 @@ const Order=({
 
     let token=localStorage.getItem('auth_token');
 
-    let customerId=JSON.parse(localStorage.getItem('customer'))||null;
-    const [customerData,setCustomerData]=useState(null);
+    let customerData=JSON.parse(localStorage.getItem('customer'))||null;
+    // const [customerData,setCustomerData]=useState(null);
 
+    // useEffect(() => {
+    //     if (customerId) {
+    //         customerProfileAction(customerId,(response,err) => {
+    //             if (response) {
+    //                 console.log(response);
+    //                 setCustomerData(response);
+    //             } else {
+    //                 console.log(err);
+    //             }
+    //         });
+    //     }
+    // },[customerId]);
     useEffect(() => {
-        if (customerId) {
-            customerProfileAction(customerId,(response,err) => {
-                if (response) {
-                    console.log(response);
-                    setCustomerData(response);
-                } else {
-                    console.log(err);
-                }
-            });
+        if (currentCustomer) {
+            setCurrentCustomer(currentCustomer);
         }
-    },[customerId]);
-
+    },[currentCustomer]);
 
     const loadData=() => {
         setLoading(true);

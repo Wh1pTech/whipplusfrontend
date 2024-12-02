@@ -3,7 +3,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Input } from 'rsuite';
 import { createCustomerAction } from '../actions';
-import Router from 'next/router';
+
 
 const schema=Yup.object().shape({
     phone_number: Yup.string().required('Phone number is Required'),
@@ -62,7 +62,7 @@ function getConfirmCustomer(
 
 
 const AddCustomer=({
-
+    setCurrentCustomer
 }) => {
 
     const [confirmCustomer,setConfirmCustomer]=useState(false);
@@ -81,9 +81,9 @@ const AddCustomer=({
             localStorage.removeItem('customer');
             createCustomerAction(values,(response,error) => {
                 if (response) {
-                    localStorage.setItem('customer',response?.data?.id);
+                    localStorage.setItem('customer',JSON.stringify(response?.data));
                     setCustomerDetail(response?.data);
-
+                    setCurrentCustomer(response?.data);
                     if (confirmCustomer) {
                         window.location.reload();
                         document.getElementById('closeCustomerModal')?.click();

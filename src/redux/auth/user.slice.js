@@ -7,7 +7,6 @@ const userSlice=createSlice({
     initialState: {
         user: null,
         activeOrderItems: 0,
-        currentCustomer: {},
     },
     reducers: {
         setUser: (state,action) => {
@@ -21,12 +20,8 @@ const userSlice=createSlice({
             state.user=null;
             Router.replace('/login');
         },
-        setCurrentCustomer: (state,action) => { 
-            state.currentCustomer=action.payload;
-        }
-
     },
 });
 
-export const { setUser,logout,setActiveOrderItems,setCurrentCustomer }=userSlice.actions;
+export const { setUser,logout,setActiveOrderItems }=userSlice.actions;
 export const userReducer=userSlice.reducer; 
