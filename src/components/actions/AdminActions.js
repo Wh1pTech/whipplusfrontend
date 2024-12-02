@@ -31,7 +31,7 @@ export const AddUserBillingAction=(payload,cb) => {
 }
 export const UpdateUserBillingAction=(payload,cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.put('/billing',payload,{ params: { id:payload.id } })
+    axios.put('/billing',payload,{ params: { id: payload.id } })
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -79,6 +79,19 @@ export const getBillingAction=(cb) => {
         .catch(err => {
             console.log("err ",err);
             cb(null,err);
+        })
+}
+export const updateBranchStatus=(id,payload,cb) => {
+    axios.put(`billing/approved/${id}`,payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
         })
 }
 export const ViewUsersAction=(payload,cb) => {

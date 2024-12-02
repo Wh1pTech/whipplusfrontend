@@ -12,6 +12,8 @@ const Menu = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
 
+
+
     useEffect(() => {
         getCategories({ perPage: 10000, page: 1 }, (response, err) => {
             if (response) {
@@ -43,8 +45,8 @@ const Menu = () => {
                         }</>}
                 </div>
             </div>
-            <DiscountPopup />
-            <AddCustomer />
+            <DiscountPopup  />
+            <AddCustomer  />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 <Order />
             </div>

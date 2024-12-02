@@ -12,7 +12,7 @@ const Branch=() => {
     const [showEdit,setShowEdit]=useState(false);
     const [currentBranch,setCurrentBranch]=useState(null);
 
-    function loadData(data) {
+   async function loadData(data) {
         ViewBillingAction(data,(response,err) => {
             if (response) {
                 console.log(response);

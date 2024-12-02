@@ -2,7 +2,7 @@ import React,{ useEffect,useState } from 'react'
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { getDocuments } from '@/components/actions/DocumentActions';
-import { AddBillingAction } from '@/components/actions';
+import { AddBillingAction,updateBranchStatus } from '@/components/actions';
 
 const schema=yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
@@ -25,6 +25,7 @@ const Create=({
     updateTable
 }) => {
     const [documents,setDocuments]=useState([]);
+
     const formik=useFormik({
         initialValues: {
             business_name: currentBranch?.business_name||"",
@@ -70,6 +71,20 @@ const Create=({
 
         }
     });
+
+    const handleBranchStatus=(status) => {
+        formik.setSubmitting(true);
+        updateBranchStatus(currentBranch?.id,{ is_approved: status },async (response,err) => {
+            if (response) {
+                formik.setSubmitting(false);
+                await updateTable();
+                setShowEdit(false);
+            } else {
+                formik.setSubmitting(false);
+                console.log(err);
+            }
+        })
+    }
 
     useEffect(() => {
         if (currentBranch?.user_id)
@@ -204,12 +219,17 @@ const Create=({
 
                     }
                     <div className='d-flex justify-content-end mt-5 gap-2  col-7 mx-auto'>
-                        {currentBranch?.id&&<button type="button" className="btn btn-primary">Approve</button>}
-                        {currentBranch?.id&&<button type="button" className="btn btn-primary">Reject</button>}
-                        <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
-                            {formik.isSubmitting&&<span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
-                            {currentBranch?.id? "Update":"Submit"}
-                        </button>
+                        {formik?.isSubmitting? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span>:<> {currentBranch?.id&&
+                            <button onClick={() => handleBranchStatus("accepted")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
+                                Accept
+                            </button>}
+                            {currentBranch?.id&&<button onClick={() => handleBranchStatus("rejected")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
+                                Reject
+                            </button>}
+                            <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
+                                {currentBranch?.id? "Update":"Submit"}
+                            </button></>
+                        }
                     </div>
                 </form>
             </div>
