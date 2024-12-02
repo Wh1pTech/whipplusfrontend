@@ -85,7 +85,6 @@ const AddCustomer=({
                     setCustomerDetail(response?.data);
                     setCurrentCustomer(response?.data);
                     if (confirmCustomer) {
-                        window.location.reload();
                         document.getElementById('closeCustomerModal')?.click();
                     }
                     setConfirmCustomer(true);
