@@ -17,6 +17,7 @@ const Product=() => {
     const [perPageSize,setPerPageSize]=useState(10);
     const [showNote,setShowNote]=useState({ show: false,productId: '' });
     const [selectedProduct,setSelectedProduct]=useState({});
+    const [currentCustomer,setCurrentCustomer]=useState(null);  
 
     const loadData=(isOverite=false) => {
         let payload={
@@ -134,9 +135,9 @@ const Product=() => {
                 </div>
             </div>
             <DiscountPopup />
-        <AddCustomer  />
+        <AddCustomer  setCurrentCustomer={setCurrentCustomer}/>
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order  />
+                <Order currentCustomer={currentCustomer}  />
             </div>
         </div>
     )

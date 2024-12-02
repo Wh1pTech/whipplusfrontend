@@ -11,6 +11,7 @@ const Menu=() => {
     let slug=router.query.slug;
     const [categories,setCategories]=useState([]);
     const [loading,setLoading]=useState(true);
+    const [currentCustomer,setCurrentCustomer]=useState(null);
 
 
     useEffect(() => {
@@ -45,9 +46,9 @@ const Menu=() => {
                 </div>
             </div>
             <DiscountPopup />
-            <AddCustomer  />
+            <AddCustomer setCurrentCustomer={setCurrentCustomer} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order />
+                <Order currentCustomer={currentCustomer}/>
             </div>
         </div >
     )

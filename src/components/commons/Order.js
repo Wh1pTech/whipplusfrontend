@@ -1,48 +1,54 @@
-import React, { useEffect, useState } from 'react'
-import { AddToCartAction, customerProfileAction, ViewAddedCartAction } from '../actions';
-import { useDispatch, useSelector } from 'react-redux';
+import React,{ useEffect,useState } from 'react'
+import { AddToCartAction,customerProfileAction,ViewAddedCartAction } from '../actions';
+import { useDispatch,useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
-import Router, { useRouter } from 'next/router';
+import Router,{ useRouter } from 'next/router';
 
-const Order = ({
+const Order=({
+    currentCustomer
 }) => {
-    const [cartData, setCartData] = useState([]);
-    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
-    const [loading, setLoading] = useState(true);
-    const [cartAmount, setCartAmount] = useState({});
-    const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
-    const [selectedProduct, setSelectedProduct] = useState({});
-    const activeOrderItems = useSelector(state => state.activeOrderItems);
-    const dispatch = useDispatch();
-    const router = useRouter();
-    const pathName = router.asPath;
-    let slug = router.query.category;
+    const [cartData,setCartData]=useState([]);
+    const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
+    const [loading,setLoading]=useState(true);
+    const [cartAmount,setCartAmount]=useState({});
+    const [showDetail,setShowDetail]=useState({ show: false,productId: '' });
+    const [selectedProduct,setSelectedProduct]=useState({});
+    const activeOrderItems=useSelector(state => state.activeOrderItems);
+    const dispatch=useDispatch();
+    const router=useRouter();
+    const pathName=router.asPath;
+    let slug=router.query.category;
 
 
-    let token = localStorage.getItem('auth_token');
+    let token=localStorage.getItem('auth_token');
 
-    let customerId = JSON.parse(localStorage.getItem('customer')) || {};
-    const [customerData, setCustomerData] = useState({});
 
+    const [customerData,setCustomerData]=useState(JSON.parse(localStorage.getItem('customer'))||null);
+
+    // useEffect(() => {
+    //     if (customerId) {
+    //         customerProfileAction(customerId,(response,err) => {
+    //             if (response) {
+    //                 console.log(response);
+    //                 setCustomerData(response);
+    //             } else {
+    //                 console.log(err);
+    //             }
+    //         });
+    //     }
+    // },[customerId]);
     useEffect(() => {
-        if (customerId) {
-            customerProfileAction(customerId, (response, err) => {
-                if (response) {
-                    setCustomerData();
-                } else {
-                    console.log(err);
-                }
-            });
+        if (currentCustomer) {
+            setCustomerData(currentCustomer);
         }
-    }, [customerId]);
+    },[currentCustomer]);
 
-
-    const loadData = () => {
+    const loadData=() => {
         setLoading(true);
-        ViewAddedCartAction((response, err) => {
+        ViewAddedCartAction((response,err) => {
             if (response) {
                 setCartData(response?.data);
-                let { data, total_items, message, status, ...amount } = response;
+                let { data,total_items,message,status,...amount }=response;
                 setCartAmount(amount);
                 setLoading(false);
             } else {
@@ -54,34 +60,34 @@ const Order = ({
 
     useEffect(() => {
         loadData();
-    }, [token]);
+    },[token]);
     useEffect(() => {
         loadData();
-    }, [activeOrderItems]);
+    },[activeOrderItems]);
 
-    const handleAddQuantity = (payload) => {
-        setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
+    const handleAddQuantity=(payload) => {
+        setQuantity({ quantity: payload.quantity+1,product_slug: payload.product_slug });
     }
-    const handleRemoveQuantity = (payload) => {
-        if (payload.quantity > 0 && quantity.quantity > 0) {
-            setQuantity({ quantity: payload.quantity - 1, product_slug: payload.product_slug });
+    const handleRemoveQuantity=(payload) => {
+        if (payload.quantity>0&&quantity.quantity>0) {
+            setQuantity({ quantity: payload.quantity-1,product_slug: payload.product_slug });
         } else {
-            setQuantity({ quantity: 0, product_slug: payload.product_slug });
+            setQuantity({ quantity: 0,product_slug: payload.product_slug });
         }
     }
-    const deleteCartItem = (slug) => {
-        addToCart({ quantity: 0, product_slug: slug })
+    const deleteCartItem=(slug) => {
+        addToCart({ quantity: 0,product_slug: slug })
     };
-    const updateCartItems = () => {
-        ViewAddedCartAction((response, err) => {
+    const updateCartItems=() => {
+        ViewAddedCartAction((response,err) => {
             if (response) {
                 dispatch(setActiveOrderItems(response.total_items));
             }
         });
     }
 
-    const addToCart = (payload) => {
-        AddToCartAction(payload, (response, err) => {
+    const addToCart=(payload) => {
+        AddToCartAction(payload,(response,err) => {
             if (response) {
 
                 updateCartItems();
@@ -97,24 +103,24 @@ const Order = ({
             <div className='pt-2'>
                 <div className='d-flex gap-5 align-items-center justify-content-between'>
                     <h5>Order #112</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.Id : "+ Customer"}</button>
+                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData? customerData?.name:"+ Customer"}</button>
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
-                        {pathName.match('/logistics') && <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
+                        {pathName.match('/logistics')&&<button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
 
-                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
-                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
+                        {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
+                        {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
                     </div>
 
 
-                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 '
+                    {cartData&&cartData.length>0&&cartData.map((item,index) => <div key={index} className='  cursor-pointer   mt-3 '
                         onClick={() => {
                             setSelectedProduct(item);
-                            setShowDetail({ show: true, productId: item?.product?.id })
-                            setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
+                            setShowDetail({ show: true,productId: item?.product?.id })
+                            setQuantity({ quantity: item.quantity,product_slug: item?.product?.slug });
                         }}>
-                        {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
+                        {showDetail&&(showDetail.productId===item.product.id)&&showDetail.show? <div>
                             <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                 <div className='d-flex flex-row '>
                                     <div className='flex-grow-1'>{item?.product?.title}</div>
@@ -126,20 +132,20 @@ const Order = ({
                                 <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
                                     <div type="button" className="btn-add" onClick={(e) => {
                                         e.stopPropagation();
-                                        if (quantity.quantity > 0 && item.quantity > 1) {
-                                            handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
+                                        if (quantity.quantity>0&&item.quantity>1) {
+                                            handleRemoveQuantity({ quantity: quantity.quantity||item.quantity,product_slug: item?.product.slug })
                                         } else {
-                                            setQuantity({ quantity: 0, product_slug: '' })
+                                            setQuantity({ quantity: 0,product_slug: '' })
                                             deleteCartItem(item?.product.slug);
                                         }
 
                                     }}
                                     >-</div>
-                                    <div>{quantity.quantity || 0}</div>
+                                    <div>{quantity.quantity||0}</div>
                                     <div type="button" className="btn-add"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
+                                            handleAddQuantity({ quantity: quantity.quantity||item.quantity,product_slug: item?.product?.slug })
                                         }}
                                     >+</div>
                                 </div>
@@ -154,9 +160,9 @@ const Order = ({
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     addToCart(quantity);
-                                    setShowDetail({ show: false, productId: item?.product?.id })
+                                    setShowDetail({ show: false,productId: item?.product?.id })
                                 }}>Update</button>
-                        </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
+                        </div>:< div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
                             <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
                             <span>RM{item.amount}</span>
                         </div>}

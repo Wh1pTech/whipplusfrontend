@@ -27,7 +27,7 @@ const PaymentModal = ({ type, setHidePaymentModal }) => {
     };
 
     return (
-        <div class="modal fade modal-xl" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+        <div class="modal fade modal-xl" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" >
             <div class="modal-dialog ">
                 <div class="modal-content p-3  text-center">
 
