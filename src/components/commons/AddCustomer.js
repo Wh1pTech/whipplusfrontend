@@ -80,10 +80,10 @@ const AddCustomer=({
             createCustomerAction(values,(response,error) => {
                 if (response) {
                     formik.setValues({ name: response?.data?.name,phone_number: response?.data?.phone_number,dob: response?.data?.dob });
-                    localStorage.setItem('customer',JSON.stringify(response?.data));
+                    localStorage.setItem('customer',response?.data?.id);
                     setConfirmCustomer(true);
                     formik.setSubmitting(false);
-                    document.getElementById('closeCustomerModal').click();
+                    document.getElementById('closeCustomerModal')?.click();
                 }
                 else {
                     formik.setSubmitting(false);
