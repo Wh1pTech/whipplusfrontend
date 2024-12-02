@@ -4,33 +4,32 @@ import AddCustomer from "@/components/commons/AddCustomer";
 import DiscountPopup from "@/components/commons/DiscountPopup";
 import Order from "@/components/commons/Order";
 import { useRouter } from "next/router";
-import React, { useState, useEffect } from "react";
+import React,{ useState,useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
 
-const Product = () => {
-    const router = useRouter();
-    let slug = router.query.category;
-    const [productsListData, setProductsListData] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [pageSize, setPageSize] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [perPageSize, setPerPageSize] = useState(10);
-    const [showNote, setShowNote] = useState({ show: false, productId: '' });
-    const [selectedProduct, setSelectedProduct] = useState({});
+const Product=() => {
+    const router=useRouter();
+    let slug=router.query.category;
+    const [productsListData,setProductsListData]=useState([]);
+    const [loading,setLoading]=useState(true);
+    const [pageSize,setPageSize]=useState(1);
+    const [totalPages,setTotalPages]=useState(1);
+    const [perPageSize,setPerPageSize]=useState(10);
+    const [showNote,setShowNote]=useState({ show: false,productId: '' });
+    const [selectedProduct,setSelectedProduct]=useState({});
 
-
-    const loadData = (isOverite = false) => {
-        let payload = {
-            page: isOverite ? 1 : pageSize,
+    const loadData=(isOverite=false) => {
+        let payload={
+            page: isOverite? 1:pageSize,
             per_page: perPageSize,
         };
         setLoading(true);
-        ViewProductCategoryAction(slug, payload, (response, err) => {
+        ViewProductCategoryAction(slug,payload,(response,err) => {
             if (response) {
                 if (isOverite) {
                     setProductsListData(response.products.data);
                 } else {
-                    setProductsListData([...productsListData, ...response.products.data]);
+                    setProductsListData([...productsListData,...response.products.data]);
                 }
 
                 setTotalPages(response.products.total);
@@ -39,41 +38,41 @@ const Product = () => {
         });
     };
     useEffect(() => {
-        if (pageSize > 1) {
+        if (pageSize>1) {
             loadData();
         }
 
-    }, [pageSize]);
+    },[pageSize]);
 
     useEffect(() => {
         setPageSize(1);
         loadData(true);
-    }, [slug]);
+    },[slug]);
 
-    const loadFunc = () => {
-        if (productsListData.length <= totalPages && !loading) {
-            setPageSize(pageSize + 1);
+    const loadFunc=() => {
+        if (productsListData.length<=totalPages&&!loading) {
+            setPageSize(pageSize+1);
         }
     };
-    function debounce(fn, delay) {
+    function debounce(fn,delay) {
         let timer;
         return function () {
-            let context = this,
-                args = arguments;
+            let context=this,
+                args=arguments;
             clearTimeout(timer);
-            timer = setTimeout(() => {
-                fn.apply(context, args);
-            }, delay);
+            timer=setTimeout(() => {
+                fn.apply(context,args);
+            },delay);
         };
     };
-    const getMoreProducts = () => {
-        let pages = Math.ceil(totalPages / 10);
+    const getMoreProducts=() => {
+        let pages=Math.ceil(totalPages/10);
         if (loading) {
             return false
         } else {
-            if (pageSize < pages) {
-                debounce(loadFunc(), 5000);
-            } else if (pages === pageSize) {
+            if (pageSize<pages) {
+                debounce(loadFunc(),5000);
+            } else if (pages===pageSize) {
                 return false;
             } else {
                 return false;
@@ -92,28 +91,28 @@ const Product = () => {
                         <InfiniteScroll
                             // height={'95vh'}
                             // className="my-scroll"
-                            loader={loading ? <div className="text-center"><div className="spinner-border text-info" role="status">
+                            loader={loading? <div className="text-center"><div className="spinner-border text-info" role="status">
                                 <span className="visually-hidden">Loading...</span>
-                            </div></div> : null}
-                            hasMore={(totalPages !== productsListData?.length && (totalPages > perPageSize)) ? true : false}
+                            </div></div>:null}
+                            hasMore={(totalPages!==productsListData?.length&&(totalPages>perPageSize))? true:false}
                             dataLength={productsListData?.length}
                             onScroll={() => getMoreProducts()}
                             scrollableTarget="scrollableDiv"
                             endMessage={
                                 <div className="text-center">
                                     <h5 className="mx-auto">
-                                        {loading ? "Loading products... Please hold on, we're fetching the best for you! 😊" : "No more products to show"}
+                                        {loading? "Loading products... Please hold on, we're fetching the best for you! 😊":"No more products to show"}
                                     </h5>
                                 </div>
                             }
-                            style={{ msOverflowY: "hidden", overflow: 'unset', }}
+                            style={{ msOverflowY: "hidden",overflow: 'unset',}}
                             next={loadFunc}>
 
                             <div className="d-flex flex-row flex-wrap  gap-3"   >
-                                {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
-                                    return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
+                                {productsListData&&productsListData.length>0&&productsListData.map((item,index) => {
+                                    return <div className={` mb-3 ${showNote.show&&(showNote.productId===item.id)? "d-flex flex-row w-100 gap-3":""}`} key={index}>
                                         <ProductCard data={item} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} />
-                                        {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1 align-self-end me-3 ">
+                                        {showNote.show&&(showNote.productId===item.id)&&< div className="flex-grow-1 align-self-end me-3 ">
                                             <div className="mb-3">
                                                 <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
                                                 <div className="mb-2">
@@ -127,7 +126,7 @@ const Product = () => {
 
                                     </div>
                                 })}
-                                {(totalPages !== productsListData?.length && (totalPages > perPageSize)) && <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
+                                {(totalPages!==productsListData?.length&&(totalPages>perPageSize))&&<div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
 
                             </div>
                         </InfiniteScroll>
@@ -135,9 +134,9 @@ const Product = () => {
                 </div>
             </div>
             <DiscountPopup />
-            <AddCustomer />
+        <AddCustomer  />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order />
+                <Order  />
             </div>
         </div>
     )

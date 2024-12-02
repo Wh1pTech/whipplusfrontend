@@ -11,7 +11,7 @@ export const AddToCartAction=(payload,cb) => {
         })
         .catch(err => {
             console.log("err ",err);
-            cb(null,err);
+           return  cb(null,err);
         })
 };
 
