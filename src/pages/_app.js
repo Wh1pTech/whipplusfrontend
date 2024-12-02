@@ -1,7 +1,7 @@
 
 
 import dynamic from 'next/dynamic';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment,useEffect,useState } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
@@ -20,7 +20,7 @@ import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { profile } from '@/components/actions';
 import Router from 'next/router';
 
-const Header = dynamic(() => import('../../layout/Header'), {
+const Header=dynamic(() => import('../../layout/Header'),{
   ssr: false
 })
 
@@ -30,28 +30,27 @@ const Header = dynamic(() => import('../../layout/Header'), {
 
 function RootLayout({ Component }) {
 
-  const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  const pathname=usePathname();
+  const [show,setShow]=useState(false);
 
 
 
-  // useEffect(() => {
+  useEffect(() => {
 
-  //   let authToken = localStorage.getItem('auth_token') || "";
-  //   if (authToken) {
-  //     profile((response, err) => {
-  //       if (response) {
+    let authToken=localStorage.getItem('auth_token')||"";
+    if (authToken) {
+      profile((response,err) => {
+        if (response) {
+          localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+        } else {
+          Router.replace('/login');
+        }
+      });
+    }
+  },[]);
 
-  //         // localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
-  //       } else {
-  //         Router.replace('/login');
-  //       }
-  //     });
-  //   }
-  // }, []);
 
-
-  const WithSideBar = () => {
+  const WithSideBar=() => {
     if (pathname.match('/logistics')) {
       return <div className="container-fluid">
         <div className="">
@@ -78,13 +77,13 @@ function RootLayout({ Component }) {
     }
 
   }
-  const WithoutSideBar = () => {
+  const WithoutSideBar=() => {
     return <Component />
   }
-  const getlayoutDesign = () => {
+  const getlayoutDesign=() => {
 
     if (pathname) {
-      if (pathname.match('/login') || pathname.match('/signup') || pathname.match('/forgot-password')) {
+      if (pathname.match('/login')||pathname.match('/signup')||pathname.match('/forgot-password')) {
         return <WithoutSideBar />
       } else {
         return <WithSideBar />
