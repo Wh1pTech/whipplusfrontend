@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react'
-import { AddToCartAction,ViewAddedCartAction } from '../actions';
+import { AddToCartAction,customerProfileAction,ViewAddedCartAction } from '../actions';
 import { useDispatch,useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router,{ useRouter } from 'next/router';
@@ -21,16 +21,22 @@ const Order=({
 
     let token=localStorage.getItem('auth_token');
 
-    const [currentCustomer,setCustomer]=useState({
-        ...JSON.parse(localStorage.getItem('customer'))
-    });
+    let customerId=JSON.parse(localStorage.getItem('customer'))||null;
+    const [customerData,setCustomerData]=useState(null);
 
-    function getCurrentCustomer() {
-        let customer=localStorage.getItem('customer');
-        if (customer) {
-            setCustomer(JSON.parse(customer));
+    useEffect(() => {
+        if (customerId) {
+            customerProfileAction(customerId,(response,err) => {
+                if (response) {
+                    console.log(response);
+                    setCustomerData(response);
+                } else {
+                    console.log(err);
+                }
+            });
         }
-    }
+    },[customerId]);
+
 
     const loadData=() => {
         setLoading(true);
@@ -86,12 +92,13 @@ const Order=({
         })
     };
 
+
     return (
         <>
             <div className='pt-2'>
                 <div className='d-flex gap-5 align-items-center justify-content-between'>
                     <h5>Order #112</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{currentCustomer?.id? currentCustomer?.name:"+ Customer"}</button>
+                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData? customerData?.name:"+ Customer"}</button>
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>

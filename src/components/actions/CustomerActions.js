@@ -1,9 +1,9 @@
 import axios from "../api/axios";
 import { toast } from "react-toastify";
 
-export const createCustomerAction=(payload,cb) => {
+export const createCustomerAction = (payload, cb) => {
 
-    axios.post('/check-or-create-customer',payload)
+    axios.post('/check-or-create-customer', payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -11,8 +11,20 @@ export const createCustomerAction=(payload,cb) => {
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
+export const customerProfileAction = (id, cb) => {
+    axios.get(`/customers/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err profile", err);
+            return cb(null, err);
         })
 }
 

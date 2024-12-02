@@ -3,6 +3,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Input } from 'rsuite';
 import { createCustomerAction } from '../actions';
+import Router from 'next/router';
 
 const schema=Yup.object().shape({
     phone_number: Yup.string().required('Phone number is Required'),
@@ -39,7 +40,7 @@ function getConfirmCustomer(
                 <div className='d-flex flex-column'>
                     <label className='my-2 text-secondary' htmlFor='dob' >Birthday</label>
                     <Input type='date' id="dob" name='dob' value={formik.values.dob} onChange={(e) => {
-
+                        console.log("*****e",e);
                         formik.setFieldValue('dob',e);
                     }} />
                     {
@@ -65,25 +66,30 @@ const AddCustomer=({
 }) => {
 
     const [confirmCustomer,setConfirmCustomer]=useState(false);
+    const [customerDetail,setCustomerDetail]=useState(localStorage.getItem('customer'));
 
 
     const formik=useFormik({
         initialValues: {
-            name: '',
-            phone_number: '',
-            dob: '',
+            name: customerDetail&&customerDetail.name? customerDetail.name:'',
+            phone_number: customerDetail&&customerDetail.phone_number? customerDetail.phone_number:'',
+            dob: customerDetail&&customerDetail.dob? customerDetail.dob:'',
         },
         validationSchema: confirmCustomer? schema2:schema,
         enableReinitialize: true,
         onSubmit: values => {
-
+            localStorage.removeItem('customer');
             createCustomerAction(values,(response,error) => {
                 if (response) {
-                    formik.setValues({ name: response?.data?.name,phone_number: response?.data?.phone_number,dob: response?.data?.dob });
                     localStorage.setItem('customer',response?.data?.id);
+                    setCustomerDetail(response?.data);
+
+                    if (confirmCustomer) {
+                        window.location.reload();
+                        document.getElementById('closeCustomerModal')?.click();
+                    }
                     setConfirmCustomer(true);
                     formik.setSubmitting(false);
-                    document.getElementById('closeCustomerModal')?.click();
                 }
                 else {
                     formik.setSubmitting(false);
@@ -94,6 +100,8 @@ const AddCustomer=({
 
         },
     });
+
+    console.log("******values",formik.values);
     return (
         <div className="modal modal-lg fade " id="customerAddModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="customerAddModal" >
             <div className="modal-dialog modal-dialog-centered">
