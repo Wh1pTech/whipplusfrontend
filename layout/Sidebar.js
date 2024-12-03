@@ -8,7 +8,7 @@ const Sidebar = ({ setShow, show }) => {
     const [showMenu, setShowMenu] = useState(false);
     let router = useRouter();
     const pathName = router.asPath;
-    const user = useSelector(state => state.user);
+    const user = useSelector(state => state.data.user);
 
     useEffect(() => {
         if (router.query.user && pathName.match('/customers')) {

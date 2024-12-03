@@ -191,7 +191,7 @@ function ProductAdd() {
                 styles={customStyles}
                 name="platform_type"
                 is
-                class={`form-control p-2 ${formik.errors.platform_type && formik.touched.platform_type && "error"}`}
+                className={`form-control p-2 ${formik.errors.platform_type && formik.touched.platform_type && "error"}`}
                 id="platform_type"
 
                 placeholder="Business type"
@@ -208,7 +208,7 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="title" className="col-sm-3 col-form-label  fs-14">Product Name</label>
             <div className="col-sm-6">
-              <input type="text" name="title" value={formik.values.title} class={`form-control p-2 ${formik.errors.title && formik.touched.title && "error"}`} id="title" placeholder="ABC Enterprise" onChange={formik.handleChange} />
+              <input type="text" name="title" value={formik.values.title} className={`form-control p-2 ${formik.errors.title && formik.touched.title && "error"}`} id="title" placeholder="ABC Enterprise" onChange={formik.handleChange} />
               {formik.errors.title && formik.touched.title && (
                 <p className=" text-danger">{formik.errors.title}</p>
               )}
@@ -217,7 +217,7 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="length" className="col-sm-3 col-form-label fs-14">Length</label>
             <div className="col-sm-6">
-              <input type="text" name="length" value={formik.values.length} class={`form-control p-2 ${formik.errors.length && formik.touched.length && "error"}`} id="length" placeholder="Insert length" onChange={formik.handleChange} />
+              <input type="text" name="length" value={formik.values.length} className={`form-control p-2 ${formik.errors.length && formik.touched.length && "error"}`} id="length" placeholder="Insert length" onChange={formik.handleChange} />
               {formik.errors.length && formik.touched.length && (
                 <p className=" text-danger">{formik.errors.length}</p>
               )}
@@ -226,7 +226,7 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="width" className="col-sm-3 col-form-label fs-14">Width</label>
             <div className="col-sm-6">
-              <input type="text" name="width" value={formik.values.width} class={`form-control p-2 ${formik.errors.width && formik.touched.width && "error"}`} id="width" placeholder="Insert width" onChange={formik.handleChange} />
+              <input type="text" name="width" value={formik.values.width} className={`form-control p-2 ${formik.errors.width && formik.touched.width && "error"}`} id="width" placeholder="Insert width" onChange={formik.handleChange} />
               {formik.errors.width && formik.touched.width && (
                 <p className=" text-danger">{formik.errors.width}</p>
               )}
@@ -236,7 +236,7 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="height" className="col-sm-3 col-form-label fs-14">Height</label>
             <div className="col-sm-6">
-              <input type="text" name="height" value={formik.values.height} class={`form-control p-2 ${formik.errors.height && formik.touched.height && "error"}`} id="height" placeholder="Insert height" onChange={formik.handleChange} />
+              <input type="text" name="height" value={formik.values.height} className={`form-control p-2 ${formik.errors.height && formik.touched.height && "error"}`} id="height" placeholder="Insert height" onChange={formik.handleChange} />
               {formik.errors.height && formik.touched.height && (
                 <p className=" text-danger">{formik.errors.height}</p>
               )}
@@ -247,7 +247,7 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="sku" className="col-sm-3 col-form-label fs-14">SKU</label>
             <div className="col-sm-6">
-              <input type="text" name="sku" value={formik.values.sku} class={`form-control p-2 ${formik.errors.sku && formik.touched.sku && "error"}`} id="sku" placeholder="Insert SKU" onChange={formik.handleChange} />
+              <input type="text" name="sku" value={formik.values.sku} className={`form-control p-2 ${formik.errors.sku && formik.touched.sku && "error"}`} id="sku" placeholder="Insert SKU" onChange={formik.handleChange} />
               {formik.errors.sku && formik.touched.sku && (
                 <p className=" text-danger">{formik.errors.sku}</p>
               )}
@@ -260,7 +260,7 @@ function ProductAdd() {
                 type="text"
                 styles={customStyles}
                 name="category"
-                class={`form-control p-2 ${formik.errors.category && formik.touched.category && "error"}`}
+                className={`form-control p-2 ${formik.errors.category && formik.touched.category && "error"}`}
                 id="category"
                 isMulti
                 isSearchable
@@ -350,7 +350,7 @@ function ProductAdd() {
           <div className="mb-3 row">
             <label htmlFor="contact_number" className="col-sm-3 col-form-label fs-14">Flat Fee</label>
             <div className="col-sm-6">
-              <input type="text" name="price" value={formik.values.price} class={`form-control p-2 price-field ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="Insert price" onChange={formik.handleChange} />
+              <input type="text" name="price" value={formik.values.price} className={`form-control p-2 price-field ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="Insert price" onChange={formik.handleChange} />
               <span className="selected-flag  country">RM</span>
               {formik.errors.price && formik.touched.price && (
                 <p className=" text-danger">{formik.errors.price}</p>

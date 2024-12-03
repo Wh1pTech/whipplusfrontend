@@ -146,7 +146,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                 <div className="mb-3 col-md-4 col-12">
                     <label htmlFor="name" className="col-form-label  fs-14">Name</label>
                     <div className="">
-                        <input type='text' name="name" value={formik.values.name} class={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                        <input type='text' name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
                         {formik.errors.name && formik.touched.name && (
                             <p className="text-end text-danger">{formik.errors.name}</p>
                         )}
@@ -223,7 +223,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                     <div className="mb-1 flex-fill">
                         <label htmlFor="password" className=" col-form-label  fs-14"> Password</label>
                         <div className=" col-12 password-section">
-                            <input type={showPassword.password ? 'text' : 'password'} name="password" class={`form-control p-2 ${formik.errors.password && formik.touched.password && "error"}`} id="password" placeholder="Enter current password" onChange={formik.handleChange} />
+                            <input type={showPassword.password ? 'text' : 'password'} name="password" className={`form-control p-2 ${formik.errors.password && formik.touched.password && "error"}`} id="password" placeholder="Enter current password" onChange={formik.handleChange} />
                             <span
                                 className={`bi ${showPassword.password ? 'bi-eye-slash' : 'bi-eye'}`}
                                 onClick={() => togglePasswordVisibility('password')}
@@ -236,7 +236,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                     <div className="mb-1  flex-fill">
                         <label htmlFor="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
                         <div className="col-12 password-section">
-                            <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" class={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
+                            <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" className={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
                             <span
                                 className={`bi ${showPassword.confirm_password ? 'bi-eye-slash' : 'bi-eye'}`}
                                 onClick={() => togglePasswordVisibility('confirm_password')}

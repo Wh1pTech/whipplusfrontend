@@ -9,7 +9,7 @@ import { useSelector } from "react-redux";
 
 
 const UserSettings = () => {
-    const user = useSelector(state => state.user);
+    const user = useSelector(state => state.data.user);
 
     const router = useRouter();
     const pathName = router.asPath;
@@ -54,19 +54,19 @@ const UserSettings = () => {
         <ul className="nav nav-pills  nav-fill">
             <li className="nav-item"
                 onClick={() => { setActiveTab("billing"); redirectUrl('billing'); }}>
-                <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
+                <div className={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
             </li>
             <li className="nav-item"
                 onClick={() => { setActiveTab("security"); redirectUrl('security'); }}>
-                <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
+                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
             </li>
             <li className="nav-item"
                 onClick={() => { setActiveTab("user"); redirectUrl('user'); }}>
-                <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
+                <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
             </li>
             {(user?.role == 'super-admin' || user?.role == 'logistics' || user?.role == 'retailer') && <li className="nav-item"
                 onClick={() => { setActiveTab("roles"); redirectUrl('roles'); }}>
-                <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "roles" && "active"}`} >Roles</div>
+                <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "roles" && "active"}`} >Roles</div>
             </li>}
         </ul>
         <div className="container p-5">

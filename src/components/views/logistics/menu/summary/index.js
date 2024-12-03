@@ -40,9 +40,8 @@ const OrderSummary = () => {
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const [senderAddress, setSenderAddress] = useState({});
     const [receiverAddress, setReceiverAddress] = useState({});
-    const activeOrderData = useSelector(state => state.activeOrderData);
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
-    console.log("****active order", activeOrderData);
 
     const formik = useFormik({
         initialValues: {
@@ -134,8 +133,6 @@ const OrderSummary = () => {
             }
         });
     }, []);
-
-
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -150,7 +147,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="mobile_number" className="col-sm-4 col-form-label  fs-16">Mobile No.</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="mobile_number" value={formik.values.mobile_number} class={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                             {formik.errors.mobile_number && formik.touched.mobile_number && (
                                 <p className=" text-danger">{formik.errors.mobile_number}</p>
                             )}
@@ -159,7 +156,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_name" className="col-sm-4 col-form-label  fs-16">Name</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_name" value={formik.values.sender_name} class={`form-control p-2 ${formik.errors.sender_name && formik.touched.sender_name && "error"}`} id="sender_name" placeholder="Insert Name" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_name" value={formik.values.sender_name} className={`form-control p-2 ${formik.errors.sender_name && formik.touched.sender_name && "error"}`} id="sender_name" placeholder="Insert Name" onChange={formik.handleChange} />
                             {formik.errors.sender_name && formik.touched.sender_name && (
                                 <p className=" text-danger">{formik.errors.sender_name}</p>
                             )}
@@ -168,7 +165,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_email" className="col-sm-4 col-form-label  fs-16">Email</label>
                         <div className="col-sm-8">
-                            <input readOnly type="email" name="sender_email" value={formik.values.sender_email} class={`form-control p-2 ${formik.errors.sender_email && formik.touched.sender_email && "error"}`} id="sender_email" placeholder="Insert Email" onChange={formik.handleChange} />
+                            <input readOnly type="email" name="sender_email" value={formik.values.sender_email} className={`form-control p-2 ${formik.errors.sender_email && formik.touched.sender_email && "error"}`} id="sender_email" placeholder="Insert Email" onChange={formik.handleChange} />
                             {formik.errors.sender_email && formik.touched.sender_email && (
                                 <p className=" text-danger">{formik.errors.sender_email}</p>
                             )}
@@ -178,7 +175,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_house_number" className="col-sm-4 col-form-label  fs-16">No.</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_house_number" value={formik.values.sender_house_number} class={`form-control p-2 ${formik.errors.sender_house_number && formik.touched.sender_house_number && "error"}`} id="sender_house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_house_number" value={formik.values.sender_house_number} className={`form-control p-2 ${formik.errors.sender_house_number && formik.touched.sender_house_number && "error"}`} id="sender_house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
                             {formik.errors.sender_house_number && formik.touched.sender_house_number && (
                                 <p className=" text-danger">{formik.errors.sender_house_number}</p>
                             )}
@@ -187,7 +184,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_street_name" className="col-sm-4 col-form-label  fs-16">Street Name</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_street_name" value={formik.values.sender_street_name} class={`form-control p-2 ${formik.errors.sender_street_name && formik.touched.sender_street_name && "error"}`} id="sender_street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_street_name" value={formik.values.sender_street_name} className={`form-control p-2 ${formik.errors.sender_street_name && formik.touched.sender_street_name && "error"}`} id="sender_street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
                             {formik.errors.sender_street_name && formik.touched.sender_street_name && (
                                 <p className=" text-danger">{formik.errors.sender_street_name}</p>
                             )}
@@ -196,7 +193,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_street_name_2" className="col-sm-4 col-form-label  fs-16">Street Name</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_street_name_2" value={formik.values.sender_street_name_2} class={`form-control p-2 ${formik.errors.sender_street_name_2 && formik.touched.sender_street_name_2 && "error"}`} id="sender_street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_street_name_2" value={formik.values.sender_street_name_2} className={`form-control p-2 ${formik.errors.sender_street_name_2 && formik.touched.sender_street_name_2 && "error"}`} id="sender_street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
                             {formik.errors.sender_street_name_2 && formik.touched.sender_street_name_2 && (
                                 <p className=" text-danger">{formik.errors.sender_street_name_2}</p>
                             )}
@@ -205,7 +202,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_postcode" className="col-sm-4 col-form-label  fs-16">Postcode</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_postcode" value={formik.values.sender_postcode} class={`form-control p-2 ${formik.errors.sender_postcode && formik.touched.sender_postcode && "error"}`} id="sender_postcode" placeholder="Insert Postcode" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_postcode" value={formik.values.sender_postcode} className={`form-control p-2 ${formik.errors.sender_postcode && formik.touched.sender_postcode && "error"}`} id="sender_postcode" placeholder="Insert Postcode" onChange={formik.handleChange} />
                             {formik.errors.sender_postcode && formik.touched.sender_postcode && (
                                 <p className=" text-danger">{formik.errors.sender_postcode}</p>
                             )}
@@ -214,7 +211,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_city" className="col-sm-4 col-form-label  fs-16">City / District</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_city" value={formik.values.sender_city} class={`form-control p-2 ${formik.errors.sender_city && formik.touched.sender_city && "error"}`} id="sender_city" placeholder="Select City / District" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_city" value={formik.values.sender_city} className={`form-control p-2 ${formik.errors.sender_city && formik.touched.sender_city && "error"}`} id="sender_city" placeholder="Select City / District" onChange={formik.handleChange} />
                             {formik.errors.sender_city && formik.touched.sender_city && (
                                 <p className=" text-danger">{formik.errors.sender_city}</p>
                             )}
@@ -223,7 +220,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_state" className="col-sm-4 col-form-label  fs-16">State</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_state" value={formik.values.sender_state} class={`form-control p-2 ${formik.errors.sender_state && formik.touched.sender_state && "error"}`} id="sender_state" placeholder="Select State" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_state" value={formik.values.sender_state} className={`form-control p-2 ${formik.errors.sender_state && formik.touched.sender_state && "error"}`} id="sender_state" placeholder="Select State" onChange={formik.handleChange} />
                             {formik.errors.sender_state && formik.touched.sender_state && (
                                 <p className=" text-danger">{formik.errors.sender_state}</p>
                             )}
@@ -232,7 +229,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="sender_country" className="col-sm-4 col-form-label  fs-16">Country</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="sender_country" value={formik.values.sender_country} class={`form-control p-2 ${formik.errors.sender_country && formik.touched.sender_country && "error"}`} id="sender_country" placeholder="Insert Country" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="sender_country" value={formik.values.sender_country} className={`form-control p-2 ${formik.errors.sender_country && formik.touched.sender_country && "error"}`} id="sender_country" placeholder="Insert Country" onChange={formik.handleChange} />
                             {formik.errors.sender_country && formik.touched.sender_country && (
                                 <p className=" text-danger">{formik.errors.sender_country}</p>
                             )}
@@ -244,7 +241,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row ">
                         <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type & Size</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="parcel_type" value={formik.values.parcel_type} class={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
                             {formik.errors.parcel_type && formik.touched.parcel_type && (
                                 <p className=" text-danger">{formik.errors.parcel_type}</p>
                             )}
@@ -253,7 +250,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="parcel_description" className="col-sm-4 col-form-label  fs-16">Parcel Description</label>
                         <div className="col-sm-8">
-                            <textarea readOnly type="text" name="parcel_description" value={formik.values.parcel_description} class={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`} id="parcel_description" placeholder="Insert short description" onChange={formik.handleChange} />
+                            <textarea readOnly type="text" name="parcel_description" value={formik.values.parcel_description} className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`} id="parcel_description" placeholder="Insert short description" onChange={formik.handleChange} />
                             {formik.errors.parcel_description && formik.touched.parcel_description && (
                                 <p className=" text-danger">{formik.errors.parcel_description}</p>
                             )}
@@ -262,7 +259,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                         <div className="col-sm-8">
-                            <input readOnly type="text" name="parcel_weight" value={formik.values.parcel_weight} class={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="parcel_weight" value={formik.values.parcel_weight} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
                             {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                 <p className=" text-danger">{formik.errors.parcel_weight}</p>
                             )}
@@ -277,7 +274,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="mobile_number" value={formik.values.mobile_number} class={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                             {formik.errors.mobile_number && formik.touched.mobile_number && (
                                 <p className=" text-danger">{formik.errors.mobile_number}</p>
                             )}
@@ -286,7 +283,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="name" className="col-sm-3 col-form-label  fs-16">Name</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="name" value={formik.values.name} class={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
                             {formik.errors.name && formik.touched.name && (
                                 <p className=" text-danger">{formik.errors.name}</p>
                             )}
@@ -295,7 +292,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="email" className="col-sm-3 col-form-label  fs-16">Email</label>
                         <div className="col-sm-9">
-                            <input readOnly type="email" name="email" value={formik.values.email} class={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Insert Email" onChange={formik.handleChange} />
+                            <input readOnly type="email" name="email" value={formik.values.email} className={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Insert Email" onChange={formik.handleChange} />
                             {formik.errors.email && formik.touched.email && (
                                 <p className=" text-danger">{formik.errors.email}</p>
                             )}
@@ -305,7 +302,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="house_number" className="col-sm-3 col-form-label  fs-16">No.</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="house_number" value={formik.values.house_number} class={`form-control p-2 ${formik.errors.house_number && formik.touched.house_number && "error"}`} id="house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
+                            <input readOnly type="text" name="house_number" value={formik.values.house_number} className={`form-control p-2 ${formik.errors.house_number && formik.touched.house_number && "error"}`} id="house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
                             {formik.errors.house_number && formik.touched.house_number && (
                                 <p className=" text-danger">{formik.errors.house_number}</p>
                             )}
@@ -314,7 +311,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="street_name" className="col-sm-3 col-form-label  fs-16">Street Name</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="street_name" value={formik.values.street_name} class={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
                             {formik.errors.street_name && formik.touched.street_name && (
                                 <p className=" text-danger">{formik.errors.street_name}</p>
                             )}
@@ -323,7 +320,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="street_name_2" className="col-sm-3 col-form-label  fs-16">Street Name</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="street_name_2" value={formik.values.street_name_2} class={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="street_name_2" value={formik.values.street_name_2} className={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
                             {formik.errors.street_name_2 && formik.touched.street_name_2 && (
                                 <p className=" text-danger">{formik.errors.street_name_2}</p>
                             )}
@@ -332,7 +329,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="postcode" className="col-sm-3 col-form-label  fs-16">Postcode</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="postcode" value={formik.values.postcode} class={`form-control p-2 ${formik.errors.postcode && formik.touched.postcode && "error"}`} id="postcode" placeholder="Insert Postcode" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="postcode" value={formik.values.postcode} className={`form-control p-2 ${formik.errors.postcode && formik.touched.postcode && "error"}`} id="postcode" placeholder="Insert Postcode" onChange={formik.handleChange} />
                             {formik.errors.postcode && formik.touched.postcode && (
                                 <p className=" text-danger">{formik.errors.postcode}</p>
                             )}
@@ -341,7 +338,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="city" className="col-sm-3 col-form-label  fs-16">City / District</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="city" value={formik.values.city} class={`form-control p-2 ${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Select City / District" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="city" value={formik.values.city} className={`form-control p-2 ${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Select City / District" onChange={formik.handleChange} />
                             {formik.errors.city && formik.touched.city && (
                                 <p className=" text-danger">{formik.errors.city}</p>
                             )}
@@ -350,7 +347,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="state" className="col-sm-3 col-form-label  fs-16">State</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="state" value={formik.values.state} class={`form-control p-2 ${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Select State" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="state" value={formik.values.state} className={`form-control p-2 ${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Select State" onChange={formik.handleChange} />
                             {formik.errors.state && formik.touched.state && (
                                 <p className=" text-danger">{formik.errors.state}</p>
                             )}
@@ -359,7 +356,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="country" className="col-sm-3 col-form-label  fs-16">Country</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="country" value={formik.values.country} class={`form-control p-2 ${formik.errors.country && formik.touched.country && "error"}`} id="country" placeholder="Insert Country" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="country" value={formik.values.country} className={`form-control p-2 ${formik.errors.country && formik.touched.country && "error"}`} id="country" placeholder="Insert Country" onChange={formik.handleChange} />
                             {formik.errors.country && formik.touched.country && (
                                 <p className=" text-danger">{formik.errors.country}</p>
                             )}
@@ -371,7 +368,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row ">
                         <label htmlFor="parcel_name" className="col-sm-3 col-form-label  fs-16">Medium Parcel</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="parcel_name" value={formik.values.parcel_name} class={`form-control p-2 ${formik.errors.parcel_name && formik.touched.parcel_name && "error"}`} id="parcel_name" placeholder="RM 0.00" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="parcel_name" value={formik.values.parcel_name} className={`form-control p-2 ${formik.errors.parcel_name && formik.touched.parcel_name && "error"}`} id="parcel_name" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_name && formik.touched.parcel_name && (
                                 <p className=" text-danger">{formik.errors.parcel_name}</p>
                             )}
@@ -380,7 +377,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: 10Kg</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} class={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
                                 <p className=" text-danger">{formik.errors.parcel_weight_price}</p>
                             )}
@@ -389,7 +386,7 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="price" className="col-sm-3 col-form-label  fs-16">Price</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="price" value={formik.values.price} class={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00" onChange={formik.handleChange} />
+                            <input readOnly type="text" name="price" value={formik.values.price} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.price && formik.touched.price && (
                                 <p className=" text-danger">{formik.errors.price}</p>
                             )}
@@ -400,7 +397,7 @@ const OrderSummary = () => {
                     </div>
                 </div>
             </div>
-            <PaymentModal type={paymentType} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentModal type={paymentType} activeOrderData={activeOrderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
             <EmailReceiptModal />

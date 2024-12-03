@@ -6,9 +6,7 @@ import Router, { useRouter } from 'next/router';
 import { saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
 
-const Order = ({
-    currentCustomer
-}) => {
+const Order = ({ currentCustomer }) => {
     const [cartData, setCartData] = useState([]);
     const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [loading, setLoading] = useState(true);
@@ -16,27 +14,23 @@ const Order = ({
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
     const [selectedProduct, setSelectedProduct] = useState({});
     const [paymentType, setPaymentType] = useState('cod');
-    const activeOrderItems = useSelector(state => state.activeOrderItems);
+    const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const dispatch = useDispatch();
     const router = useRouter();
     const pathName = router.asPath;
     let slug = router.query.category;
     let token = localStorage.getItem('auth_token');
-    const [customerData, setCustomerData] = useState(JSON.parse(localStorage.getItem('customer')) || null);
+    const [customerData, setCustomerData] = useState(null);
 
-    useEffect(() => {
-        if (currentCustomer) {
-            setCustomerData(currentCustomer);
-        }
-    }, [currentCustomer]);
 
     const loadData = () => {
         setLoading(true);
         ViewAddedCartAction((response, err) => {
             if (response) {
                 setCartData(response?.data);
-                let { data, total_items, message, status, ...amount } = response;
+                let { data, total_items, message, status, customer, ...amount } = response;
                 setCartAmount(amount);
+                setCustomerData(customer);
                 setLoading(false);
             } else {
                 console.log(err);
@@ -47,7 +41,7 @@ const Order = ({
 
     useEffect(() => {
         loadData();
-    }, [token]);
+    }, [token, currentCustomer]);
     useEffect(() => {
         loadData();
     }, [activeOrderItems]);
@@ -95,8 +89,8 @@ const Order = ({
         } else {
             saveOrderAction(payload, (response, err) => {
                 if (response) {
-                    dispatch(setActiveOrderData(response.order));
-                    localStorage.setItem('order_id', response.order.order_number);
+                    dispatch(setActiveOrderData(response.data));
+                    localStorage.setItem('order_id', response.data.order_number);
                     redirectUrl();
                 } else {
                     console.log(err);
@@ -133,7 +127,7 @@ const Order = ({
                             <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                 <div className='d-flex flex-row '>
                                     <div className='flex-grow-1'>{item?.product?.title}</div>
-                                    <div className='cursor-pointer' onClick={() => deleteCartItem(item?.product?.slug)}><i class="bi bi-trash"></i></div>
+                                    <div className='cursor-pointer' onClick={() => deleteCartItem(item?.product?.slug)}><i className="bi bi-trash"></i></div>
                                 </div>
                             </div>
 

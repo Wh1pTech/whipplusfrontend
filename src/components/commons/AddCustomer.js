@@ -61,12 +61,10 @@ function getConfirmCustomer(
 }
 
 
-const AddCustomer = ({
-    setCurrentCustomer
-}) => {
+const AddCustomer = ({ currentCustomer, setCurrentCustomer }) => {
 
     const [confirmCustomer, setConfirmCustomer] = useState(false);
-    const [customerDetail, setCustomerDetail] = useState(localStorage.getItem('customer'));
+    const [customerDetail, setCustomerDetail] = useState(null);
 
 
     const formik = useFormik({
@@ -78,12 +76,11 @@ const AddCustomer = ({
         validationSchema: confirmCustomer ? schema2 : schema,
         enableReinitialize: true,
         onSubmit: values => {
-            localStorage.removeItem('customer');
+
             createCustomerAction(values, (response, error) => {
                 if (response) {
-                    localStorage.setItem('customer', JSON.stringify(response?.data));
                     setCustomerDetail(response?.data);
-                    setCurrentCustomer(response?.data);
+                    setCurrentCustomer(currentCustomer + 1);
                     if (confirmCustomer) {
                         document.getElementById('closeCustomerModal')?.click();
                     }

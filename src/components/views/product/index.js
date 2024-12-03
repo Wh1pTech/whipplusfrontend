@@ -40,7 +40,7 @@ function Product() {
 
                     setActiveTab("product")
                 }}>
-                    <div class={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "product" && "active"}`}>All Products</div>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "product" && "active"}`}>All Products</div>
                 </li>
                 <li className="nav-item" onClick={() => {
                     if (pathName.match('/logistics')) {
@@ -50,7 +50,7 @@ function Product() {
                     }
                     setActiveTab("category")
                 }}>
-                    <div class={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "category" && "active"}`}>Category</div>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "category" && "active"}`}>Category</div>
                 </li>
                 <li className="nav-item" onClick={() => {
                     if (pathName.match('/logistics')) {
@@ -61,7 +61,7 @@ function Product() {
                     setActiveTab("discount")
                 }
                 }>
-                    <div class={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "discount" && "active"}`} >Discount</div>
+                    <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "discount" && "active"}`} >Discount</div>
                 </li>
                 <li className="nav-item" >
                     <button onClick={() => {

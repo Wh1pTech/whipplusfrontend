@@ -6,7 +6,7 @@ import { setActiveOrderItems } from '@/redux/auth/user.slice';
 const DiscountPopup = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
-  const activeOrderItems = useSelector(state => state.activeOrderItems);
+  const activeOrderItems = useSelector(state => state.data.activeOrderItems);
   const [discounts, setDiscounts] = useState([]);
   const [selectedDiscount, setSelectedDiscount] = useState('');
 

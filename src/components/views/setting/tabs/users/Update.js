@@ -140,7 +140,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                 <div className="mb-3 col-md-4 col-12">
                     <label htmlFor="name" className="col-form-label  fs-14">Name</label>
                     <div className="">
-                        <input type='text' name="name" value={formik.values.name} class={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                        <input type='text' name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
                         {formik.errors.name && formik.touched.name && (
                             <p className="text-end text-danger">{formik.errors.name}</p>
                         )}

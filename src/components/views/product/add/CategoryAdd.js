@@ -141,7 +141,7 @@ const CategoryAdd = () => {
                             type="text"
                             styles={customStyles}
                             name="parentCategory"
-                            class={`form-control  p-2  ${formik.errors.parentCategory && formik.touched.parentCategory && "error"}`}
+                            className={`form-control  p-2  ${formik.errors.parentCategory && formik.touched.parentCategory && "error"}`}
                             id="parentCategory"
                             placeholder="Parent Category"
                             value={

@@ -32,8 +32,8 @@ const Menu = () => {
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     {loading ? <div className='w-100 text-center'>
-                        <div class="spinner-border text-danger" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                        <div className="spinner-border text-danger" role="status">
+                            <span className="visually-hidden">Loading...</span>
                         </div></div> :
                         <>{categories?.map((cat, index) => {
                             return (
@@ -48,7 +48,7 @@ const Menu = () => {
                 </div>
             </div>
             <DiscountPopup />
-            <AddCustomer setCurrentCustomer={setCurrentCustomer} />
+            <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 <Order currentCustomer={currentCustomer} />
             </div>

@@ -39,30 +39,30 @@ const EmailReceiptModal = () => {
     });
 
     return (
-        <div class="modal fade modal-xl" id="emailReceiptModal" tabindex="-1" aria-labelledby="paymentModalLabel" >
-            <div class="modal-dialog ">
+        <div className="modal fade modal-xl" id="emailReceiptModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
+            <div className="modal-dialog ">
                 {showReceiptPage ? <div className=" container-sm  d-flex  flex-wrap  justify-content-between">
-                    <div class="modal-content p-5  text-center">
+                    <div className="modal-content p-5  text-center">
 
-                        <div class="modal-body mb-2 px-5">
-                            <i class="bi bi-check2-circle  check-icon"></i>
+                        <div className="modal-body mb-2 px-5">
+                            <i className="bi bi-check2-circle  check-icon"></i>
                             <p className="fs-2">Receipt has been sent!</p>
                         </div>
-                        <div class=" d-flex flex-row flex-wrap justify-content-center mb-3">
-                            <button type="button" class=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " onClick={() => Router.push('/logistics/menu')} >Done</button>
+                        <div className=" d-flex flex-row flex-wrap justify-content-center mb-3">
+                            <button type="button" className=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " onClick={() => Router.push('/logistics/menu')} >Done</button>
                         </div>
                     </div>
                 </div> :
                     <form onSubmit={formik.handleSubmit} className=" container-sm  d-flex  flex-wrap  justify-content-between">
-                        <div class="modal-content p-3  text-center">
+                        <div className="modal-content p-3  text-center">
 
-                            <div class="modal-body mb-3 px-5">
+                            <div className="modal-body mb-3 px-5">
 
                                 <p className="fs-2">Enter Customer Name and Email</p>
 
                                 <div className='d-flex flex-row flex-wrap gap-3 justify-content-center mb-4'>
                                     <div className="flex-fill">
-                                        <div class="form-floating">
+                                        <div className="form-floating">
                                             <input type="text"
                                                 style={{ maxWidth: "100%", textAlign: 'center' }}
                                                 className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.name && formik.touched.name && "is-invalid"}`}
@@ -73,14 +73,14 @@ const EmailReceiptModal = () => {
                                                 value={formik.values.name}
                                                 onChange={formik.handleChange}
                                             />
-                                            <label for="name">Name</label>
+                                            <label htmlFor="name">Name</label>
                                         </div>
                                         {formik.errors.name && formik.touched.name && (
                                             <p className=" text-danger">{formik.errors.name}</p>
                                         )}
                                     </div>
                                     <div className="flex-fill">
-                                        <div class="form-floating">
+                                        <div className="form-floating">
                                             <input type="email"
                                                 style={{ maxWidth: "100%", textAlign: 'center' }}
                                                 className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.email && formik.touched.email && "is-invalid"}`}
@@ -91,7 +91,7 @@ const EmailReceiptModal = () => {
                                                 value={formik.values.email}
                                                 onChange={formik.handleChange}
                                             />
-                                            <label for="name">Email (optional)</label>
+                                            <label htmlFor="name">Email (optional)</label>
                                         </div>
                                         {formik.errors.email && formik.touched.email && (
                                             <p className=" text-danger">{formik.errors.email}</p>
@@ -99,9 +99,9 @@ const EmailReceiptModal = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div class=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                                <button type="button" id="cancelEmailRecRef" class="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" disabled={loading} class=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
+                            <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
+                                <button type="button" id="cancelEmailRecRef" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" disabled={loading} className=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
                             </div>
                         </div>
                     </form>}

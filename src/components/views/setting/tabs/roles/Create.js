@@ -96,7 +96,7 @@ const AddRoles = ({ currentRole, setShowEdit, updateTable }) => {
                                 type="text"
                                 styles={customStyles}
                                 name="permissions"
-                                class={`form-control  p-2  ${formik.errors.permissions && formik.touched.permissions && "error"}`}
+                                className={`form-control  p-2  ${formik.errors.permissions && formik.touched.permissions && "error"}`}
                                 id="permissions"
                                 placeholder="Permissions"
                                 isMulti

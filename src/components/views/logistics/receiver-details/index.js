@@ -2,7 +2,8 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction } from '@/components/actions';
+import { useSelector } from 'react-redux';
 
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
@@ -20,23 +21,25 @@ const ReceicersDetail = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
-    const customerData = JSON.parse(localStorage.getItem('customer')) || null;
+    const [receiverAddress, setReceiverAddress] = useState({});
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
 
     const formik = useFormik({
         initialValues: {
-            customer_id: customerData && customerData.id ? customerData.id : "",
+            customer_id: activeOrderData && activeOrderData.customer_id ? activeOrderData.customer_id : "",
             address_type: "receiving",
-            mobile_number: "",
-            name: "",
-            email: "",
-            house_number: "",
-            street_name: "",
-            street_name_2: "",
-            postcode: "",
-            city: "",
-            state: "",
-            country: "",
+            mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
+            name: receiverAddress ? receiverAddress.name : "",
+            email: receiverAddress ? receiverAddress.email : "",
+            house_number: receiverAddress ? receiverAddress.house_number : "",
+            street_name: receiverAddress ? receiverAddress.street_name : "",
+            street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
+            postcode: receiverAddress ? receiverAddress.postcode : "",
+            city: receiverAddress ? receiverAddress.city : "",
+            state: receiverAddress ? receiverAddress.state : "",
+            country: receiverAddress ? receiverAddress.country : "",
         },
+        enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = values;
@@ -53,6 +56,15 @@ const ReceicersDetail = () => {
 
         }
     });
+    useEffect(() => {
+        customerAddressSummaryAction((response, err) => {
+            if (response) {
+                setReceiverAddress(response.data.receiving_address);
+            } else {
+                console.log(err);
+            }
+        });
+    }, []);
 
     return (
         <div className=''>
@@ -69,7 +81,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                             <div className="col-sm-9">
-                                <input type="text" name="mobile_number" value={formik.values.mobile_number} class={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                                <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                                 {formik.errors.mobile_number && formik.touched.mobile_number && (
                                     <p className=" text-danger">{formik.errors.mobile_number}</p>
                                 )}
@@ -78,7 +90,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="name" className="col-sm-3 col-form-label  fs-16">Name</label>
                             <div className="col-sm-9">
-                                <input type="text" name="name" value={formik.values.name} class={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
+                                <input type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
                                 {formik.errors.name && formik.touched.name && (
                                     <p className=" text-danger">{formik.errors.name}</p>
                                 )}
@@ -87,7 +99,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="email" className="col-sm-3 col-form-label  fs-16">Email</label>
                             <div className="col-sm-9">
-                                <input type="email" name="email" value={formik.values.email} class={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Insert Email" onChange={formik.handleChange} />
+                                <input type="email" name="email" value={formik.values.email} className={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Insert Email" onChange={formik.handleChange} />
                                 {formik.errors.email && formik.touched.email && (
                                     <p className=" text-danger">{formik.errors.email}</p>
                                 )}
@@ -97,7 +109,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="house_number" className="col-sm-3 col-form-label  fs-16">No.</label>
                             <div className="col-sm-9">
-                                <input type="text" name="house_number" value={formik.values.house_number} class={`form-control p-2 ${formik.errors.house_number && formik.touched.house_number && "error"}`} id="house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
+                                <input type="text" name="house_number" value={formik.values.house_number} className={`form-control p-2 ${formik.errors.house_number && formik.touched.house_number && "error"}`} id="house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
                                 {formik.errors.house_number && formik.touched.house_number && (
                                     <p className=" text-danger">{formik.errors.house_number}</p>
                                 )}
@@ -106,7 +118,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="street_name" className="col-sm-3 col-form-label  fs-16">Street Name</label>
                             <div className="col-sm-9">
-                                <input type="text" name="street_name" value={formik.values.street_name} class={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
+                                <input type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
                                 {formik.errors.street_name && formik.touched.street_name && (
                                     <p className=" text-danger">{formik.errors.street_name}</p>
                                 )}
@@ -115,7 +127,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="street_name_2" className="col-sm-3 col-form-label  fs-16">Street Name</label>
                             <div className="col-sm-9">
-                                <input type="text" name="street_name_2" value={formik.values.street_name_2} class={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
+                                <input type="text" name="street_name_2" value={formik.values.street_name_2} className={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
                                 {formik.errors.street_name_2 && formik.touched.street_name_2 && (
                                     <p className=" text-danger">{formik.errors.street_name_2}</p>
                                 )}
@@ -124,7 +136,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="postcode" className="col-sm-3 col-form-label  fs-16">Postcode</label>
                             <div className="col-sm-9">
-                                <input type="text" name="postcode" value={formik.values.postcode} class={`form-control p-2 ${formik.errors.postcode && formik.touched.postcode && "error"}`} id="postcode" placeholder="Insert Postcode" onChange={formik.handleChange} />
+                                <input type="text" name="postcode" value={formik.values.postcode} className={`form-control p-2 ${formik.errors.postcode && formik.touched.postcode && "error"}`} id="postcode" placeholder="Insert Postcode" onChange={formik.handleChange} />
                                 {formik.errors.postcode && formik.touched.postcode && (
                                     <p className=" text-danger">{formik.errors.postcode}</p>
                                 )}
@@ -133,7 +145,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="city" className="col-sm-3 col-form-label  fs-16">City / District</label>
                             <div className="col-sm-9">
-                                <input type="text" name="city" value={formik.values.city} class={`form-control p-2 ${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Select City / District" onChange={formik.handleChange} />
+                                <input type="text" name="city" value={formik.values.city} className={`form-control p-2 ${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Select City / District" onChange={formik.handleChange} />
                                 {formik.errors.city && formik.touched.city && (
                                     <p className=" text-danger">{formik.errors.city}</p>
                                 )}
@@ -142,7 +154,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="state" className="col-sm-3 col-form-label  fs-16">State</label>
                             <div className="col-sm-9">
-                                <input type="text" name="state" value={formik.values.state} class={`form-control p-2 ${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Select State" onChange={formik.handleChange} />
+                                <input type="text" name="state" value={formik.values.state} className={`form-control p-2 ${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Select State" onChange={formik.handleChange} />
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>
                                 )}
@@ -151,7 +163,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="country" className="col-sm-3 col-form-label  fs-16">Country</label>
                             <div className="col-sm-9">
-                                <input type="text" name="country" value={formik.values.country} class={`form-control p-2 ${formik.errors.country && formik.touched.country && "error"}`} id="country" placeholder="Insert Country" onChange={formik.handleChange} />
+                                <input type="text" name="country" value={formik.values.country} className={`form-control p-2 ${formik.errors.country && formik.touched.country && "error"}`} id="country" placeholder="Insert Country" onChange={formik.handleChange} />
                                 {formik.errors.country && formik.touched.country && (
                                     <p className=" text-danger">{formik.errors.country}</p>
                                 )}

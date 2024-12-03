@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 
-const PaymentModal = ({ type, setHidePaymentModal }) => {
+const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [display, setDisplay] = useState("");
     const [total, setTotal] = useState(0);
-
     const handleKeyPress = (value) => {
         if (value === "=") {
             try {
@@ -26,12 +25,14 @@ const PaymentModal = ({ type, setHidePaymentModal }) => {
         }
     };
 
-    return (
-        <div class="modal fade modal-xl" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" >
-            <div class="modal-dialog ">
-                <div class="modal-content p-3  text-center">
+    console.log("****Active order", activeOrderData);
 
-                    <div class="modal-body mb-3 px-5">
+    return (
+        <div className="modal fade modal-xl" id="paymentModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
+            <div className="modal-dialog ">
+                <div className="modal-content p-3  text-center">
+
+                    <div className="modal-body mb-3 px-5">
                         <p className="fs-2">Payment {type === 'cod' ? "Cash" : "Card"}</p>
                         <div className="d-flex flex-column gap-0 row-gap-2">
                             <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
@@ -89,9 +90,9 @@ const PaymentModal = ({ type, setHidePaymentModal }) => {
                         </div>
 
                     </div>
-                    <div class=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                        <button type="button" class="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" class=" btn  bg-success-light px-5 py-3 " onClick={() => setHidePaymentModal(true)}>Paid</button>
+                    <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
+                        <button type="button" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" className=" btn  bg-success-light px-5 py-3 " onClick={() => setHidePaymentModal(true)}>Paid</button>
                     </div>
                 </div>
             </div>
