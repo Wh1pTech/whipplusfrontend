@@ -3,7 +3,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { uploadDocument } from '../actions/DocumentActions';
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     ssm: yup.mixed().required("SSM Document is required"),
     document2: yup.mixed().required("Document 2 is required"),
     document3: yup.mixed().required("Document 3 is required"),
@@ -15,7 +15,7 @@ const schema=yup.object().shape({
 function Documents({
     setStepState,
 }) {
-    const formik=useFormik(
+    const formik = useFormik(
         {
             initialValues: {
                 ssm: null,
@@ -26,12 +26,12 @@ function Documents({
             validationSchema: schema,
             onSubmit: async (values) => {
                 try {
-                    const doc1=uploadDocument("ssm",values.ssm,"others");
-                    const doc2=uploadDocument("document2",values.document2,"others");
-                    const doc3=uploadDocument("document3",values.document3,"others");
-                    const doc4=uploadDocument("document4",values.document3,"others")
-                    await Promise.all([doc1,doc2,doc3,doc4]);
-                    await axios.post("/admin/stepsUpdate",{ steps: "5" });
+                    const doc1 = uploadDocument("ssm", values.ssm, "others");
+                    const doc2 = uploadDocument("document2", values.document2, "others");
+                    const doc3 = uploadDocument("document3", values.document3, "others");
+                    const doc4 = uploadDocument("document4", values.document3, "others")
+                    await Promise.all([doc1, doc2, doc3, doc4]);
+                    await axios.post("/admin/stepsUpdate", { steps: "5" });
                     setStepState(5)
                     formik.setSubmitting(false);
                 } catch (err) {
@@ -41,11 +41,10 @@ function Documents({
             },
         }
     )
-    const handleFileChange=(e) => {
-        const { name,files }=e.target;
-        if (files&&files[0]) {
-            console.log('Selected file:',files[0]);
-            formik.setFieldValue(name,files[0]);
+    const handleFileChange = (e) => {
+        const { name, files } = e.target;
+        if (files && files[0]) {
+            formik.setFieldValue(name, files[0]);
         }
     };
 
@@ -70,7 +69,7 @@ function Documents({
                         </label>
                         <span className='m-1 signupDocuments text-truncate text-primary ' >{formik.values?.ssm?.name}</span>
 
-                        {formik.errors.ssm&&formik.touched.ssm&&(
+                        {formik.errors.ssm && formik.touched.ssm && (
                             <p className=" text-danger">{formik.errors.ssm}</p>
                         )}
                     </div>
@@ -91,7 +90,7 @@ function Documents({
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
                         <span className='signupDocuments m-1 text-truncate text-primary '  >{formik?.values?.document2?.name}</span>
-                        {formik.errors.document2&&formik.touched.document2&&(
+                        {formik.errors.document2 && formik.touched.document2 && (
                             <p className=" text-danger">{formik.errors.document2}</p>
                         )}
                     </div>
@@ -111,7 +110,7 @@ function Documents({
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
                         <span className='signupDocuments m-1 text-truncate text-primary ' >{formik.values?.document3?.name}</span>
-                        {formik.errors.document3&&formik.touched.document3&&(
+                        {formik.errors.document3 && formik.touched.document3 && (
                             <p className=" text-danger">{formik.errors.document3}</p>
                         )}
                     </div>
@@ -132,7 +131,7 @@ function Documents({
                             <i className="bi bi-upload  mx-2"></i>
                         </label>
                         <span className='signupDocuments m-1 text-truncate text-primary ' >{formik.values?.document4?.name}</span>
-                        {formik.errors.document4&&formik.touched.document4&&(
+                        {formik.errors.document4 && formik.touched.document4 && (
                             <p className=" text-danger">{formik.errors.document4}</p>
                         )}
                     </div>
@@ -140,7 +139,7 @@ function Documents({
 
                 <div className=" w-100 d-flex justify-content-end mt-3 ">
                     <button disabled={formik.isSubmitting} type="submit" className="btn btn-danger p-2 px-5" >
-                        <span>{formik.isSubmitting? 'loading...':'Next'}</span>
+                        <span>{formik.isSubmitting ? 'loading...' : 'Next'}</span>
                     </button>
                 </div>
             </form>

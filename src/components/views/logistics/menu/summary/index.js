@@ -6,6 +6,7 @@ import PaymentModal from '@/components/modals/PaymentModal';
 import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
 import CashReceiptModal from '@/components/modals/CashReceiptModal';
 import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
+import { customerAddressSummaryAction } from '@/components/actions';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -37,36 +38,38 @@ const OrderSummary = () => {
     const [paymentType, setPaymentType] = useState("Cash")
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
+    const [senderAddress, setSenderAddress] = useState({});
+    const [receiverAddress, setReceiverAddress] = useState({});
     const formik = useFormik({
         initialValues: {
-            mobile_number: "",
-            sender_name: "",
-            sender_email: "",
-            sender_house_number: "",
-            sender_street_name: "",
-            sender_street_name_2: "",
-            sender_postcode: "",
-            sender_city: "",
-            sender_state: "",
-            sender_country: "",
-            parcel_type: "",
-            parcel_description: "",
-            parcel_weight: "",
-            mobile_number: "",
-            name: "",
-            email: "",
-            house_number: "",
-            street_name: "",
-            street_name_2: "",
-            postcode: "",
-            city: "",
-            state: "",
-            country: "",
-            parcel_name: "",
-            parcel_price: "",
-            parcel_weight_price: '',
-            price: '',
+            mobile_number: senderAddress ? senderAddress.mobile_number : '',
+            sender_name: senderAddress ? senderAddress.name : '',
+            sender_email: senderAddress ? senderAddress.email : "",
+            sender_house_number: senderAddress ? senderAddress.house_number : "",
+            sender_street_name: senderAddress ? senderAddress.street_name : "",
+            sender_street_name_2: senderAddress ? senderAddress.street_name_2 : "",
+            sender_postcode: senderAddress ? senderAddress.postcode : "",
+            sender_city: senderAddress ? senderAddress.city : "",
+            sender_state: senderAddress ? senderAddress.state : "",
+            sender_country: senderAddress ? senderAddress.country : "",
+            parcel_type: senderAddress ? senderAddress.parcel_type : "",
+            parcel_description: senderAddress ? senderAddress.parcel_description : "",
+            parcel_weight: senderAddress ? senderAddress.parcel_weight : "",
+            mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
+            name: receiverAddress ? receiverAddress.name : "",
+            email: receiverAddress ? receiverAddress.email : "",
+            house_number: receiverAddress ? receiverAddress.house_number : "",
+            street_name: receiverAddress ? receiverAddress.street_name : "",
+            street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
+            postcode: receiverAddress ? receiverAddress.postcode : "",
+            city: receiverAddress ? receiverAddress.city : "",
+            state: receiverAddress ? receiverAddress.state : "",
+            country: receiverAddress ? receiverAddress.country : "",
+            parcel_name: receiverAddress ? receiverAddress.parcel_name : "",
+            parcel_weight_price: receiverAddress ? receiverAddress.parcel_weight_price : '',
+            price: receiverAddress ? receiverAddress.price : '',
         },
+        enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = values;
@@ -116,6 +119,17 @@ const OrderSummary = () => {
             referencemodal.show();
         }
     }, [emailReceiptModal]);
+
+    useEffect(() => {
+        customerAddressSummaryAction((response, err) => {
+            if (response) {
+                setSenderAddress(response.data.shipping_address);
+                setReceiverAddress(response.data.receiving_address);
+            } else {
+                console.log(err);
+            }
+        });
+    }, []);
 
 
     return (

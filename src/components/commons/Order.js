@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AddToCartAction, customerProfileAction, ViewAddedCartAction } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderItems } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
 import { saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
@@ -35,6 +35,7 @@ const Order = ({
         ViewAddedCartAction((response, err) => {
             if (response) {
                 setCartData(response?.data);
+                dispatch(setActiveOrderData(response.data));
                 let { data, total_items, message, status, ...amount } = response;
                 setCartAmount(amount);
                 setLoading(false);
@@ -105,7 +106,7 @@ const Order = ({
         }
 
     }
-    console.log("****customer", customerData);
+
     return (
         <>
             <div className='pt-2'>

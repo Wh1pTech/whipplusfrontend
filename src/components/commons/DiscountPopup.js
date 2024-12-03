@@ -1,23 +1,22 @@
-import React,{ useEffect,useState } from 'react'
-import { applyDiscount,getDiscounts } from '../actions';
-import { useDispatch,useSelector } from 'react-redux';
+import React, { useEffect, useState } from 'react'
+import { applyDiscount, getDiscounts } from '../actions';
+import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
 
-const DiscountPopup=() => {
-  const [loading,setLoading]=useState(false);
-  const dispatch=useDispatch();
-  const activeOrderItems=useSelector(state => state.activeOrderItems);
-  const [discounts,setDiscounts]=useState([]);
-  const [selectedDiscount,setSelectedDiscount]=useState('');
+const DiscountPopup = () => {
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
+  const activeOrderItems = useSelector(state => state.activeOrderItems);
+  const [discounts, setDiscounts] = useState([]);
+  const [selectedDiscount, setSelectedDiscount] = useState('');
 
   function handleClickUpdate() {
-    console.log(activeOrderItems);
-    if (activeOrderItems!=undefined||activeOrderItems!=null
+    if (activeOrderItems != undefined || activeOrderItems != null
     ) {
       setLoading(true);
-      applyDiscount({ discount_code: selectedDiscount },(response,err) => {
+      applyDiscount({ discount_code: selectedDiscount }, (response, err) => {
         if (response) {
-          dispatch(setActiveOrderItems(activeOrderItems+1));
+          dispatch(setActiveOrderItems(activeOrderItems + 1));
           document.getElementById('closeDiscountModal').click();
           setLoading(false);
         } else {
@@ -32,17 +31,15 @@ const DiscountPopup=() => {
   }
 
   useEffect(() => {
-    console.log("getDiscounts");
-    getDiscounts({},(response,err) => {
+    getDiscounts({}, (response, err) => {
       if (response) {
-        console.log(response);
         setDiscounts(response?.data);
       } else {
         console.log(err);
       }
     }
     )
-  },[])
+  }, [])
 
   return (
     <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="discountModalLabel" >
@@ -55,16 +52,16 @@ const DiscountPopup=() => {
                 <h2 className='text-center'>Please Select Discount Menu or Enter<br />Discount Code</h2>
                 <div className=' d-flex    gap-4 flex-wrap col-10   align-items-center justify-content-start' >
                   {
-                    discounts?.map((discount,index) => {
+                    discounts?.map((discount, index) => {
                       return (
-                        <div onClick={() => setSelectedDiscount(discount?.coupon_code)} key={index} className={`rounded ${selectedDiscount==discount?.coupon_code? "bg-primary":"bg-light"} col-3 py-4 d-flex justify-content-center align-items-center`}>
+                        <div onClick={() => setSelectedDiscount(discount?.coupon_code)} key={index} className={`rounded ${selectedDiscount == discount?.coupon_code ? "bg-primary" : "bg-light"} col-3 py-4 d-flex justify-content-center align-items-center`}>
                           {discount.discount_name}
                         </div>
                       )
                     })
                   }
                 </div>
-                {selectedDiscount.length>0&&<div className='bg-light col-3 py-4 d-flex justify-content-center align-items-center rounded'>
+                {selectedDiscount.length > 0 && <div className='bg-light col-3 py-4 d-flex justify-content-center align-items-center rounded'>
                   {selectedDiscount}
                 </div>}
               </div>

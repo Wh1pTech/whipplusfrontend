@@ -27,5 +27,31 @@ export const customerProfileAction = (id, cb) => {
             return cb(null, err);
         })
 }
+export const customerAddressSummaryAction = (cb) => {
+    axios.get('/customer-addresses-pending')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err profile", err);
+            return cb(null, err);
+        })
+}
+export const createCustomerAddressAction = (payload, cb) => {
+
+    axios.post('/customer-addresses', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
 
 

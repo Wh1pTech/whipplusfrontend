@@ -1,25 +1,23 @@
-import React,{ useEffect,useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next'
 import paginationFactory from 'react-bootstrap-table2-paginator'
 import Create from './create';
 import { ViewBillingAction } from '@/components/actions';
 
-const Branch=() => {
-    const [page,setPage]=useState(1);
-    const [sizePerPage,setSizePerPage]=useState(10);
-    const [total,setTotal]=useState(0);
-    const [branch,setBranch]=useState([]);
-    const [showEdit,setShowEdit]=useState(false);
-    const [currentBranch,setCurrentBranch]=useState(null);
+const Branch = () => {
+    const [page, setPage] = useState(1);
+    const [sizePerPage, setSizePerPage] = useState(10);
+    const [total, setTotal] = useState(0);
+    const [branch, setBranch] = useState([]);
+    const [showEdit, setShowEdit] = useState(false);
+    const [currentBranch, setCurrentBranch] = useState(null);
 
-   async function loadData(data) {
-        ViewBillingAction(data,(response,err) => {
+    async function loadData(data) {
+        ViewBillingAction(data, (response, err) => {
             if (response) {
-                console.log(response);
-
-                setBranch(response.data||[]);
-                setTotal(response.total||0);
-                setPage(data?.page||1);
+                setBranch(response.data || []);
+                setTotal(response.total || 0);
+                setPage(data?.page || 1);
             } else {
                 console.log(err);
             }
@@ -27,10 +25,10 @@ const Branch=() => {
     }
     useEffect(() => {
 
-        loadData({ page: page,per_page: sizePerPage });
-    },[]);
+        loadData({ page: page, per_page: sizePerPage });
+    }, []);
 
-    const columns=[
+    const columns = [
 
         {
             dataField: 'id',
@@ -50,13 +48,13 @@ const Branch=() => {
         {
             dataField: 'status',
             text: 'Status',
-            formatter: (cell,row) => {
+            formatter: (cell, row) => {
                 return "Active"
             }
         },
         {
             text: "view",
-            formatter: (cell,row) => {
+            formatter: (cell, row) => {
                 return <span onClick={() => {
                     setShowEdit(true);
                     setCurrentBranch(row);
@@ -68,39 +66,39 @@ const Branch=() => {
 
 
 
-    const onTableChange=(type,newState) => {
-        if (Number(newState.page)===0) {
-            newState.page=Number(newState.page)+1
+    const onTableChange = (type, newState) => {
+        if (Number(newState.page) === 0) {
+            newState.page = Number(newState.page) + 1
         }
         setPage(newState.page);
         setSizePerPage(newState.sizePerPage);
-        let data={ ...newState };
-        data.per_page=newState.sizePerPage;
+        let data = { ...newState };
+        data.per_page = newState.sizePerPage;
         delete data.data;
         loadData(data);
     }
 
 
-    const pageListRenderer=({ pages,onPageChange }) => {
-        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
+    const pageListRenderer = ({ pages, onPageChange }) => {
+        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
-        const currentPage=pages.find(p => p?.active)?.page;
-        const totalPages=Math.ceil(total/sizePerPage);
+        const currentPage = pages.find(p => p?.active)?.page;
+        const totalPages = Math.ceil(total / sizePerPage);
 
-        const renderPages=() => {
-            if (totalPages>3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
-                    page: null,active: false,disabled: true,title: '...'
+        const renderPages = () => {
+            if (totalPages > 3) {
+                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
+                    page: null, active: false, disabled: true, title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p,index) => (
+            return pageWithoutIndication.map((p, index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active? '#FFD6DF':'',
+                        backgroundColor: p?.active ? '#FFD6DF' : '',
                     }}
-                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -122,10 +120,10 @@ const Branch=() => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p?.active).page;
-                                    if (num>1) onPageChange(num-1);
+                                    let num = pages.find(p => p?.active).page;
+                                    if (num > 1) onPageChange(num - 1);
                                 }}
-                                disabled={currentPage===1}
+                                disabled={currentPage === 1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -142,10 +140,10 @@ const Branch=() => {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num=pages.find(p => p.active).page;
-                                    if (num<totalPages) onPageChange(num+1);
+                                    let num = pages.find(p => p.active).page;
+                                    if (num < totalPages) onPageChange(num + 1);
                                 }}
-                                disabled={currentPage===totalPages}
+                                disabled={currentPage === totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -160,12 +158,12 @@ const Branch=() => {
     };
 
     const updateTable = async () => {
-       await loadData({ page: page,per_page: sizePerPage });
+        await loadData({ page: page, per_page: sizePerPage });
     }
 
     return (
         <>
-            {!showEdit&&<div>
+            {!showEdit && <div>
                 <p className="fs-22 fw-bold">Branch</p>
                 <div className="d-flex justify-content-between flex-wrap align-items-center">
                     <div className="input-group my-3  w-75">
@@ -199,7 +197,7 @@ const Branch=() => {
                             sizePerPage: sizePerPage,
                             totalSize: total,
                         })}
-                        defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
+                        defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
                         onTableChange={onTableChange}
                         remote={{
                             pagination: true,
@@ -208,7 +206,7 @@ const Branch=() => {
                 </div>
             </div>}
 
-            {showEdit&&<Create updateTable={updateTable} setShowEdit={setShowEdit} currentBranch={currentBranch} />}
+            {showEdit && <Create updateTable={updateTable} setShowEdit={setShowEdit} currentBranch={currentBranch} />}
         </>
     )
 }

@@ -2,6 +2,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
+import { createCustomerAddressAction } from '@/components/actions';
 
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
@@ -14,16 +15,19 @@ const schema = yup.object().shape({
     state: yup.string().required('State is  required '),
     country: yup.string().required('Country is  required '),
     parcel_type: yup.string().required('Parcel type is  required '),
-    parcel_weight: yup.string().required('Weight is  required '),
+    parcel_weight: yup.number().required('Weight is  required '),
 });
 
 const SendersDetail = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
+    const customerData = JSON.parse(localStorage.getItem('customer')) || null;
 
     const formik = useFormik({
         initialValues: {
+            customer_id: customerData && customerData.id ? customerData.id : "",
+            address_type: "shipping",
             mobile_number: "",
             name: "",
             email: "",
@@ -42,20 +46,14 @@ const SendersDetail = () => {
         onSubmit: (values, actions) => {
             let payload = values;
             actions.setSubmitting(true);
-
-
-            Router.push(`/logistics/menu/${categorySlug}/receiver-detail`)
-
-            // change this route 
-
-            // Chnage this router(payload, (response, err) => {
-            //     if (response) {
-            //         actions.setSubmitting(false);
-            //         setIsReadonly(!isReadonly);
-            //     } else {
-            //         console.log(err);
-            //     }
-            // });
+            createCustomerAddressAction(payload, (response, err) => {
+                if (response) {
+                    actions.setSubmitting(false);
+                    Router.push(`/logistics/menu/${categorySlug}/receiver-detail`);
+                } else {
+                    console.log(err);
+                }
+            });
             actions.setSubmitting(true);
 
         }
@@ -192,7 +190,7 @@ const SendersDetail = () => {
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                             <div className="col-sm-7">
-                                <input type="text" name="parcel_weight" value={formik.values.parcel_weight} class={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
+                                <input type="number" name="parcel_weight" value={formik.values.parcel_weight} class={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className=" text-danger">{formik.errors.parcel_weight}</p>
                                 )}

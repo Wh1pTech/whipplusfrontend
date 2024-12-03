@@ -2,6 +2,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
+import { createCustomerAddressAction } from '@/components/actions';
 
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
@@ -19,9 +20,12 @@ const ReceicersDetail = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
+    const customerData = JSON.parse(localStorage.getItem('customer')) || null;
 
     const formik = useFormik({
         initialValues: {
+            customer_id: customerData && customerData.id ? customerData.id : "",
+            address_type: "receiving",
             mobile_number: "",
             name: "",
             email: "",
@@ -37,14 +41,14 @@ const ReceicersDetail = () => {
         onSubmit: (values, actions) => {
             let payload = values;
             actions.setSubmitting(true);
-            // AddBillingAction(payload, (response, err) => {
-            //     if (response) {
-            //         actions.setSubmitting(false);
-            //         setIsReadonly(!isReadonly);
-            //     } else {
-            //         console.log(err);
-            //     }
-            // });
+            createCustomerAddressAction(payload, (response, err) => {
+                if (response) {
+                    actions.setSubmitting(false);
+                    Router.push(`/logistics/menu/${categorySlug}/summary`);
+                } else {
+                    console.log(err);
+                }
+            });
             actions.setSubmitting(true);
 
         }
