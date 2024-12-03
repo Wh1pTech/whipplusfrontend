@@ -1,8 +1,9 @@
 import React, { useState } from "react";
+import { toast } from "react-toastify";
 
 const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [display, setDisplay] = useState("");
-    const [total, setTotal] = useState(0);
+    const [total, setTotal] = useState(activeOrderData.total_amount);
     const handleKeyPress = (value) => {
         if (value === "=") {
             try {
@@ -80,11 +81,11 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                             <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
                                 <div className="payment-price-keys align-content-center d-flex flex-column p-1">
                                     <div className="fs-16">Amount Paid</div>
-                                    <div className="fs-4">{total - Number(display)}</div>
+                                    <div className="fs-4">{total}</div>
                                 </div>
                                 <div className="payment-price-keys align-content-center d-flex flex-column p-1">
                                     <div className="fs-16">Balance Return</div>
-                                    <div className="fs-4">{Number(display) - total}</div>
+                                    <div className="fs-4">{total - Number(display)}</div>
                                 </div>
                             </div>
                         </div>
@@ -92,11 +93,17 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                         <button type="button" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" className=" btn  bg-success-light px-5 py-3 " onClick={() => setHidePaymentModal(true)}>Paid</button>
+                        <button type="button" className=" btn  bg-success-light px-5 py-3 " onClick={() => {
+                            if (Number(display) >= total) {
+                                setHidePaymentModal(true)
+                            } else {
+                                toast.warning("Kindly complete the payment for this order. Thank you! 😊");
+                            }
+                        }}>Paid</button>
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     )
 }
 export default PaymentModal;

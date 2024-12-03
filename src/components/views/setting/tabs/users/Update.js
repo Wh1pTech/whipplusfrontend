@@ -97,6 +97,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     updateTable();
                     setShowEdit(!showEdit);
                 } else {
+                    actions.setSubmitting(false);
                     console.log(err);
                 }
             });
