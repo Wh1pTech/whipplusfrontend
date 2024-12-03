@@ -32,7 +32,7 @@ const PaymentModal = ({ type, setHidePaymentModal }) => {
                 <div class="modal-content p-3  text-center">
 
                     <div class="modal-body mb-3 px-5">
-                        <p className="fs-2">Payment {type}</p>
+                        <p className="fs-2">Payment {type === 'cod' ? "Cash" : "Card"}</p>
                         <div className="d-flex flex-column gap-0 row-gap-2">
                             <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
                                 <div className="flex-grow-1 text-start fs-22">Amount Due</div>

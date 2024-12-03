@@ -35,7 +35,6 @@ const Order = ({
         ViewAddedCartAction((response, err) => {
             if (response) {
                 setCartData(response?.data);
-                dispatch(setActiveOrderData(response.data));
                 let { data, total_items, message, status, ...amount } = response;
                 setCartAmount(amount);
                 setLoading(false);
@@ -77,7 +76,6 @@ const Order = ({
     const addToCart = (payload) => {
         AddToCartAction(payload, (response, err) => {
             if (response) {
-
                 updateCartItems();
             } else {
                 console.log(err);
@@ -97,6 +95,8 @@ const Order = ({
         } else {
             saveOrderAction(payload, (response, err) => {
                 if (response) {
+                    dispatch(setActiveOrderData(response.order));
+                    localStorage.setItem('order_id', response.order.order_number);
                     redirectUrl();
                 } else {
                     console.log(err);

@@ -7,6 +7,7 @@ import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
 import CashReceiptModal from '@/components/modals/CashReceiptModal';
 import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
 import { customerAddressSummaryAction } from '@/components/actions';
+import { useSelector } from 'react-redux';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -35,11 +36,14 @@ const OrderSummary = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
-    const [paymentType, setPaymentType] = useState("Cash")
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const [senderAddress, setSenderAddress] = useState({});
     const [receiverAddress, setReceiverAddress] = useState({});
+    const activeOrderData = useSelector(state => state.activeOrderData);
+    const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
+    console.log("****active order", activeOrderData);
+
     const formik = useFormik({
         initialValues: {
             mobile_number: senderAddress ? senderAddress.mobile_number : '',
@@ -65,9 +69,9 @@ const OrderSummary = () => {
             city: receiverAddress ? receiverAddress.city : "",
             state: receiverAddress ? receiverAddress.state : "",
             country: receiverAddress ? receiverAddress.country : "",
-            parcel_name: receiverAddress ? receiverAddress.parcel_name : "",
-            parcel_weight_price: receiverAddress ? receiverAddress.parcel_weight_price : '',
-            price: receiverAddress ? receiverAddress.price : '',
+            parcel_name: activeOrderData ? activeOrderData.sub_total : "",
+            parcel_weight_price: activeOrderData ? activeOrderData.sub_total : '',
+            price: activeOrderData ? activeOrderData.total_amount : '',
         },
         enableReinitialize: true,
         validationSchema: schema,
