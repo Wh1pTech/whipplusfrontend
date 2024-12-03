@@ -14,7 +14,7 @@ const DiscountPopup = () => {
     if (activeOrderItems != undefined || activeOrderItems != null
     ) {
       setLoading(true);
-      applyDiscount({ discount_code: selectedDiscount }, (response, err) => {
+      applyDiscount({ coupon_code: selectedDiscount }, (response, err) => {
         if (response) {
           dispatch(setActiveOrderItems(activeOrderItems + 1));
           document.getElementById('closeDiscountModal').click();

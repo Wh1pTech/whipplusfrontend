@@ -1,9 +1,14 @@
 import React, { useState } from "react";
 import { toast } from "react-toastify";
+import { saveOrderAction } from "../actions/OrderActions";
+import { setActiveOrderData } from "@/redux/auth/user.slice";
+import { useDispatch } from "react-redux";
 
 const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [display, setDisplay] = useState("");
+    const [cartLoading, setCartLoading] = useState(false);
     const [total, setTotal] = useState(activeOrderData.total_amount);
+    const dispatch = useDispatch();
     const handleKeyPress = (value) => {
         if (value === "=") {
             try {
@@ -25,6 +30,24 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
             setDisplay(display + value); // Append the pressed key to the display
         }
     };
+
+    const createPayment = () => {
+        setCartLoading(true);
+        const payload = {
+            payment_status: "paid"
+        }
+        saveOrderAction(payload, (response, err) => {
+            if (response) {
+                dispatch(setActiveOrderData(response.data));
+                setHidePaymentModal(true)
+                setCartLoading(false);
+            } else {
+                setCartLoading(false);
+                console.log(err);
+            }
+        }
+        )
+    }
 
     console.log("****Active order", activeOrderData);
 
@@ -93,13 +116,13 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                         <button type="button" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" className=" btn  bg-success-light px-5 py-3 " onClick={() => {
+                        <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
                             if (Number(display) >= total) {
-                                setHidePaymentModal(true)
+                                createPayment();
                             } else {
                                 toast.warning("Kindly complete the payment for this order. Thank you! 😊");
                             }
-                        }}>Paid</button>
+                        }}>{cartLoading ? "Loading..." : "Paid"}</button>
                     </div>
                 </div>
             </div>

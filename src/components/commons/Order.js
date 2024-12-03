@@ -10,6 +10,7 @@ const Order = ({ currentCustomer }) => {
     const [cartData, setCartData] = useState([]);
     const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [loading, setLoading] = useState(true);
+    const [cartLoading, setCartLoading] = useState(false);
     const [cartAmount, setCartAmount] = useState({});
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
     const [selectedProduct, setSelectedProduct] = useState({});
@@ -27,9 +28,9 @@ const Order = ({ currentCustomer }) => {
         setLoading(true);
         ViewAddedCartAction((response, err) => {
             if (response) {
-                setCartData(response?.data);
-                let { data, total_items, message, status, customer, ...amount } = response;
-                setCartAmount(amount);
+                setCartData(response?.data.cart);
+                let { cart, customer, order } = response.data;
+                setCartAmount(order);
                 setCustomerData(customer);
                 setLoading(false);
             } else {
@@ -80,19 +81,24 @@ const Order = ({ currentCustomer }) => {
         Router.push(`/logistics/menu/${slug}/sender-detail`);
     }
     const handleSaveOrder = () => {
+
         let payload = {
             payment_method: paymentType,
-            customer_id: customerData.id
+            customer_id: customerData?.id
         }
         if (!payload.customer_id) {
             return toast.error('Please choose customer before placing a order');
         } else {
+            setCartLoading(true);
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
                     localStorage.setItem('order_id', response.data.order_number);
+                    setCartLoading(false);
                     redirectUrl();
+
                 } else {
+                    setCartLoading(false);
                     console.log(err);
                 }
             }
@@ -174,7 +180,7 @@ const Order = ({ currentCustomer }) => {
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM{cartAmount?.gross_amount}</span>
+                            <span>RM{cartAmount?.sub_total}</span>
                         </div>
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
@@ -183,13 +189,13 @@ const Order = ({ currentCustomer }) => {
 
                         <div className='d-flex justify-content-between '>
                             <span>Tax10%</span>
-                            <span>RM0.00</span>
+                            <span>RM{cartAmount?.tax_amount}</span>
                         </div>
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            <span>RM{cartAmount?.total_amount}</span>
+                            <span>RM{cartAmount?.total_amount_with_tax}</span>
                         </div>
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
@@ -239,7 +245,7 @@ const Order = ({ currentCustomer }) => {
 
                 </div >
                 <div>
-                    <button type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>Total Order</button>
+                    <button disabled={!slug || cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Total Order"}</button>
                 </div>
             </div >
 
