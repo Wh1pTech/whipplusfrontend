@@ -718,7 +718,7 @@
     max-width: 92%;
     min-height: 70px;
     border: 1px solid #DEDEDE;
-    background: var(--body-background-color);
+    background: var(--body-background-color) !important;
     color: var(--color-dark-gray);
     border-radius: 4px;
     margin-inline: auto;

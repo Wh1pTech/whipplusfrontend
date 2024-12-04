@@ -21,42 +21,47 @@ function getConfirmCustomer(
 
     return <>
         <h4 className='text-center'>Please Confirm this is Current Customer</h4>
-        <div className=' d-flex    gap-4 flex-wrap col-10   align-items-center justify-content-center' >
-            <form className='d-flex flex-column gap-4' onSubmit={formik.handleSubmit} >
-                <div className=''>
-                    <label className='my-2 text-secondary'>Registered Name</label>
-                    <div>
-                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-2 px-5' name='name' onChange={formik.handleChange} value={formik.values.name} />
-                        {formik.errors.name && formik.touched.name && <p className='text-danger'>{formik.errors.name}</p>}
-                    </div>
-                </div>
-                <div>
-                    <label className='my-2 text-secondary'>Registered Phone Number</label>
-                    <div>
-                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-2 px-5' name='phone_number' onChange={formik.handleChange} value={formik.values.phone_number} />
-                        {formik.errors.phone_number && formik.touched.phone_number && <p className='text-danger'>{formik.errors.phone_number}</p>}
-                    </div>
-                </div>
-                <div className='d-flex flex-column'>
-                    <label className='my-2 text-secondary' htmlFor='dob' >Birthday</label>
-                    <Input type='date' id="dob" name='dob' value={formik.values.dob} onChange={(e) => {
+        <form className='d-flex flex-column flex-wrap col-sm-6   align-items-center justify-content-center  gap-4' onSubmit={formik.handleSubmit} >
+            <div className='w-100'>
+                <label className='my-2 text-secondary'>Registered Name</label>
+                <input type='text'
+                    style={{ maxWidth: "100%", textAlign: 'center' }}
+                    className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.name && formik.touched.name && "is-invalid"}`}
+                    name='name' onChange={formik.handleChange} value={formik.values.name} />
+                {formik.errors.name && formik.touched.name && <p className='text-danger'>{formik.errors.name}</p>}
+            </div>
+            <div className='w-100'>
+                <label className='my-2 text-secondary'>Registered Phone Number</label>
+                <input type='text'
+                    style={{ maxWidth: "100%", textAlign: 'center' }}
+                    className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.phone_number && formik.touched.phone_number && "is-invalid"}`}
+                    name='phone_number' onChange={formik.handleChange} value={formik.values.phone_number} />
+                {formik.errors.phone_number && formik.touched.phone_number && <p className='text-danger'>{formik.errors.phone_number}</p>}
+            </div>
+            <div className='d-flex flex-column w-100'>
+                <label className='my-2 text-secondary'
+                    htmlFor='dob' >Birthday</label>
+                <Input
+                    type='date'
+                    style={{ maxWidth: "100%", textAlign: 'center' }}
+                    className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.dob && formik.touched.dob && "is-invalid"}`}
+                    id="dob" name='dob' value={formik.values.dob} onChange={(e) => {
                         console.log("*****e", e);
                         formik.setFieldValue('dob', e);
                     }} />
-                    {
-                        formik.errors.dob && formik.touched.dob && <p className='text-danger'>{formik.errors.dob}</p>
-                    }
-                </div>
+                {
+                    formik.errors.dob && formik.touched.dob && <p className='text-danger'>{formik.errors.dob}</p>
+                }
+            </div>
 
-                <div className=' d-flex gap-3 justify-content-between'>
-                    <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" id="closeCustomerModal"
-                        onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                    <button disabled={formik.isSubmitting} className='btn    bg-success-light  px-5' type='submit'>{
-                        formik.isSubmitting ? 'loading...' : 'Confirm'
-                    }</button>
-                </div>
-            </form>
-        </div>
+            <div className=' d-flex gap-3 justify-content-between'>
+                <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" id="closeCustomerModal"
+                    onClick={() => setConfirmCustomer(false)}>Cancel</button>
+                <button disabled={formik.isSubmitting} className='btn    bg-success-light  px-5' type='submit'>{
+                    formik.isSubmitting ? 'loading...' : 'Confirm'
+                }</button>
+            </div>
+        </form>
     </>
 }
 
@@ -103,17 +108,18 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer }) => {
                 <div className="modal-content">
                     <div className="modal-body">
                         <div className=' p-5  d-flex flex-column align-items-center  gap-5 overflow-auto'>
-                            {!confirmCustomer && <form onSubmit={formik.handleSubmit} className=' col-sm-10 col-12 d-flex flex-column  justify-content-center align-items-center gap-4'>
+                            {!confirmCustomer && <form onSubmit={formik.handleSubmit} className='  d-flex flex-column  justify-content-center align-items-center gap-4'>
                                 <h4 className='text-center'>Enter New Customer Phone Number</h4>
-                                <div className=' d-flex    gap-4 flex-wrap col-10   align-items-center justify-content-center' >
-                                    <div >
-                                        <input type='text' className='rounded bg-light  outline-0 border border-1 border-secondary  py-3 px-5 ' name='phone_number' onChange={formik.handleChange} value={formik.values.phone_number} />
-                                        {formik.errors.phone_number && formik.touched.phone_number && <p className='text-danger'>{formik.errors.phone_number}</p>}
-                                    </div>
+                                <div className='w-100'>
+                                    <input type='text'
+                                        className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.phone_number && formik.touched.phone_number && "is-invalid"}`}
+                                        style={{ maxWidth: "100%", textAlign: 'center' }}
+                                        name='phone_number' onChange={formik.handleChange} value={formik.values.phone_number} />
+                                    {formik.errors.phone_number && formik.touched.phone_number && <p className='text-danger'>{formik.errors.phone_number}</p>}
                                 </div>
-                                <div className=' d-flex gap-3 justify-content-between'>
-                                    <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                                    <button className='btn btn-light  px-5' type='submit' disabled={formik.isSubmitting}>{
+                                <div className=' d-flex flex-row gap-3 justify-content-between w-100'>
+                                    <button type="button" className="flex-grow-1 btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
+                                    <button className='flex-grow-1 btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 ' type='submit' disabled={formik.isSubmitting}>{
                                         formik.isSubmitting ? 'loading...' : 'Continue'
                                     }</button>
                                 </div>
