@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as     yup from "yup";
+import { useSelector } from "react-redux";
+import { sendCustomerInvoiceAction } from "../actions";
 
 const schema = yup.object().shape({
     name: yup.string().required("Name is required"),
@@ -13,6 +15,7 @@ const EmailReceiptModal = () => {
     const [loading, setLoading] = useState(false);
     const [showReceiptPage, setShowReceiptPage] = useState(false);
     const router = useRouter();
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
     let categorySlug = router.query.category;
 
 
@@ -26,14 +29,27 @@ const EmailReceiptModal = () => {
     }
     const formik = useFormik({
         initialValues: {
+            order_id: activeOrderData ? activeOrderData.id : '',
             name: "",
             email: ""
         },
         validationSchema: schema,
-        onSubmit: (values) => {
+        onSubmit: (values, actions) => {
             setLoading(true);
-            setShowReceiptPage(true)
-            setLoading(false);
+            sendCustomerInvoiceAction(values, (response, error) => {
+                if (response) {
+                    formik.setSubmitting(false);
+                    setShowReceiptPage(true);
+                    setLoading(false);
+                } else {
+                    formik.setSubmitting(false);
+                    setLoading(false);
+
+                }
+            }
+            );
+
+
 
         }
     });
@@ -49,7 +65,7 @@ const EmailReceiptModal = () => {
                             <p className="fs-2">Receipt has been sent!</p>
                         </div>
                         <div className=" d-flex flex-row flex-wrap justify-content-center mb-3">
-                            <button type="button" className=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " onClick={() => Router.push('/logistics/menu')} >Done</button>
+                            <button type="button" className=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => Router.push('/logistics/menu')} >Done</button>
                         </div>
                     </div>
                 </div> :
