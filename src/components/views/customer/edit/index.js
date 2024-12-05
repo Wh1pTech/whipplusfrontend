@@ -246,6 +246,9 @@ const CustomerRequest=({
                     <button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
                         <span>{formik.isSubmitting? 'loading...':'Approve'}</span>
                     </button>
+                    <button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
+                        <span>{formik.isSubmitting? 'loading...':'Update'}</span>
+                    </button>
                 </div>
 
             </form>
