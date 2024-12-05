@@ -35,6 +35,8 @@ const UserSettings=() => {
                 setActiveTab("security");
             } else if (router.query.tab==="roles"&&user?.role!=='super-admin') {
                 setActiveTab("roles");
+            } else if (router.query.tab==="billing"&&user?.role!=='super-admin') {
+                setActiveTab("billing");
             } else {
                 setActiveTab("security");
             }
