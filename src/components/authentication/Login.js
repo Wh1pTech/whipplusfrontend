@@ -34,7 +34,7 @@ function Login() {
                 if (response) {
                     const user = response.data.user;
                     localStorage.setItem('auth_profile', JSON.stringify(user));
-                    if (user.steps >= 6 && user.role === ROLE.SUPERADMIN) {
+                    if (user.role === ROLE.SUPERADMIN) {
                         Router.push('/dashboard');
                     } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
                         Router.push('/logistics/menu');
