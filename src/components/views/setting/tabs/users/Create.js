@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { CreateAdminUserAction, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
-import Select from "react-select";
+// import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
 import Router, { useRouter } from "next/router";
 import parsePhoneNumber from 'libphonenumber-js'
@@ -16,7 +16,7 @@ const countryInitials = {
 const schema = yup.object().shape({
     name: yup.string().required(' Name is a required field'),
     email: yup.string().email().required("Email is required"),
-    role: yup.string().required(' Role is a required field'),
+    // role: yup.string().required(' Role is a required field'),
     mobile_number: yup.string().required(' Mobile Number is a required field'),
     password: yup.string().required('password is a required field'),
     confirm_password: yup.string()
@@ -56,24 +56,24 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             .replace(/^./, (match) => match.toUpperCase());
 
 
-    useEffect(() => {
-        if (token) {
-            ViewRolesAction((response, err) => {
-                if (response) {
-                    const role = response.data.map((item) => {
-                        return {
-                            value: item.name,
-                            label: formatString(item.name)
-                        }
-                    })
-                    setRolesData(role);
+    // useEffect(() => {
+    //     if (token) {
+    //         ViewRolesAction((response, err) => {
+    //             if (response) {
+    //                 const role = response.data.map((item) => {
+    //                     return {
+    //                         value: item.name,
+    //                         label: formatString(item.name)
+    //                     }
+    //                 })
+    //                 setRolesData(role);
 
-                } else {
-                    console.log(err);
-                }
-            });
-        }
-    }, [token]);
+    //             } else {
+    //                 console.log(err);
+    //             }
+    //         });
+    //     }
+    // }, [token]);
 
     const formik = useFormik({
         initialValues: {
@@ -200,7 +200,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             )}
                         </div>
                     </div>
-                    <div className="mb-1 flex-fill">
+                    {/* <div className="mb-1 flex-fill">
                         <label htmlFor="role" className="col-form-label fs-14">Roles</label>
                         <Select
                             type="text"
@@ -218,7 +218,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                         {formik.errors.role && formik.touched.role && (
                             <p className=" text-danger">{formik.errors.role}</p>
                         )}
-                    </div>
+                    </div> */}
                 </div>
                 <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
                     <div className="mb-1 flex-fill">
