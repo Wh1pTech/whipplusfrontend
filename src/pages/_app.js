@@ -1,14 +1,14 @@
 
 
 import dynamic from 'next/dynamic';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment,useEffect,useState } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
 import LogisticsSidebar from '../../layout/LogisticsSidebar';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { store, persistor } from '../redux/store';
+import { store,persistor } from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
 import { usePathname } from 'next/navigation';
 import 'react-toastify/dist/ReactToastify.css';
@@ -21,7 +21,7 @@ import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { profile } from '@/components/actions';
 import Router from 'next/router';
 
-const Header = dynamic(() => import('../../layout/Header'), {
+const Header=dynamic(() => import('../../layout/Header'),{
   ssr: false
 })
 
@@ -31,27 +31,30 @@ const Header = dynamic(() => import('../../layout/Header'), {
 
 function RootLayout({ Component }) {
 
-  const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  const pathname=usePathname();
+  const [show,setShow]=useState(false);
 
 
 
   useEffect(() => {
 
-    let authToken = localStorage.getItem('auth_token') || "";
+    let authToken=localStorage.getItem('auth_token')||"";
     if (authToken) {
-      profile((response, err) => {
+      profile((response,err) => {
         if (response) {
-          localStorage.setItem('auth_profile', JSON.stringify(response?.user));
+          localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+          if (response?.user?.role=="logistics"&&!Router.pathname.includes('/logistics')) {
+            Router.replace(`/logistics/${Router.pathname}`);
+          }
         } else {
           Router.replace('/login');
         }
       });
     }
-  }, []);
+  },[]);
 
 
-  const WithSideBar = () => {
+  const WithSideBar=() => {
     if (pathname.match('/logistics')) {
       return <div className="container-fluid">
         <div className="">
@@ -78,13 +81,13 @@ function RootLayout({ Component }) {
     }
 
   }
-  const WithoutSideBar = () => {
+  const WithoutSideBar=() => {
     return <Component />
   }
-  const getlayoutDesign = () => {
+  const getlayoutDesign=() => {
 
     if (pathname) {
-      if (pathname.match('/login') || pathname.match('/signup') || pathname.match('/forgot-password')) {
+      if (pathname.match('/login')||pathname.match('/signup')||pathname.match('/forgot-password')) {
         return <WithoutSideBar />
       } else {
         return <WithSideBar />
