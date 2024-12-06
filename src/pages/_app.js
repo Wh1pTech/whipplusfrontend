@@ -37,11 +37,11 @@ function RootLayout({ Component }) {
   const [loading,setLoading]=useState(true);
 
   useEffect(() => {
-   
+
     let authToken=localStorage.getItem('auth_token');
     let profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
- 
-    if (profileData.role && profileData.role!=ROLE.SUPERADMIN) {
+
+    if (profileData.role&&profileData.role!=ROLE.SUPERADMIN) {
       if (profileData?.role==ROLE.LOGISTICS&&!Router.pathname.includes('/logistics')) {
         profile((response,err) => {
           if (response) {
@@ -76,7 +76,7 @@ function RootLayout({ Component }) {
         }
       }
     } else {
-    
+
       if (authToken) {
         profile((response,err) => {
           if (response) {
@@ -91,7 +91,7 @@ function RootLayout({ Component }) {
           }
         });
       } else {
-      
+
         setLoading(false);
         Router.replace('/login');
 
