@@ -223,6 +223,13 @@ function Transaction() {
                                 delete tableState.end_date;
                                 return
                             }
+                            //add one day to the end date
+                            e[1].setDate(e[1].getDate()+1);
+                            e[0].setDate(e[0].getDate()+1);
+                            //reset the time to 00:00:00
+                            e[0].setHours(0,0,0);
+                            e[1].setHours(0,0,0);
+
                             setDateFilter(e);
                         }} />
                     </div>
