@@ -1,35 +1,36 @@
 import { toast } from "react-toastify";
 import axios from "../api/axios";
 
-export const AddToCartAction=(payload,cb) => {
+export const AddToCartAction = (payload, cb) => {
 
-    axios.post('/add-to-cart-product',payload)
+    axios.post('/add-to-cart-product', payload)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message)
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-           return  cb(null,err);
+            console.log("err ", err);
+            return cb(null, err);
         })
 };
 
-export const applyDiscount=(payload,cb) => {
+export const applyDiscount = (payload, cb) => {
 
-    axios.post('/discount-apply',payload)
+    axios.post('/discount-apply', payload)
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
+            console.log("err ", err);
+            return cb(null, err);
         })
 }
 
-export const ViewAddedCartAction=(cb) => {
+export const ViewAddedCartAction = (cb) => {
     axios.get('/checkout')
         .then((response) => {
             if (response) {
@@ -37,7 +38,7 @@ export const ViewAddedCartAction=(cb) => {
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
+            console.log("err ", err);
+            return cb(null, err);
         })
 }
