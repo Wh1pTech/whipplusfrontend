@@ -47,7 +47,7 @@ function RootLayout({ Component }) {
           if (response) {
             localStorage.setItem('auth_profile',JSON.stringify(response?.user));
             if (response?.user?.is_approved=="pending") {
-              Router.replace(`/login`);
+              Router.replace(`/signup/verify`);
             } else {
               Router.replace(`/logistics/menu`);
               setLoading(false);
@@ -63,7 +63,7 @@ function RootLayout({ Component }) {
             if (response) {
               localStorage.setItem('auth_profile',JSON.stringify(response?.user));
               if (response?.user?.role!=ROLE.SUPERADMIN&&response?.user?.is_approved=="pending") {
-                Router.replace(`/login`);
+                Router.replace(`/signup/verify`);
               } else {
                 setLoading(false);
               }
