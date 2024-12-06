@@ -12,16 +12,21 @@ function Transaction() {
     const [page,setPage]=useState(1);
     const [total,setTotal]=useState(0);
     const [perPage,setPerPage]=useState(10);
-    const [tableState,setTableState]=useState(null);
+    const [tableState,setTableState]=useState({});
     const [timeFilter,setTimeFilter]=useState(null);
     const [dateFilter,setDateFilter]=useState(null);
 
 
     const loadTransactions=async (params) => {
-        ViewTransactionsAction(params,(data) => {
-            setTransactions(data?.data||[]);
-            setTotal(data?.meta?.total||1);
-            setPage(params?.page);
+        ViewTransactionsAction(params,(response,error) => {
+            if (response) {
+                console.log("data ",response);
+                setTransactions(response?.data?.data||[]);
+                setTotal(response?.data?.total||1);
+                setPage(params?.page);
+            } else {
+                console.log("error ",erro);
+            }
         });
 
     }
@@ -36,7 +41,7 @@ function Transaction() {
             dataField: null,text: 'Amount',formatter: (cellContent,row) => {
                 return (
                     <div>
-                        RM{row.price}
+                        RM {row.amount}
                     </div>
                 );
             }
@@ -45,7 +50,7 @@ function Transaction() {
             dataField: 'method',text: 'Payment Method',formatter: (cellContent,row) => {
                 return (
                     <div>
-                        RM{row.method}
+                        {row.payment_method}
                     </div>
                 );
             }
@@ -173,12 +178,12 @@ function Transaction() {
                 <p className="fs-22 fw-bold">Transaction</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3">
                     <div className="filter-pill active ">All</div>
-                    <button className="filter-pill " onClick={loadTransactions({
+                    <button className="filter-pill " onClick={() => loadTransactions({
                         status: 'paid',
                         per_page: perPage,
                         page: page
                     })}>Succeeded</button>
-                    <button disabled={true} className="filter-pill "  onClick={loadTransactions({
+                    <button className="filter-pill " onClick={() => loadTransactions({
                         status: 'unpaid',
                         per_page: perPage,
                         page: page

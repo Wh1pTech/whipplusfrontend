@@ -37,7 +37,6 @@ function Login() {
                     if (user.role===ROLE.SUPERADMIN) {
                         Router.push('/dashboard');
                     } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
-                        console.log('user',user);
                         Router.push('/logistics/menu');
                     } else {
                         Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`)

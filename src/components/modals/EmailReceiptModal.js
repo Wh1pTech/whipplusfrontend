@@ -65,7 +65,7 @@ const EmailReceiptModal = () => {
                             <p className="fs-2">Receipt has been sent!</p>
                         </div>
                         <div className=" d-flex flex-row flex-wrap justify-content-center mb-3">
-                            <button type="button" className=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => Router.push('/logistics/menu')} >Done</button>
+                            <button type="button" className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => Router.push('/logistics/menu')} >Done</button>
                         </div>
                     </div>
                 </div> :
@@ -116,8 +116,8 @@ const EmailReceiptModal = () => {
                                 </div>
                             </div>
                             <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                                <button type="button" id="cancelEmailRecRef" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" disabled={loading} className=" btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
+                                <button type="button" id="cancelEmailRecRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" disabled={loading} className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
                             </div>
                         </div>
                     </form>}
