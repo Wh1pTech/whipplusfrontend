@@ -102,7 +102,9 @@ const Product = () => {
                             endMessage={
                                 <div className="text-center">
                                     <h5 className="mx-auto">
-                                        {loading ? "Loading products... Please hold on, we're fetching the best for you! 😊" : "No more products to show"}
+                                        {loading ? <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
+                                            <span className="visually-hidden">Loading...</span>
+                                        </div></div> : "No more products to show"}
                                     </h5>
                                 </div>
                             }
