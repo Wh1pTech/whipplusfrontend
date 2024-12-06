@@ -33,6 +33,7 @@ function RootLayout({ Component }) {
 
   const pathname=usePathname();
   const [show,setShow]=useState(false);
+  const [loading,setLoading]=useState(true);
 
 
 
@@ -44,24 +45,40 @@ function RootLayout({ Component }) {
     if (profileData?.role) {
       if (profileData?.role=="logistics"&&!Router.pathname.includes('/logistics')) {
         Router.replace(`/logistics/menu`);
+        setLoading(false);
       } else {
         if (authToken) {
           profile((response,err) => {
             if (response) {
               localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+              if (response?.user?.is_approved=="pending") {
+                Router.replace(`/login`);
+                setLoading(false);
+              }
+              setLoading(false);
             } else {
               Router.replace('/login');
+              setLoading(false);
             }
           });
+
         }
+        setLoading(false);
       }
     } else {
       if (authToken) {
         profile((response,err) => {
           if (response) {
             localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+            if (response?.user?.is_approved=="pending") {
+              Router.replace(`/login`);
+              setLoading(false);
+            }
+            setLoading(false);
+
           } else {
             Router.replace('/login');
+            setLoading(false);
           }
         });
       }
@@ -71,27 +88,36 @@ function RootLayout({ Component }) {
 
 
   const WithSideBar=() => {
-    if (pathname.match('/logistics')) {
-      return <div className="container-fluid">
-        <div className="">
-          <LogisticsSidebar />
+    if (!loading) {
+      if (pathname.match('/logistics')) {
+        return <div className="container-fluid">
           <div className="">
-            <div className='layout-margin '>
-              <Component />
+            <LogisticsSidebar />
+            <div className="">
+              <div className='layout-margin '>
+                <Component />
+              </div>
+            </div>
+          </div>
+        </div >
+      } else {
+        return <div className="container-fluid">
+          <div className="row flex-nowrap">
+            <Sidebar setShow={setShow} show={show} />
+            <div className="col px-0">
+              <Header setShow={setShow} />
+              <div className='layout-margin bg-theme'>
+                <Component />
+              </div>
             </div>
           </div>
         </div>
-      </div >
+      }
     } else {
-      return <div className="container-fluid">
-        <div className="row flex-nowrap">
-          <Sidebar setShow={setShow} show={show} />
-          <div className="col px-0">
-            <Header setShow={setShow} />
-            <div className='layout-margin bg-theme'>
-              <Component />
-            </div>
-          </div>
+      console.log("hellokkdaskdasjd")
+      return <div className="container mt-5 d-flex justify-content-center align-items-center ">
+        <div className="spinner-border text-danger" role="status">
+          <span className="visually-hidden">Loading...</span>
         </div>
       </div>
     }
