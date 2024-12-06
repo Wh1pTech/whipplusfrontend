@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
     const [quantity, setQuantity] = useState(1);
     const dispatch = useDispatch();
+    const [loading, setLoading] = useState(false);
 
     const handleAddQuantity = (data) => {
         setQuantity(quantity + 1);
@@ -27,6 +28,7 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
     };
 
     const addToCart = (slug) => {
+        setLoading(true);
         let payload = {
             quantity: quantity,
             product_slug: slug
@@ -34,7 +36,9 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
         AddToCartAction(payload, (response, err) => {
             if (response) {
                 updateCartItems();
+                setLoading(false);
             } else {
+                setLoading(false);
                 console.log(err);
             }
         })
@@ -81,7 +85,7 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
                 </div>
             </div>
             <div className="text-center mt-auto">
-                <button className="btn btn-primary rounded-pill px-4" onClick={() => addToCart(data.slug)}>Add to cart</button>
+                <button disabled={loading} className="btn btn-primary rounded-pill px-4" onClick={() => addToCart(data.slug)}>{loading ? "Adding to cart" : "Add to cart"}</button>
             </div>
 
         </div>
