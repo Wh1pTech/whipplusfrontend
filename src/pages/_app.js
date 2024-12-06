@@ -39,18 +39,34 @@ function RootLayout({ Component }) {
   useEffect(() => {
 
     let authToken=localStorage.getItem('auth_token')||"";
-    if (authToken) {
-      profile((response,err) => {
-        if (response) {
-          localStorage.setItem('auth_profile',JSON.stringify(response?.user));
-          if (response?.user?.role=="logistics"&&!Router.pathname.includes('/logistics')) {
-            Router.replace(`/logistics/${Router.pathname}`);
-          }
-        } else {
-          Router.replace('/login');
+    let profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
+
+    if (profileData?.role) {
+      if (profileData?.role=="logistics"&&!Router.pathname.includes('/logistics')) {
+        Router.replace(`/logistics/menu`);
+      } else {
+        if (authToken) {
+          profile((response,err) => {
+            if (response) {
+              localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+            } else {
+              Router.replace('/login');
+            }
+          });
         }
-      });
+      }
+    } else {
+      if (authToken) {
+        profile((response,err) => {
+          if (response) {
+            localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+          } else {
+            Router.replace('/login');
+          }
+        });
+      }
     }
+
   },[]);
 
 

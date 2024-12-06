@@ -42,6 +42,7 @@ const CustomerRequest=({
             ViewUserBillingAction(currentUser?.id,(response,err) => {
                 if (response) {
                     setBillingDetails(response?.data)
+
                 }
             })
             getDocuments({ user_id: currentUser?.id },(response) => {
@@ -85,8 +86,10 @@ const CustomerRequest=({
         })
     }
 
+
     return <div className='px-5'>
-        <h2>Customers - Request - Update Status</h2>
+        <button onClick={() => setShowEdit(false)} className='btn btn-primary'>Back</button>
+        <h2 className='mt-3'>Customers - Request - Update Status</h2>
         <div className='mt-3 d-flex flex-column  flex-wrap'>
             <h5>Personal Details</h5>
             <form className='d-flex gap-4 flex-wrap align-items-center justify-content-start'>
@@ -240,15 +243,16 @@ const CustomerRequest=({
                     </div>
                 </div>
                 <div className='mt-3 d-flex gap-3   align-items-center justify-content-end'>
-                    <button disabled={loading} type="button" className='btn btn-primary' onClick={() => updateStatus("rejected")}>
-                        <span>{loading? 'loading...':'Reject'}</span>
-                    </button>
-                    <button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
-                        <span>{formik.isSubmitting? 'loading...':'Approve'}</span>
-                    </button>
-                    <button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
+                    {currentUser&&currentUser?.is_approved=="pending"&&<>
+                        <button disabled={loading} type="button" className='btn btn-primary' onClick={() => updateStatus("rejected")}>
+                            <span>{loading? 'loading...':'Reject'}</span>
+                        </button>
+                        <button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
+                            <span>{formik.isSubmitting? 'loading...':'Approve'}</span>
+                        </button></>}
+                    {currentUser&&currentUser?.is_approved!=="pending"&&<button disabled={formik.isSubmitting} type='submit' className='btn btn-primary' >
                         <span>{formik.isSubmitting? 'loading...':'Update'}</span>
-                    </button>
+                    </button>}
                 </div>
 
             </form>

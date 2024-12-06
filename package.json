@@ -11,10 +11,10 @@
   "dependencies": {
     "@casl/ability": "^6.7.2",
     "@casl/react": "^4.0.0",
-    "@ckeditor/ckeditor5-react": "^9.3.1",
+    "@ckeditor/ckeditor5-react": "^9.4.0",
     "@reduxjs/toolkit": "^2.3.0",
     "axios": "^1.7.7",
-    "ckeditor5": "^44.0.0",
+    "ckeditor5": "^43.3.1",
     "e-commerce-wpa": "file:",
     "formik": "^2.4.6",
     "libphonenumber-js": "^1.11.15",
