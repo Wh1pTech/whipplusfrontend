@@ -10,10 +10,11 @@ function Category() {
 
     const [categories,setCategories]=useState([]);
     const [page,setPage]=useState(1);
-    const [sizePerPage,setSizePerPage]=useState(1);
+    const [sizePerPage,setSizePerPage]=useState(10);
     const [total,setTotal]=useState(0);
     const router=useRouter();
     const pathName=router.asPath;
+    const user=JSON.parse(localStorage.getItem('auth_profile'));
 
     const redirectUrl=(id) => {
         if (pathName.match('/logistics')) {
@@ -33,8 +34,8 @@ function Category() {
             ,formatter: (cellContent,row) => {
                 return (
                     <div className=' '>
-                        <button className="btn btn-primary" onClick={() => redirectUrl(row.id)}>Edit</button>
-                        <button className="btn btn-danger m-3" onClick={() => {
+                        <button disabled={row.branch_id!=user?.branch_id} className="btn btn-primary" onClick={() => redirectUrl(row.id)}>Edit</button>
+                        <button disabled={row.branch_id!=user?.branch_id}  className="btn btn-danger m-3" onClick={() => {
                             confirmAlert({
                                 title: 'Category',
                                 message: 'Are you sure. You want to  delete this category.',
