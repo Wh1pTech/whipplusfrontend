@@ -224,7 +224,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                     <div className="mb-1 flex-fill">
                         <label htmlFor="password" className=" col-form-label  fs-14"> Password</label>
                         <div className=" col-12 password-section">
-                            <input type={showPassword.password ? 'text' : 'password'} name="password" className={`form-control p-2 ${formik.errors.password && formik.touched.password && "error"}`} id="password" placeholder="Enter current password" onChange={formik.handleChange} />
+                            <input type={showPassword.password ? 'text' : 'password'} name="password" className={`form-control p-2 ${formik.errors.password && formik.touched.password && "error"}`} id="password" placeholder="Enter  password" onChange={formik.handleChange} />
                             <span
                                 className={`bi ${showPassword.password ? 'bi-eye-slash' : 'bi-eye'}`}
                                 onClick={() => togglePasswordVisibility('password')}
@@ -235,9 +235,9 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                         )}
                     </div>
                     <div className="mb-1  flex-fill">
-                        <label htmlFor="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm New Password</label>
+                        <label htmlFor="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm  Password</label>
                         <div className="col-12 password-section">
-                            <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" className={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type new password" onChange={formik.handleChange} />
+                            <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" className={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type  password" onChange={formik.handleChange} />
                             <span
                                 className={`bi ${showPassword.confirm_password ? 'bi-eye-slash' : 'bi-eye'}`}
                                 onClick={() => togglePasswordVisibility('confirm_password')}
