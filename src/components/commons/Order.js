@@ -6,7 +6,7 @@ import Router,{ useRouter } from 'next/router';
 import { saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
 
-const Order=({ currentCustomer }) => {
+const Order=({ currentCustomer,updateCart }) => {
     const [cartData,setCartData]=useState([]);
     const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
     const [loading,setLoading]=useState(true);
@@ -45,7 +45,7 @@ const Order=({ currentCustomer }) => {
     },[token,currentCustomer]);
     useEffect(() => {
         loadData();
-    },[activeOrderItems]);
+    },[activeOrderItems,updateCart]);
 
     const handleAddQuantity=(payload) => {
         setQuantity({ quantity: payload.quantity+1,product_slug: payload.product_slug });
