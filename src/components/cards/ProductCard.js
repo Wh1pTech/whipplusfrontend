@@ -3,7 +3,7 @@ import { AddToCartAction, ViewAddedCartAction } from "../actions";
 import { setActiveOrderItems } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 
-const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
+const ProductCard = ({ index, data, setSelectedProduct, setShowNote, updateCart, setUpdateCart }) => {
     const [quantity, setQuantity] = useState(1);
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
@@ -36,6 +36,7 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote }) => {
         AddToCartAction(payload, (response, err) => {
             if (response) {
                 updateCartItems();
+                setUpdateCart(Number(updateCart) + 1);
                 setLoading(false);
             } else {
                 setLoading(false);
