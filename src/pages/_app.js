@@ -20,6 +20,7 @@ import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { profile } from '@/components/actions';
 import Router from 'next/router';
+import { ROLE } from '@/components/constants/AppConstant';
 
 const Header=dynamic(() => import('../../layout/Header'),{
   ssr: false
@@ -33,22 +34,40 @@ function RootLayout({ Component }) {
 
   const pathname=usePathname();
   const [show,setShow]=useState(false);
-
-
+  const [loading,setLoading]=useState(true);
 
   useEffect(() => {
-
+    console.log("pathname ",pathname);
     let authToken=localStorage.getItem('auth_token')||"";
     let profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
 
-    if (profileData?.role) {
-      if (profileData?.role=="logistics"&&!Router.pathname.includes('/logistics')) {
-        Router.replace(`/logistics/menu`);
+    if (profileData?.role!=ROLE.SUPERADMIN) {
+      if (profileData?.role==ROLE.LOGISTICS&&!Router.pathname.includes('/logistics')) {
+        profile((response,err) => {
+          if (response) {
+            localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+            if (response?.user?.is_approved=="pending") {
+              Router.replace(`/signup/verify`);
+            } else {
+              Router.replace(`/logistics/menu`);
+              setLoading(false);
+            }
+          } else {
+            Router.replace('/login');
+          }
+        });
+
       } else {
         if (authToken) {
           profile((response,err) => {
             if (response) {
               localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+              if (response?.user?.role!=ROLE.SUPERADMIN&&response?.user?.is_approved=="pending") {
+                Router.replace(`/signup/verify`);
+              } else {
+                setLoading(false);
+              }
+
             } else {
               Router.replace('/login');
             }
@@ -60,10 +79,17 @@ function RootLayout({ Component }) {
         profile((response,err) => {
           if (response) {
             localStorage.setItem('auth_profile',JSON.stringify(response?.user));
+            if (response?.user?.role!=ROLE.SUPERADMIN&&response?.user?.is_approved=="pending") {
+              Router.replace(`/login`);
+            } else {
+              setLoading(false);
+            }
           } else {
             Router.replace('/login');
           }
         });
+      } else {
+        Router.replace('/login');
       }
     }
 
@@ -71,27 +97,37 @@ function RootLayout({ Component }) {
 
 
   const WithSideBar=() => {
-    if (pathname.match('/logistics')) {
-      return <div className="container-fluid">
-        <div className="">
-          <LogisticsSidebar />
+
+    if (!loading) {
+      if (pathname.match('/logistics')) {
+        return <div className="container-fluid">
           <div className="">
-            <div className='layout-margin '>
-              <Component />
+            <LogisticsSidebar />
+            <div className="">
+              <div className='layout-margin '>
+                <Component />
+              </div>
+            </div>
+          </div>
+        </div >
+      } else {
+        return <div className="container-fluid">
+          <div className="row flex-nowrap">
+            <Sidebar setShow={setShow} show={show} />
+            <div className="col px-0">
+              <Header setShow={setShow} />
+              <div className='layout-margin bg-theme'>
+                <Component />
+              </div>
             </div>
           </div>
         </div>
-      </div >
+      }
     } else {
-      return <div className="container-fluid">
-        <div className="row flex-nowrap">
-          <Sidebar setShow={setShow} show={show} />
-          <div className="col px-0">
-            <Header setShow={setShow} />
-            <div className='layout-margin bg-theme'>
-              <Component />
-            </div>
-          </div>
+
+      return <div className="container mt-5 d-flex justify-content-center align-items-center ">
+        <div className="spinner-border text-danger" role="status">
+          <span className="visually-hidden">Loading...</span>
         </div>
       </div>
     }

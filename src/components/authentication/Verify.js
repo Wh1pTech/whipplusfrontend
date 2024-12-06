@@ -15,11 +15,7 @@ function Verify() {
     useEffect(() => {
         profile((response,err) => {
             if (response) {
-                console.log(response);
-                // if (response?.user?.is_approved=="accepted") {
-                //     Router.push('/dashboard');
-                // }else{}
-                
+    
                 setStepState(response?.user?.steps==0? 1:response?.user?.steps);
 
             } else {
