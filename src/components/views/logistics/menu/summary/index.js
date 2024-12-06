@@ -70,7 +70,7 @@ const OrderSummary = () => {
             country: receiverAddress ? receiverAddress.country : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             parcel_weight_price: activeOrderData ? activeOrderData.sub_total : '',
-            price: activeOrderData ? activeOrderData.total_amount : '',
+            price: activeOrderData ? activeOrderData.total_amount_with_tax : '',
         },
         enableReinitialize: true,
         validationSchema: schema,

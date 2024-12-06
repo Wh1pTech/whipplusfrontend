@@ -37,8 +37,8 @@ function RootLayout({ Component }) {
   const [loading,setLoading]=useState(true);
 
   useEffect(() => {
-    console.log("pathname ",pathname);
-    let authToken=localStorage.getItem('auth_token')||"";
+
+    let authToken=localStorage.getItem('auth_token');
     let profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
 
     if (profileData?.role!=ROLE.SUPERADMIN) {
@@ -54,6 +54,7 @@ function RootLayout({ Component }) {
             }
           } else {
             Router.replace('/login');
+
           }
         });
 
@@ -89,7 +90,10 @@ function RootLayout({ Component }) {
           }
         });
       } else {
+
+        setLoading(false);
         Router.replace('/login');
+
       }
     }
 

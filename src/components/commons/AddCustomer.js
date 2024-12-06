@@ -55,7 +55,7 @@ function getConfirmCustomer(
             </div>
 
             <div className=' d-flex gap-3 justify-content-between'>
-                <button type="button" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal" id="closeCustomerModal"
+                <button type="button" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" id="closeCustomerModal"
                     onClick={() => setConfirmCustomer(false)}>Cancel</button>
                 <button disabled={formik.isSubmitting} className='btn  bg-success-light px-5 py-3 ' type='submit'>{
                     formik.isSubmitting ? 'loading...' : 'Confirm'
@@ -118,8 +118,8 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer }) => {
                                     {formik.errors.phone_number && formik.touched.phone_number && <p className='text-danger'>{formik.errors.phone_number}</p>}
                                 </div>
                                 <div className=' d-flex flex-row gap-3 justify-content-between w-100'>
-                                    <button type="button" className="flex-grow-1 btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                                    <button className='flex-grow-1 btn btn-light bg-white  border text-body-tertiary border-light-subtle px-5 py-3 ' type='submit' disabled={formik.isSubmitting}>{
+                                    <button type="button" className="flex-grow-1 btn btn-light bg-white  border  border-light-subtle px-5 py-3" data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
+                                    <button className='flex-grow-1 btn btn-light bg-white  border  border-light-subtle px-5 py-3 ' type='submit' disabled={formik.isSubmitting}>{
                                         formik.isSubmitting ? 'loading...' : 'Continue'
                                     }</button>
                                 </div>

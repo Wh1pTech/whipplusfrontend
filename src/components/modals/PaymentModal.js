@@ -7,7 +7,8 @@ import { useDispatch } from "react-redux";
 const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
-    const [total, setTotal] = useState(activeOrderData.total_amount);
+    console.log(activeOrderData);
+    const [total, setTotal] = useState(activeOrderData.total_amount_with_tax);
     const dispatch = useDispatch();
     const handleKeyPress = (value) => {
         if (value === "=") {
@@ -115,7 +116,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
 
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                        <button type="button" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal">Cancel</button>
                         <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
                             if (Number(display) >= total) {
                                 createPayment();

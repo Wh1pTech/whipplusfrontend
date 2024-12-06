@@ -28,7 +28,7 @@ const PaymentReferenceModal = () => {
                         </div>
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                        <button type="button" id="cancelPaymentRef" className="btn btn-light bg-white px-5 py-3 border text-body-tertiary border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" id="cancelPaymentRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal">Cancel</button>
                         <button type="button" disabled={loading} className=" btn  bg-success-light px-5 py-3 " onClick={() => confirmCheckout()}>{loading ? "Loading..." : "Confirm"}</button>
                     </div>
                 </div>
