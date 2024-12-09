@@ -191,11 +191,11 @@ const Order = ({ currentCustomer, updateCart, setCheckoutData }) => {
                                     >+</div>
                                 </div>
                             </div>
-                            <div className="row text-center">
+                            {/* <div className="row text-center">
                                 <div className="col-4 cart-option">Small</div>
                                 <div className="col-4 cart-option active">Regular</div>
                                 <div className="col-4 cart-option">Large</div>
-                            </div>
+                            </div> */}
                             <div className='my-3' style={{ borderBottom: "1px dashed gray" }} />
                             <button className='border-1 py-2 w-100 bg-white btn mb-3 border-light-subtle rounded'
                                 onClick={(e) => {
