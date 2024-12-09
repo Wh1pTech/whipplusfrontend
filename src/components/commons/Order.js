@@ -212,16 +212,16 @@ const Order=({ currentCustomer,updateCart,setCheckoutData }) => {
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM{cartAmount?.sub_total}</span>
+                            <span>RM{parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
-                            <span>RM{cartAmount?.discount_amount}</span>
+                            <span>RM {parseFloat(cartAmount?.discount_amount).toFixed(2)}</span>
                         </div>
 
                         <div className='d-flex justify-content-between '>
                             <span>Tax10%</span>
-                            <span>RM{cartAmount?.tax_amount}</span>
+                            <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
