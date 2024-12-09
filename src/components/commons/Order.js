@@ -277,7 +277,7 @@ const Order = ({ currentCustomer, updateCart, setCheckoutData }) => {
 
                 </div >
                 <div>
-                    {cartData && cartData?.length > 0 ? <button disabled={!slug || cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' data-bs-toggle="modal" data-bs-target="#paymentModal" onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button> : <button disabled={!slug || cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                    {cartData && cartData?.length > 0 ? <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' data-bs-toggle="modal" data-bs-target="#paymentModal" onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button> : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
             <PaymentModal type={paymentType} activeOrderData={activeOrderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
