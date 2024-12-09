@@ -56,7 +56,7 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, showNote, u
             <div className="d-flex  flex-row gap-4 ">
                 <div>
                     <img
-                        style={{ width: '67px', height: "90px" }}
+                        style={{ width: '90px', height: "90px", objectFit: 'cover' }}
                         src={data && data.image_url ? data.image_url : "https://dummyimage.com/67x90"}
                         alt={data?.title}
                         className="img-fluid rounded"
