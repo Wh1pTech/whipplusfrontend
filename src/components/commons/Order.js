@@ -5,8 +5,12 @@ import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice
 import Router, { useRouter } from 'next/router';
 import { saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
+import PaymentModal from '../modals/PaymentModal';
+import PaymentReferenceModal from '../modals/PaymentReferenceModal';
+import CashReceiptModal from '../modals/CashReceiptModal';
+import EmailReceiptModal from '../modals/EmailReceiptModal';
 
-const Order = ({ currentCustomer, updateCart }) => {
+const Order = ({ currentCustomer, updateCart, setCheckoutData }) => {
     const [cartData, setCartData] = useState([]);
     const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [loading, setLoading] = useState(true);
@@ -14,7 +18,10 @@ const Order = ({ currentCustomer, updateCart }) => {
     const [cartAmount, setCartAmount] = useState({});
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
     const [selectedProduct, setSelectedProduct] = useState({});
-    const [paymentType, setPaymentType] = useState('cod');
+    const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [emailReceiptModal, setEmailReceiptModal] = useState(false);
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const dispatch = useDispatch();
     const router = useRouter();
@@ -32,6 +39,7 @@ const Order = ({ currentCustomer, updateCart }) => {
                 let { cart, customer, order } = response.data;
                 setCartAmount(order);
                 setCustomerData(customer);
+                setCheckoutData(cart);
                 setLoading(false);
             } else {
                 console.log(err);
@@ -78,9 +86,7 @@ const Order = ({ currentCustomer, updateCart }) => {
             }
         })
     };
-    const redirectUrl = () => {
-        Router.push(`/logistics/menu/${slug}/sender-detail`);
-    }
+
     const handleSaveOrder = () => {
 
         let payload = {
@@ -105,8 +111,33 @@ const Order = ({ currentCustomer, updateCart }) => {
             }
             )
         }
-
-    }
+    };
+    useEffect(() => {
+        if (hidePaymentModal) {
+            // Get the modal instance
+            const modalElement = document.getElementById('paymentModal');
+            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
+            modal.hide(); // Hide the modal
+            setHidePaymentModal(false);
+            if (paymentType === "Card") {
+                const modalReferenceElement = document.getElementById('paymentReferenceModal');
+                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+                referencemodal.show();
+            } else {
+                const modalReferenceElement = document.getElementById('cashReceiptModal');
+                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+                referencemodal.show();
+            }
+        }
+    }, [hidePaymentModal]);
+    useEffect(() => {
+        if (emailReceiptModal) {
+            setEmailReceiptModal(false);
+            const modalReferenceElement = document.getElementById('emailReceiptModal');
+            const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+            referencemodal.show();
+        }
+    }, [emailReceiptModal]);
 
     return (
         <>
@@ -207,7 +238,7 @@ const Order = ({ currentCustomer, updateCart }) => {
                             <span>Payment Method</span>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType === 'cod' && "btn-primary"}`} onClick={() => setPaymentType('cod')}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'cod' && "btn-primary"}`} onClick={() => setPaymentType('cod')}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType === 'cod' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
@@ -216,7 +247,7 @@ const Order = ({ currentCustomer, updateCart }) => {
                                     <span className='cursor-pointer' onClick={() => setPaymentType('cod')}>Cash</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType === 'stripe' && "btn-primary"}`} onClick={() => setPaymentType('stripe')}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'stripe' && "btn-primary"}`} onClick={() => setPaymentType('stripe')}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType === 'stripe' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
@@ -246,10 +277,13 @@ const Order = ({ currentCustomer, updateCart }) => {
 
                 </div >
                 <div>
-                    <button disabled={!slug || cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Total Order"}</button>
+                    {cartData && cartData?.length > 0 ? <button disabled={!slug || cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' data-bs-toggle="modal" data-bs-target="#paymentModal" onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button> : <button disabled={!slug || cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
-
+            <PaymentModal type={paymentType} activeOrderData={activeOrderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentReferenceModal />
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
+            <EmailReceiptModal />
         </>
     )
 }

@@ -1,32 +1,33 @@
-import { LogoutAction,profile } from "@/components/actions";
+import { LogoutAction, profile } from "@/components/actions";
 import { ROLE } from "@/components/constants/AppConstant";
 import { PROFILE_KEY } from "@/components/constants/AuthConstant";
-import Router,{ useRouter } from "next/router";
-import React,{ useEffect,useState } from "react";
+import Router, { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 
-const LogisticsSidebar=() => {
-    let router=useRouter();
-    const [showMenu,setShowMenu]=useState(false);
-    const pathName=router.asPath;
-    const dispatch=useDispatch();
+const LogisticsSidebar = () => {
+    let router = useRouter();
+    const [showMenu, setShowMenu] = useState(false);
+    const pathName = router.asPath;
+    const dispatch = useDispatch();
+    const user = useSelector(state => state.data.user);
 
-    const [userData,setUserData]=useState({});
+    const [userData, setUserData] = useState({});
 
     useEffect(() => {
-        let userDetail=localStorage.getItem(PROFILE_KEY);
+        let userDetail = localStorage.getItem(PROFILE_KEY);
         if (userDetail) {
             setUserData(JSON.parse(userDetail));
         }
-    },[]);
+    }, []);
     useEffect(() => {
-        const token=localStorage.getItem('auth_token')||"";
+        const token = localStorage.getItem('auth_token') || "";
         if (!!token) {
-            profile((response,err) => {
+            profile((response, err) => {
                 if (response) {
-                    dispatch(setUser({ ...response?.user,token: response?.token }));
+                    dispatch(setUser({ ...response?.user, token: response?.token }));
                 } else {
                     Router.replace('/login');
                 }
@@ -34,13 +35,13 @@ const LogisticsSidebar=() => {
         } else {
             Router.replace('/login');
         }
-    },[]);
+    }, []);
 
     useEffect(() => {
-        if (router.query.user&&pathName.match('/customers')) {
+        if (router.query.user && pathName.match('/customers')) {
             setShowMenu(true);
         }
-    },[router,pathName]);
+    }, [router, pathName]);
 
     return (
         <div className=" position-fixed w-100 bg-white z-3" >
@@ -54,8 +55,8 @@ const LogisticsSidebar=() => {
                 </div> */}
                 <div className="offcanvas-body overflow-y-auto">
                     <ul className="nav nav-pills w-100 mx-auto mt-3 flex-column mb-sm-auto mb-0 align-items-start list-unstyled" id="menu">
-                        {userData?.role==ROLE.LOGISTICS&&<li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/menu')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/menu')&&"active"}`} >
+                        {userData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            <span onClick={() => Router.push('/logistics/menu')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/menu') && "active"}`} >
                                 <div><i className="fs-4 bi bi-house me-2"></i></div>
                                 <div className="ms-1  my-auto d-sm-inline">Menu</div>
                             </span>
@@ -64,56 +65,56 @@ const LogisticsSidebar=() => {
                             <span onClick={() => {
                                 Router.push('/logistics/customers?user=all');
                                 setShowMenu(!showMenu)
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-people me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Customers</div>
                             </span>
-                            {showMenu&&<ul className="my-3 ms-3 list-unstyled">
+                            {showMenu && <ul className="my-3 ms-3 list-unstyled">
                                 <li className="mb-2" data-bs-dismiss="offcanvas" aria-label="Close">
-                                    <span onClick={() => Router.push('/logistics/customers?user=all')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers')&&(router.query.user==="all")&&"active"}`}>
+                                    <span onClick={() => Router.push('/logistics/customers?user=all')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.user === "all") && "active"}`}>
                                         All
                                     </span>
                                 </li>
-                                {userData?.role===ROLE.SUPERADMIN&&<li data-bs-dismiss="offcanvas" aria-label="Close">
-                                    <span onClick={() => Router.push('/logistics/customers?user=pending')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers')&&(router.query.user==="pending")&&"active"}`}>
+                                {userData?.role === ROLE.SUPERADMIN && <li data-bs-dismiss="offcanvas" aria-label="Close">
+                                    <span onClick={() => Router.push('/logistics/customers?user=pending')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.user === "pending") && "active"}`}>
                                         Request
                                     </span>
                                 </li>}
                             </ul>}
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/transaction')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/transaction')&&"active"}`}>
+                            <span onClick={() => Router.push('/logistics/transaction')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/transaction') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
                         </li>
-                        <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch')&&"active"}`}>
+                        {user && (!user?.parent_branch_id || (user?.parent_branch_id == user?.branch_id)) && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
-                        </li>
+                        </li>}
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/report')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/report')&&"active"}`}>
+                            <span onClick={() => Router.push('/logistics/report')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/report') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Report</div></span>
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product')&&"active"}`}>
+                            <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price')&&"active"}`}>
-                                <div className="me-2" style={{ width: '24px',height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                            <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price') && "active"}`}>
+                                <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification')&&"active"}`}>
+                            <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings')&&"active"}`}>
+                            <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                         </li>

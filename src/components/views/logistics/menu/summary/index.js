@@ -94,34 +94,7 @@ const OrderSummary = () => {
     });
 
 
-    useEffect(() => {
-        if (hidePaymentModal) {
-            // Get the modal instance
-            const modalElement = document.getElementById('paymentModal');
-            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
-            modal.hide(); // Hide the modal
-            setHidePaymentModal(false);
-            if (paymentType === "Card") {
-                const modalReferenceElement = document.getElementById('paymentReferenceModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                referencemodal.show();
-            } else {
-                const modalReferenceElement = document.getElementById('cashReceiptModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                referencemodal.show();
-            }
 
-
-        }
-    }, [hidePaymentModal]);
-    useEffect(() => {
-        if (emailReceiptModal) {
-            setEmailReceiptModal(false);
-            const modalReferenceElement = document.getElementById('emailReceiptModal');
-            const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-            referencemodal.show();
-        }
-    }, [emailReceiptModal]);
 
     useEffect(() => {
         customerAddressSummaryAction((response, err) => {
@@ -393,14 +366,11 @@ const OrderSummary = () => {
                         </div>
                     </div>
                     <div className='text-end'>
-                        <button type="button" className='btn btn-primary px-4' data-bs-toggle="modal" data-bs-target="#paymentModal">Confirm</button>
+                        <button type="button" className='btn btn-primary px-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}>Confirm</button>
                     </div>
                 </div>
             </div>
-            <PaymentModal type={paymentType} activeOrderData={activeOrderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
-            <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
-            <EmailReceiptModal />
+
         </div>
     )
 }

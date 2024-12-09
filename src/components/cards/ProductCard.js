@@ -2,11 +2,14 @@ import React, { useState } from "react";
 import { AddToCartAction, ViewAddedCartAction } from "../actions";
 import { setActiveOrderItems } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
+import Router, { useRouter } from "next/router";
 
-const ProductCard = ({ index, data, setSelectedProduct, setShowNote, updateCart, setUpdateCart }) => {
+const ProductCard = ({ index, data, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
     const [quantity, setQuantity] = useState(1);
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
+    const router = useRouter();
+    let catSlug = router.query.category;
 
     const handleAddQuantity = (data) => {
         setQuantity(quantity + 1);
@@ -26,7 +29,9 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, updateCart,
             }
         });
     };
-
+    const redirectUrl = () => {
+        Router.push(`/logistics/menu/${catSlug}/sender-detail`);
+    }
     const addToCart = (slug) => {
         setLoading(true);
         let payload = {
@@ -37,6 +42,7 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, updateCart,
             if (response) {
                 updateCartItems();
                 setUpdateCart(Number(updateCart) + 1);
+                redirectUrl();
                 setLoading(false);
             } else {
                 setLoading(false);
@@ -50,10 +56,10 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, updateCart,
             <div className="d-flex  flex-row gap-4 ">
                 <div>
                     <img
-                        style={{ width: '67px', height: "90px", objectFit: 'cover' }}
+                        style={{ width: '67px', height: "90px" }}
                         src={data && data.image_url ? data.image_url : "https://dummyimage.com/67x90"}
                         alt={data?.title}
-                        className="img-fluid- rounded"
+                        className="img-fluid rounded"
                         onError={({ currentTarget }) => {
                             currentTarget.onerror = null; // prevents looping
                             currentTarget.src = "https://dummyimage.com/67x90";
@@ -68,25 +74,25 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, updateCart,
                 </div>
 
             </div>
-            <div className="row text-center">
+            {/* <div className="row text-center">
                 <div className="col-4 option-text">Small</div>
                 <div className="col-4 option-text active">Regular</div>
                 <div className="col-4 option-text">Large</div>
-            </div>
-            <div className="d-flex flex-row my-2">
+            </div> */}
+            <div className="d-flex flex-row my-2 my-auto">
                 <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
                     <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(quantity - 1)}>-</div>
                     <div>{quantity}</div>
                     <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
                 </div>
                 <div className="col-4">
-                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: true, productId: data.id }) }}>
+                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: !showNote.show, productId: data.id }) }}>
                         <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
                         <div className="fs-14 option-text">+ Note</div></div>
                 </div>
             </div>
-            <div className="text-center mt-auto">
-                <button disabled={loading} className="btn btn-primary rounded-pill px-4" onClick={() => addToCart(data.slug)}>{loading ? "Adding to cart" : "Add to cart"}</button>
+            <div className="text-center mt-auto mb-4">
+                <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data.slug)}>{loading ? "Adding..." : "Add"}</button>
             </div>
 
         </div>

@@ -19,6 +19,7 @@ const Product = () => {
     const [selectedProduct, setSelectedProduct] = useState({});
     const [currentCustomer, setCurrentCustomer] = useState(0);
     const [updateCart, setUpdateCart] = useState(0);
+    const [checkoutData, setCheckoutData] = useState([]);
 
     const loadData = (isOverite = false) => {
         let payload = {
@@ -115,7 +116,7 @@ const Product = () => {
                             <div className="d-flex flex-row flex-wrap  gap-3"   >
                                 {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
                                     return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
-                                        <ProductCard data={item} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
+                                        <ProductCard data={item} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
                                         {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1 align-self-end me-3 ">
                                             <div className="mb-3">
                                                 <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
@@ -140,7 +141,7 @@ const Product = () => {
             <DiscountPopup />
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order currentCustomer={currentCustomer} updateCart={updateCart} />
+                <Order currentCustomer={currentCustomer} updateCart={updateCart} setCheckoutData={(data) => setCheckoutData(data)} />
             </div>
         </div>
     )

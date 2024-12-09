@@ -50,13 +50,10 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
         )
     }
 
-    console.log("****Active order", activeOrderData);
-
     return (
         <div className="modal fade modal-xl" id="paymentModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
             <div className="modal-dialog ">
                 <div className="modal-content p-3  text-center">
-
                     <div className="modal-body mb-3 px-5">
                         <p className="fs-2">Payment {type === 'cod' ? "Cash" : "Card"}</p>
                         <div className="d-flex flex-column gap-0 row-gap-2">
