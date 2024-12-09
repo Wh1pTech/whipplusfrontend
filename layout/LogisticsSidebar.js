@@ -44,9 +44,11 @@ const LogisticsSidebar=() => {
 
     return (
         <div className=" position-fixed w-100 bg-white z-3" >
-            <div className="d-flex flex-row gap-3 align-items-center">
+            <div className="d-flex flex-row gap-3 align-items-center ">
                 <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
                 <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{userData?.name}</div>
+
+                {Router.asPath.match(/^\/logistics\/menu\/(.+)$/)&&<button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
             </div>
             <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
                 {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">
