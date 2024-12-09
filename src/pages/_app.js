@@ -76,7 +76,6 @@ function RootLayout({ Component }) {
         }
       }
     } else {
-
       if (authToken) {
         profile((response,err) => {
           if (response) {
@@ -91,10 +90,9 @@ function RootLayout({ Component }) {
           }
         });
       } else {
-
         setLoading(false);
-        Router.replace('/login');
-
+        if (!pathname.match('/login')&&!pathname.match('/signup')&&!pathname.match('/forgot-password'))
+          Router.replace('/login');
       }
     }
 
