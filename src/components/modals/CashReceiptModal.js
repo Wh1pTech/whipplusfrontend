@@ -14,6 +14,10 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
         setLoading(false);
     }
 
+    const cancel = () => {
+        Router.push('/logistics/menu');
+    }
+
     return (
         <div className="modal fade modal-xl" id="cashReceiptModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
             <div className="modal-dialog ">
@@ -23,7 +27,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                         <p className="fs-2">Payment Done</p>
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
-                        <button type="button" id="completedPaymentRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" id="completedPaymentRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => cancel()}>Cancel</button>
                         <button type="button" className=" btn  bg-success-light px-5 py-3 " >Print Receipt</button>
                     </div>
                     <div className="mb-5">

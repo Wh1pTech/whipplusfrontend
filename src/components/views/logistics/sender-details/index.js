@@ -28,7 +28,6 @@ const SendersDetail = () => {
 
     const formik = useFormik({
         initialValues: {
-            customer_id: activeOrderData && activeOrderData.customer_id ? activeOrderData.customer_id : "",
             address_type: "shipping",
             mobile_number: senderAddress ? senderAddress.mobile_number : '',
             name: senderAddress ? senderAddress.name : '',

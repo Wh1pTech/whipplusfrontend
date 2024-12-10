@@ -26,7 +26,6 @@ const ReceicersDetail = () => {
 
     const formik = useFormik({
         initialValues: {
-            customer_id: activeOrderData && activeOrderData.customer_id ? activeOrderData.customer_id : "",
             address_type: "receiving",
             mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
             name: receiverAddress ? receiverAddress.name : "",
