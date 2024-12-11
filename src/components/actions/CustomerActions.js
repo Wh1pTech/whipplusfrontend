@@ -69,3 +69,15 @@ export const sendCustomerInvoiceAction = (payload, cb) => {
 };
 
 
+export const ViewLogisticsCustomersAction=(payload,cb) => {
+    axios.get('/customers',{ params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            cb(null,err);
+        })
+}
