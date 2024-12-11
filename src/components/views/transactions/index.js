@@ -15,9 +15,14 @@ function Transaction() {
     const [tableState,setTableState]=useState({});
     const [timeFilter,setTimeFilter]=useState(null);
     const [dateFilter,setDateFilter]=useState(null);
-
+    const [activeFilter, setActiveFilter] = useState('All');
 
     const loadTransactions=async (params) => {
+        console.log(params);
+        setActiveFilter(params.status);
+        if (params.status == 'All') {
+            params.status = '';
+        }
         ViewTransactionsAction(params,(response,error) => {
             if (response) {
                 console.log("data ",response);
@@ -36,7 +41,13 @@ function Transaction() {
     const columns=[
 
         { dataField: 'id',text: '#',},
-        { dataField: 'id',text: 'Id',sort: true },
+        { dataField: 'id',text: 'Order Number',sort: true, formatter: (cellContent, row) => {
+            return (
+                <>
+                    {row.order.order_number}
+                </>
+            )
+        } },
         {
             dataField: null,text: 'Amount',formatter: (cellContent,row) => {
                 return (
@@ -50,12 +61,17 @@ function Transaction() {
             dataField: 'method',text: 'Payment Method',formatter: (cellContent,row) => {
                 return (
                     <div>
-                        {row.payment_method}
+                        {row?.order?.payment_method}
                     </div>
                 );
             }
         },
-        { dataField: 'email',text: 'Customer' },
+        { dataField: 'customer_name',text: 'Customer Name', formatter: (cellContent, row) => {
+            return (<>{row?.customer?.name}</>);
+        } },
+        { dataField: 'logistic_name',text: 'Logistic Name', formatter: (cellContent, row) => {
+            return (<>{row?.user?.name}</>);
+        } },
         {
             dataField: 'created_at',
             text: 'Date',
@@ -154,7 +170,7 @@ function Transaction() {
     }
 
     useEffect(() => {
-
+        console.log(timeFilter);
         if (timeFilter) {
             tableState.start_time=timeFilter[0];
             tableState.end_time=timeFilter[1];
@@ -177,18 +193,26 @@ function Transaction() {
             <div className="user-table">
                 <p className="fs-22 fw-bold">Transaction</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3">
-                    <div className="filter-pill active ">All</div>
-                    <button className="filter-pill " onClick={() => loadTransactions({
+                    <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
+                        status: 'All',
+                        per_page: perPage,
+                        page: page
+                    })}>All</div>
+                    <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => loadTransactions({
                         status: 'paid',
                         per_page: perPage,
                         page: page
                     })}>Succeeded</button>
-                    <button className="filter-pill " onClick={() => loadTransactions({
+                    <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => loadTransactions({
                         status: 'unpaid',
                         per_page: perPage,
                         page: page
                     })} >Unpaid</button>
-                    <button className="filter-pill ">Refunded</button>
+                    <button className={`filter-pill ${activeFilter === 'refunded' ? 'active' : ''}`} onClick={() => loadTransactions({
+                        status: 'refunded',
+                        per_page: perPage,
+                        page: page
+                    })}>Refunded</button>
                 </div>
                 <div className="mb-4 d-flex gap-3 align-items-center">
                     <div className="d-flex gap-2 justify-content-center align-items-center">
@@ -196,8 +220,8 @@ function Transaction() {
                         <DateRangePicker ranges={[
                             "Today",
                         ]} format="HH:mm:ss" onChange={(e) => {
-
-                            if (!e==null) {
+                            console.log(e);
+                            if (e==null) {
                                 setTimeFilter(null);
                                 delete tableState.start_time;
                                 delete tableState.end_time;
