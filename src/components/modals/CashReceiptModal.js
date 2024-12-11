@@ -1,9 +1,12 @@
 import Router from "next/router";
 import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
 
 const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const [loading, setLoading] = useState(false);
+    const dispatch = useDispatch();
     const confirmCheckout = () => {
         setLoading(true);
         const button = document.getElementById('completedPaymentRef'); // Access the button by ID
@@ -15,6 +18,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
     }
 
     const cancel = () => {
+        dispatch(setActiveOrderData({}));
         Router.push('/logistics/menu');
     }
 

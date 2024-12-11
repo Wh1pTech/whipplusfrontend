@@ -2,12 +2,13 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import PaymentModal from '@/components/modals/PaymentModal';
-import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
-import CashReceiptModal from '@/components/modals/CashReceiptModal';
-import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
+// import PaymentModal from '@/components/modals/PaymentModal';
+// import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
+// import CashReceiptModal from '@/components/modals/CashReceiptModal';
+// import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
 import { customerAddressSummaryAction } from '@/components/actions';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { setActiveOrderData } from '@/redux/auth/user.slice';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -42,7 +43,7 @@ const OrderSummary = () => {
     const [receiverAddress, setReceiverAddress] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
-
+    const dispatch = useDispatch();
     const formik = useFormik({
         initialValues: {
             mobile_number: senderAddress ? senderAddress.mobile_number : '',
@@ -101,6 +102,7 @@ const OrderSummary = () => {
             if (response) {
                 setSenderAddress(response.data.shipping_address);
                 setReceiverAddress(response.data.receiving_address);
+                dispatch(setActiveOrderData(response.data.order));
             } else {
                 console.log(err);
             }

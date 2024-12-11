@@ -3,8 +3,9 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as     yup from "yup";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { sendCustomerInvoiceAction } from "../actions";
+import { setActiveOrderData } from "@/redux/auth/user.slice";
 
 const schema = yup.object().shape({
     name: yup.string().required("Name is required"),
@@ -14,11 +15,15 @@ const schema = yup.object().shape({
 const EmailReceiptModal = () => {
     const [loading, setLoading] = useState(false);
     const [showReceiptPage, setShowReceiptPage] = useState(false);
+    const dispatch = useDispatch();
     const router = useRouter();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     let categorySlug = router.query.category;
 
-
+    const success = () => {
+        dispatch(setActiveOrderData({}));
+        Router.push('/logistics/menu')
+    }
     const confirmCheckout = () => {
         setLoading(true);
         const button = document.getElementById('cancelEmailRecRef'); // Access the button by ID
@@ -41,6 +46,7 @@ const EmailReceiptModal = () => {
                     formik.setSubmitting(false);
                     setShowReceiptPage(true);
                     setLoading(false);
+                    dispatch(setActiveOrderData({}));
                 } else {
                     formik.setSubmitting(false);
                     setLoading(false);
@@ -65,7 +71,7 @@ const EmailReceiptModal = () => {
                             <p className="fs-2">Receipt has been sent!</p>
                         </div>
                         <div className=" d-flex flex-row flex-wrap justify-content-center mb-3">
-                            <button type="button" className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => Router.push('/logistics/menu')} >Done</button>
+                            <button type="button" className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() =>success() } >Done</button>
                         </div>
                     </div>
                 </div> :
