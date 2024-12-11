@@ -23,14 +23,16 @@ function Transaction() {
         if (params.status == 'All') {
             params.status = '';
         }
+        setLoading(true);
         ViewTransactionsAction(params,(response,error) => {
             if (response) {
                 console.log("data ",response);
                 setTransactions(response?.data?.data||[]);
                 setTotal(response?.data?.total||1);
                 setPage(params?.page);
+                setLoading(false);
             } else {
-                console.log("error ",erro);
+                console.log("error ",error);
             }
         });
 
@@ -248,8 +250,8 @@ function Transaction() {
                                 return
                             }
                             //add one day to the end date
-                            e[1].setDate(e[1].getDate()+1);
-                            e[0].setDate(e[0].getDate()+1);
+                            e[1].setDate(e[1].getDate());
+                            e[0].setDate(e[0].getDate());
                             //reset the time to 00:00:00
                             e[0].setHours(0,0,0);
                             e[1].setHours(0,0,0);
@@ -259,6 +261,7 @@ function Transaction() {
                     </div>
                 </div>
                 <BootstrapTable
+                    loading={loading}
 
                     keyField='id' data={transactions} columns={columns}
                     pagination={paginationFactory({
