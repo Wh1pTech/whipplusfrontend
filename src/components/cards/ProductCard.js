@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AddToCartAction, ViewAddedCartAction } from "../actions";
 import { setActiveOrderItems } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Router, { useRouter } from "next/router";
 
-const ProductCard = ({ index, data, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
+const ProductCard = ({ index, data,cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
     const [quantity, setQuantity] = useState(1);
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
     const router = useRouter();
     let catSlug = router.query.category;
-
+console.log("*****cartItemsData", data, cartItemsData.cart,cartItemsData?.cart?.find(item=>item?.product?.id ===data.id)?.quantity);
     const handleAddQuantity = (data) => {
         setQuantity(quantity + 1);
     }
@@ -21,7 +21,17 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, showNote, u
             setQuantity(0);
         }
     }
-
+useEffect(()=>{
+    if(data &&cartItemsData&& cartItemsData?.cart&& cartItemsData?.cart.length)
+{
+ let filteritem= cartItemsData?.cart?.find(item=>item?.product?.id ===data.id);
+ if(filteritem){
+    setQuantity(filteritem.quantity);
+ }else{
+    setQuantity(1);
+ }
+}
+},[cartItemsData?.cart,data]);
     const updateCartItems = () => {
         ViewAddedCartAction((response, err) => {
             if (response) {
@@ -42,7 +52,9 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, showNote, u
             if (response) {
                 updateCartItems();
                 setUpdateCart(Number(updateCart) + 1);
-                redirectUrl();
+                if(!cartItemsData.receiving_address && !cartItemsData.shipping_address){
+                    redirectUrl();
+                }
                 setLoading(false);
             } else {
                 setLoading(false);
@@ -50,7 +62,6 @@ const ProductCard = ({ index, data, setSelectedProduct, setShowNote, showNote, u
             }
         })
     };
-
     return (
         <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
             <div className="d-flex  flex-row gap-4 ">

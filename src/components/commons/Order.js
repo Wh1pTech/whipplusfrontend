@@ -10,50 +10,22 @@ import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 
-const Order=({ currentCustomer,updateCart,setCheckoutData }) => {
-    const [cartData,setCartData]=useState([]);
+const Order=({updateCart, cartItemsData,setUpdateCart }) => {
+    const [cartData,setCartData]=useState(cartItemsData&&cartItemsData.cart?cartItemsData.cart:[]);
     const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
-    const [loading,setLoading]=useState(true);
     const [cartLoading,setCartLoading]=useState(false);
-    const [cartAmount,setCartAmount]=useState({});
+    const [cartAmount,setCartAmount]=useState(cartItemsData&&cartItemsData.order?cartItemsData.order:{});
     const [showDetail,setShowDetail]=useState({ show: false,productId: '' });
     const [selectedProduct,setSelectedProduct]=useState({});
     const [hidePaymentModal,setHidePaymentModal]=useState(false);
     const [emailReceiptModal,setEmailReceiptModal]=useState(false);
     const activeOrderData=useSelector(state => state.data.activeOrderData);
     const [paymentType,setPaymentType]=useState(activeOrderData? activeOrderData.payment_method:'cod');
-    const activeOrderItems=useSelector(state => state.data.activeOrderItems);
     const dispatch=useDispatch();
     const router=useRouter();
     const pathName=router.asPath;
     let slug=router.query.category;
-    let token=localStorage.getItem('auth_token');
-    const [customerData,setCustomerData]=useState(null);
-
-
-    const loadData=() => {
-        setLoading(true);
-        ViewAddedCartAction((response,err) => {
-            if (response) {
-                setCartData(response?.data.cart);
-                let { cart,customer,order }=response.data;
-                setCartAmount(order);
-                setCustomerData(customer);
-                setCheckoutData(cart);
-                setLoading(false);
-            } else {
-                console.log(err);
-                setLoading(false);
-            }
-        });
-    }
-
-    useEffect(() => {
-        loadData();
-    },[token,currentCustomer]);
-    useEffect(() => {
-        loadData();
-    },[activeOrderItems,updateCart]);
+    const [customerData,setCustomerData]=useState(cartItemsData&&cartItemsData.customer?cartItemsData.customer:null);
 
     const handleAddQuantity=(payload) => {
         setQuantity({ quantity: payload.quantity+1,product_slug: payload.product_slug });
@@ -68,19 +40,12 @@ const Order=({ currentCustomer,updateCart,setCheckoutData }) => {
     const deleteCartItem=(slug) => {
         addToCart({ quantity: 0,product_slug: slug });
     };
-    const updateCartItems=() => {
-        ViewAddedCartAction((response,err) => {
-            if (response) {
-                dispatch(setActiveOrderItems(response.total_items));
-            }
-        });
-    }
+   
 
     const addToCart=(payload) => {
         AddToCartAction(payload,(response,err) => {
             if (response) {
-                updateCartItems();
-                loadData();
+                setUpdateCart(updateCart+1);
             } else {
                 console.log(err);
             }

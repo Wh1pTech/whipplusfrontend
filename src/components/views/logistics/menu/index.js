@@ -3,7 +3,9 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories } from '@/components/actions';
+import { getCategories, ViewAddedCartAction } from '@/components/actions';
+import { setActiveOrderItems } from '@/redux/auth/user.slice';
+import { useDispatch, useSelector } from 'react-redux';
 
 
 const Menu = () => {
@@ -12,7 +14,12 @@ const Menu = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [currentCustomer, setCurrentCustomer] = useState(null);
-    const [checkoutData, setCheckoutData] = useState([]);
+    const [addedItemsData, setAddedItems]= useState({})
+    const [updateCart, setUpdateCart] = useState(0);;
+    const [loadOrder, setLoadOrder] = useState(true);
+    const dispatch =useDispatch();
+    let token=localStorage.getItem('auth_token');
+    const activeOrderItems=useSelector(state => state.data.activeOrderItems);
 
 
     useEffect(() => {
@@ -26,7 +33,23 @@ const Menu = () => {
         });
     }, []);
 
+    const loadCartData=() => {
+        setLoadOrder(true);
+        ViewAddedCartAction((response,err) => {
+            if (response) {
+                setAddedItems(response.data);
+                setLoadOrder(false);
+                dispatch(setActiveOrderItems(response.total_items));
 
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
+    useEffect(() => {
+        loadCartData();
+    },[token,currentCustomer,activeOrderItems,updateCart]);
 
     return (
         <div className=' d-flex flex-row flex-wrap '>
@@ -51,7 +74,10 @@ const Menu = () => {
             <DiscountPopup />
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order currentCustomer={currentCustomer} setCheckoutData={(data) => setCheckoutData(data)} />
+            {loadOrder ?<div className='w-100 text-center'>
+                        <div className="spinner-border text-danger" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div></div>:<Order  cartItemsData={addedItemsData} setUpdateCart={(data)=>setUpdateCart(data)} updateCart={updateCart}  />}
             </div>
         </div >
     )
