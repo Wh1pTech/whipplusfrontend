@@ -9,17 +9,20 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const dispatch = useDispatch();
     const confirmCheckout = () => {
         setLoading(true);
-        const button = document.getElementById('completedPaymentRef'); // Access the button by ID
-        if (button) {
-            button.click(); // Trigger the click event
-        }
+        // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+        // if (button) {
+        //     button.click(); // Trigger the click event
+        // }
         setEmailReceiptModal(true)
         setLoading(false);
+
     }
 
     const cancel = () => {
-        dispatch(setActiveOrderData({}));
-        Router.push('/logistics/menu');
+        if (!loading) {
+            dispatch(setActiveOrderData({}));
+            Router.push('/logistics/menu');
+        }
     }
 
     return (
@@ -32,10 +35,10 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" id="completedPaymentRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => cancel()}>Cancel</button>
-                        <button type="button" className=" btn  bg-success-light px-5 py-3 " >Print Receipt</button>
+                        <button type="button" className=" btn  bg-success-light px-5 py-3 " data-bs-dismiss="modal">Print Receipt</button>
                     </div>
                     <div className="mb-5">
-                        <button type="button" disabled={loading} className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" onClick={() => confirmCheckout()}>Email Receipt</button>
+                        <button type="button" disabled={loading} className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>
                     </div>
                 </div>
             </div>

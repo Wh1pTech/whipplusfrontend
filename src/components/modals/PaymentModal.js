@@ -8,7 +8,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
     console.log(activeOrderData);
-    const [total, setTotal] = useState(activeOrderData.total_amount_with_tax);
+    const [total, setTotal] = useState(activeOrderData?.total_amount_with_tax || 0);
     const dispatch = useDispatch();
     const handleKeyPress = (value) => {
         if (value === "=") {

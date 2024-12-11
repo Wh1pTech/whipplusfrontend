@@ -43,10 +43,10 @@ const EmailReceiptModal = () => {
             setLoading(true);
             sendCustomerInvoiceAction(values, (response, error) => {
                 if (response) {
+                    dispatch(setActiveOrderData({}));
                     formik.setSubmitting(false);
                     setShowReceiptPage(true);
                     setLoading(false);
-                    dispatch(setActiveOrderData({}));
                 } else {
                     formik.setSubmitting(false);
                     setLoading(false);

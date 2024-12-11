@@ -104,7 +104,7 @@ const Order=({ currentCustomer,updateCart,setCheckoutData }) => {
                     dispatch(setActiveOrderData(response.data));
                     localStorage.setItem('order_id',response.data.order_number);
                     setCartLoading(false);
-                    redirectUrl();
+                    // redirectUrl();
 
                 } else {
                     setCartLoading(false);
