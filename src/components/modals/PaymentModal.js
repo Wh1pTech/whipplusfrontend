@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { saveOrderAction } from "../actions/OrderActions";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
@@ -7,9 +7,16 @@ import { useDispatch } from "react-redux";
 const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
-    console.log(activeOrderData);
-    const [total, setTotal] = useState(activeOrderData?.total_amount_with_tax || 0);
+    const [total, setTotal] = useState(0);
     const dispatch = useDispatch();
+
+    useEffect(()=>{
+if(activeOrderData &&activeOrderData?.total_amount_with_tax){
+   setTotal(activeOrderData?.total_amount_with_tax);
+}else{
+   setTotal(0);
+}
+    },[activeOrderData]);
     const handleKeyPress = (value) => {
         if (value === "=") {
             try {

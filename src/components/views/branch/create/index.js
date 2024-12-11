@@ -3,6 +3,8 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { getDocuments } from '@/components/actions/DocumentActions';
 import { AddBillingAction,updateBranchStatus } from '@/components/actions';
+import { useSelector } from 'react-redux';
+import { ROLE } from '@/components/constants/AppConstant';
 
 const schema=yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
@@ -25,6 +27,7 @@ const Create=({
     updateTable
 }) => {
     const [documents,setDocuments]=useState([]);
+    const user = useSelector(state => state.data.user);
 
     const formik=useFormik({
         initialValues: {
@@ -219,16 +222,17 @@ const Create=({
 
                     }
                     <div className='d-flex justify-content-end mt-5 gap-2  col-7 mx-auto'>
-                        {formik?.isSubmitting? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span>:<> {currentBranch?.id&&
+                        {formik?.isSubmitting? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span>:<div> 
+                            {/* {user.role===ROLE.SUPERADMIN&&<div>{currentBranch?.id&&
                             <button onClick={() => handleBranchStatus("accepted")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
                                 Accept
                             </button>}
                             {currentBranch?.id&&<button onClick={() => handleBranchStatus("rejected")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
                                 Reject
-                            </button>}
+                            </button>}</div>} */}
                             <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
                                 {currentBranch?.id? "Update":"Submit"}
-                            </button></>
+                            </button></div>
                         }
                     </div>
                 </form>

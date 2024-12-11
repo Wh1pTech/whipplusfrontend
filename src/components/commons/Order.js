@@ -247,7 +247,7 @@ const Order=({updateCart, cartItemsData,setUpdateCart }) => {
                     {cartData&&cartData?.length>0 && customerData  ? <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' data-bs-toggle="modal" data-bs-target="#paymentModal" onClick={() => handleSaveOrder()}>{cartLoading? "Loading...":"Checkout"}</button>:<button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading? "Loading...":"Checkout"}</button>}
                 </div>
             </div >
-            <PaymentModal type={paymentType} activeOrderData={activeOrderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
             <EmailReceiptModal />
