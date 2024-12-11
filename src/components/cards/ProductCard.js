@@ -10,7 +10,7 @@ const ProductCard = ({ index, data,cartItemsData, setSelectedProduct, setShowNot
     const [loading, setLoading] = useState(false);
     const router = useRouter();
     let catSlug = router.query.category;
-console.log("*****cartItemsData", data, cartItemsData.cart,cartItemsData?.cart?.find(item=>item?.product?.id ===data.id)?.quantity);
+
     const handleAddQuantity = (data) => {
         setQuantity(quantity + 1);
     }
