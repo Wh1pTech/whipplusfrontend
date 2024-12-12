@@ -37,7 +37,10 @@ function RootLayout({ Component }) {
   const [loading,setLoading]=useState(true);
 
   useEffect(() => {
-
+    if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')) {
+      setLoading(false);
+      return;
+    }
     let authToken=localStorage.getItem('auth_token');
     let profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
 
