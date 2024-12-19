@@ -1,14 +1,14 @@
 
 
 import dynamic from 'next/dynamic';
-import { Fragment,useEffect,useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
 import LogisticsSidebar from '../../layout/LogisticsSidebar';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { store,persistor } from '../redux/store';
+import { store, persistor } from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
 import { usePathname } from 'next/navigation';
 import 'react-toastify/dist/ReactToastify.css';
@@ -22,7 +22,7 @@ import { profile } from '@/components/actions';
 import Router from 'next/router';
 import { ROLE } from '@/components/constants/AppConstant';
 
-const Header=dynamic(() => import('../../layout/Header'),{
+const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
 })
 
@@ -32,24 +32,24 @@ const Header=dynamic(() => import('../../layout/Header'),{
 
 function RootLayout({ Component }) {
 
-  const pathname=usePathname();
-  const [show,setShow]=useState(false);
-  const [loading,setLoading]=useState(true);
+  const pathname = usePathname();
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')) {
+    if (pathname?.includes('/login') || pathname?.includes('/signup') || pathname?.includes('/forgot-password')) {
       setLoading(false);
       return;
     }
-    let authToken=localStorage.getItem('auth_token');
-    let profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
+    let authToken = localStorage.getItem('auth_token');
+    let profileData = JSON.parse(localStorage.getItem('auth_profile') || "{}");
 
-    if (profileData.role&&profileData.role!=ROLE.SUPERADMIN) {
-      if (profileData?.role==ROLE.LOGISTICS&&!Router.pathname.includes('/logistics')) {
-        profile((response,err) => {
+    if (profileData.role && profileData.role != ROLE.SUPERADMIN) {
+      if (profileData?.role == ROLE.LOGISTICS && !Router.pathname.includes('/logistics')) {
+        profile((response, err) => {
           if (response) {
-            localStorage.setItem('auth_profile',JSON.stringify(response?.user));
-            if (response?.user?.is_approved=="pending") {
+            localStorage.setItem('auth_profile', JSON.stringify(response?.user));
+            if (response?.user?.is_approved == "pending") {
               Router.replace(`/signup/verify`);
             } else {
               Router.replace(`/logistics/menu`);
@@ -63,10 +63,10 @@ function RootLayout({ Component }) {
 
       } else {
         if (authToken) {
-          profile((response,err) => {
+          profile((response, err) => {
             if (response) {
-              localStorage.setItem('auth_profile',JSON.stringify(response?.user));
-              if (response?.user?.role!=ROLE.SUPERADMIN&&response?.user?.is_approved=="pending") {
+              localStorage.setItem('auth_profile', JSON.stringify(response?.user));
+              if (response?.user?.role != ROLE.SUPERADMIN && response?.user?.is_approved == "pending") {
                 Router.replace(`/signup/verify`);
               } else {
                 setLoading(false);
@@ -80,10 +80,10 @@ function RootLayout({ Component }) {
       }
     } else {
       if (authToken) {
-        profile((response,err) => {
+        profile((response, err) => {
           if (response) {
-            localStorage.setItem('auth_profile',JSON.stringify(response?.user));
-            if (response?.user?.role!=ROLE.SUPERADMIN&&response?.user?.is_approved=="pending") {
+            localStorage.setItem('auth_profile', JSON.stringify(response?.user));
+            if (response?.user?.role != ROLE.SUPERADMIN && response?.user?.is_approved == "pending") {
               Router.replace(`/login`);
             } else {
               setLoading(false);
@@ -94,15 +94,15 @@ function RootLayout({ Component }) {
         });
       } else {
         setLoading(false);
-        if (!pathname.match('/login')&&!pathname.match('/signup')&&!pathname.match('/forgot-password'))
+        if (!pathname.match('/login') && !pathname.match('/signup') && !pathname.match('/forgot-password'))
           Router.replace('/login');
       }
     }
 
-  },[]);
+  }, []);
 
 
-  const WithSideBar=() => {
+  const WithSideBar = () => {
 
     if (!loading) {
       if (pathname.match('/logistics')) {
@@ -139,13 +139,13 @@ function RootLayout({ Component }) {
     }
 
   }
-  const WithoutSideBar=() => {
+  const WithoutSideBar = () => {
     return <Component />
   }
-  const getlayoutDesign=() => {
+  const getlayoutDesign = () => {
 
     if (pathname) {
-      if (pathname.match('/login')||pathname.match('/signup')||pathname.match('/forgot-password')) {
+      if (pathname.match('/login') || pathname.match('/signup') || pathname.match('/forgot-password')) {
         return <WithoutSideBar />
       } else {
         return <WithSideBar />
