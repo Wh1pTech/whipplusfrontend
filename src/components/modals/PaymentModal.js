@@ -10,13 +10,13 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const [total, setTotal] = useState(0);
     const dispatch = useDispatch();
 
-    useEffect(()=>{
-if(activeOrderData &&activeOrderData?.total_amount_with_tax){
-   setTotal(activeOrderData?.total_amount_with_tax);
-}else{
-   setTotal(0);
-}
-    },[activeOrderData]);
+    useEffect(() => {
+        if (activeOrderData && activeOrderData?.total_amount_with_tax) {
+            setTotal(activeOrderData?.total_amount_with_tax);
+        } else {
+            setTotal(0);
+        }
+    }, [activeOrderData]);
     const handleKeyPress = (value) => {
         if (value === "=") {
             try {
@@ -66,7 +66,7 @@ if(activeOrderData &&activeOrderData?.total_amount_with_tax){
                         <div className="d-flex flex-column gap-0 row-gap-2">
                             <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
                                 <div className="flex-grow-1 text-start fs-22">Amount Due</div>
-                                <div className="fs-4">{display}</div>
+                                <div className="fs-4">{total - Number(display)}</div>
                             </div>
                             <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
                                 <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(1)}>
@@ -109,11 +109,11 @@ if(activeOrderData &&activeOrderData?.total_amount_with_tax){
                             <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
                                 <div className="payment-price-keys align-content-center d-flex flex-column p-1">
                                     <div className="fs-16">Amount Paid</div>
-                                    <div className="fs-4">{total}</div>
+                                    <div className="fs-4">{display || 0}</div>
                                 </div>
                                 <div className="payment-price-keys align-content-center d-flex flex-column p-1">
                                     <div className="fs-16">Balance Return</div>
-                                    <div className="fs-4">{total - Number(display)}</div>
+                                    <div className="fs-4">{Number(display) - total}</div>
                                 </div>
                             </div>
                         </div>
