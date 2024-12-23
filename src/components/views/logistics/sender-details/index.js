@@ -121,18 +121,18 @@ const SendersDetail = () => {
                             </div>
                         </div>
                         <div className="mb-3 row">
-                            <label htmlFor="street_name" className="col-sm-3 col-form-label  fs-16">Street Name</label>
+                            <label htmlFor="street_name" className="col-sm-3 col-form-label  fs-16">Address 1</label>
                             <div className="col-sm-9">
-                                <input type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Street Name" onChange={formik.handleChange} />
+                                <input type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Address 1" onChange={formik.handleChange} />
                                 {formik.errors.street_name && formik.touched.street_name && (
                                     <p className=" text-danger">{formik.errors.street_name}</p>
                                 )}
                             </div>
                         </div>
                         <div className="mb-3 row">
-                            <label htmlFor="street_name_2" className="col-sm-3 col-form-label  fs-16">Street Name</label>
+                            <label htmlFor="street_name_2" className="col-sm-3 col-form-label  fs-16">Address 2</label>
                             <div className="col-sm-9">
-                                <input type="text" name="street_name_2" value={formik.values.street_name_2} className={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Street Name 2" onChange={formik.handleChange} />
+                                <input type="text" name="street_name_2" value={formik.values.street_name_2} className={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Address 2" onChange={formik.handleChange} />
                                 {formik.errors.street_name_2 && formik.touched.street_name_2 && (
                                     <p className=" text-danger">{formik.errors.street_name_2}</p>
                                 )}
@@ -202,7 +202,7 @@ const SendersDetail = () => {
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                             <div className="col-sm-7">
-                                <input type="number" name="parcel_weight" value={formik.values.parcel_weight} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
+                                <input type="number" name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className=" text-danger">{formik.errors.parcel_weight}</p>
                                 )}
