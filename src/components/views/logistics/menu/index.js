@@ -1,29 +1,29 @@
 import Order from '@/components/commons/Order';
-import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react'
+import Router,{ useRouter } from 'next/router';
+import React,{ useEffect,useState } from 'react'
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories, ViewAddedCartAction } from '@/components/actions';
+import { getCategories,ViewAddedCartAction } from '@/components/actions';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch,useSelector } from 'react-redux';
 
 
-const Menu = () => {
-    const router = useRouter();
-    let slug = router.query.slug;
-    const [categories, setCategories] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [currentCustomer, setCurrentCustomer] = useState(null);
-    const [addedItemsData, setAddedItems] = useState({})
-    const [updateCart, setUpdateCart] = useState(0);;
-    const [loadOrder, setLoadOrder] = useState(true);
-    const dispatch = useDispatch();
-    let token = localStorage.getItem('auth_token');
-    const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+const Menu=() => {
+    const router=useRouter();
+    let slug=router.query.slug;
+    const [categories,setCategories]=useState([]);
+    const [loading,setLoading]=useState(true);
+    const [currentCustomer,setCurrentCustomer]=useState(null);
+    const [addedItemsData,setAddedItems]=useState({})
+    const [updateCart,setUpdateCart]=useState(0);;
+    const [loadOrder,setLoadOrder]=useState(true);
+    const dispatch=useDispatch();
+    let token=localStorage.getItem('auth_token');
+    const activeOrderItems=useSelector(state => state.data.activeOrderItems);
 
 
     useEffect(() => {
-        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+        getCategories({ perPage: 10000,page: 1 },(response,err) => {
             if (response) {
                 setCategories(response?.categories);
                 setLoading(false);
@@ -31,7 +31,7 @@ const Menu = () => {
                 console.log(err);
             }
         });
-    }, []);
+    },[]);
 
     const loadCartData = () => {
         setLoadOrder(true);
@@ -55,15 +55,15 @@ const Menu = () => {
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
-                    {loading ? <div className='w-100 text-center'>
+                    {loading? <div className='w-100 text-center'>
                         <div className="spinner-border text-danger" role="status">
                             <span className="visually-hidden">Loading...</span>
-                        </div></div> :
-                        <>{categories?.map((cat, index) => {
+                        </div></div>:
+                        <>{categories?.map((cat,index) => {
                             return (
                                 <div key={index}
                                     onClick={() => Router.replace(`/logistics/menu/${cat.slug}`)}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${cat.slug === slug && "active"}`} >
+                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${cat.slug===slug&&"active"}`} >
                                     {cat.title}
                                 </div>
                             )
@@ -74,10 +74,10 @@ const Menu = () => {
             <DiscountPopup />
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <div className='w-100 text-center'>
+                {loadOrder? <div className='w-100 text-center'>
                     <div className="spinner-border text-danger" role="status">
                         <span className="visually-hidden">Loading...</span>
-                    </div></div> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
+                    </div></div>:<Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
             </div>
         </div >
     )
