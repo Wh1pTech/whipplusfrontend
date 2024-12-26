@@ -94,6 +94,7 @@ const Product = () => {
             if (response) {
                 setAddedItems(response.data);
                 setLoadOrder(false);
+                localStorage.setItem('order_id', response.data.order.order_number);
                 dispatch(setActiveOrderItems(response.total_items));
 
             } else {

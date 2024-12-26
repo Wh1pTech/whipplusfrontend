@@ -14,7 +14,7 @@ const InsuranceAmount = () => {
     const router = useRouter();
     const pathName = router.asPath;
     let slug = router.query.category;
-
+    const [orderNumber, setOrderNumber] = useState(localStorage.getItem('order_id'))
     const formik = useFormik({
         initialValues: {
             price: '0',
@@ -25,14 +25,15 @@ const InsuranceAmount = () => {
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = {
-                insurance_amount: (values.insurance_amount).toString()
+                insurance_amount: (values.insurance_amount).toString(),
+                order_number: orderNumber
             }
 
             actions.setSubmitting(true);
             CreateProductInsuranceAction(payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
-                    // Router.push(`/logistics/menu/${slug}`);
+                    Router.push(`/logistics/menu/${slug}`);
                 } else {
                     console.log(err);
                 }
@@ -56,10 +57,10 @@ const InsuranceAmount = () => {
                         <div className="mb-3 row">
                             <label htmlFor="price" className="col-sm-3 col-form-label  fs-16">Value</label>
                             <div className="col-sm-9">
-                                <input type="number" name="price" value={Math.ceil(formik.values.price)} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00"
+                                <input type="number" name="price" value={formik.values.price} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00"
                                     onChange={(e) => {
-                                        formik.setFieldValue('price', e.target.value);
-                                        formik.setFieldValue('insurance_amount', e.target.value * formik.values.percentage);
+                                        formik.setFieldValue('price', Math.ceil(e.target.value));
+                                        formik.setFieldValue('insurance_amount', Math.ceil(e.target.value * formik.values.percentage));
                                     }}
                                 />
                                 {formik.errors.price && formik.touched.price && (
@@ -73,7 +74,7 @@ const InsuranceAmount = () => {
                                 <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="1.5%"
                                     onChange={(e) => {
                                         formik.setFieldValue('percentage', e.target.value);
-                                        formik.setFieldValue('insurance_amount', e.target.value * formik.values.price);
+                                        formik.setFieldValue('insurance_amount', Math.ceil(e.target.value * formik.values.price));
                                     }}
                                 />
                                 {formik.errors.percentage && formik.touched.percentage && (
