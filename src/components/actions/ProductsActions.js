@@ -95,6 +95,7 @@ export const DeleteProductAction = (id, cb) => {
     axios.delete(`/products/${id}`)
         .then((response) => {
             if (response) {
+                toast.success(response.data.message);
                 return cb(response.data);
             }
         })

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 
-const { ViewProductsAction } = require("@/components/actions");
+const { ViewProductsAction, DeleteProductAction } = require("@/components/actions");
 
 
 
@@ -28,6 +28,14 @@ function Products() {
     useEffect(() => {
         loadProducts({ page: page, per_page: perPage });
     }, []);
+
+    const deleteProductAction = (id) => {
+        DeleteProductAction(id, (response, err) => {
+            if (response) {
+                loadProducts({ page: page, per_page: perPage });
+            }
+        })
+    }
 
     const redirectUrl = (row) => {
         if (pathName.match('/logistics')) {
@@ -92,10 +100,14 @@ function Products() {
         {
             dataField: null, text: ''
             , formatter: (cellContent, row) => {
-                return (
-                    <div className=' '>
+                return (<div className="d-flex">
+                    <div className='me-2'>
                         <span className="cursor-pointer text-primary" onClick={() => redirectUrl(row)}>Edit</span>
                     </div>
+                    <div className=' '>
+                        <span className="cursor-pointer text-primary" onClick={() => deleteProductAction(row.id)}>Delete</span>
+                    </div>
+                </div>
                 );
             }
         }
