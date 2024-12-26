@@ -3,7 +3,7 @@ import ProductCard from "@/components/cards/ProductCard";
 import AddCustomer from "@/components/commons/AddCustomer";
 import DiscountPopup from "@/components/commons/DiscountPopup";
 import Order from "@/components/commons/Order";
-import { setActiveOrderItems } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
 import Router, { useRouter } from "next/router";
 import React, { useState, useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -95,6 +95,8 @@ const Product = () => {
                 setAddedItems(response.data);
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
+                dispatch(setActiveOrderData(response.data.order));
+                localStorage.setItem('order_number', response.data.order.order_number);
 
             } else {
                 console.log(err);

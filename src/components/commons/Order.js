@@ -66,8 +66,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             setCartLoading(true);
             saveOrderAction(payload, (response, err) => {
                 if (response) {
-                    dispatch(setActiveOrderData(response.data));
-                    localStorage.setItem('order_id', response.data.order_number);
+                    dispatch(setActiveOrderData(response.data.order));
+                    localStorage.setItem('order_number', response.data.order_number);
                     setCartLoading(false);
                     // redirectUrl();
 
