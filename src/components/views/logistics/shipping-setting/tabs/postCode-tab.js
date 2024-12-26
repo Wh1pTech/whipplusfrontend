@@ -3,12 +3,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { useFormik, FieldArray, Field, FormikProvider, ErrorMessage } from "formik";
 import * as yup from "yup";
 import UploadCsvModal from "@/components/modals/UploadCsvModal";
-import { viewAvailablePincodesAction } from "@/components/actions/DocumentActions";
+import { updatePostCodesAction, viewAvailablePincodesAction } from "@/components/actions/DocumentActions";
 
 
 const schema = yup.object().shape({
   // name: yup.string().required('Business name is a required field'),
-  postcode: yup.string().required('PostCode is required')
+  zipcode: yup.string().required('PostCode is required')
 });
 
 function PostCodeTab() {
@@ -38,6 +38,7 @@ function PostCodeTab() {
 
   const formik = useFormik({
     initialValues: {
+      id: '',
       zipcode: '',
 
       // email: postCodeData && postCodeData.email ? postCodeData.email : "",
@@ -45,16 +46,18 @@ function PostCodeTab() {
     enableReinitialize: true,
     validationSchema: schema,
     onSubmit: (values, actions) => {
-      let payload = values;
+      let payload = {
+        zipcode: values.zipcode
+      };
+      let id = values.id;
       actions.setSubmitting(true);
-      // UpdateUserBillingAction({ ...payload, id: postCodeData.id }, (response, err) => {
-      //   if (response) {
-      //     actions.setSubmitting(false);
-      //     setIsReadonly(!isReadonly);
-      //   } else {
-      //     console.log(err);
-      //   }
-      // });
+      updatePostCodesAction(id, payload, (response, err) => {
+        if (response) {
+          actions.setSubmitting(false);
+        } else {
+          console.log(err);
+        }
+      });
 
     }
   });
@@ -88,9 +91,10 @@ function PostCodeTab() {
         <div className="mb-3 row row-gap-2">
           {postCodeData && postCodeData.length > 0 && postCodeData.map((code) =>
             <div className="col-sm-3 d-flex gap-2">
-              <input type="text" name="zipcode" value={code.zipcode} id="zipcode" className='form-control p-2' onChange={formik.handleChange} />
+              <input type="text" name="zipcode" defaultValue={code.zipcode} id="zipcode" className='form-control p-2' onChange={(e) => { formik.setFieldValue('zipcode', e.target.value); formik.setFieldValue('id', code.id) }} />
               <i type="submit" onClick={formik.handleSubmit} class="bi text-success  bi-check-square-fill fs-3"></i>
               <i type="button" class="bi text-primary   bi-trash3-fill fs-3"></i>
+
             </div>
           )}
         </div>

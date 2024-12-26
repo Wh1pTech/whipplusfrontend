@@ -63,5 +63,19 @@ export const AddPostCodesAction = (file, cb) => {
             return cb(null, err);
         })
 }
+export const updatePostCodesAction = (id, payload, cb) => {
+
+    axios.post(`/zipcodes/${id}`, payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
 
 
