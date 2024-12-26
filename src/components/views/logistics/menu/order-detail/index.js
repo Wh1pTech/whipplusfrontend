@@ -132,9 +132,12 @@ const Product = () => {
                             endMessage={
                                 <div className="text-center">
                                     <h5 className="mx-auto">
-                                        {loading ? <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
+                                        {loading ? 
+                                        <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
                                             <span className="visually-hidden">Loading...</span>
-                                        </div></div> : "No more products to show"}
+                                        </div></div> :
+                                         "No more products to show"
+                                         }
                                     </h5>
                                 </div>
                             }
@@ -185,7 +188,8 @@ const Product = () => {
 
                                     </div>
                                 })}
-                                {(totalPages !== productsListData?.length && (totalPages > perPageSize)) && <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
+                                {(totalPages !== productsListData?.length && (totalPages > perPageSize)) && 
+                                <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
 
                             </div>
                         </InfiniteScroll>
