@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { CreateProductInsuranceAction } from '@/components/actions';
+import { useSelector } from 'react-redux';
 
 const schema = yup.object().shape({
     price: yup.number().min(1, "Value must be greater than 1").required('Value is  required'),
@@ -14,7 +15,7 @@ const InsuranceAmount = () => {
     const router = useRouter();
     const pathName = router.asPath;
     let slug = router.query.category;
-    const [orderNumber, setOrderNumber] = useState(localStorage.getItem('order_id'))
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
     const formik = useFormik({
         initialValues: {
             price: '0',
@@ -25,8 +26,8 @@ const InsuranceAmount = () => {
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = {
-                insurance_amount: (values.insurance_amount).toString(),
-                order_number: orderNumber
+                insurance_amount: values.insurance_amount,
+                order_id: activeOrderData.id
             }
 
             actions.setSubmitting(true);
