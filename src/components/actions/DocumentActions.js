@@ -1,13 +1,14 @@
+import { toast } from 'react-toastify';
 import axios from '../api/axios'
 
 
 
-export const uploadDocument=(title,file,type) => {
-    const formData=new FormData();
-    formData.append("file",file);
-    formData.append("title",title);
-    formData.append("type",type);
-    return axios.post('/documents',formData,
+export const uploadDocument = (title, file, type) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("title", title);
+    formData.append("type", type);
+    return axios.post('/documents', formData,
         {
             headers: {
                 "Content-Type": "multipart/form-data"
@@ -16,16 +17,50 @@ export const uploadDocument=(title,file,type) => {
     )
 }
 
-export const getDocuments=(payload,cb) => {
-    axios.get('/documents',{ params: payload })
+export const getDocuments = (payload, cb) => {
+    axios.get('/documents', { params: payload })
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const viewAvailablePincodesAction = (payload, cb) => {
+    axios.get('/zipcodes', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+
+export const AddPostCodesAction = (file, cb) => {
+    let formdata = new FormData();
+    if (file) {
+        formdata.append("file", file);
+    }
+    axios.post('/zipcodes', formdata, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
         })
 }
 

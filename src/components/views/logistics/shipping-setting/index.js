@@ -11,7 +11,8 @@ const ShippingSettings = () => {
 
     const router = useRouter();
     const pathName = router.asPath;
-    const [activeTab, setActiveTab] = useState('shipping');
+    const currentTab = router.query.tab;
+    const [activeTab, setActiveTab] = useState('weight');
 
     const getActiveTab = () => {
         if (activeTab === "weight") {
@@ -20,26 +21,22 @@ const ShippingSettings = () => {
         else if (activeTab === "postcode") {
             return <PostCodeTab />
         }
-        // else if (activeTab === "user") {
-        //     return <UsersTab />
-        // } else {
-        //     return <RolesTab />
-        // }
-
     }
     useEffect(() => {
         if (router) {
-            if (router.query.tab === "weight") {
+            if (router.query.subTab === "weight") {
                 setActiveTab("weight");
-            } else if (router.query.tab === "postcode") {
+            } else if (router.query.subTab === "postcode") {
                 setActiveTab("postcode");
+            } else {
+                setActiveTab("weight");
             }
         }
     }, [router]);
 
     const redirectUrl = (tab) => {
         if (pathName.match('/logistics')) {
-            Router.push(`/logistics/shipping-settings?tab=${tab}`)
+            Router.push(`/logistics/settings?tab=${currentTab}&subTab=${tab}`)
         } else {
             Router.push(`/`)
 
@@ -58,7 +55,7 @@ const ShippingSettings = () => {
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "postcode" && "active"}`}>Postcode</div>
             </li>
         </ul>
-        <div className="container p-5">
+        <div className="container py-5 ">
             {getActiveTab()}
         </div>
     </div>
