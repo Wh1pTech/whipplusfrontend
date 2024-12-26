@@ -4,7 +4,7 @@ import { setActiveOrderItems } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Router, { useRouter } from "next/router";
 
-const ProductCard = ({ index, data,cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
+const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
     const [quantity, setQuantity] = useState(1);
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
@@ -21,21 +21,20 @@ const ProductCard = ({ index, data,cartItemsData, setSelectedProduct, setShowNot
             setQuantity(0);
         }
     }
-useEffect(()=>{
-    if(data &&cartItemsData&& cartItemsData?.cart&& cartItemsData?.cart.length)
-{
- let filteritem= cartItemsData?.cart?.find(item=>item?.product?.id ===data.id);
- if(filteritem){
-    setQuantity(filteritem.quantity);
- }else{
-    setQuantity(1);
- }
-}
-},[cartItemsData?.cart,data]);
+    useEffect(() => {
+        if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
+            let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data.id);
+            if (filteritem) {
+                setQuantity(filteritem.quantity);
+            } else {
+                setQuantity(1);
+            }
+        }
+    }, [cartItemsData?.cart, data]);
     const updateCartItems = () => {
         ViewAddedCartAction((response, err) => {
             if (response) {
-                dispatch(setActiveOrderItems(response.total_items));
+                dispatch(setActiveOrderItems(response.data.order.quantity));
             }
         });
     };
@@ -52,7 +51,7 @@ useEffect(()=>{
             if (response) {
                 updateCartItems();
                 setUpdateCart(Number(updateCart) + 1);
-                if(!cartItemsData.receiving_address && !cartItemsData.shipping_address){
+                if (!cartItemsData.receiving_address && !cartItemsData.shipping_address) {
                     redirectUrl();
                 }
                 setLoading(false);

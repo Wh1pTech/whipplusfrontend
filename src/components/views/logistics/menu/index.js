@@ -14,12 +14,12 @@ const Menu = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [currentCustomer, setCurrentCustomer] = useState(null);
-    const [addedItemsData, setAddedItems]= useState({})
+    const [addedItemsData, setAddedItems] = useState({})
     const [updateCart, setUpdateCart] = useState(0);;
     const [loadOrder, setLoadOrder] = useState(true);
-    const dispatch =useDispatch();
-    let token=localStorage.getItem('auth_token');
-    const activeOrderItems=useSelector(state => state.data.activeOrderItems);
+    const dispatch = useDispatch();
+    let token = localStorage.getItem('auth_token');
+    const activeOrderItems = useSelector(state => state.data.activeOrderItems);
 
 
     useEffect(() => {
@@ -33,13 +33,13 @@ const Menu = () => {
         });
     }, []);
 
-    const loadCartData=() => {
+    const loadCartData = () => {
         setLoadOrder(true);
-        ViewAddedCartAction((response,err) => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
                 setAddedItems(response.data);
                 setLoadOrder(false);
-                dispatch(setActiveOrderItems(response.total_items));
+                dispatch(setActiveOrderItems(response.data.order.quantity));
 
             } else {
                 console.log(err);
@@ -49,7 +49,7 @@ const Menu = () => {
 
     useEffect(() => {
         loadCartData();
-    },[token,currentCustomer,activeOrderItems,updateCart]);
+    }, [token, currentCustomer, activeOrderItems, updateCart]);
 
     return (
         <div className=' d-flex flex-row flex-wrap '>
@@ -74,10 +74,10 @@ const Menu = () => {
             <DiscountPopup />
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-            {loadOrder ?<div className='w-100 text-center'>
-                        <div className="spinner-border text-danger" role="status">
-                            <span className="visually-hidden">Loading...</span>
-                        </div></div>:<Order  cartItemsData={addedItemsData} setUpdateCart={(data)=>setUpdateCart(data)} updateCart={updateCart}  />}
+                {loadOrder ? <div className='w-100 text-center'>
+                    <div className="spinner-border text-danger" role="status">
+                        <span className="visually-hidden">Loading...</span>
+                    </div></div> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
             </div>
         </div >
     )

@@ -16,20 +16,20 @@ const CheckoutPage = () => {
     const [selectedProduct, setSelectedProduct] = useState({});
     const [currentCustomer, setCurrentCustomer] = useState(0);
     const [updateCart, setUpdateCart] = useState(0);
-    const [userAddresses, setUserAddresses]= useState();
+    const [userAddresses, setUserAddresses] = useState();
     const [loadOrder, setLoadOrder] = useState(true);
-    const [addedItemsData, setAddedItems]= useState({});
+    const [addedItemsData, setAddedItems] = useState({});
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
-    const dispatch =useDispatch();
-    let token=localStorage.getItem('auth_token');
+    const dispatch = useDispatch();
+    let token = localStorage.getItem('auth_token');
 
-    const loadCartData=() => {
+    const loadCartData = () => {
         setLoadOrder(true);
-        ViewAddedCartAction((response,err) => {
+        ViewAddedCartAction((response, err) => {
             if (response) {
                 setAddedItems(response.data);
                 setLoadOrder(false);
-                dispatch(setActiveOrderItems(response.total_items));
+                dispatch(setActiveOrderItems(response.data.order.quantity));
 
             } else {
                 console.log(err);
@@ -39,22 +39,22 @@ const CheckoutPage = () => {
 
     useEffect(() => {
         loadCartData();
-    },[token,currentCustomer,activeOrderItems,updateCart]);
+    }, [token, currentCustomer, activeOrderItems, updateCart]);
 
     return (<div>
-        {loadOrder ?<div className='w-100 text-center'>
+        {loadOrder ? <div className='w-100 text-center'>
             <div className="spinner-border text-danger" role="status">
                 <span className="visually-hidden">Loading...</span>
-            </div></div>: <div className=' d-flex flex-row flex-wrap '>
+            </div></div> : <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     <div id="scrollableDiv" className="">
                         <div className="d-flex flex-row flex-wrap  gap-3"   >
-                      
-                            {!addedItemsData?.cart&& !loadOrder && <div class="spinner-border text-primary" role="status">
+
+                            {!addedItemsData?.cart && !loadOrder && <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>}
-                            {addedItemsData &&addedItemsData.cart&& addedItemsData.cart.length > 0 && addedItemsData.cart.map((item, index) => {
+                            {addedItemsData && addedItemsData.cart && addedItemsData.cart.length > 0 && addedItemsData.cart.map((item, index) => {
                                 return <div className={` mb-3 ${showNote.show && (showNote.productId === item?.product?.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
                                     <ProductCard cartItemsData={addedItemsData} data={item?.product} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
                                     {showNote.show && (showNote.productId === item.product.id) && < div className="flex-grow-1 align-self-end me-3 ">
@@ -70,7 +70,7 @@ const CheckoutPage = () => {
                                     </div>}
                                 </div>
                             })}
-                              {addedItemsData &&addedItemsData.cart&& addedItemsData.cart.length === 0 && <p className="text-center">No selected products</p>}
+                            {addedItemsData && addedItemsData.cart && addedItemsData.cart.length === 0 && <p className="text-center">No selected products</p>}
                         </div>
                     </div >
                 </div>
@@ -78,10 +78,10 @@ const CheckoutPage = () => {
             <DiscountPopup />
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-          <Order  cartItemsData={addedItemsData} setUpdateCart={(data)=>setUpdateCart(data)} updateCart={updateCart}  />
+                <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
             </div>
         </div>}
-        </div>
+    </div>
     )
 }
 export default CheckoutPage;
