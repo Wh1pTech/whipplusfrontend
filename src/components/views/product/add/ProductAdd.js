@@ -96,6 +96,7 @@ function ProductAdd() {
       photo: productData?.image_url ? [productData.image_url] : [],
       category: productData?.categories?.map(el => ({ value: el?.id, label: el?.title })) || [],
       summary: productData && productData.summary ? productData.summary : "",
+      status: productData && productData.status ? productData.status : "true",
       price: productData && productData.price ? productData.price : "",
       length: productData && productData.length ? productData.length : "",
       width: productData && productData.width ? productData.width : "",
@@ -251,6 +252,15 @@ function ProductAdd() {
               {formik.errors.sku && formik.touched.sku && (
                 <p className=" text-danger">{formik.errors.sku}</p>
               )}
+            </div>
+          </div>
+          <div className="mb-3 row">
+            <label htmlFor="sku" className="col-sm-3 col-form-label fs-14">Status</label>
+            <div className="col-sm-6">
+              <select className="form-control" id="status" name="status" onChange={formik.handleChange} value={formik.values.status}>
+                <option defaultChecked value="active" selected={formik.values.status == "active"}>Active</option>
+                <option value="inactive" selected={formik.values.status == "inactive"}>Inactive</option>
+              </select>
             </div>
           </div>
           <div className="mb-3 row">
