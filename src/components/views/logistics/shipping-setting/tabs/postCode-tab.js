@@ -64,7 +64,10 @@ function PostCodeTab() {
             <div>
               <h3 className="fs-18">Postcode</h3>
             </div>
-            <div className="ms-auto">
+            <div className="ms-auto d-flex">
+              <div className=" fs-4 my-auto">
+                <i class="bi bi-upload me-3 cursor-pointer"></i>
+              </div>
               {isReadonly && <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setIsReadonly(!isReadonly)}><i className="bi bi-pencil me-2"></i>Edit</button>}
             </div>
           </div>
