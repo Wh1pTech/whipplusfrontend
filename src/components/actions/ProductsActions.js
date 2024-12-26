@@ -114,4 +114,18 @@ export const ViewProductCategoryAction = (slug, payload, cb) => {
             console.log("err ", err);
             return cb(null, err);
         })
-}
+};
+export const CreateProductInsuranceAction = (payload, cb) => {
+
+    axios.post('/insurance', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+};
