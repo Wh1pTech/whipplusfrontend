@@ -1,28 +1,32 @@
 
-import React, { useEffect, useRef, useState } from "react";
-import { getBillingAction, UpdateUserBillingAction } from "@/components/actions";
+import React,{ useEffect,useRef,useState } from "react";
+import { getBillingAction,UpdateUserBillingAction } from "@/components/actions";
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import filterFactory,{ textFilter,selectFilter } from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
-import { getShippingRatesAction } from "@/components/actions/DocumentActions";
+import { deleteShippingRatesAction,getShippingRatesAction } from "@/components/actions/DocumentActions";
 import Router from "next/router";
+import { confirmAlert } from "react-confirm-alert";
 
 function ShippingTab() {
-  const token = localStorage.getItem('auth_token');
-  const [loading, setLoading] = useState(true);
-  const [properties, setProperties] = useState([]);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [sizePerPage, setSizePerPage] = useState(10);
-  const [tableState, setTableState] = useState(null);
+  const token=localStorage.getItem('auth_token');
+  const [loading,setLoading]=useState(true);
+  const [properties,setProperties]=useState([]);
+  const [page,setPage]=useState(1);
+  const [total,setTotal]=useState(0);
+  const [sizePerPage,setSizePerPage]=useState(10);
+  const [tableState,setTableState]=useState(null);
 
+  useEffect(() => {
+    loadData({ page: 1,per_page: 10 });
+  },[]);
 
-  const columns = [
+  const columns=[
     // {
     //   dataField: 'id',
     //   text: '#',
-    //   sort: true,
+    //   sort: true,    
     // },
     {
       text: 'Zip From',
@@ -54,10 +58,10 @@ function ShippingTab() {
       text: 'Actions',
       isDummyField: true,
       csvExport: false,
-      formatter: (cell, row) => {
+      formatter: (cell,row) => {
         return <>
           <div className="">
-            <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">Delete</button>
+            <button onClick={() => { deletePostCode(row.id);  }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
           </div>
         </>
       },
@@ -67,54 +71,77 @@ function ShippingTab() {
 
 
 
+  const deletePostCode=(id) => {
+    confirmAlert({
+      title: 'Shipping Rate',
+      message: 'Are you sure. You want to delete this Shipping Rate.',
+      buttons: [
+        {
+          label: 'Yes',
+          onClick: () =>
+            deleteShippingRatesAction(id,(response,err) => {
+              if (response) {
+                loadData({page:1,per_page:10});
+              } else {
+                console.log(err);
+              }
+            })
+        },
+        {
+          label: 'No',
+          onClick: () => { }
+        }
+      ]
+    });
+  }
 
-
-  const loadData = (data) => {
+  const loadData=(data) => {
     setLoading(true);
-    getShippingRatesAction(data, (response, err) => {
+    getShippingRatesAction(data,(response,err) => {
       if (response) {
-        setProperties(response?.data);
-        setTotal(response?.total);
+        setProperties(response?.data?.data);
+        setTotal(response?.data?.total);
         setLoading(false)
       } else {
         console.log(err);
       }
     });
+
   }
 
-  const onTableChange = (type, newState) => {
-    if (Number(newState.page) === 0) {
-      newState.page = Number(newState.page) + 1
+  const onTableChange=(type,newState) => {
+    if (Number(newState.page)===0) {
+      newState.page=Number(newState.page)+1
     }
     setPage(newState.page);
     setSizePerPage(newState.sizePerPage);
-    let data = { ...newState };
-    data.per_page = newState.sizePerPage;
+    let data={ ...newState };
+    data.per_page=newState.sizePerPage;
     delete data.data;
     setTableState(data);
     loadData(data);
   }
-  const pageListRenderer = ({ pages, onPageChange }) => {
-    let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+  const pageListRenderer=({ pages,onPageChange }) => {
+    let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
 
-    const currentPage = pages.find(p => p?.active)?.page;
-    const totalPages = Math.ceil(total / sizePerPage);
+    const currentPage=pages.find(p => p?.active)?.page;
+    const totalPages=Math.ceil(total/sizePerPage);
 
 
-    const renderPages = () => {
-      if (totalPages > 3) {
-        pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
-          page: null, active: false, disabled: true, title: '...'
+    const renderPages=() => {
+      if (totalPages>3) {
+        pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
+          page: null,active: false,disabled: true,title: '...'
         });
       }
 
-      return pageWithoutIndication.map((p, index) => (
+      return pageWithoutIndication.map((p,index) => (
         <button
           key={index}
           style={{
-            backgroundColor: p?.active ? '#FFD6DF' : '',
+            backgroundColor: p?.active? '#FFD6DF':'',
           }}
-          className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+          className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
           onClick={() => onPageChange(p.page)}
           disabled={p.disabled}
         >
@@ -136,10 +163,10 @@ function ShippingTab() {
               <button
                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                 onClick={() => {
-                  let num = pages.find(p => p?.active).page;
-                  if (num > 1) onPageChange(num - 1);
+                  let num=pages.find(p => p?.active).page;
+                  if (num>1) onPageChange(num-1);
                 }}
-                disabled={currentPage === 1}
+                disabled={currentPage===1}
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -156,10 +183,10 @@ function ShippingTab() {
               <button
                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                 onClick={() => {
-                  let num = pages.find(p => p.active).page;
-                  if (num < totalPages) onPageChange(num + 1);
+                  let num=pages.find(p => p.active).page;
+                  if (num<totalPages) onPageChange(num+1);
                 }}
-                disabled={currentPage === totalPages}
+                disabled={currentPage===totalPages}
               >
                 Next
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -203,7 +230,7 @@ function ShippingTab() {
           })}
           filter={filterFactory()}
           filterPosition="top"
-          defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
+          defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
           overlay={overlayFactory()}
           onTableChange={onTableChange}
           remote={{
