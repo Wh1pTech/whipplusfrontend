@@ -63,6 +63,19 @@ export const AddPostCodesAction = (file, cb) => {
             return cb(null, err);
         })
 }
+export const CreatePostCodesAction = (payload, cb) => {
+    axios.post('/zipcodes/add', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
 export const updatePostCodesAction = (id, payload, cb) => {
 
     axios.post(`/zipcodes/${id}`, payload)
@@ -77,5 +90,19 @@ export const updatePostCodesAction = (id, payload, cb) => {
             return cb(null, err);
         })
 }
+export const deletePostCodeAction = (id, cb) => {
 
+    axios.delete(`/zipcodes/${id}`)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+
+        })
+}
 

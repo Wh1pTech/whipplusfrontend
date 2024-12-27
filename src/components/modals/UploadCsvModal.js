@@ -59,7 +59,6 @@ const UploadCsvModal = ({ updatePostCode }) => {
         }
     };
 
-    console.log("*****file", formik.values);
 
     return (
         <div className="modal fade modal-lg" id="uploadCsvModal" tabIndex="-1" aria-labelledby="uploadCsvModalLabel" >

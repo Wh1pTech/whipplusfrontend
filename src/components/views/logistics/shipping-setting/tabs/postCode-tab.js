@@ -3,8 +3,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useFormik, FieldArray, Field, FormikProvider, ErrorMessage } from "formik";
 import * as yup from "yup";
 import UploadCsvModal from "@/components/modals/UploadCsvModal";
-import { updatePostCodesAction, viewAvailablePincodesAction } from "@/components/actions/DocumentActions";
-
+import { CreatePostCodesAction, deletePostCodeAction, updatePostCodesAction, viewAvailablePincodesAction } from "@/components/actions/DocumentActions";
+import { confirmAlert } from 'react-confirm-alert';
+import ReactPaginate from 'react-paginate';
 
 const schema = yup.object().shape({
   // name: yup.string().required('Business name is a required field'),
@@ -14,10 +15,14 @@ const schema = yup.object().shape({
 function PostCodeTab() {
   const [postCodeData, setPostCodeData] = useState({});
   const token = localStorage.getItem('auth_token');
+  const [loading, setLoading] = useState(true);
+  const [showInput, setShowInput] = useState(true);
   const [pageSize, setPageSize] = useState(1);
   const [perPageSize, setPerPageSize] = useState(20);
-
+  const [totalItems, setTotalItems] = useState(0);
+  const pageCount = Math.ceil(totalItems / perPageSize);
   const getShippingCodes = () => {
+    setLoading(true);
     let payload = {
       page: pageSize,
       per_page: perPageSize,
@@ -25,16 +30,17 @@ function PostCodeTab() {
     viewAvailablePincodesAction(payload, (response, err) => {
       if (response) {
         setPostCodeData(response.data);
+        setLoading(false);
+        setTotalItems(response.pagination.total);
       } else {
         console.log(err);
       }
     });
   }
-  console.log("*****postcode ", postCodeData);
 
   useEffect(() => {
     getShippingCodes();
-  }, []);
+  }, [pageSize]);
 
   const formik = useFormik({
     initialValues: {
@@ -61,8 +67,60 @@ function PostCodeTab() {
 
     }
   });
+  const formik_Pincode = useFormik({
+    initialValues: {
+      zipcode: '',
 
+      // email: postCodeData && postCodeData.email ? postCodeData.email : "",
+    },
+    validationSchema: schema,
+    onSubmit: (values, actions) => {
+      let payload = {
+        zipcode: values.zipcode
+      };
+      actions.setSubmitting(true);
+      CreatePostCodesAction(payload, (response, err) => {
+        if (response) {
+          actions.setSubmitting(false);
+          setShowInput(false);
+          actions.resetForm({
+            zipcode: ''
+          })
+          getShippingCodes();
+        } else {
+          console.log(err);
+        }
+      });
 
+    }
+  });
+
+  const deletePostCode = (id) => {
+    confirmAlert({
+      title: 'Postcode',
+      message: 'Are you sure. You want to delete this postcode.',
+      buttons: [
+        {
+          label: 'Yes',
+          onClick: () =>
+            deletePostCodeAction(id, (response, err) => {
+              if (response) {
+                getShippingCodes();
+              } else {
+                console.log(err);
+              }
+            })
+        },
+        {
+          label: 'No',
+          onClick: () => { }
+        }
+      ]
+    });
+  }
+  const handlePageClick = (event) => {
+    setPageSize(Number(event.selected + 1));
+  };
 
   return (
     <div>
@@ -74,77 +132,66 @@ function PostCodeTab() {
           <div className=" fs-4 my-auto">
             <i class="bi bi-upload me-3 cursor-pointer" data-bs-toggle="modal" data-bs-target="#uploadCsvModal"></i>
           </div>
-          {/* {isReadonly && <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setIsReadonly(!isReadonly)}><i className="bi bi-pencil me-2"></i>Edit</button>} */}
+          <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setShowInput(!showInput)}><i className="bi bi-plus-lg me-2"></i>Add</button>
         </div>
       </div>
+      {showInput && <><hr className="py-2" />
+        <form onSubmit={formik_Pincode.handleSubmit}>
+          <div className="mb-3 row row-gap-2">
+            <div className="col-sm-6 gap-2">
+              <label>Postcode</label>
+              <input type="text" name="zipcode" value={formik_Pincode.values.zipcode} id="zipcode" className='form-control p-2' onChange={formik_Pincode.handleChange} />
+              <div className="text-end mt-3">
+                <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => setShowInput(false)}>Cancel</button>
+                <button type="submit" disabled={formik_Pincode.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </>}
       <hr className="py-2" />
-      {/* <div className="mb-3 row">
-        <label htmlFor="name" className="col-sm-4 col-form-label  fs-14">Name</label>
-        <div className="col-sm-6">
-          <input type="text" name="name" readOnly={isReadonly} value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
-          {formik.errors.name && formik.touched.name && (
-            <p className=" text-danger">{formik.errors.name}</p>
-          )}
-        </div>
-      </div> */}
+
       <form onSubmit={formik.handleSubmit}>
         <div className="mb-3 row row-gap-2">
-          {postCodeData && postCodeData.length > 0 && postCodeData.map((code) =>
-            <div className="col-sm-3 d-flex gap-2">
-              <input type="text" name="zipcode" defaultValue={code.zipcode} id="zipcode" className='form-control p-2' onChange={(e) => { formik.setFieldValue('zipcode', e.target.value); formik.setFieldValue('id', code.id) }} />
-              <i type="submit" onClick={formik.handleSubmit} class="bi text-success  bi-check-square-fill fs-3"></i>
-              <i type="button" class="bi text-primary   bi-trash3-fill fs-3"></i>
+          {loading ?
+            <div className="text-center p-5"><div className="spinner-border text-primary mx-auto" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div></div> : <>
+              {postCodeData && postCodeData.length > 0 && postCodeData.map((code) =>
+                <div className="col-sm-3 d-flex gap-2">
+                  <input type="text" name="zipcode" defaultValue={code.zipcode} id="zipcode" className='form-control p-2' onChange={(e) => { formik.setFieldValue('zipcode', e.target.value); formik.setFieldValue('id', code.id) }} />
+                  <i type="submit" onClick={formik.handleSubmit} class="bi text-success  bi-check-square-fill fs-3"></i>
+                  <i type="button" class="bi text-primary   bi-trash3-fill fs-3" onClick={() => deletePostCode(code.id)}></i>
 
-            </div>
-          )}
-        </div>
-      </form>
-      {/* <div>
-        <h3 className="fs-18">Range of rates</h3>
-      </div>
-      <hr className="text-lightgray" />
-      <div className="mb-1 row">
-        <label htmlFor="first_item" className="col-sm-4 col-form-label fs-14">First</label>
-        <div className="col-sm-6">
-          <div className="d-flex flex-row gap-3">
-            <div className="">
-              <input type="number" readOnly={isReadonly} name="first_item_range" value={Math.ceil(formik.values.first_item_range)} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.first_item_range && formik.touched.first_item_range && "error"}`} id="first_item_range" placeholder="1 Km" />
-              {formik.errors.first_item_range && formik.touched.first_item_range && (
-                <p className=" text-danger">{formik.errors.first_item_range}</p>
+                </div>
               )}
-            </div>
-            <div className="">
-              <input type="number" name="first_item_price" value={Math.ceil(formik.values.first_item_price)} className={`form-control p-2 price-field ${formik.errors.first_item_price && formik.touched.first_item_price && "error"}`} id="first_item_price" placeholder="Insert price" onChange={formik.handleChange} />
-              <span className="selected-flag  country">RM</span>
-              {formik.errors.first_item_price && formik.touched.first_item_price && (
-                <p className=" text-danger">{formik.errors.first_item_price}</p>
-              )}
-            </div>
+
+            </>}
+          <div className="d-flex mt-3 justify-content-end">
+            <ReactPaginate
+              breakLabel="..."
+              onPageChange={handlePageClick}
+              pageRangeDisplayed={3}
+              pageCount={pageCount}
+              renderOnZeroPageCount={null}
+              containerClassName={"pagination"}
+              pageClassName={"page-item"}
+              pageLinkClassName={"page-link"}
+              previousClassName={"page-item"}
+              previousLinkClassName={"page-link"}
+              nextClassName={"page-item"}
+              nextLinkClassName={"page-link"}
+              breakClassName={"page-item"}
+              breakLinkClassName={"page-link"}
+              activeClassName={"active"}
+              previousLabel={<i class="bi bi-caret-left"></i>}
+              nextLabel={<i class="bi bi-caret-right"></i>}
+            />
           </div>
         </div>
-      </div> */}
-      {/* <div className="mb-1 row">
-        <label htmlFor="first_item" className="col-sm-4 col-form-label fs-14">Every Additional</label>
-        <div className="col-sm-6">
-          <div className="d-flex flex-row gap-3">
-            <div className="">
-              <input type="number" readOnly={isReadonly} name="other_item_range" value={Math.ceil(formik.values.other_item_range)} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.other_item_range && formik.touched.other_item_range && "error"}`} id="other_item_range" placeholder="1 Kg" />
-              {formik.errors.other_item_range && formik.touched.other_item_range && (
-                <p className=" text-danger">{formik.errors.other_item_range}</p>
-              )}
-            </div>
-            <div className="">
-              <input type="number" name="other_item_price" value={Math.ceil(formik.values.other_item_price)} className={`form-control p-2 price-field ${formik.errors.other_item_price && formik.touched.other_item_price && "error"}`} id="other_item_price" placeholder="Insert price" onChange={formik.handleChange} />
-              <span className="selected-flag  country">RM</span>
-              {formik.errors.other_item_price && formik.touched.other_item_price && (
-                <p className=" text-danger">{formik.errors.other_item_price}</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div> */}
-      {/* <hr className="text-lightgray" /> */}
-      <UploadCsvModal updatePostCode={() => getShippingCodes()} />
+
+      </form >
+      <UploadCsvModal updatePostCode={() => getShippingCodes()} sizes={Number(perPageSize)} />
     </div >
   );
 }

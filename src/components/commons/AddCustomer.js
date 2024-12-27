@@ -46,7 +46,6 @@ function getConfirmCustomer(
                     style={{ maxWidth: "100%", textAlign: 'center' }}
                     className={`form-control  payment-key-box fs-4 w-100  ${formik.errors.dob && formik.touched.dob && "is-invalid"}`}
                     id="dob" name='dob' value={formik.values.dob} onChange={(e) => {
-                        console.log("*****e", e);
                         formik.setFieldValue('dob', e);
                     }} />
                 {
