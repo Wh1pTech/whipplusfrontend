@@ -48,6 +48,11 @@ const ReceicersDetail = () => {
                     actions.setSubmitting(false);
                     Router.push(`/logistics/menu/${categorySlug}/summary`);
                 } else {
+
+                    if (err && err?.response?.data?.error == "invalid_zip") {
+                        console.log("****called", err.response.data.error);
+                        formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
+                    }
                     console.log(err);
                 }
             });
@@ -55,6 +60,7 @@ const ReceicersDetail = () => {
 
         }
     });
+    console.log("****formik", formik.errors);
     useEffect(() => {
         customerAddressSummaryAction((response, err) => {
             if (response) {

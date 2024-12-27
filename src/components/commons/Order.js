@@ -189,6 +189,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Insurance Amount</span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
                         </div>}
+                        {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
+                            <span>Insurance Amount</span>
+                            <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
+                        </div>}
 
                         <div className='d-flex justify-content-between '>
                             <span>Tax10%</span>
