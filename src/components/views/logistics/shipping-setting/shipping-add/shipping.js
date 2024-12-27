@@ -2,9 +2,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { getBillingAction, UpdateUserBillingAction } from "@/components/actions";
-import Router from "next/router";
-import { createShippingRatesAction } from "@/components/actions/DocumentActions";
+import Router, { useRouter } from "next/router";
+import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
 
 
 const schema = yup.object().shape({
@@ -17,10 +16,11 @@ const schema = yup.object().shape({
 function ShippingAdd() {
   const [shippingData, setShippingData] = useState({});
   const token = localStorage.getItem('auth_token');
-
+  const router = useRouter();
+  let id = router?.query?.id;
   useEffect(() => {
-    if (token) {
-      getBillingAction((response, err) => {
+    if (id) {
+      getShippingRateAction(id, (response, err) => {
         if (response) {
           setShippingData(response.data);
         } else {
@@ -28,32 +28,43 @@ function ShippingAdd() {
         }
       });
     }
-  }, [token]);
+  }, [id]);
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
   const formik = useFormik({
     initialValues: {
-      name: '',
-      price: 0,
-      from_weight: '',
-      to_weight: '',
-      from_zipcode: '',
-      to_zipcode: '',
+      name: shippingData && shippingData.name ? shippingData.name : '',
+      price: shippingData && shippingData.price ? shippingData.price : 0,
+      from_weight: shippingData && shippingData.from_weight ? shippingData.from_weight : '',
+      to_weight: shippingData && shippingData.to_weight ? shippingData.to_weight : '',
+      from_zipcode: shippingData && shippingData.from_zipcode ? shippingData.from_zipcode : '',
+      to_zipcode: shippingData && shippingData.to_zipcode ? shippingData.to_zipcode : '',
     },
     enableReinitialize: true,
     validationSchema: schema,
     onSubmit: (values, actions) => {
       let payload = values;
       actions.setSubmitting(true);
-      createShippingRatesAction(payload, (response, err) => {
-        if (response) {
-          actions.setSubmitting(false);
-          redirectUrl();
-        } else {
-          console.log(err);
-        }
-      });
+      if (id) {
+        updateShippingRatesAction(id, payload, (response, err) => {
+          if (response) {
+            actions.setSubmitting(false);
+            redirectUrl();
+          } else {
+            console.log(err);
+          }
+        });
+      } else {
+        createShippingRatesAction(payload, (response, err) => {
+          if (response) {
+            actions.setSubmitting(false);
+            redirectUrl();
+          } else {
+            console.log(err);
+          }
+        });
+      }
 
     }
   });

@@ -144,6 +144,18 @@ export const getShippingRatesAction = (payload, cb) => {
             return cb(null, err);
         })
 }
+export const getShippingRateAction = (id, cb) => {
+    axios.get(`/shipping-rate/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
 export const deleteShippingRatesAction = (id, cb) => {
     axios.delete(`/shipping-rate/${id}`)
         .then((response) => {

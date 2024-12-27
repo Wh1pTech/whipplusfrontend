@@ -1,7 +1,7 @@
 
 import dynamic from "next/dynamic";
 
-const ShippingRateSetting = dynamic(() => import("../../../components/views/logistics/shipping-setting/shipping-add/shipping"), { ssr: false });
+const ShippingRateSetting = dynamic(() => import("../../../../../components/views/logistics/shipping-setting/shipping-add/shipping"), { ssr: false });
 
 function ShippingSettingPage() {
   return (
