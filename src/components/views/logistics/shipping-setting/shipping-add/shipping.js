@@ -46,7 +46,7 @@ function ShippingAdd() {
     onSubmit: (values, actions) => {
       let payload = values;
       actions.setSubmitting(true);
-      createShippingRatesAction({ ...payload, id: shippingData.id }, (response, err) => {
+      createShippingRatesAction(payload, (response, err) => {
         if (response) {
           actions.setSubmitting(false);
           redirectUrl();
