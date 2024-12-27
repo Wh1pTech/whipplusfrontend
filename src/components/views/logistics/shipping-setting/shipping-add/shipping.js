@@ -171,13 +171,9 @@ function ShippingAdd() {
   return (
     <div>
       <form onSubmit={formik.handleSubmit}>
-        <div className="d-flex flex-row align-items-center">
-          <div>
-            <h3 className="fs-18">Based on Weight </h3>
-          </div>
-          {/* <div className="ms-auto">
-            {isReadonly && <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setIsReadonly(!isReadonly)}><i className="bi bi-pencil me-2"></i>Edit</button>}
-          </div> */}
+        <div className='d-flex flex-row mt-5'>
+          <button className='btn btn-danger me-4' onClick={() => redirectUrl()}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+          <p className='my-auto fs-18 fw-semibold'>Add Rates</p>
         </div>
         <hr className="py-2" />
         <div className="mb-3 row">
