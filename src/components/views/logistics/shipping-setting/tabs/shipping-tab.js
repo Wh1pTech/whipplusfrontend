@@ -61,7 +61,7 @@ function ShippingTab() {
       formatter: (cell,row) => {
         return <>
           <div className="">
-            <button onClick={() => { deletePostCode(row.id); }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
+            <button onClick={() => { deletePostCode(row.id);  }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
           </div>
         </>
       },
@@ -81,7 +81,7 @@ function ShippingTab() {
           onClick: () =>
             deleteShippingRatesAction(id,(response,err) => {
               if (response) {
-                loadData({ page: 1,per_page: 10 });
+                loadData({page:1,per_page:10});
               } else {
                 console.log(err);
               }
