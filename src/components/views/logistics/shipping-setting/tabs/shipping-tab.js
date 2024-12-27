@@ -29,6 +29,11 @@ function ShippingTab() {
     //   sort: true,    
     // },
     {
+      text: 'Name',
+      dataField: 'name',
+      // sort: true,
+    },
+    {
       text: 'Zip From',
       dataField: 'from_zipcode',
       // sort: true,

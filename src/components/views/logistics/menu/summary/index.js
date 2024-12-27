@@ -71,7 +71,7 @@ const OrderSummary = () => {
             country: receiverAddress ? receiverAddress.country : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             parcel_weight_price: activeOrderData ? activeOrderData.sub_total : '',
-            price: activeOrderData ? activeOrderData.total_amount_with_tax : '',
+            price: activeOrderData ? (activeOrderData?.total_amount_with_tax + activeOrderData?.shipping_price) : '',
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -350,7 +350,7 @@ const OrderSummary = () => {
                         </div>
                     </div>
                     <div className="mb-3 row">
-                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: 10Kg</label>
+                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
