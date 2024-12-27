@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { getBillingAction, UpdateUserBillingAction } from "@/components/actions";
+import Router from "next/router";
 
 
 const schema = yup.object().shape({
@@ -30,7 +31,9 @@ function ShippingAdd() {
       });
     }
   }, [token]);
-
+  const redirectUrl = () => {
+    Router.push('/logistics/settings?tab=other-settings&subTab=weight')
+  }
   const formik = useFormik({
     initialValues: {
 
@@ -42,7 +45,7 @@ function ShippingAdd() {
     onSubmit: (values, actions) => {
       let payload = values;
       actions.setSubmitting(true);
-      // UpdateUserBillingAction({ ...payload, id: shippingData.id }, (response, err) => {
+      // createShippingRatesAction({ ...payload, id: shippingData.id }, (response, err) => {
       //   if (response) {
       //     actions.setSubmitting(false);
       //     setIsReadonly(!isReadonly);

@@ -6,9 +6,9 @@ import paginationFactory from 'react-bootstrap-table2-paginator';
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { getShippingRatesAction } from "@/components/actions/DocumentActions";
+import Router from "next/router";
 
 function ShippingTab() {
-  const [isReadonly, setIsReadonly] = useState(true);
   const token = localStorage.getItem('auth_token');
   const [loading, setLoading] = useState(true);
   const [properties, setProperties] = useState([]);
@@ -19,41 +19,35 @@ function ShippingTab() {
 
 
   const columns = [
+    // {
+    //   dataField: 'id',
+    //   text: '#',
+    //   sort: true,
+    // },
     {
-      dataField: 'id',
-      text: '#',
-      sort: true,
+      text: 'Zip From',
+      dataField: 'from_zipcode',
+      // sort: true,
     },
     {
-      dataField: 'email',
-      text: 'Email',
+      text: 'Zip To',
+      dataField: 'to_zipcode',
       // sort: true,
-      filter: textFilter()
     },
     {
-      dataField: 'roleId',
-      text: 'Role',
+      text: 'Weight From',
+      dataField: 'from_weight',
       // sort: true,
-      formatter: (cell, row) => {
-        return row?.roleId ? row?.roleId?.name : row.role
-      },
-
     },
     {
-      dataField: 'createdBy',
-      text: 'Created By',
+      text: 'Weight To',
+      dataField: 'to_weight',
       // sort: true,
-      formatter: (cell, row) => {
-        return row?.created_by?.name || "Superadmin"
-      }
     },
     {
-      dataField: 'created_at',
-      text: 'Created On',
+      dataField: 'price',
+      text: 'Price',
       // sort: true,
-      formatter: (cell, row) => {
-        return moment(row.created_at).format('MM/DD/YYYY')
-      }
     },
     {
       dataField: 'actions',
@@ -63,7 +57,7 @@ function ShippingTab() {
       formatter: (cell, row) => {
         return <>
           <div className="">
-            <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">Edit</button>
+            <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">Delete</button>
           </div>
         </>
       },
@@ -188,7 +182,7 @@ function ShippingTab() {
           <h3 className="fs-18">Rate of ranges </h3>
         </div>
         <div className="ms-auto">
-          <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setIsReadonly(!isReadonly)}><i className="bi bi-plus-lg me-2"></i>Add</button>
+          <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => Router.push('/logistics/settings/shipping-price')}><i className="bi bi-plus-lg me-2"></i>Add</button>
         </div>
       </div>
       <hr className="py-2" />
