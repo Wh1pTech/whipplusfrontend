@@ -16,7 +16,7 @@ function ShippingTab() {
   const [page,setPage]=useState(1);
   const [total,setTotal]=useState(0);
   const [sizePerPage,setSizePerPage]=useState(10);
-  const [tableState,setTableState]=useState(null);
+  const [tableState,setTableState]=useState();
 
   useEffect(() => {
     loadData({ page: 1,per_page: 10 });
@@ -61,7 +61,7 @@ function ShippingTab() {
       formatter: (cell,row) => {
         return <>
           <div className="">
-            <button onClick={() => { deletePostCode(row.id);  }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
+            <button onClick={() => { deletePostCode(row.id); }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
           </div>
         </>
       },
@@ -81,7 +81,7 @@ function ShippingTab() {
           onClick: () =>
             deleteShippingRatesAction(id,(response,err) => {
               if (response) {
-                loadData({page:1,per_page:10});
+                loadData({ page: 1,per_page: 10 });
               } else {
                 console.log(err);
               }
@@ -99,8 +99,8 @@ function ShippingTab() {
     setLoading(true);
     getShippingRatesAction(data,(response,err) => {
       if (response) {
-        setProperties(response?.data?.data);
-        setTotal(response?.data?.total);
+        setProperties(response?.data);
+        setTotal(response?.total);
         setLoading(false)
       } else {
         console.log(err);
@@ -130,12 +130,12 @@ function ShippingTab() {
 
     const renderPages=() => {
       if (totalPages>3) {
-        pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length/2),0,{
+        pageWithoutIndication.splice(Math.floor(pageWithoutIndication?.length/2),0,{
           page: null,active: false,disabled: true,title: '...'
         });
       }
 
-      return pageWithoutIndication.map((p,index) => (
+      return pageWithoutIndication?.map((p,index) => (
         <button
           key={index}
           style={{
