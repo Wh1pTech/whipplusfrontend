@@ -43,12 +43,11 @@ const ShippingSettings = () => {
         }
     };
 
-
     return (<div className="">
         <ul className="nav nav-pills  nav-fill">
             <li className="nav-item"
                 onClick={() => { setActiveTab("weight"); redirectUrl('weight'); }}>
-                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "weight" && "active"}`}>Weight</div>
+                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "weight" && "active"}`}>Rate Of Ranges</div>
             </li>
             <li className="nav-item"
                 onClick={() => { setActiveTab("postcode"); redirectUrl('postcode'); }}>
