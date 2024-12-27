@@ -64,7 +64,7 @@ function ShippingAdd() {
     <div>
       <form onSubmit={formik.handleSubmit}>
         <div className='d-flex flex-row mt-5'>
-          <button className='btn btn-danger me-4' onClick={() => redirectUrl()}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+          <button className='btn btn-danger me-4' type="button" onClick={() => redirectUrl()}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
           <p className='my-auto fs-18 fw-semibold'>Add Rates</p>
         </div>
         <hr className="py-2" />
