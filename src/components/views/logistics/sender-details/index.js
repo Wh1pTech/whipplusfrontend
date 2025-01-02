@@ -209,7 +209,7 @@ const SendersDetail = () => {
                             </div>
                         </div>
                         <div className='text-end me-5'>
-                            <button type="submit" className='btn btn-primary px-4'>Next</button>
+                            <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
                         </div>
                     </div>
                 </div>
