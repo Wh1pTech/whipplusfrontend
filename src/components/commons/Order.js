@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { AddToCartAction, customerProfileAction, } from '../actions';
+import { AddToCartAction, CreateProductInsuranceAction, customerProfileAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
@@ -106,6 +106,20 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
         }
     }, [emailReceiptModal]);
 
+    const deleteInsuranceAmountAction = () => {
+        const payload = {
+            insurance_amount: 0,
+            order_id: activeOrderData.id
+        }
+        CreateProductInsuranceAction(payload, (response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
     return (
         <>
             <div className='pt-2'>
@@ -186,7 +200,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>RM {parseFloat(cartAmount?.discount_amount).toFixed(2)}</span>
                         </div>
                         {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between'>
-                            <span>Insurance Amount</span>
+                            <span>Insurance Amount
+                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
