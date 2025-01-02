@@ -53,30 +53,36 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     };
 
     const handleSaveOrder = () => {
-
-        let payload = {
-            payment_method: paymentType,
-            customer_id: customerData?.id || null
-        }
-        console.log(payload);
-        if (!payload.customer_id) {
-            return toast.error('Please choose customer before placing a order');
+        if (!cartItemsData.receiving_address && !cartItemsData.shipping_address) {
+            toast.error('Address not found. Please provide your shipping address.');
+            Router.push(`/logistics/menu/${slug}/sender-detail`);
         } else {
-            console.log('here');
-            setCartLoading(true);
-            saveOrderAction(payload, (response, err) => {
-                if (response) {
-                    dispatch(setActiveOrderData(response.data.order));
-                    localStorage.setItem('order_number', response.data.order.order_number);
-                    setCartLoading(false);
-                    // redirectUrl();
-
-                } else {
-                    setCartLoading(false);
-                    console.log(err);
-                }
+            let payload = {
+                payment_method: paymentType,
+                customer_id: customerData?.id || null
             }
-            )
+            console.log(payload);
+            if (!payload.customer_id) {
+                return toast.error('Please choose customer before placing a order');
+            } else {
+                console.log("****Called");
+                var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+                paymentModal.show();
+                setCartLoading(true);
+                saveOrderAction(payload, (response, err) => {
+                    if (response) {
+                        dispatch(setActiveOrderData(response.data.order));
+                        localStorage.setItem('order_number', response.data.order.order_number);
+                        setCartLoading(false);
+                        // redirectUrl();
+
+                    } else {
+                        setCartLoading(false);
+                        console.log(err);
+                    }
+                }
+                )
+            }
         }
     };
     useEffect(() => {
@@ -267,7 +273,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
                 </div >
                 <div>
-                    {cartData && cartData?.length > 0 && customerData ? <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' data-bs-toggle="modal" data-bs-target="#paymentModal" onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button> : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                    {cartData && cartData?.length > 0 && customerData ? <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button> : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
