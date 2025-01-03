@@ -70,7 +70,7 @@ const OrderSummary = () => {
             state: receiverAddress ? receiverAddress.state : "",
             country: receiverAddress ? receiverAddress.country : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
-            parcel_weight_price: activeOrderData ? activeOrderData.sub_total : '',
+            parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
             price: activeOrderData ? (activeOrderData?.total_amount_with_tax + activeOrderData?.shipping_price) : '',
         },
         enableReinitialize: true,
@@ -340,7 +340,7 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Order Summary
                     </p>
-                    <div className="mb-3 row ">
+                    {/* <div className="mb-3 row ">
                         <label htmlFor="parcel_name" className="col-sm-3 col-form-label  fs-16">Medium Parcel</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_name" value={formik.values.parcel_name} className={`form-control p-2 ${formik.errors.parcel_name && formik.touched.parcel_name && "error"}`} id="parcel_name" placeholder="RM 0.00" onChange={formik.handleChange} />
@@ -348,7 +348,7 @@ const OrderSummary = () => {
                                 <p className=" text-danger">{formik.errors.parcel_name}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
                         <div className="col-sm-9">
