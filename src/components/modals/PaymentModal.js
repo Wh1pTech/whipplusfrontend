@@ -66,7 +66,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                         <div className="d-flex flex-column gap-0 row-gap-2">
                             <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
                                 <div className="flex-grow-1 text-start fs-22">Amount Due</div>
-                                <div className="fs-4">{total - Number(display)}</div>
+                                <div className="fs-4">{Number(total - Number(display)).toFixed(2)}</div>
                             </div>
                             <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
                                 <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(1)}>
@@ -109,11 +109,11 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                             <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
                                 <div className="payment-price-keys align-content-center d-flex flex-column p-1">
                                     <div className="fs-16">Amount Paid</div>
-                                    <div className="fs-4">{display || 0}</div>
+                                    <div className="fs-4">{(Number(display).toFixed(2) || 0)}</div>
                                 </div>
                                 <div className="payment-price-keys align-content-center d-flex flex-column p-1">
                                     <div className="fs-16">Balance Return</div>
-                                    <div className="fs-4">{Number(display) - total}</div>
+                                    <div className="fs-4">{Number(Number(display) - total).toFixed(2)}</div>
                                 </div>
                             </div>
                         </div>
