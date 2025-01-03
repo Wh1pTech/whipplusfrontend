@@ -4,6 +4,17 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
+import { CountryOptions } from '@/components/constants/AppConstant';
+import Select from "react-select";
+
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+
+    }),
+};
 
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
@@ -38,7 +49,7 @@ const SendersDetail = () => {
             postcode: senderAddress ? senderAddress.postcode : '',
             city: senderAddress ? senderAddress.city : '',
             state: senderAddress ? senderAddress.state : '',
-            country: senderAddress ? senderAddress.country : '',
+            country: senderAddress ? senderAddress.country : 'MY',
             parcel_type: senderAddress ? senderAddress.parcel_type : '',
             parcel_description: senderAddress ? senderAddress.parcel_description : '',
             parcel_weight: senderAddress ? senderAddress.parcel_weight : ''
@@ -70,7 +81,6 @@ const SendersDetail = () => {
             }
         });
     }, []);
-
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -168,7 +178,19 @@ const SendersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="country" className="col-sm-3 col-form-label  fs-16">Country</label>
                             <div className="col-sm-9">
-                                <input type="text" name="country" value={formik.values.country} className={`form-control p-2 ${formik.errors.country && formik.touched.country && "error"}`} id="country" placeholder="Insert Country" onChange={formik.handleChange} />
+                                <Select
+                                    type="text"
+                                    styles={customStyles}
+                                    name="country"
+                                    className={`form-control-  p-2-  ${formik.errors.country && formik.touched.country && "error"}`}
+                                    id="country"
+                                    placeholder="Select Country"
+                                    value={CountryOptions.filter(e => e.value == formik?.values?.country)}
+                                    onChange={(e) => {
+                                        formik.setFieldValue('country', e.value)
+                                    }}
+                                    options={CountryOptions}
+                                />
                                 {formik.errors.country && formik.touched.country && (
                                     <p className=" text-danger">{formik.errors.country}</p>
                                 )}

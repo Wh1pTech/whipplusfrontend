@@ -65,7 +65,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             if (!payload.customer_id) {
                 return toast.error('Please choose customer before placing a order');
             } else {
-                console.log("****Called");
                 var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
                 paymentModal.show();
                 setCartLoading(true);

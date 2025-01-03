@@ -6,3 +6,14 @@ export const ROLE = {
     "RETAILER": "retailer",
     "LOGISTICS": "logistics"
 };
+export const CountryOptions = [
+    { label: "Indonesia", value: "ID" },
+    { label: "Malaysia", value: "MY" },
+    { label: "Philippines", value: "PH" },
+    { label: "Singapore", value: "SG" },
+    { label: "Thailand", value: "TH" },
+    { label: "Vietnam", value: "VN" },
+    { label: "China", value: "MM" },
+
+
+];

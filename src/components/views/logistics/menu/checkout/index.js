@@ -18,6 +18,7 @@ const CheckoutPage = () => {
     const [updateCart, setUpdateCart] = useState(0);
     const [userAddresses, setUserAddresses] = useState();
     const [loadOrder, setLoadOrder] = useState(true);
+    const [confirmCustomer, setConfirmCustomer] = useState(false);
     const [addedItemsData, setAddedItems] = useState({});
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const dispatch = useDispatch();
@@ -76,11 +77,12 @@ const CheckoutPage = () => {
                 </div>
             </div>
             <DiscountPopup />
-            <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} />
+
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
             </div>
         </div>}
+        <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} />
     </div>
     )
 }

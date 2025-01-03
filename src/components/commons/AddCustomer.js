@@ -14,11 +14,7 @@ const schema2 = Yup.object().shape({
     dob: Yup.date().required('Birthday is Required'),
 });
 
-function getConfirmCustomer(
-    formik,
-    setConfirmCustomer
-) {
-
+const getConfirmCustomer = (formik, setConfirmCustomer) => {
     return <>
         <h4 className='text-center'>Please Confirm this is Current Customer</h4>
         <form className='d-flex flex-column flex-wrap col-sm-6   align-items-center justify-content-center  gap-4' onSubmit={formik.handleSubmit} >
@@ -62,12 +58,9 @@ function getConfirmCustomer(
             </div>
         </form>
     </>
-}
+};
+const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, setConfirmCustomer }) => {
 
-
-const AddCustomer = ({ currentCustomer, setCurrentCustomer }) => {
-
-    const [confirmCustomer, setConfirmCustomer] = useState(false);
     const [customerDetail, setCustomerDetail] = useState(null);
 
 
@@ -100,7 +93,6 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer }) => {
 
         },
     });
-
     return (
         <div className="modal modal-lg fade " id="customerAddModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="customerAddModal" >
             <div className="modal-dialog modal-dialog-centered">
