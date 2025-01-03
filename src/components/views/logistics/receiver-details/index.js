@@ -59,14 +59,14 @@ const ReceicersDetail = () => {
                     actions.setSubmitting(false);
                     Router.push(`/logistics/menu/${categorySlug}/summary`);
                 } else {
-
+                    actions.setSubmitting(false);
                     if (err && err?.response?.data?.error == "invalid_zip") {
                         formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
                     }
                     console.log(err);
                 }
             });
-            actions.setSubmitting(true);
+            actions.setSubmitting(false);
 
         }
     });
