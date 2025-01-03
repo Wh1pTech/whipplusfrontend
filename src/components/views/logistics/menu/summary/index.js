@@ -111,7 +111,7 @@ const OrderSummary = () => {
     return (
         <div className=''>
             <div className='d-flex flex-row'>
-                <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+                <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/receiver-detail`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
             </div>
             <div className='row p-4 '>
