@@ -124,7 +124,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             }
         });
     }
-
     return (
         <>
             <div className='pt-2'>
@@ -138,6 +137,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
+                        <button className='px-2  px-3 py-2 btn btn-primary rounded-pill' onClick={() => Router.push('/logistics/menu/up-sell/sender-detail')}>
+                            {!!cartItemsData?.shipping_address ? <i class="bi bi-pencil-fill"></i> : <i class="bi bi-plus-lg"></i>} Address</button>
                     </div>
 
 
