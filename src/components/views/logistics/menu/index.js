@@ -63,7 +63,7 @@ const Menu = () => {
                         <>{categories?.map((cat, index) => {
                             return (
                                 <div key={index}
-                                    onClick={() => Router.replace(`/logistics/menu/${cat.slug}`)}
+                                    onClick={() => { Router.replace(`/logistics/menu/${cat.slug}`); localStorage.setItem('current_cat', cat.slug) }}
                                     className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${cat.slug === slug && "active"}`} >
                                     {cat.title}
                                 </div>

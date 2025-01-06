@@ -9,6 +9,7 @@ import * as yup from "yup";
 import { customerAddressSummaryAction } from '@/components/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData } from '@/redux/auth/user.slice';
+import { CountryOptions } from '@/components/constants/AppConstant';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -55,7 +56,7 @@ const OrderSummary = () => {
             sender_postcode: senderAddress ? senderAddress.postcode : "",
             sender_city: senderAddress ? senderAddress.city : "",
             sender_state: senderAddress ? senderAddress.state : "",
-            sender_country: senderAddress ? senderAddress.country : "",
+            sender_country: senderAddress ? CountryOptions?.find(item => item.value === senderAddress.country).label : "",
             parcel_type: senderAddress ? senderAddress.parcel_type : "",
             parcel_description: senderAddress ? senderAddress.parcel_description : "",
             parcel_weight: senderAddress ? senderAddress.parcel_weight : "",
@@ -68,7 +69,7 @@ const OrderSummary = () => {
             postcode: receiverAddress ? receiverAddress.postcode : "",
             city: receiverAddress ? receiverAddress.city : "",
             state: receiverAddress ? receiverAddress.state : "",
-            country: receiverAddress ? receiverAddress.country : "",
+            country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress.country).label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
             price: activeOrderData ? (activeOrderData?.total_amount_with_tax + activeOrderData?.shipping_price) : '',
