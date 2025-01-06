@@ -49,10 +49,10 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
         printOrderInvoiceAction(payload, (response, error) => {
             if (response) {
                 // dispatch(setActiveOrderData({}));
-                const button = document.getElementById('completedPaymentRef'); // Access the button by ID
-                if (button) {
-                    button.click(); // Trigger the click event
-                }
+                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                // if (button) {
+                //     button.click(); // Trigger the click event
+                // }
                 printInvoice(response.invoice_html);
                 setLoading(false);
             } else {
