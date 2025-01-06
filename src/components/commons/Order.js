@@ -25,7 +25,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     const router = useRouter();
     const pathName = router.asPath;
     let slug = router.query.category;
-    let currentCategory = localStorage.getItem('current_cat');
+    let currentCategory = localStorage.getItem('current_cat') || slug;
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
 
     const handleAddQuantity = (payload) => {
