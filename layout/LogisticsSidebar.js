@@ -43,13 +43,21 @@ const LogisticsSidebar = () => {
         }
     }, [router, pathName]);
 
+    const showMenuOptions = () => {
+        if (user && (!user?.parent_branch_id || (user?.parent_branch_id == user?.branch_id))) {
+            return true;
+        } else {
+            return false;
+        }
+    };
+
     return (
         <div className=" position-fixed w-100 bg-white z-3" >
             <div className="d-flex flex-row gap-3 align-items-center ">
                 <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
                 <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{userData?.name}</div>
 
-                {Router.asPath.match(/^\/logistics\/menu\/(.+)$/)&&<button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
+                {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
             </div>
             <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
                 {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">
@@ -90,7 +98,7 @@ const LogisticsSidebar = () => {
                                 <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
                         </li>
-                        {user && (!user?.parent_branch_id || (user?.parent_branch_id == user?.branch_id)) && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                        {showMenuOptions() && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
@@ -100,16 +108,16 @@ const LogisticsSidebar = () => {
                                 <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Report</div></span>
                         </li>
-                        <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                        {showMenuOptions() && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
                         </li>
-                        <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price') && "active"}`}>
-                                <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
-                                <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
-                        </li>
+                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price') && "active"}`}>
+                                    <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                                    <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
+                            </li></>}
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bell me-2"></i></div>
