@@ -52,6 +52,7 @@ const Menu = () => {
         loadCartData();
     }, [token, currentCustomer, activeOrderItems, updateCart]);
 
+
     return (
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>

@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 const Product = () => {
     const router = useRouter();
-    let slug = router.query.category;
+    let slug = router.query.category || "up-sell";
     const [productsListData, setProductsListData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [pageSize, setPageSize] = useState(1);
@@ -109,8 +109,6 @@ const Product = () => {
         loadCartData();
     }, [token, currentCustomer, activeOrderItems, updateCart]);
 
-
-
     return (
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
@@ -133,11 +131,10 @@ const Product = () => {
                             endMessage={
                                 <div className="text-center">
                                     <h5 className="mx-auto">
-                                        {loading ?
+                                        {loading &&
                                             <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
                                                 <span className="visually-hidden">Loading...</span>
-                                            </div></div> :
-                                            "No more products to show"
+                                            </div></div>
                                         }
                                     </h5>
                                 </div>
