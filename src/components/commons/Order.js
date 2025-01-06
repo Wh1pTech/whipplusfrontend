@@ -138,8 +138,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
-                        <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
-                            {!!cartItemsData?.shipping_address && <><i class="bi bi-pencil-fill"></i> Address</>}</button>
+                        {!!cartItemsData?.shipping_address && <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
+                            <i class="bi bi-pencil-fill"></i> Address</button>}
                     </div>
 
 

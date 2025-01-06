@@ -1,12 +1,14 @@
 import Router from "next/router";
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
+import { printOrderInvoiceAction } from "../actions";
 
 const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
     const confirmCheckout = () => {
         setLoading(true);
         // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
@@ -23,6 +25,41 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
             dispatch(setActiveOrderData({}));
             Router.push('/logistics/menu');
         }
+    };
+    function printInvoice(invoice) {
+        // Define your invoice HTML as a string
+        var invoiceHtml = invoice;
+
+        // Open a new window
+        var printWindow = window.open('', '', 'width=1200,height=600');
+
+        // Write the HTML content to the new window
+        printWindow.document.write(invoiceHtml);
+
+        // // Close the document to render the content
+        printWindow.document.close();
+
+        // Call the print method
+        printWindow.print();
+    }
+    const printOrderInvoice = () => {
+        const payload = {
+            order_id: activeOrderData ? activeOrderData.id : '',
+        }
+        printOrderInvoiceAction(payload, (response, error) => {
+            if (response) {
+                // dispatch(setActiveOrderData({}));
+                const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                if (button) {
+                    button.click(); // Trigger the click event
+                }
+                printInvoice(response.invoice_html);
+                setLoading(false);
+            } else {
+                setLoading(false);
+
+            }
+        })
     }
 
     return (
@@ -35,7 +72,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" id="completedPaymentRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => cancel()}>Cancel</button>
-                        <button type="button" className=" btn  bg-success-light px-5 py-3 " data-bs-dismiss="modal">Print Receipt</button>
+                        <button type="button" disabled={loading} className=" btn  bg-success-light px-5 py-3 " onClick={() => printOrderInvoice()}>Print Receipt</button>
                     </div>
                     <div className="mb-5">
                         <button type="button" disabled={loading} className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>

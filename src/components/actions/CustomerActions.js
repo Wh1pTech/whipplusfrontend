@@ -67,17 +67,31 @@ export const sendCustomerInvoiceAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const printOrderInvoiceAction = (payload, cb) => {
+
+    axios.post('/invoice-html', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
 
 
-export const ViewLogisticsCustomersAction=(payload,cb) => {
-    axios.get('/customers',{ params: payload })
+export const ViewLogisticsCustomersAction = (payload, cb) => {
+    axios.get('/customers', { params: payload })
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }
