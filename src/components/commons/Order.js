@@ -54,7 +54,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     };
 
     const handleSaveOrder = () => {
-        if (!cartItemsData.receiving_address && !cartItemsData.shipping_address) {
+        if (cartData && cartData.length === 0) {
+            toast.error('Your Cart is Empty!');
+            return false;
+        };
+        if (!cartItemsData.receiving_address && !cartItemsData.shipping_address && cartData.length > 0) {
             toast.error('Address not found. Please provide your shipping address.');
             Router.push(`/logistics/menu/${slug}/sender-detail`);
         } else {
@@ -220,7 +224,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Tax 6%</span>
                             <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
-                        
+
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
@@ -275,7 +279,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
                 </div >
                 <div>
-                    {cartData && cartData?.length > 0 && customerData ? <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button> : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                    {cartData && cartData?.length > 0 &&
+                        customerData ?
+                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>
+                        : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
