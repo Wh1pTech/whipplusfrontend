@@ -143,7 +143,8 @@ const Product = () => {
                             next={loadFunc}>
 
                             <div className="d-flex flex-row flex-wrap  gap-3"   >
-                                {slug === 'up-sell' && <div className="card-width product-card p-2 d-flex flex-column gap-1">
+                                {/* insurance Product */}
+                                {/* {slug === 'up-sell' && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
@@ -161,14 +162,14 @@ const Product = () => {
                                         <div>
                                             <div className="fs-16">Insurance Fees</div>
                                             <div className="text-primary fs-15">RM 200</div>
-                                            {/* <div className="truncate-text-4 fs-12 description">{data?.description}</div> */}
                                         </div>
                                     </div>
                                     <div className="text-center mt-auto mb-4">
                                         <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => Router.push(`/logistics/menu/${slug}/insurance`)}>Add</button>
                                     </div>
 
-                                </div>}
+                                </div>} */}
+                                {/* insurance Product */}
                                 {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
                                     return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
                                         <ProductCard data={item} cartItemsData={addedItemsData} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />

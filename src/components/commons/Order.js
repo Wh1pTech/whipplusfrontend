@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { AddToCartAction, CreateProductInsuranceAction, customerProfileAction, } from '../actions';
+import { AddToCartAction, CreateProductInsuranceAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
-import { saveOrderAction } from '../actions/OrderActions';
+import { removeShippingCostAction, saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
 import PaymentModal from '../modals/PaymentModal';
 import PaymentReferenceModal from '../modals/PaymentReferenceModal';
@@ -129,6 +129,15 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             }
         });
     }
+    const deleteShippingAmountAction = () => {
+        removeShippingCostAction((response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        });
+    }
     return (
         <>
             <div className='pt-2'>
@@ -216,7 +225,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
-                            <span>Shipping Cost</span>
+                            <span>Shipping Cost
+                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
                         </div>}
 
