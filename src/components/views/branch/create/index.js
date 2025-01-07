@@ -18,7 +18,7 @@ const schema=yup.object().shape({
     city: yup.string().required('City is a required field'),
     post_code: yup.string().required('Post Code is a required field'),
     state: yup.string().required('State is a required field'),
-
+    branch_sku: yup.string().required('Branch SKU is a required field'),
 });
 
 const Create=({
@@ -27,7 +27,7 @@ const Create=({
     updateTable
 }) => {
     const [documents,setDocuments]=useState([]);
-    const user = useSelector(state => state.data.user);
+    const user=useSelector(state => state.data.user);
 
     const formik=useFormik({
         initialValues: {
@@ -42,6 +42,7 @@ const Create=({
             city: currentBranch?.city||"",
             post_code: currentBranch?.post_code||"",
             state: currentBranch?.state||"",
+            branch_sku: currentBranch?.branch_sku||"",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -178,6 +179,17 @@ const Create=({
                         </div>
                     </div>
 
+                    <div className=' row col-7 mx-auto mt-3'>   
+                        <label htmlFor="branch_sku" className='col-4  d-flex justify-content-start align-items-center'>Branch SKU</label>   
+                        <div className='col-8'> 
+                            <input type="text" name="branch_sku" className={`form-control p-2  col-1${formik.errors.branch_sku&&formik.touched.branch_sku&&"error"}`} id="branch_sku" placeholder="Enter branch sku" onChange={formik.handleChange} value={formik.values.branch_sku} /> 
+                            {formik.errors.branch_sku&&formik.touched.branch_sku&&( 
+                                <p className="text-danger">{formik.errors.branch_sku}</p>       
+                            )}  
+                        </div>  
+                    </div>  
+                    
+
                     <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>
                         <div className='col-8'>
@@ -222,7 +234,7 @@ const Create=({
 
                     }
                     <div className='d-flex justify-content-end mt-5 gap-2  col-7 mx-auto'>
-                        {formik?.isSubmitting? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span>:<div> 
+                        {formik?.isSubmitting? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span>:<div>
                             {/* {user.role===ROLE.SUPERADMIN&&<div>{currentBranch?.id&&
                             <button onClick={() => handleBranchStatus("accepted")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
                                 Accept
