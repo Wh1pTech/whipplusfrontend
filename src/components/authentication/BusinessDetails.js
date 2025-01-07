@@ -16,6 +16,7 @@ const schema=yup.object().shape({
     post_code: yup.number().required("Post Code is required"),
     business_type: yup.string().required("Business Type is required"),
     number_of_staff: yup.number().required("Number of Staff is required"),
+    branch_sku: yup.string().required("Branch SKU is required"),
 });
 
 
@@ -39,6 +40,7 @@ function BusinessDetails({
             state: "",
             post_code: "",
             number_of_staff: "",
+            branch_sku: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -244,6 +246,28 @@ function BusinessDetails({
                             )}
                         </div>
                     </div>
+
+                    <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                        <label style={{ width: "137px" }} htmlFor="branch_sku">Branch SKU</label>
+                        <div  >
+                            <input
+                                className={`border rounded p-2 ${formik.errors.branch_sku&&formik.touched.branch_sku&&"error"}`}
+                                type="text"
+                                name="branch_sku"
+                                id="branch_sku"
+                                style={{ width: "303px" }}
+                                value={formik.values.branch_sku}
+                                onChange={formik.handleChange}
+                            />
+                            {formik.errors.branch_sku&&formik.touched.branch_sku&&(
+                                <p className=" text-danger">{formik.errors.branch_sku}</p>
+                            )}
+                        </div>
+                    </div>
+
+
+
+
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
                         <label style={{ width: "137px" }} htmlFor="state"></label>
                         <div  >
