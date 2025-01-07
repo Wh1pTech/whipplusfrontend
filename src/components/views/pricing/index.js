@@ -9,7 +9,7 @@ const PricingDetail=() => {
                 <Text>Hello World</Text>
             </Printer>
         );
-    console.log("****enter");
+       console.log("****enter");
         const port=await window.navigator.serial.requestPort();
         console.log("****port",port);
         await port.open({ baudRate: 9600 });
