@@ -137,7 +137,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                 console.log(err);
             }
         });
-    }
+    };
+
     return (
         <>
             <div className='pt-2'>
@@ -231,7 +232,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         </div>}
 
                         <div className='d-flex justify-content-between '>
-                            <span>Tax 6%</span>
+                            <span>Tax {Math.ceil(cartItemsData?.branch_tax || 0)}%</span>
                             <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
 
