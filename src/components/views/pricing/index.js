@@ -22,7 +22,7 @@ const PricingDetail=() => {
         }
     }
     useEffect(() => {
-        initJPPrinter();
+        // initJPPrinter();
     },[]);
     return (
         <div className='mt-4 text-center'>
