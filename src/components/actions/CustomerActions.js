@@ -44,7 +44,7 @@ export const createCustomerAddressAction = (payload, cb) => {
     axios.post('/customer-addresses', payload)
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
+                // toast.success(response.data.message);
                 return cb(response.data);
             }
         })

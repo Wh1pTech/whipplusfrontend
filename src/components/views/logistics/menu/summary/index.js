@@ -42,6 +42,7 @@ const OrderSummary = () => {
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const [senderAddress, setSenderAddress] = useState({});
     const [receiverAddress, setReceiverAddress] = useState({});
+    const [loading, setLoading] = useState(true);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
     const dispatch = useDispatch();
@@ -71,6 +72,7 @@ const OrderSummary = () => {
             state: receiverAddress ? receiverAddress.state : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
+            tax: activeOrderData ? activeOrderData.tax_amount : "",
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
             price: activeOrderData ? (activeOrderData?.total_amount_with_tax + activeOrderData?.shipping_price) : '',
         },
@@ -99,11 +101,13 @@ const OrderSummary = () => {
 
 
     useEffect(() => {
+        setLoading(true);
         customerAddressSummaryAction((response, err) => {
             if (response) {
                 setSenderAddress(response.data.shipping_address);
                 setReceiverAddress(response.data.receiving_address);
                 dispatch(setActiveOrderData(response.data.order));
+                setLoading(false);
             } else {
                 console.log(err);
             }
@@ -115,7 +119,9 @@ const OrderSummary = () => {
                 <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/receiver-detail`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
             </div>
-            <div className='row p-4 '>
+            {loading ? <div className="text-center"><div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Loading...</span>
+            </div></div> : <div className='row p-4 '>
                 <div className='col-sm-6'>
                     <p className='fs-20 fw-bold'>
                         Summary
@@ -341,15 +347,24 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Order Summary
                     </p>
-                    {/* <div className="mb-3 row ">
-                        <label htmlFor="parcel_name" className="col-sm-3 col-form-label  fs-16">Medium Parcel</label>
+                    <div className="mb-3 row ">
+                        <label htmlFor="parcel_name" className="col-sm-3 col-form-label  fs-16">Sub Total</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_name" value={formik.values.parcel_name} className={`form-control p-2 ${formik.errors.parcel_name && formik.touched.parcel_name && "error"}`} id="parcel_name" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_name && formik.touched.parcel_name && (
                                 <p className=" text-danger">{formik.errors.parcel_name}</p>
                             )}
                         </div>
-                    </div> */}
+                    </div>
+                    <div className="mb-3 row ">
+                        <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax 6%</label>
+                        <div className="col-sm-9">
+                            <input readOnly type="text" name="tax" value={formik.values.tax} className={`form-control p-2 ${formik.errors.tax && formik.touched.tax && "error"}`} id="tax" placeholder="RM 0.00" onChange={formik.handleChange} />
+                            {formik.errors.tax && formik.touched.tax && (
+                                <p className=" text-danger">{formik.errors.tax}</p>
+                            )}
+                        </div>
+                    </div>
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
                         <div className="col-sm-9">
@@ -372,7 +387,7 @@ const OrderSummary = () => {
                         <button type="button" className='btn btn-primary px-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}>Confirm</button>
                     </div>
                 </div>
-            </div>
+            </div>}
 
         </div>
     )

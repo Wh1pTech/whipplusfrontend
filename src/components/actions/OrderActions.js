@@ -6,7 +6,7 @@ export const saveOrderAction = (payload, cb) => {
     axios.post('/save-order', payload)
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
+                // toast.success(response.data.message);
                 return cb(response.data);
             }
         })

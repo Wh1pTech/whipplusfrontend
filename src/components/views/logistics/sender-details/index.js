@@ -34,6 +34,7 @@ const SendersDetail = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
+    const [loading, setLoading] = useState(true);
     const [senderAddress, setSenderAddress] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
 
@@ -77,9 +78,11 @@ const SendersDetail = () => {
     });
 
     useEffect(() => {
+        setLoading(true);
         customerAddressSummaryAction((response, err) => {
             if (response) {
                 setSenderAddress(response.data.shipping_address);
+                setLoading(false);
             } else {
                 console.log(err);
             }
@@ -92,7 +95,9 @@ const SendersDetail = () => {
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
             </div>
             <form onSubmit={formik.handleSubmit}>
-                <div className='row p-4 '>
+                {loading ? <div className="text-center"><div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                </div></div> : <div className='row p-4 '>
                     <div className='col-sm-6'>
                         <p className='fs-20 fw-bold'>
                             Sender’s Detail
@@ -238,7 +243,7 @@ const SendersDetail = () => {
                             <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
                         </div>
                     </div>
-                </div>
+                </div>}
             </form>
 
         </div>
