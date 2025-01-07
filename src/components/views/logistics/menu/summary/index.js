@@ -74,7 +74,7 @@ const OrderSummary = () => {
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             tax: activeOrderData ? activeOrderData.tax_amount : "",
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
-            price: activeOrderData ? (activeOrderData?.total_amount_with_tax + activeOrderData?.shipping_price) : '',
+            price: activeOrderData ? activeOrderData?.total_amount_with_tax : '',
         },
         enableReinitialize: true,
         validationSchema: schema,

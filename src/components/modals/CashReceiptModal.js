@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
 import { printOrderInvoiceAction } from "../actions";
+import { render, Printer, Text } from 'react-thermal-printer';
 
 const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const [loading, setLoading] = useState(false);
@@ -61,6 +62,30 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
             }
         })
     }
+    async function initJPPrinter() {
+
+        const data = await render(
+            <Printer type="epson">
+                <Text>Hello World</Text>
+            </Printer>
+        );
+        try {
+            const port = await window.navigator.serial.requestPort();
+            await port.open({ baudRate: 9600 });
+            const writer = port.writable?.getWriter();
+            if (writer != null) {
+                await writer.write(data);
+                writer.releaseLock();
+            }
+        } catch (err) {
+            // console.log("****errr", err)
+            toast.error("The port is already open");
+        }
+
+    }
+    const thermalPrintInvoice = () => {
+        initJPPrinter();
+    }
 
     return (
         <div className="modal fade modal-xl" id="cashReceiptModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
@@ -74,7 +99,8 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                         <button type="button" id="completedPaymentRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => cancel()}>Cancel</button>
                         <button type="button" disabled={loading} className=" btn  bg-success-light px-5 py-3 " onClick={() => printOrderInvoice()}>Print Receipt</button>
                     </div>
-                    <div className="mb-5">
+                    <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-5">
+                        <button type="button" disabled={loading} className=" btn  bg-success-light px-4 py-3 " onClick={() => thermalPrintInvoice()}>Thermal Print</button>
                         <button type="button" disabled={loading} className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>
                     </div>
                 </div>
