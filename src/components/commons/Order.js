@@ -220,6 +220,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Tax 6%</span>
                             <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
+                        
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
