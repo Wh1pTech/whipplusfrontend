@@ -53,7 +53,7 @@ const UsersTab=() => {
             text: 'Created On',
             // sort: true,
             formatter: (cell,row) => {
-                return moment(row.created_at).format('MM/DD/YYYY')
+                return moment(row.created_at).format('DD/MM/YYYY')
             }
         },
         {

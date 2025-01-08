@@ -20,7 +20,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
-    const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
+    const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method||'cod' : 'cod');
     const dispatch = useDispatch();
     const router = useRouter();
     const pathName = router.asPath;
@@ -75,8 +75,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                 setCartLoading(true);
                 saveOrderAction(payload, (response, err) => {
                     if (response) {
-                        dispatch(setActiveOrderData(response.data.order));
-                        localStorage.setItem('order_number', response.data.order.order_number);
+                        dispatch(setActiveOrderData(response.data));
+                        localStorage.setItem('order_number', response?.data?.order_number);
                         setCartLoading(false);
                         // redirectUrl();
 
