@@ -1,20 +1,33 @@
 
-    import { toast } from "react-toastify";
+import { toast } from "react-toastify";
 import axios from "../api/axios";
 
 
-export const ViewTransactionsAction=(params,cb) => {
-    axios.get('/transaction',{ params: params })
+export const ViewTransactionsAction = (params, cb) => {
+    axios.get('/transaction', { params: params })
         .then((response) => {
             if (response) {
 
                 return cb(response.data);
-           
+
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+export const deleteTransactionsAction = (id, cb) => {
+    axios.delete(`/transaction/${id}`)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
         })
 }
 
