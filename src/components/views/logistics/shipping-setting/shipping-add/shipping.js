@@ -10,8 +10,18 @@ import { Formik,Form,Field,FieldArray } from 'formik';
 const schema=yup.object().shape({
   // name: yup.string().required('Business name is a required field'),
   // photo: yup.array().min(1, "Please upload atleast one Image").max(1, 'Only one image can be uploaded'),
-
-
+  range_of_rates: yup.array()
+    .min(2,'You must have at least two rate ranges.') // Validate array length
+    .of(
+      yup.object().shape({
+        from_weight: yup.string()
+          .required('From weight is required'), // Ensure field is not empty
+        to_weight: yup.string()
+          .required('To weight is required'),
+        price: yup.string()
+          .required('Price is required'),
+      })
+    ),
 });
 
 function ShippingAdd() {
@@ -78,7 +88,7 @@ function ShippingAdd() {
   });
 
 
-
+  console.log(formik.touched.range_of_rates);
   return (
     <FormikProvider value={formik}>
       <div>
@@ -134,6 +144,7 @@ function ShippingAdd() {
                                 <input onChange={formik.handleChange} type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
                                 <input onChange={formik.handleChange} type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
                               </div>
+
                               {(index>=1)&&
                                 <div className="col-sm-1"> <i
                                   type="button"
@@ -147,7 +158,14 @@ function ShippingAdd() {
                               {(index==0)
                                 &&<div className="col-sm-1"></div>
                               }
+
                             </div>
+                            {formik.errors?.range_of_rates[index].from_weight&&
+                              formik?.touched?.range_of_rates[index].from_weight&&(
+                                <div className="text-danger small">
+                                  {formik.errors?.range_of_rates[index].from_weight}
+                                </div>
+                              )}
                           </div>
                         ))}
 
@@ -165,7 +183,10 @@ function ShippingAdd() {
                       </div>
                     )}
                   />
+
+
                 </div>
+
               </div>
 
 
