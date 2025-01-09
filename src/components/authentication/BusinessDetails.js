@@ -3,6 +3,7 @@ import * as     yup from "yup";
 import { AddUserBillingAction,getBillingAction } from "../actions";
 import { useEffect,useState } from "react";
 import Documents from "./Documents";
+import Select from "react-select";
 
 const schema=yup.object().shape({
     business_name: yup.string().required("Business Name is required"),
@@ -17,9 +18,22 @@ const schema=yup.object().shape({
     business_type: yup.string().required("Business Type is required"),
     number_of_staff: yup.number().required("Number of Staff is required"),
     branch_sku: yup.string().required("Branch SKU is required"),
+    partner_type: yup.string().required("Partner Type is required"),
 });
+const customStyles={
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
 
+    }),
+};
 
+const options=[
+    { value: "1",label: "Partner 1" },
+    { value: "2",label: "Partner 2" },
+    { value: "3",label: "Partner 3" }
+]
 
 function BusinessDetails({
     setStepState
@@ -41,6 +55,7 @@ function BusinessDetails({
             post_code: "",
             number_of_staff: "",
             branch_sku: "",
+            partner_type: ""
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -142,6 +157,29 @@ function BusinessDetails({
                             )}
                         </div>
                     </div>
+
+                    <div className='mt-4 d-flex justify-content-between align-items-center flex-wrap' style={{ width: "450px" }}>
+                        <label htmlFor="partner_type" style={{ width: "137px" }} >Partner Type</label>
+                        <div className=" mt-2  " style={{ width: "313px" }}>
+                            <Select
+                                type="text"
+                                styles={customStyles}
+                                name="partner_type"
+                                className={` ms-1 p-1  ${formik.errors.partner_type&&formik.touched.partner_type&&"error"}`}
+                                id="partner_type"
+                                placeholder="select partner type"
+                                value={options.find(option => option.value===formik.values.partner_type)}
+                                onChange={(e) => {
+                                    formik.setFieldValue('partner_type',e.value)
+                                }}
+                                options={options}
+                            />
+                            {formik.errors.partner_type&&formik.touched.partner_type&&(
+                                <span className=" text-danger">{formik.errors.partner_type}</span>
+                            )}
+                        </div>
+                    </div>
+
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap " style={{ width: "450px" }} >
                         <label style={{ width: "137px" }} className="width-100 " htmlFor=" business_registration_number">Business Registration Number</label>
                         <div  >

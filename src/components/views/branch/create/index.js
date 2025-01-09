@@ -4,8 +4,7 @@ import * as yup from 'yup';
 import { getDocuments } from '@/components/actions/DocumentActions';
 import { AddBillingAction,updateBranchStatus } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { ROLE } from '@/components/constants/AppConstant';
-
+import Select from 'react-select';
 const schema=yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
     business_location: yup.string().required('Business Location is a required field'),
@@ -19,7 +18,22 @@ const schema=yup.object().shape({
     post_code: yup.string().required('Post Code is a required field'),
     state: yup.string().required('State is a required field'),
     branch_sku: yup.string().required('Branch SKU is a required field'),
+    partner_type: yup.string().required('Partner Type is a required field'),
 });
+const customStyles={
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+
+    }),
+};
+const options=[
+    { value: "1",label: "Partner 1" },
+    { value: "2",label: "Partner 2" },
+    { value: "3",label: "Partner 3" }
+]
+
 
 const Create=({
     setShowEdit,
@@ -28,7 +42,7 @@ const Create=({
 }) => {
     const [documents,setDocuments]=useState([]);
     const user=useSelector(state => state.data.user);
-
+ 
     const formik=useFormik({
         initialValues: {
             business_name: currentBranch?.business_name||"",
@@ -43,6 +57,7 @@ const Create=({
             post_code: currentBranch?.post_code||"",
             state: currentBranch?.state||"",
             branch_sku: currentBranch?.branch_sku||"",
+            partner_type: currentBranch?.partner_type||"",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -178,17 +193,41 @@ const Create=({
                             )}
                         </div>
                     </div>
+                    <div className=' row col-7 mx-auto mt-3'>
+                        <label htmlFor="partner_type" className='col-4  d-flex justify-content-start align-items-center'>Partner Type</label>
+                        <div className='col-8 px-1'>
+                            <Select
+                                type="text"
+                                styles={customStyles}
+                                name="partner_type"
+                                className={`  p-2  ${formik.errors.partner_type&&formik.touched.partner_type&&"error"}`}
+                                id="partner_type"
+                                placeholder="select partner type"
+                                value={
+                                    options.find(option => option?.value === formik.values?.partner_type)
+                                }
+                                onChange={(e) => {
+                                    console.log(e)
+                                    formik.setFieldValue('partner_type',e?.value)
+                                }}
+                                options={options}
+                            />
+                            {formik.errors.partner_type&&formik.touched.partner_type&&(
+                                <span className=" text-danger">{formik.errors.partner_type}</span>
+                            )}
+                        </div>
+                    </div>
 
-                    <div className=' row col-7 mx-auto mt-3'>   
-                        <label htmlFor="branch_sku" className='col-4  d-flex justify-content-start align-items-center'>Branch SKU</label>   
-                        <div className='col-8'> 
-                            <input type="text" name="branch_sku" className={`form-control p-2  col-1${formik.errors.branch_sku&&formik.touched.branch_sku&&"error"}`} id="branch_sku" placeholder="Enter branch sku" onChange={formik.handleChange} value={formik.values.branch_sku} /> 
-                            {formik.errors.branch_sku&&formik.touched.branch_sku&&( 
-                                <p className="text-danger">{formik.errors.branch_sku}</p>       
-                            )}  
-                        </div>  
-                    </div>  
-                    
+                    <div className=' row col-7 mx-auto mt-3'>
+                        <label htmlFor="branch_sku" className='col-4  d-flex justify-content-start align-items-center'>Branch SKU</label>
+                        <div className='col-8'>
+                            <input type="text" name="branch_sku" className={`form-control p-2  col-1${formik.errors.branch_sku&&formik.touched.branch_sku&&"error"}`} id="branch_sku" placeholder="Enter branch sku" onChange={formik.handleChange} value={formik.values.branch_sku} />
+                            {formik.errors.branch_sku&&formik.touched.branch_sku&&(
+                                <p className="text-danger">{formik.errors.branch_sku}</p>
+                            )}
+                        </div>
+                    </div>
+
 
                     <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>
