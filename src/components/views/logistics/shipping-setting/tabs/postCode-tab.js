@@ -76,7 +76,8 @@ function PostCodeTab() {
     validationSchema: schema,
     onSubmit: (values, actions) => {
       let payload = {
-        zipcode: values.zipcode
+        zipcode: values.zipcode,
+        region: values.region
       };
       actions.setSubmitting(true);
       CreatePostCodesAction(payload, (response, err) => {
