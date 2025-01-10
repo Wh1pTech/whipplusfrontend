@@ -11,7 +11,7 @@ const schema=yup.object().shape({
   // name: yup.string().required('Business name is a required field'),
   // photo: yup.array().min(1, "Please upload atleast one Image").max(1, 'Only one image can be uploaded'),
   range_of_rates: yup.array()
-    .min(2,'You must have at least two rate ranges.') // Validate array length
+    .min(1,'You must have at least two rate ranges.') // Validate array length
     .of(
       yup.object().shape({
         from_weight: yup.string()
@@ -53,7 +53,7 @@ function ShippingAdd() {
       price: shippingData&&shippingData.price? shippingData.price:0,
       from_weight: shippingData&&shippingData.from_weight? shippingData.from_weight:'',
       to_weight: shippingData&&shippingData.to_weight? shippingData.to_weight:'',
-      range_of_rates: [{ from_weight: '',to_weight: '',price: '' }],
+      range_of_rates: [{ from_weight: "",to_weight: "",price: "" }],
       from_zipcode: shippingData&&shippingData.from_zipcode? (shippingData.from_zipcode).toString():'',
       to_zipcode: shippingData&&shippingData.to_zipcode? (shippingData.to_zipcode).toString():'',
     },
@@ -63,6 +63,7 @@ function ShippingAdd() {
     onSubmit: (values,actions) => {
       let payload=values;
       console.log(payload);
+      payload.range_of_rates=JSON.stringify(payload.range_of_rates);
       actions.setSubmitting(true);
       if (id) {
         updateShippingRatesAction(id,payload,(response,err) => {
@@ -88,7 +89,7 @@ function ShippingAdd() {
   });
 
 
-  console.log(formik.touched.range_of_rates);
+  console.log(formik.values);
   return (
     <FormikProvider value={formik}>
       <div>
@@ -101,7 +102,7 @@ function ShippingAdd() {
               <p className='my-auto fs-18 fw-semibold'>Add Rates</p>
             </div>
             <hr className="py-2" />
-            <div className="col-sm-6">
+            <div className="col-sm-9">
               <div className="mb-3 row ">
                 <label htmlFor="name" className="col-sm-4 col-form-label  fs-14">Name</label>
                 <div className="col-sm-8">
@@ -136,13 +137,39 @@ function ShippingAdd() {
                     name="range_of_rates"
                     render={(arrayHelpers) => (
                       <div>
-                        {formik?.values.range_of_rates.map((skill,index) => (
+                        {formik?.values?.range_of_rates?.map((skill,index) => (
                           <div key={index} className=" d-flex flex-column my-1">
                             <div className="d-flex col-sm-12 gap-2">
                               <div className="d-flex gap-3">
-                                <input onChange={formik.handleChange} type="text" value={formik.values.range_of_rates[index].from_weight} name={`range_of_rates[${index}].from_weight`} placeholder="from" className="form-control " />
-                                <input onChange={formik.handleChange} type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
-                                <input onChange={formik.handleChange} type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
+                                <div>
+                                  <Field  type="text" value={formik.values.range_of_rates[index].from_weight} name={`range_of_rates[${index}].from_weight`} placeholder="from" className="form-control " />
+                                  {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].from_weight&&
+
+                                    (
+                                      <div className="text-danger small">
+                                        {formik.errors?.range_of_rates[index].from_weight}
+                                      </div>
+                                    )}
+                                </div>
+                                <div>
+                                  <Field  type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
+                                  {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].to_weight&&(
+
+                                    <div className="text-danger small">
+                                      {formik.errors?.range_of_rates[index].to_weight}
+                                    </div>
+                                  )}
+                                </div>
+                                <div>
+
+                                  <Field type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
+                                  {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].price&&
+                                    (
+                                      <div className="text-danger small">
+                                        {formik.errors?.range_of_rates[index].price}
+                                      </div>
+                                    )}
+                                </div>
                               </div>
 
                               {(index>=1)&&
@@ -160,23 +187,14 @@ function ShippingAdd() {
                               }
 
                             </div>
-                            {formik.errors?.range_of_rates[index].from_weight&&
-                              formik?.touched?.range_of_rates[index].from_weight&&(
-                                <div className="text-danger small">
-                                  {formik.errors?.range_of_rates[index].from_weight}
-                                </div>
-                              )}
+
                           </div>
                         ))}
 
                         <button
                           type="button"
                           className="btn btn-primary px-3 "
-                          onClick={() => arrayHelpers.push({
-                            from_weight: '',
-                            to_weight: '',
-                            price: ''
-                          })}
+                         
                         >
                           Add Rate
                         </button>
