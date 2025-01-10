@@ -114,7 +114,7 @@ function ShippingAdd() {
                   )}
                 </div>
               </div>
-              <div className="mb-3 row ">
+              {/* <div className="mb-3 row ">
                 <label htmlFor="from_zipcode" className="col-sm-4 col-form-label  fs-14">Zip From</label>
                 <div className="col-sm-8">
                   <input type="text" name="from_zipcode" value={formik.values.from_zipcode} className={`form-control p-2 ${formik.errors.from_zipcode && formik.touched.from_zipcode && "error"}`} id="from_zipcode" placeholder="Insert Zipcode" onChange={formik.handleChange} />
@@ -131,7 +131,7 @@ function ShippingAdd() {
                     <p className=" text-danger">{formik.errors.to_zipcode}</p>
                   )}
                 </div>
-              </div>
+              </div> */}
               <div className="mb-3 row ">
                 <label htmlFor="range_of_rates" className="col-sm-4 col-form-label  fs-14">Range of rates</label>
                 <div className="col-sm-8">
