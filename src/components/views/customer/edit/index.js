@@ -13,7 +13,10 @@ const customStyles={
 
     }),
 };
-
+const partnerOptions=[
+    { value: "NSOS",label: "NSOS" },
+    { value: "ASN",label: "ASN" },
+]
 const CustomerRequest=({
     currentUser,
     setShowEdit,
@@ -26,7 +29,10 @@ const CustomerRequest=({
     const [billingDetails,setBillingDetails]=useState(null);
     const formik=useFormik({
         initialValues: {
-            role: { value: 1,label: "Select a role" },
+            role: {
+                value: 1,label: "Select a role"
+            },
+            partner_type: billingDetails?.partner_type??"",
         },
         enableReinitialize: true,
         validationSchema: yup.object({
@@ -165,6 +171,31 @@ const CustomerRequest=({
                     <label>No of staff</label>
                     <input placeholder='City' type="text" className='form-control p-2 ' value={billingDetails?.number_of_staff} />
                 </div>
+                {/* //partner type */}
+                {/* <div className='d-flex flex-column flex-wrap  col-4'>
+                    <label htmlFor="partner_type" className='col-4  d-flex justify-content-start align-items-center'>Partner Type</label>
+                    <div className=''>
+                        <Select
+                            type="text"
+                            styles={customStyles}
+                            name="partner_type"
+                            className={`${formik.errors.partner_type&&formik.touched.partner_type&&"error"}`}
+                            id="partner_type"
+                            placeholder="select partner type"
+                            value={
+                                partnerOptions.find(partnerOptions => partnerOptions?.value===formik.values?.partner_type)
+                            }
+                            onChange={(e) => {
+                                console.log(e)
+                                formik.setFieldValue('partner_type',e?.value)
+                            }}
+                            options={partnerOptions}
+                        />
+                        {formik.errors.partner_type&&formik.touched.partner_type&&(
+                            <span className=" text-danger">{formik.errors.partner_type}</span>
+                        )}
+                    </div>
+                </div> */}
 
             </form>
             <div className="mt-4 d-flex  flex-column ">
