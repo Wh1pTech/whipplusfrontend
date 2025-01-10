@@ -4,12 +4,10 @@ import { FormikProvider, useFormik } from "formik";
 import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
-import { Formik, Form, Field, FieldArray } from 'formik';
+import { Field, FieldArray } from 'formik';
 
 
 const schema = yup.object().shape({
-  // name: yup.string().required('Business name is a required field'),
-  // photo: yup.array().min(1, "Please upload atleast one Image").max(1, 'Only one image can be uploaded'),
   range_of_rates: yup.array()
     .min(1, 'You must have at least two rate ranges.') // Validate array length
     .of(
@@ -22,13 +20,15 @@ const schema = yup.object().shape({
           .required('Price is required'),
       })
     ),
+  name: yup.string().required('Name is required'),
+  from_zipcode: yup.string().required('Zipcode is required'),
+  to_zipcode: yup.string().required('Zipcode is required'),
 });
 
 function ShippingAdd() {
   const [shippingData, setShippingData] = useState({});
   const token = localStorage.getItem('auth_token');
   const [loading, setLoading] = useState(false);
-  const rangeOfRatesRef = useRef();
   const router = useRouter();
   let id = router?.query?.id;
   useEffect(() => {
@@ -36,10 +36,11 @@ function ShippingAdd() {
       setLoading(true);
       getShippingRateAction(id, (response, err) => {
         if (response) {
-          console.log("shippingdata", response.data);
+          console.log("shippingdata", response?.data);
           setShippingData(response.data);
           setLoading(false);
         } else {
+
           console.log(err);
         }
       });
@@ -69,7 +70,6 @@ function ShippingAdd() {
       if (id) {
         updateShippingRatesAction(id, payload, (response, err) => {
           if (response) {
-
             redirectUrl();
           } else {
             console.log(err);
@@ -203,7 +203,9 @@ function ShippingAdd() {
                           <button
                             type="button"
                             className="btn btn-primary px-3 "
-
+                            onClick={() => {
+                              arrayHelpers.push({ from_weight: "", to_weight: "", price: "" })
+                            }}
                           >
 
                             Add Rate
