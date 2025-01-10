@@ -8,7 +8,7 @@ import { confirmAlert } from 'react-confirm-alert';
 import ReactPaginate from 'react-paginate';
 
 const schema = yup.object().shape({
-  // name: yup.string().required('Business name is a required field'),
+  region: yup.string().required('Name is a required field'),
   zipcode: yup.string().required('PostCode is required')
 });
 
@@ -46,8 +46,7 @@ function PostCodeTab() {
     initialValues: {
       id: '',
       zipcode: '',
-
-      // email: postCodeData && postCodeData.email ? postCodeData.email : "",
+      region: ''
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -70,6 +69,7 @@ function PostCodeTab() {
   const formik_Pincode = useFormik({
     initialValues: {
       zipcode: '',
+      region: '',
 
       // email: postCodeData && postCodeData.email ? postCodeData.email : "",
     },
@@ -139,8 +139,20 @@ function PostCodeTab() {
         <form onSubmit={formik_Pincode.handleSubmit}>
           <div className="mb-3 row row-gap-2">
             <div className="col-sm-6 gap-2">
-              <label>Postcode</label>
-              <input type="text" name="zipcode" value={formik_Pincode.values.zipcode} id="zipcode" className='form-control p-2' onChange={formik_Pincode.handleChange} />
+              <div>
+                <label>Name</label>
+                <input type="text" name="region" value={formik_Pincode.values.region} id="region" className='form-control p-2' onChange={formik_Pincode.handleChange} />
+                {formik_Pincode.errors.region && formik_Pincode.touched.region && (
+                  <p className=" text-danger">{formik_Pincode.errors.region}</p>
+                )}
+              </div>
+              <div>
+                <label>Postcode</label>
+                <input type="text" name="zipcode" value={formik_Pincode.values.zipcode} id="zipcode" className='form-control p-2' onChange={formik_Pincode.handleChange} />
+                {formik_Pincode.errors.zipcode && formik_Pincode.touched.zipcode && (
+                  <p className=" text-danger">{formik_Pincode.errors.zipcode}</p>
+                )}
+              </div>
               <div className="text-end mt-3">
                 <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => setShowInput(false)}>Cancel</button>
                 <button type="submit" disabled={formik_Pincode.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
@@ -158,10 +170,18 @@ function PostCodeTab() {
               <span className="visually-hidden">Loading...</span>
             </div></div> : <>
               {postCodeData && postCodeData.length > 0 && postCodeData.map((code) =>
-                <div className="col-sm-3 d-flex gap-2">
-                  <input type="text" name="zipcode" defaultValue={code.zipcode} id="zipcode" className='form-control p-2' onChange={(e) => { formik.setFieldValue('zipcode', e.target.value); formik.setFieldValue('id', code.id) }} />
-                  <i type="submit" onClick={formik.handleSubmit} class="bi text-success  bi-check-square-fill fs-3"></i>
-                  <i type="button" class="bi text-primary   bi-trash3-fill fs-3" onClick={() => deletePostCode(code.id)}></i>
+                <div className="col-md-3 d-flex gap-2">
+                  <div>
+                    <div className="mb-2">
+                      <input type="text" name="region" defaultValue={code.region} id="zipcode" className='form-control p-2' onChange={(e) => { formik.setFieldValue('region', e.target.value); formik.setFieldValue('id', code.id) }} />
+                    </div>
+                    <div className="mb-5">
+                      <input type="text" name="zipcode" defaultValue={code.zipcode} id="zipcode" className='form-control p-2 ' onChange={(e) => { formik.setFieldValue('zipcode', e.target.value); formik.setFieldValue('id', code.id) }} />
+                    </div>
+
+                  </div>
+                  <i type="submit" onClick={formik.handleSubmit} class="bi text-success  bi-check-square-fill fs-3 my-auto"></i>
+                  <i type="button" class="bi text-primary   bi-trash3-fill fs-3 my-auto" onClick={() => deletePostCode(code.id)}></i>
 
                 </div>
               )}
