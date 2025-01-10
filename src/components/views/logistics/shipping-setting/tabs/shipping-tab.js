@@ -243,7 +243,7 @@ function ShippingTab() {
           filter={filterFactory()}
           filterPosition="top"
           defaultSorted={[{ dataField: 'created_at',order: 'desc' }]}
-          overlay={overlayFactory()}
+          // overlay={overlayFactory()}
           onTableChange={onTableChange}
           remote={{
             filter: true,
