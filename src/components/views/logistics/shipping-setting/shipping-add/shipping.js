@@ -36,6 +36,7 @@ function ShippingAdd() {
       setLoading(true);
       getShippingRateAction(id,(response,err) => {
         if (response) {
+          console.log("shippingdata",response.data);
           setShippingData(response.data);
           setLoading(false);
         } else {
@@ -47,13 +48,14 @@ function ShippingAdd() {
   const redirectUrl=() => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
+  console.log("shippingdata3",shippingData);
   const formik=useFormik({
     initialValues: {
       name: shippingData&&shippingData.name? shippingData.name:'',
       price: shippingData&&shippingData.price? shippingData.price:0,
       from_weight: shippingData&&shippingData.from_weight? shippingData.from_weight:'',
       to_weight: shippingData&&shippingData.to_weight? shippingData.to_weight:'',
-      range_of_rates: [{ from_weight: "",to_weight: "",price: "" }],
+      range_of_rates: shippingData&&shippingData.range_of_rates? JSON.parse(shippingData.range_of_rates):[{ from_weight: "",to_weight: "",price: "" }],
       from_zipcode: shippingData&&shippingData.from_zipcode? (shippingData.from_zipcode).toString():'',
       to_zipcode: shippingData&&shippingData.to_zipcode? (shippingData.to_zipcode).toString():'',
     },
@@ -63,25 +65,29 @@ function ShippingAdd() {
     onSubmit: (values,actions) => {
       let payload=values;
       console.log(payload);
-      payload.range_of_rates=JSON.stringify(payload.range_of_rates);
+      const rangeOfRanges=payload.range_of_rates;
+      console.log("rangeOfRanges",JSON.stringify(rangeOfRanges));
+      // payload.range_of_rates=JSON.stringify(payload?.range_of_rates);
+      payload.range_of_rates=JSON.stringify(rangeOfRanges);
       actions.setSubmitting(true);
       if (id) {
         updateShippingRatesAction(id,payload,(response,err) => {
           if (response) {
-            actions.setSubmitting(false);
+
             redirectUrl();
           } else {
             console.log(err);
           }
+          actions.setSubmitting(false);
         });
       } else {
         createShippingRatesAction(payload,(response,err) => {
           if (response) {
-            actions.setSubmitting(false);
             redirectUrl();
           } else {
             console.log(err);
           }
+          actions.setSubmitting(false);
         });
       }
 
@@ -135,71 +141,80 @@ function ShippingAdd() {
                 <div className="col-sm-8">
                   <FieldArray
                     name="range_of_rates"
-                    render={(arrayHelpers) => (
-                      <div>
-                        {formik?.values?.range_of_rates?.map((skill,index) => (
-                          <div key={index} className=" d-flex flex-column my-1">
-                            <div className="d-flex col-sm-12 gap-2">
-                              <div className="d-flex gap-3">
-                                <div>
-                                  <Field  type="text" value={formik.values.range_of_rates[index].from_weight} name={`range_of_rates[${index}].from_weight`} placeholder="from" className="form-control " />
-                                  {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].from_weight&&
+                    render={(arrayHelpers) => {
+                        console.log(arrayHelpers),
+                        console.log(formik?.values?.range_of_rates);
+                      if (!Array.isArray(formik?.values?.range_of_rates)) {
+                        formik.setFieldValue('range_of_rates',JSON.parse(formik?.values?.range_of_rates));
+                      }
+                      return (
 
-                                    (
+                        <div>
+                          {formik?.values&&formik?.values?.range_of_rates?.length&&formik?.values?.range_of_rates?.map((skill,index) => (
+                            <div key={index} className=" d-flex flex-column my-1">
+                              <div className="d-flex col-sm-12 gap-2">
+                                <div className="d-flex gap-3">
+                                  <div>
+                                    <Field type="text" value={formik.values.range_of_rates[index].from_weight} name={`range_of_rates[${index}].from_weight`} placeholder="from" className="form-control " />
+                                    {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].from_weight&&
+
+                                      (
+                                        <div className="text-danger small">
+                                          {formik.errors?.range_of_rates[index].from_weight}
+                                        </div>
+                                      )}
+                                  </div>
+                                  <div>
+                                    <Field type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
+                                    {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].to_weight&&(
+
                                       <div className="text-danger small">
-                                        {formik.errors?.range_of_rates[index].from_weight}
+                                        {formik.errors?.range_of_rates[index].to_weight}
                                       </div>
                                     )}
-                                </div>
-                                <div>
-                                  <Field  type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
-                                  {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].to_weight&&(
+                                  </div>
+                                  <div>
 
-                                    <div className="text-danger small">
-                                      {formik.errors?.range_of_rates[index].to_weight}
-                                    </div>
-                                  )}
+                                    <Field type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
+                                    {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].price&&
+                                      (
+                                        <div className="text-danger small">
+                                          {formik.errors?.range_of_rates[index].price}
+                                        </div>
+                                      )}
+                                  </div>
                                 </div>
-                                <div>
 
-                                  <Field type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
-                                  {formik.errors.range_of_rates&&formik.errors?.range_of_rates[index]&&formik.errors?.range_of_rates[index].price&&
-                                    (
-                                      <div className="text-danger small">
-                                        {formik.errors?.range_of_rates[index].price}
-                                      </div>
-                                    )}
-                                </div>
+                                {(index>=1)&&
+                                  <div className="col-sm-1"> <i
+                                    type="button"
+                                    className="bi text-danger bi-trash3-fill fs-4"
+                                    onClick={() => {
+                                      arrayHelpers.remove(index)
+                                    }} // Remove a skill
+                                  >
+                                  </i></div>
+                                }
+                                {(index==0)
+                                  &&<div className="col-sm-1"></div>
+                                }
+
                               </div>
 
-                              {(index>=1)&&
-                                <div className="col-sm-1"> <i
-                                  type="button"
-                                  className="bi text-danger bi-trash3-fill fs-4"
-                                  onClick={() => {
-                                    arrayHelpers.remove(index)
-                                  }} // Remove a skill
-                                >
-                                </i></div>
-                              }
-                              {(index==0)
-                                &&<div className="col-sm-1"></div>
-                              }
-
                             </div>
+                          ))}
 
-                          </div>
-                        ))}
+                          <button
+                            type="button"
+                            className="btn btn-primary px-3 "
 
-                        <button
-                          type="button"
-                          className="btn btn-primary px-3 "
-                         
-                        >
-                          Add Rate
-                        </button>
-                      </div>
-                    )}
+                          >
+
+                            Add Rate
+                          </button>
+                        </div>
+                      )
+                    }}
                   />
 
 
