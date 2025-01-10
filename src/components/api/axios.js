@@ -49,7 +49,7 @@ axios.interceptors.response.use((response) => {
     if (error?.response?.status === 508) {
         notificationParam.message = error?.response?.data?.message, error || 'Time Out'
     }
-    if (error?.response?.status === 401) {
+    if (error?.response?.status === 401 || error?.response?.status === 403) {
         if (notificationParam?.message) {
             toast.error(notificationParam?.message);
         }
