@@ -1,6 +1,5 @@
 
 import React, { useEffect, useRef, useState } from "react";
-import { FormikProvider, useFormik } from "formik";
 import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { getShippingRateAction } from "@/components/actions/DocumentActions";
@@ -29,9 +28,8 @@ function ShippingView() {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
 
-  console.log(formik.values);
   return (
-    <FormikProvider value={formik}>
+    <>
       <div>
         {loading ?
           <div className="text-center p-5"><div className="spinner-border text-primary mx-auto" role="status">
@@ -42,9 +40,26 @@ function ShippingView() {
               <p className='my-auto fs-18 fw-semibold'>View Shipping Rates</p>
             </div>
             <hr className="py-2" />
+            <div className='row mt-5'>
+              <div className='col-md-6'>
+                <div className='d-flex flex-row'>
+                  <p className='fw-semibold me-3'>From Weight:</p>
+                  <p>{shippingData.from_weight}</p>
+                </div>
+                <div className='d-flex flex-row'>
+                  <p className='fw-semibold me-3'>To Weight:</p>
+                  <p>{shippingData.to_weight}</p>
+                </div>
+                <div className='d-flex flex-row'>
+                  <p className='fw-semibold me-3'>Price:</p>
+                  <p>{shippingData.price}</p>
+                </div>
+              </div>  
+              </div>
+
           </div>
         }
-      </div></FormikProvider>
+      </div></>
   );
 }
 
