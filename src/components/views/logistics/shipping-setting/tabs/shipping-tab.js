@@ -68,7 +68,9 @@ function ShippingTab() {
           <div className=" d-flex gap-2">
             <button onClick={() => Router.push(`/logistics/settings/shipping-price/${row.id}`)} className="btn px-3 btn-white text-dark text-white bg-primary">Edit</button>
             <button onClick={() => { deletePostCode(row.id); }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
-            <button onClick={() => { }} className="btn px-2 btn-white text-dark text-white bg-primary">
+            <button onClick={() => {
+              Router.push(`/logistics/settings/shipping-price/${row.id}/view`);
+            }} className="btn px-2 btn-white text-dark text-white bg-primary">
               <i className="bi bi-eye"></i>
             </button>
           </div>
@@ -134,9 +136,9 @@ function ShippingTab() {
     let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
 
     const currentPage=pages.find(p => p?.active)?.page;
-    console.log('currentPage',total,sizePerPage );
+    console.log('currentPage',total,sizePerPage);
     const totalPages=Math.ceil(total/sizePerPage);
- console.log('totalPages',totalPages);
+    console.log('totalPages',totalPages);
 
     const renderPages=() => {
       if (totalPages>3) {
