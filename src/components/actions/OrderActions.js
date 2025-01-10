@@ -15,6 +15,20 @@ export const saveOrderAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const saveOrderTypeAction = (id, payload, cb) => {
+
+    axios.put(`/orders/${id}`, payload)
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
 
 export const removeShippingCostAction = (cb) => {
     axios.delete('/customer-addresses-pending-delete')

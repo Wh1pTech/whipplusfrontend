@@ -180,21 +180,21 @@
 }
 
 .btn-primary {
-    background-color: var(--default-color);
-    color: var(--font-color-white);
-    border: 1px solid var(--default-color);
+    background-color: var(--default-color) !important;
+    color: var(--font-color-white) !important;
+    border: 1px solid var(--default-color) !important;
 }
 
 .btn-primary:disabled {
-    background-color: var(--default-color-30);
-    color: var(--font-color-white);
-    border: 1px solid var(--default-color);
+    background-color: var(--default-color-30) !important;
+    color: var(--font-color-white) !important;
+    border: 1px solid var(--default-color) !important;
 }
 
 .btn-primary:hover {
-    background-color: var(--default-color-100);
-    color: var(--font-color-white);
-    border: 1px solid var(--default-color-100);
+    background-color: var(--default-color-100) !important;
+    color: var(--font-color-white) !important;
+    border: 1px solid var(--default-color-100) !important;
 }
 
 .layout-margin {
@@ -263,7 +263,7 @@
 }
 
 .fs-16 {
-    font-size: var(--font-size-16);
+    font-size: var(--font-size-16) !important;
 }
 
 .fs-15 {
