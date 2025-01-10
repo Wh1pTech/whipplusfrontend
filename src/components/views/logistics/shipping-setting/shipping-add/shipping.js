@@ -4,12 +4,10 @@ import { FormikProvider,useFormik } from "formik";
 import * as yup from "yup";
 import Router,{ useRouter } from "next/router";
 import { createShippingRatesAction,getShippingRateAction,updateShippingRatesAction } from "@/components/actions/DocumentActions";
-import { Formik,Form,Field,FieldArray } from 'formik';
+import { Field,FieldArray } from 'formik';
 
 
 const schema=yup.object().shape({
-  // name: yup.string().required('Business name is a required field'),
-  // photo: yup.array().min(1, "Please upload atleast one Image").max(1, 'Only one image can be uploaded'),
   range_of_rates: yup.array()
     .min(1,'You must have at least two rate ranges.') // Validate array length
     .of(
@@ -22,6 +20,9 @@ const schema=yup.object().shape({
           .required('Price is required'),
       })
     ),
+  name: yup.string().required('Name is required'),
+  from_zipcode: yup.string().required('Zipcode is required'),
+  to_zipcode: yup.string().required('Zipcode is required'),
 });
 
 function ShippingAdd() {
@@ -63,8 +64,8 @@ function ShippingAdd() {
     validationSchema: schema,
     validationSchema: schema,
     onSubmit: (values,actions) => {
-      let { range_of_rates, ...payload } = values;
-      payload.range_of_rates = JSON.stringify(range_of_rates);
+      let { range_of_rates,...payload }=values;
+      payload.range_of_rates=JSON.stringify(range_of_rates);
       actions.setSubmitting(true);
       if (id) {
         updateShippingRatesAction(id,payload,(response,err) => {
