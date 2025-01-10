@@ -28,7 +28,6 @@ function ShippingAdd() {
   const [shippingData,setShippingData]=useState({});
   const token=localStorage.getItem('auth_token');
   const [loading,setLoading]=useState(false);
-  const rangeOfRatesRef=useRef();
   const router=useRouter();
   let id=router?.query?.id;
   useEffect(() => {
@@ -36,10 +35,11 @@ function ShippingAdd() {
       setLoading(true);
       getShippingRateAction(id,(response,err) => {
         if (response) {
-          console.log("shippingdata",response.data);
+          console.log("shippingdata",response?.data);
           setShippingData(response.data);
           setLoading(false);
         } else {
+
           console.log(err);
         }
       });
@@ -63,17 +63,12 @@ function ShippingAdd() {
     validationSchema: schema,
     validationSchema: schema,
     onSubmit: (values,actions) => {
-      let payload=values;
-      console.log(payload);
-      const rangeOfRanges=payload.range_of_rates;
-      console.log("rangeOfRanges",JSON.stringify(rangeOfRanges));
-      // payload.range_of_rates=JSON.stringify(payload?.range_of_rates);
-      payload.range_of_rates=JSON.stringify(rangeOfRanges);
+      let { range_of_rates, ...payload } = values;
+      payload.range_of_rates = JSON.stringify(range_of_rates);
       actions.setSubmitting(true);
       if (id) {
         updateShippingRatesAction(id,payload,(response,err) => {
           if (response) {
-
             redirectUrl();
           } else {
             console.log(err);
@@ -142,7 +137,7 @@ function ShippingAdd() {
                   <FieldArray
                     name="range_of_rates"
                     render={(arrayHelpers) => {
-                        console.log(arrayHelpers),
+                      console.log(arrayHelpers),
                         console.log(formik?.values?.range_of_rates);
                       if (!Array.isArray(formik?.values?.range_of_rates)) {
                         formik.setFieldValue('range_of_rates',JSON.parse(formik?.values?.range_of_rates));
@@ -207,7 +202,9 @@ function ShippingAdd() {
                           <button
                             type="button"
                             className="btn btn-primary px-3 "
-
+                            onClick={() => {
+                              arrayHelpers.push({ from_weight: "",to_weight: "",price: "" })
+                            }}
                           >
 
                             Add Rate
