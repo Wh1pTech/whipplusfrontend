@@ -17,3 +17,8 @@ export const CountryOptions = [
 
 
 ];
+export const partnerOptions = [
+    { value: "1", label: "NSOS" },
+    { value: "2", label: "ASN" },
+    { value: "3", label: "BOTH" },
+]

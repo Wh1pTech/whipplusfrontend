@@ -5,6 +5,8 @@ import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
 import { Field, FieldArray } from 'formik';
+import { partnerOptions } from "@/components/constants/AppConstant";
+import Select from "react-select";
 
 
 const schema = yup.object().shape({
@@ -21,9 +23,17 @@ const schema = yup.object().shape({
       })
     ),
   name: yup.string().required('Name is required'),
-  from_zipcode: yup.string().required('Zipcode is required'),
-  to_zipcode: yup.string().required('Zipcode is required'),
+  type: yup.string().required('Zipcode is required'),
 });
+
+const customStyles = {
+  control: (styles) => ({
+    ...styles,
+    minHeight: '42px',
+    borderColor: '#e5e5e5'
+
+  }),
+};
 
 function ShippingAdd() {
   const [shippingData, setShippingData] = useState({});
@@ -57,8 +67,7 @@ function ShippingAdd() {
       from_weight: shippingData && shippingData.from_weight ? shippingData.from_weight : '',
       to_weight: shippingData && shippingData.to_weight ? shippingData.to_weight : '',
       range_of_rates: shippingData && shippingData.range_of_rates ? JSON.parse(shippingData.range_of_rates) : [{ from_weight: "", to_weight: "", price: "" }],
-      from_zipcode: shippingData && shippingData.from_zipcode ? (shippingData.from_zipcode).toString() : '',
-      to_zipcode: shippingData && shippingData.to_zipcode ? (shippingData.to_zipcode).toString() : '',
+      type: shippingData && shippingData.type ? shippingData.type : 1,
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -115,15 +124,27 @@ function ShippingAdd() {
                 </div>
               </div>
               <div className="mb-3 row ">
-                <label htmlFor="from_zipcode" className="col-sm-4 col-form-label  fs-14">Zip From</label>
+                <label htmlFor="type" className="col-sm-4 col-form-label  fs-14">Type</label>
                 <div className="col-sm-8">
-                  <input type="text" name="from_zipcode" value={formik.values.from_zipcode} className={`form-control p-2 ${formik.errors.from_zipcode && formik.touched.from_zipcode && "error"}`} id="from_zipcode" placeholder="Insert Zipcode" onChange={formik.handleChange} />
+                  <Select
+                    type="text"
+                    styles={customStyles}
+                    name="type"
+                    className={`   ${formik.errors.type && formik.touched.type && "error"}`}
+                    id="type"
+                    placeholder="select  type"
+                    value={partnerOptions.find(option => option.value === formik.values.type)}
+                    onChange={(e) => {
+                      formik.setFieldValue('type', e.value)
+                    }}
+                    options={partnerOptions}
+                  />
                   {formik.errors.from_zipcode && formik.touched.from_zipcode && (
                     <p className=" text-danger">{formik.errors.from_zipcode}</p>
                   )}
                 </div>
               </div>
-              <div className="mb-3 row ">
+              {/* <div className="mb-3 row ">
                 <label htmlFor="to_zipcode" className="col-sm-4 col-form-label  fs-14">Zip To</label>
                 <div className="col-sm-8">
                   <input type="text" name="to_zipcode" value={formik.values.to_zipcode} className={`form-control p-2 ${formik.errors.to_zipcode && formik.touched.to_zipcode && "error"}`} id="name" placeholder="Insert Zipcode" onChange={formik.handleChange} />
@@ -131,7 +152,7 @@ function ShippingAdd() {
                     <p className=" text-danger">{formik.errors.to_zipcode}</p>
                   )}
                 </div>
-              </div>
+              </div> */}
               <div className="mb-3 row ">
                 <label htmlFor="range_of_rates" className="col-sm-4 col-form-label  fs-14">Range of rates</label>
                 <div className="col-sm-8">
