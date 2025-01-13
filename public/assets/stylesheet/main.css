@@ -58,6 +58,12 @@
     cursor: pointer
 }
 
+.product-box {
+    height: 100px;
+    width: 200px;
+    cursor: pointer
+}
+
 .category-box.active {
     background-color: var(--color-light-red-50) !important;
     border: 3px solid var(--default-color) !important;
@@ -138,7 +144,7 @@
 
 .bg-theme {
     background-color: var(--body-background-color) !important;
-    color: var(--font-color-black);
+    color: var(--font-color-black) !important;
 }
 
 .react-select__control {
@@ -251,7 +257,7 @@
 }
 
 .fs-22 {
-    font-size: var(--font-size-22);
+    font-size: var(--font-size-22) !important;
 }
 
 .fs-20 {
@@ -259,7 +265,7 @@
 }
 
 .fs-18 {
-    font-size: var(--font-size-18);
+    font-size: var(--font-size-18) !important;
 }
 
 .fs-16 {

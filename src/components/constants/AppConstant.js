@@ -22,6 +22,11 @@ export const partnerOptions = [
     { value: "2", label: "ASN" },
     { value: "3", label: "BOTH" },
 ]
+export const shippingTypeOptions = [
+    { value: "normal", label: "NORMAL" },
+    { value: "standard", label: "STANDARD" },
+    { value: "homeless", label: "HOMELESS" },
+]
 export const partnerTypeOptions = [
     { value: "1", label: "NSOS" },
     { value: "2", label: "ASN" },
