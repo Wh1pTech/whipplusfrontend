@@ -59,3 +59,17 @@ export const payemntMethodsAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const payemntMethodsSelectAction = (payload, cb) => {
+
+    axios.post('/payment-method-select', payload)
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
