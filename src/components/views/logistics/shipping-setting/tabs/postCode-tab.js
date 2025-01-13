@@ -7,6 +7,17 @@ import { CreatePostCodesAction, deletePostCodeAction, updatePostCodesAction, vie
 import { confirmAlert } from 'react-confirm-alert';
 import ReactPaginate from 'react-paginate';
 import ZipCodeForm from "../zipcode-form";
+import { locationsOption } from "@/components/constants/AppConstant";
+import Select from "react-select";
+
+const customStyles = {
+  control: (styles) => ({
+    ...styles,
+    minHeight: '42px',
+    borderColor: '#e5e5e5'
+
+  }),
+};
 
 const schema = yup.object().shape({
   region: yup.string().required('Name is a required field'),
@@ -120,12 +131,24 @@ function PostCodeTab() {
             <div className="col-sm-6 gap-2">
               <div>
                 <label>Name</label>
-                <input type="text" name="region" value={formik_Pincode.values.region} id="region" className='form-control p-2' onChange={formik_Pincode.handleChange} />
+                <Select
+                  type="text"
+                  styles={customStyles}
+                  name="region"
+                  className={`${formik_Pincode.errors.region && formik_Pincode.touched.region && "error"}`}
+                  id="region"
+                  placeholder="Select  name"
+                  value={locationsOption.find(option => option.value === formik_Pincode.values.region)}
+                  onChange={(e) => {
+                    formik_Pincode.setFieldValue('region', e.value)
+                  }}
+                  options={locationsOption}
+                />
                 {formik_Pincode.errors.region && formik_Pincode.touched.region && (
                   <p className=" text-danger">{formik_Pincode.errors.region}</p>
                 )}
-              </div>
-              <div>
+                <div>
+                </div>
                 <label>Postcode</label>
                 <input type="text" name="zipcode" value={formik_Pincode.values.zipcode} id="zipcode" className='form-control p-2' onChange={formik_Pincode.handleChange} />
                 {formik_Pincode.errors.zipcode && formik_Pincode.touched.zipcode && (
