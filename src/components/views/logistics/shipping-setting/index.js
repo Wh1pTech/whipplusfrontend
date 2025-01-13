@@ -4,6 +4,7 @@ import ShippingTab from "./tabs/shipping-tab";
 import Router, { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import PostCodeTab from "./tabs/postCode-tab";
+import PaymentTab from "./tabs/payment-tab";
 
 
 const ShippingSettings = () => {
@@ -19,7 +20,7 @@ const ShippingSettings = () => {
             return <ShippingTab />
         }
         if (activeTab === "payment") {
-            return <ShippingTab />
+            return <PaymentTab />
         }
         else if (activeTab === "postcode") {
             return <PostCodeTab />
@@ -58,10 +59,10 @@ const ShippingSettings = () => {
                 onClick={() => { setActiveTab("postcode"); redirectUrl('postcode'); }}>
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "postcode" && "active"}`}>Postcode</div>
             </li>
-            {/* <li className="nav-item"
+            <li className="nav-item"
                 onClick={() => { setActiveTab("payment"); redirectUrl('payment'); }}>
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "payment" && "active"}`}>Payment Method</div>
-            </li> */}
+            </li>
         </ul>
         <div className="container py-5 ">
             {getActiveTab()}

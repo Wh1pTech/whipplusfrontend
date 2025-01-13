@@ -45,3 +45,17 @@ export const removeShippingCostAction = (cb) => {
 }
 
 
+export const payemntMethodsAction = (payload, cb) => {
+
+    axios.post('/payment-method', payload)
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};

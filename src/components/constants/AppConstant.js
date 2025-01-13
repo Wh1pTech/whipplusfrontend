@@ -32,6 +32,11 @@ export const shippingTypeOptions = [
     { value: "standard", label: "STANDARD" },
     { value: "homeless", label: "HOMELESS" },
 ]
+export const paymentTypeOptions = [
+    { value: "cash", label: "CASH" },
+    { value: "card", label: "CARD" },
+    { value: "cod", label: "CASH ON DELIVERY" },
+]
 export const partnerTypeOptions = [
     { value: "1", label: "NSOS" },
     { value: "2", label: "ASN" },
