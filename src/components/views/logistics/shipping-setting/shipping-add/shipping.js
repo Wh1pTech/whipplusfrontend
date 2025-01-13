@@ -126,7 +126,10 @@ function ShippingAdd() {
                     placeholder="Select  name"
                     value={locationsOption.find(option => option.value === formik.values.name)}
                     onChange={(e) => {
-                      formik.setFieldValue('name', e.value)
+                      formik.setFieldValue('name', e.value);
+                      if (e.value !== "east_malaysia") {
+                        formik.setFieldValue('type', 'standard');
+                      }
                     }}
                     options={locationsOption}
                   />
@@ -144,6 +147,7 @@ function ShippingAdd() {
                     name="type"
                     className={`   ${formik.errors.type && formik.touched.type && "error"}`}
                     id="type"
+                    isDisabled={formik.values.name !== "east_malaysia"}
                     placeholder="select  type"
                     value={shippingTypeOptions.find(option => option.value === formik.values.type)}
                     onChange={(e) => {
