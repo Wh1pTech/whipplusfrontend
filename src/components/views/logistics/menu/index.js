@@ -44,7 +44,7 @@ const Menu = () => {
                 setAddedItems(response.data);
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
- dispatch(setActiveOrderData(response.data.order));
+                dispatch(setActiveOrderData(response.data.order));
             } else {
                 console.log(err);
             }
@@ -68,7 +68,6 @@ const Menu = () => {
     }
 
     const redirectToProduct = (cat, order) => {
-        console.log("****order", order);
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2") {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,
