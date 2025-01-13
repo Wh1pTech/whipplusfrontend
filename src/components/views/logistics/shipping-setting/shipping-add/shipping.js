@@ -126,7 +126,7 @@ function ShippingAdd() {
                     placeholder="Select  name"
                     value={locationsOption.find(option => option.value === formik.values.name)}
                     onChange={(e) => {
-                      formik.setFieldValue('region', e.value)
+                      formik.setFieldValue('name', e.value)
                     }}
                     options={locationsOption}
                   />
