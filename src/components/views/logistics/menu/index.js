@@ -71,21 +71,20 @@ const Menu = () => {
         console.log("****order", order);
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2") {
             confirmAlert({
-                title: 'Select Order Type',
+                title: <p className='fs-4'>Select Order Type</p>,
                 closeOnEscape: true,
                 closeOnClickOutside: true,
-                // message: 'Are you sure. You want to delete this postcode.',
                 buttons: [
                     {
                         label: 'Normal',
-                        className: 'btn btn-primary fs-16',
+                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
                         onClick: () => {
                             handleSaveOrder(order, "normal");
                         }
                     },
                     {
                         label: 'Homeless',
-                        className: 'btn btn-primary fs-16',
+                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
                         onClick: () => {
                             handleSaveOrder(order, "homeless");
                         }
