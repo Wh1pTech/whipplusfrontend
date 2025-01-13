@@ -8,7 +8,7 @@ import overlayFactory from 'react-bootstrap-table2-overlay';
 import { deleteShippingRatesAction, getShippingRatesAction } from "@/components/actions/DocumentActions";
 import Router from "next/router";
 import { confirmAlert } from "react-confirm-alert";
-import { shippingTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
 
 function ShippingTab() {
   const token = localStorage.getItem('auth_token');
@@ -32,6 +32,9 @@ function ShippingTab() {
     {
       text: 'Name',
       dataField: 'name',
+      formatter: (cell, row) => {
+        return locationsOption.find(item => item.value == row.name)?.label
+      },
       // sort: true,
     },
     {
