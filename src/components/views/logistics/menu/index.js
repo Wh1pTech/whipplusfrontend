@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import AddCustomer from '@/components/commons/AddCustomer';
 import { getCategories, ViewAddedCartAction } from '@/components/actions';
-import { setActiveOrderItems } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
 import { saveOrderTypeAction } from '@/components/actions/OrderActions';
@@ -44,7 +44,7 @@ const Menu = () => {
                 setAddedItems(response.data);
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
-
+ dispatch(setActiveOrderData(response.data.order));
             } else {
                 console.log(err);
             }
