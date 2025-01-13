@@ -1,17 +1,39 @@
 
 import React, { useEffect, useRef, useState } from "react";
-import { useFormik } from "formik";
+import { FormikProvider, useFormik } from "formik";
 import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
+import { Field, FieldArray } from 'formik';
+import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
+import Select from "react-select";
 
 
 const schema = yup.object().shape({
-  // name: yup.string().required('Business name is a required field'),
-  // photo: yup.array().min(1, "Please upload atleast one Image").max(1, 'Only one image can be uploaded'),
-
-
+  range_of_rates: yup.array()
+    .min(1, 'You must have at least two rate ranges.') // Validate array length
+    .of(
+      yup.object().shape({
+        from_weight: yup.string()
+          .required('From weight is required'), // Ensure field is not empty
+        to_weight: yup.string()
+          .required('To weight is required'),
+        price: yup.string()
+          .required('Price is required'),
+      })
+    ),
+  name: yup.string().required('Name is required'),
+  type: yup.string().required('Zipcode is required'),
 });
+
+const customStyles = {
+  control: (styles) => ({
+    ...styles,
+    minHeight: '42px',
+    borderColor: '#e5e5e5'
+
+  }),
+};
 
 function ShippingAdd() {
   const [shippingData, setShippingData] = useState({});
@@ -24,9 +46,11 @@ function ShippingAdd() {
       setLoading(true);
       getShippingRateAction(id, (response, err) => {
         if (response) {
+          console.log("shippingdata", response?.data);
           setShippingData(response.data);
           setLoading(false);
         } else {
+
           console.log(err);
         }
       });
@@ -35,37 +59,40 @@ function ShippingAdd() {
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
+  console.log("shippingdata3", shippingData);
   const formik = useFormik({
     initialValues: {
       name: shippingData && shippingData.name ? shippingData.name : '',
       price: shippingData && shippingData.price ? shippingData.price : 0,
       from_weight: shippingData && shippingData.from_weight ? shippingData.from_weight : '',
       to_weight: shippingData && shippingData.to_weight ? shippingData.to_weight : '',
-      from_zipcode: shippingData && shippingData.from_zipcode ? (shippingData.from_zipcode).toString() : '',
-      to_zipcode: shippingData && shippingData.to_zipcode ? (shippingData.to_zipcode).toString() : '',
+      range_of_rates: shippingData && shippingData.range_of_rates ? JSON.parse(shippingData.range_of_rates) : [{ from_weight: "", to_weight: "", price: "" }],
+      type: shippingData && shippingData.type ? shippingData.type : 1,
     },
     enableReinitialize: true,
     validationSchema: schema,
+    validationSchema: schema,
     onSubmit: (values, actions) => {
-      let payload = values;
+      let { range_of_rates, ...payload } = values;
+      payload.range_of_rates = JSON.stringify(range_of_rates);
       actions.setSubmitting(true);
       if (id) {
         updateShippingRatesAction(id, payload, (response, err) => {
           if (response) {
-            actions.setSubmitting(false);
             redirectUrl();
           } else {
             console.log(err);
           }
+          actions.setSubmitting(false);
         });
       } else {
         createShippingRatesAction(payload, (response, err) => {
           if (response) {
-            actions.setSubmitting(false);
             redirectUrl();
           } else {
             console.log(err);
           }
+          actions.setSubmitting(false);
         });
       }
 
@@ -73,80 +100,205 @@ function ShippingAdd() {
   });
 
 
-
+  console.log(formik.values);
   return (
-    <div>
-      {loading ?
-        <div className="text-center p-5"><div className="spinner-border text-primary mx-auto" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div></div> : <form onSubmit={formik.handleSubmit}>
-          <div className='d-flex flex-row mt-5'>
-            <button className='btn btn-danger me-4' type="button" onClick={() => redirectUrl()}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
-            <p className='my-auto fs-18 fw-semibold'>Add Rates</p>
-          </div>
-          <hr className="py-2" />
-          <div className="col-sm-6">
-            <div className="mb-3 row ">
-              <label htmlFor="name" className="col-sm-4 col-form-label  fs-14">Name</label>
-              <div className="col-sm-8">
-                <input type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
-                {formik.errors.name && formik.touched.name && (
-                  <p className=" text-danger">{formik.errors.name}</p>
-                )}
+    <FormikProvider value={formik}>
+      <div>
+        {loading ?
+          <div className="text-center p-5"><div className="spinner-border text-primary mx-auto" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div></div> : <form onSubmit={formik.handleSubmit}>
+            <div className='d-flex flex-row mt-5'>
+              <button className='btn btn-danger me-4' type="button" onClick={() => redirectUrl()}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+              <p className='my-auto fs-18 fw-semibold'>Add Rates</p>
+            </div>
+            <hr className="py-2" />
+            <div className="col-sm-9">
+              <div className="mb-3 row ">
+                <label htmlFor="name" className="col-sm-4 col-form-label  fs-14">Name</label>
+                <div className="col-sm-8">
+                  <Select
+                    type="text"
+                    styles={customStyles}
+                    name="name"
+                    className={`${formik.errors.name && formik.touched.name && "error"}`}
+                    id="region"
+                    placeholder="Select  name"
+                    value={locationsOption.find(option => option.value === formik.values.name)}
+                    onChange={(e) => {
+                      formik.setFieldValue('name', e.value);
+                      if (e.value !== "east_malaysia") {
+                        formik.setFieldValue('type', 'standard');
+                      }
+                    }}
+                    options={locationsOption}
+                  />
+                  {formik.errors.name && formik.touched.name && (
+                    <p className=" text-danger">{formik.errors.name}</p>
+                  )}
+                </div>
+              </div>
+              <div className="mb-3 row ">
+                <label htmlFor="type" className="col-sm-4 col-form-label  fs-14">Type</label>
+                <div className="col-sm-8">
+                  <Select
+                    type="text"
+                    styles={customStyles}
+                    name="type"
+                    className={`   ${formik.errors.type && formik.touched.type && "error"}`}
+                    id="type"
+                    isDisabled={formik.values.name !== "east_malaysia"}
+                    placeholder="select  type"
+                    value={shippingTypeOptions.find(option => option.value === formik.values.type)}
+                    onChange={(e) => {
+                      formik.setFieldValue('type', e.value)
+                    }}
+                    options={shippingTypeOptions}
+                  />
+                  {formik.errors.from_zipcode && formik.touched.from_zipcode && (
+                    <p className=" text-danger">{formik.errors.from_zipcode}</p>
+                  )}
+                </div>
+              </div>
+              {/* <div className="mb-3 row ">
+                <label htmlFor="to_zipcode" className="col-sm-4 col-form-label  fs-14">Zip To</label>
+                <div className="col-sm-8">
+                  <input type="text" name="to_zipcode" value={formik.values.to_zipcode} className={`form-control p-2 ${formik.errors.to_zipcode && formik.touched.to_zipcode && "error"}`} id="name" placeholder="Insert Zipcode" onChange={formik.handleChange} />
+                  {formik.errors.to_zipcode && formik.touched.to_zipcode && (
+                    <p className=" text-danger">{formik.errors.to_zipcode}</p>
+                  )}
+                </div>
+              </div> */}
+              <div className="mb-3 row ">
+                <label htmlFor="range_of_rates" className="col-sm-4 col-form-label  fs-14">Range of rates</label>
+                <div className="col-sm-8">
+                  <FieldArray
+                    name="range_of_rates"
+                    render={(arrayHelpers) => {
+                      console.log(arrayHelpers),
+                        console.log(formik?.values?.range_of_rates);
+                      if (!Array.isArray(formik?.values?.range_of_rates)) {
+                        formik.setFieldValue('range_of_rates', JSON.parse(formik?.values?.range_of_rates));
+                      }
+                      return (
+
+                        <div>
+                          {formik?.values && formik?.values?.range_of_rates?.length && formik?.values?.range_of_rates?.map((skill, index) => (
+                            <div key={index} className=" d-flex flex-column my-1">
+                              <div className="d-flex col-sm-12 gap-2">
+                                <div className="d-flex gap-3">
+                                  <div>
+                                    <Field type="text" value={formik.values.range_of_rates[index].from_weight} name={`range_of_rates[${index}].from_weight`} placeholder="from" className="form-control " />
+                                    {formik.errors.range_of_rates && formik.errors?.range_of_rates[index] && formik.errors?.range_of_rates[index].from_weight &&
+
+                                      (
+                                        <div className="text-danger small">
+                                          {formik.errors?.range_of_rates[index].from_weight}
+                                        </div>
+                                      )}
+                                  </div>
+                                  <div>
+                                    <Field type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
+                                    {formik.errors.range_of_rates && formik.errors?.range_of_rates[index] && formik.errors?.range_of_rates[index].to_weight && (
+
+                                      <div className="text-danger small">
+                                        {formik.errors?.range_of_rates[index].to_weight}
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div>
+
+                                    <Field type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
+                                    {formik.errors.range_of_rates && formik.errors?.range_of_rates[index] && formik.errors?.range_of_rates[index].price &&
+                                      (
+                                        <div className="text-danger small">
+                                          {formik.errors?.range_of_rates[index].price}
+                                        </div>
+                                      )}
+                                  </div>
+                                </div>
+
+                                {(index >= 1) &&
+                                  <div className="col-sm-1"> <i
+                                    type="button"
+                                    className="bi text-danger bi-trash3-fill fs-4"
+                                    onClick={() => {
+                                      arrayHelpers.remove(index)
+                                    }} // Remove a skill
+                                  >
+                                  </i></div>
+                                }
+                                {(index == 0)
+                                  && <div className="col-sm-1"></div>
+                                }
+
+                              </div>
+
+                            </div>
+                          ))}
+
+                          <button
+                            type="button"
+                            className="btn btn-primary px-3 "
+                            onClick={() => {
+                              arrayHelpers.push({ from_weight: "", to_weight: "", price: "" })
+                            }}
+                          >
+
+                            Add Rate
+                          </button>
+                        </div>
+                      )
+                    }}
+                  />
+
+
+                </div>
+
+              </div>
+
+
+
+
+              {/* <div className="mb-3 row ">
+                <label htmlFor="from_weight" className="col-sm-4 col-form-label  fs-14">Weight From</label>
+                <div className="col-sm-8">
+                  <input type="text" name="from_weight" value={formik.values.from_weight} className={`form-control p-2 ${formik.errors.from_weight&&formik.touched.from_weight&&"error"}`} id="from_weight" placeholder="Insert Weight" onChange={formik.handleChange} />
+                  {formik.errors.from_weight&&formik.touched.from_weight&&(
+                    <p className=" text-danger">{formik.errors.from_weight}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mb-3 row ">
+                <label htmlFor="to_weight" className="col-sm-4 col-form-label  fs-14">Weight To</label>
+                <div className="col-sm-8">
+                  <input type="text" name="to_weight" value={formik.values.to_weight} className={`form-control p-2 ${formik.errors.to_weight&&formik.touched.to_weight&&"error"}`} id="to_weight" placeholder="Insert Weight" onChange={formik.handleChange} />
+                  {formik.errors.to_weight&&formik.touched.to_weight&&(
+                    <p className=" text-danger">{formik.errors.to_weight}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mb-3 row ">
+                <label htmlFor="price" className="col-sm-4 col-form-label  fs-14">Price</label>
+                <div className="col-sm-8">
+                  <input type="Number" name="price" value={Math.ceil(formik.values.price)} className={`form-control p-2 ${formik.errors.price&&formik.touched.price&&"error"}`} id="price" placeholder="Insert Price" onChange={formik.handleChange} />
+                  {formik.errors.price&&formik.touched.price&&(
+                    <p className=" text-danger">{formik.errors.price}</p>
+                  )}
+                </div>
+              </div> */}
+
+
+
+              <div className="my-5 text-end">
+                <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => redirectUrl()}>Cancel</button>
+                <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
               </div>
             </div>
-            <div className="mb-3 row ">
-              <label htmlFor="from_zipcode" className="col-sm-4 col-form-label  fs-14">Zip From</label>
-              <div className="col-sm-8">
-                <input type="text" name="from_zipcode" value={formik.values.from_zipcode} className={`form-control p-2 ${formik.errors.from_zipcode && formik.touched.from_zipcode && "error"}`} id="from_zipcode" placeholder="Insert Zipcode" onChange={formik.handleChange} />
-                {formik.errors.from_zipcode && formik.touched.from_zipcode && (
-                  <p className=" text-danger">{formik.errors.from_zipcode}</p>
-                )}
-              </div>
-            </div>
-            <div className="mb-3 row ">
-              <label htmlFor="to_zipcode" className="col-sm-4 col-form-label  fs-14">Zip To</label>
-              <div className="col-sm-8">
-                <input type="text" name="to_zipcode" value={formik.values.to_zipcode} className={`form-control p-2 ${formik.errors.to_zipcode && formik.touched.to_zipcode && "error"}`} id="name" placeholder="Insert Zipcode" onChange={formik.handleChange} />
-                {formik.errors.to_zipcode && formik.touched.to_zipcode && (
-                  <p className=" text-danger">{formik.errors.to_zipcode}</p>
-                )}
-              </div>
-            </div>
-            <div className="mb-3 row ">
-              <label htmlFor="from_weight" className="col-sm-4 col-form-label  fs-14">Weight From</label>
-              <div className="col-sm-8">
-                <input type="text" name="from_weight" value={formik.values.from_weight} className={`form-control p-2 ${formik.errors.from_weight && formik.touched.from_weight && "error"}`} id="from_weight" placeholder="Insert Weight" onChange={formik.handleChange} />
-                {formik.errors.from_weight && formik.touched.from_weight && (
-                  <p className=" text-danger">{formik.errors.from_weight}</p>
-                )}
-              </div>
-            </div>
-            <div className="mb-3 row ">
-              <label htmlFor="to_weight" className="col-sm-4 col-form-label  fs-14">Weight To</label>
-              <div className="col-sm-8">
-                <input type="text" name="to_weight" value={formik.values.to_weight} className={`form-control p-2 ${formik.errors.to_weight && formik.touched.to_weight && "error"}`} id="to_weight" placeholder="Insert Weight" onChange={formik.handleChange} />
-                {formik.errors.to_weight && formik.touched.to_weight && (
-                  <p className=" text-danger">{formik.errors.to_weight}</p>
-                )}
-              </div>
-            </div>
-            <div className="mb-3 row ">
-              <label htmlFor="price" className="col-sm-4 col-form-label  fs-14">Price</label>
-              <div className="col-sm-8">
-                <input type="Number" name="price" value={Math.ceil(formik.values.price)} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="Insert Price" onChange={formik.handleChange} />
-                {formik.errors.price && formik.touched.price && (
-                  <p className=" text-danger">{formik.errors.price}</p>
-                )}
-              </div>
-            </div>
-            <div className="my-5 text-end">
-              <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => redirectUrl()}>Cancel</button>
-              <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
-            </div>
-          </div>
-        </form>}
-    </div>
+          </form>}
+      </div></FormikProvider>
   );
 }
 

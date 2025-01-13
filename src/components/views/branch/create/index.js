@@ -29,9 +29,8 @@ const customStyles={
     }),
 };
 const options=[
-    { value: "1",label: "Partner 1" },
-    { value: "2",label: "Partner 2" },
-    { value: "3",label: "Partner 3" }
+    { value: "NSOS",label: "NSOS" },
+    { value: "ASN",label: "ASN" },
 ]
 
 

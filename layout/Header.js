@@ -21,7 +21,7 @@ function HeaderPage({
                     //     Router.push('/signup/verify');
                     // }
                     // console.log("response", response);  
-                    dispatch(setUser({ ...response?.user, token: response?.token }));
+                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
                 } else {
                     Router.replace('/login');
                 }

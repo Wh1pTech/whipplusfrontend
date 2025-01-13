@@ -17,3 +17,22 @@ export const CountryOptions = [
 
 
 ];
+export const partnerOptions = [
+    { value: "1", label: "NSOS" },
+    { value: "2", label: "ASN" },
+    { value: "3", label: "BOTH" },
+]
+export const locationsOption = [
+    { value: "west_malaysia", label: "WEST MALAYSIA" },
+    { value: "east_malaysia", label: "EAST MALAYSIA" },
+    { value: "singapore", label: "SINGAPORE" },
+]
+export const shippingTypeOptions = [
+    { value: "normal", label: "NORMAL" },
+    { value: "standard", label: "STANDARD" },
+    { value: "homeless", label: "HOMELESS" },
+]
+export const partnerTypeOptions = [
+    { value: "1", label: "NSOS" },
+    { value: "2", label: "ASN" },
+]

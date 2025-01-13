@@ -6,6 +6,8 @@ import AddCustomer from '@/components/commons/AddCustomer';
 import { getCategories, ViewAddedCartAction } from '@/components/actions';
 import { setActiveOrderItems } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
+import { confirmAlert } from 'react-confirm-alert';
+import { saveOrderTypeAction } from '@/components/actions/OrderActions';
 
 
 const Menu = () => {
@@ -21,6 +23,7 @@ const Menu = () => {
     const dispatch = useDispatch();
     let token = localStorage.getItem('auth_token');
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+    const user = useSelector(state => state.data.user);
 
 
     useEffect(() => {
@@ -47,11 +50,53 @@ const Menu = () => {
             }
         });
     }
-
     useEffect(() => {
         loadCartData();
     }, [token, currentCustomer, activeOrderItems, updateCart]);
 
+    const handleSaveOrder = (order, type) => {
+        let payload = {
+            type: type
+        };
+        saveOrderTypeAction(order.id, payload, (response, err) => {
+            if (response) {
+
+            } else {
+                console.log(err);
+            }
+        })
+    }
+
+    const redirectToProduct = (cat, order) => {
+        console.log("****order", order);
+        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2") {
+            confirmAlert({
+                title: <p className='fs-4'>Select Order Type</p>,
+                closeOnEscape: true,
+                closeOnClickOutside: true,
+                buttons: [
+                    {
+                        label: 'Normal',
+                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
+                        onClick: () => {
+                            handleSaveOrder(order, "normal");
+                        }
+                    },
+                    {
+                        label: 'Homeless',
+                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
+                        onClick: () => {
+                            handleSaveOrder(order, "homeless");
+                        }
+                    }
+                ]
+            });
+        }
+        else {
+            Router.replace(`/logistics/menu/${cat.slug}`);
+            localStorage.setItem('current_cat', cat.slug)
+        }
+    }
 
     return (
         <div className=' d-flex flex-row flex-wrap '>
@@ -64,7 +109,7 @@ const Menu = () => {
                         <>{categories?.map((cat, index) => {
                             return (
                                 <div key={index}
-                                    onClick={() => { Router.replace(`/logistics/menu/${cat.slug}`); localStorage.setItem('current_cat', cat.slug) }}
+                                    onClick={() => redirectToProduct(cat, addedItemsData?.order)}
                                     className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${cat.slug === slug && "active"}`} >
                                     {cat.title}
                                 </div>

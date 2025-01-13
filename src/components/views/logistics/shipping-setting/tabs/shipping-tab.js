@@ -8,6 +8,7 @@ import overlayFactory from 'react-bootstrap-table2-overlay';
 import { deleteShippingRatesAction, getShippingRatesAction } from "@/components/actions/DocumentActions";
 import Router from "next/router";
 import { confirmAlert } from "react-confirm-alert";
+import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
 
 function ShippingTab() {
   const token = localStorage.getItem('auth_token');
@@ -31,33 +32,34 @@ function ShippingTab() {
     {
       text: 'Name',
       dataField: 'name',
+      formatter: (cell, row) => {
+        return locationsOption.find(item => item.value == row.name)?.label
+      },
       // sort: true,
     },
     {
-      text: 'Zip From',
-      dataField: 'from_zipcode',
+      text: 'Shipping Type',
+      dataField: 'type',
+      formatter: (cell, row) => {
+        return shippingTypeOptions.find(item => item.value == row.type)?.label
+      },
       // sort: true,
     },
-    {
-      text: 'Zip To',
-      dataField: 'to_zipcode',
-      // sort: true,
-    },
-    {
-      text: 'Weight From',
-      dataField: 'from_weight',
-      // sort: true,
-    },
-    {
-      text: 'Weight To',
-      dataField: 'to_weight',
-      // sort: true,
-    },
-    {
-      dataField: 'price',
-      text: 'Price',
-      // sort: true,
-    },
+    // {
+    //   text: 'Weight From',
+    //   dataField: 'from_weight',
+    //   // sort: true,
+    // },
+    // {
+    //   text: 'Weight To',
+    //   dataField: 'to_weight',
+    //   // sort: true,
+    // },
+    // {
+    //   dataField: 'price',
+    //   text: 'Price',
+    //   // sort: true,
+    // },
     {
       dataField: 'actions',
       text: 'Actions',
@@ -68,6 +70,11 @@ function ShippingTab() {
           <div className=" d-flex gap-2">
             <button onClick={() => Router.push(`/logistics/settings/shipping-price/${row.id}`)} className="btn px-3 btn-white text-dark text-white bg-primary">Edit</button>
             <button onClick={() => { deletePostCode(row.id); }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
+            <button onClick={() => {
+              Router.push(`/logistics/settings/shipping-price/${row.id}/view`);
+            }} className="btn px-2 btn-white text-dark text-white bg-primary">
+              <i className="bi bi-eye"></i>
+            </button>
           </div>
         </>
       },
@@ -106,7 +113,7 @@ function ShippingTab() {
     getShippingRatesAction(data, (response, err) => {
       if (response) {
         setProperties(response?.data);
-        setTotal(response?.total);
+        setTotal(response?.pagination?.total);
         setLoading(false)
       } else {
         console.log(err);
@@ -131,8 +138,9 @@ function ShippingTab() {
     let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
     const currentPage = pages.find(p => p?.active)?.page;
+    console.log('currentPage', total, sizePerPage);
     const totalPages = Math.ceil(total / sizePerPage);
-
+    console.log('totalPages', totalPages);
 
     const renderPages = () => {
       if (totalPages > 3) {
@@ -237,7 +245,7 @@ function ShippingTab() {
           filter={filterFactory()}
           filterPosition="top"
           defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
-          overlay={overlayFactory()}
+          // overlay={overlayFactory()}
           onTableChange={onTableChange}
           remote={{
             filter: true,

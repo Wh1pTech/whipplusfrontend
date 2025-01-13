@@ -64,6 +64,12 @@ const ReceicersDetail = () => {
                     if (err && err?.response?.data?.error == "invalid_zip") {
                         formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
                     }
+                    if (err && err?.response?.data?.error == "invalid_weight") {
+                        formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
+                    }
+                    if (err && err?.response?.data?.error == "invalid_weight_and_invalid_weight") {
+                        formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
+                    }
                     console.log(err);
                 }
             });
