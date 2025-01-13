@@ -5,7 +5,7 @@ import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
 import { Field, FieldArray } from 'formik';
-import { shippingTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
 import Select from "react-select";
 
 
@@ -117,7 +117,19 @@ function ShippingAdd() {
               <div className="mb-3 row ">
                 <label htmlFor="name" className="col-sm-4 col-form-label  fs-14">Name</label>
                 <div className="col-sm-8">
-                  <input type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Insert Name" onChange={formik.handleChange} />
+                  <Select
+                    type="text"
+                    styles={customStyles}
+                    name="name"
+                    className={`${formik.errors.name && formik.touched.name && "error"}`}
+                    id="region"
+                    placeholder="Select  name"
+                    value={locationsOption.find(option => option.value === formik.values.name)}
+                    onChange={(e) => {
+                      formik.setFieldValue('region', e.value)
+                    }}
+                    options={locationsOption}
+                  />
                   {formik.errors.name && formik.touched.name && (
                     <p className=" text-danger">{formik.errors.name}</p>
                   )}
