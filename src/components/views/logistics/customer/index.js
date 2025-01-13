@@ -69,10 +69,13 @@ function Customer() {
         {
             dataField: 'dob',
             text: 'DOB',
+            formatter: (cell,row) => {
+                return moment(row.created_at).format('DD/MM/YYYY')
+            }
             // sort: true,
             // filter: textFilter()
         },
-       
+
         // {
         //     dataField: 'roleId',
         //     text: 'Role',
@@ -122,7 +125,7 @@ function Customer() {
 
     const loadData=(data) => {
         setLoading(true);
-    
+
         ViewLogisticsCustomersAction(data,(response,err) => {
             if (response) {
                 setProperties(response?.data?.data);
@@ -319,7 +322,7 @@ function Customer() {
             }
 
             {
-                showEdit&&<CustomerRequest currentUser={currentUser} setShowEdit={setShowEdit}/>
+                showEdit&&<CustomerRequest currentUser={currentUser} setShowEdit={setShowEdit} />
             }
         </>
 
