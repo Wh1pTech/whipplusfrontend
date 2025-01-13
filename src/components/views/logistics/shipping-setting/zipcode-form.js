@@ -2,6 +2,17 @@ import React from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { updatePostCodesAction } from "@/components/actions/DocumentActions";
+import Select from "react-select";
+import { locationsOption } from "@/components/constants/AppConstant";
+
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+
+    }),
+};
 
 const schema = yup.object().shape({
     region: yup.string().required('Name is a required field'),
@@ -42,7 +53,19 @@ const ZipCodeForm = ({ code }) => {
                 <div className=" d-flex gap-2">
                     <div>
                         <div className="mb-2">
-                            <input type="text" name="region" value={formik.values.region} id="region" className='form-control p-2' onChange={formik.handleChange} />
+                            <Select
+                                type="text"
+                                styles={customStyles}
+                                name="region"
+                                className={`${formik.errors.region && formik.touched.region && "error"}`}
+                                id="region"
+                                placeholder="Select  name"
+                                value={locationsOption.find(option => option.value === formik.values.region)}
+                                onChange={(e) => {
+                                    formik.setFieldValue('region', e.value)
+                                }}
+                                options={locationsOption}
+                            />
                         </div>
                         <div className="mb-5">
                             <input type="text" name="zipcode" value={formik.values.zipcode} id="zipcode" className='form-control p-2 ' onChange={formik.handleChange} />
