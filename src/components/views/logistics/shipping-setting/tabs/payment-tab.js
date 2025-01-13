@@ -41,12 +41,12 @@ function PaymentTab() {
     }
   });
 
-
   useEffect(() => {
     if (formik.values.payment_method=="cod") {
       const type={
         payment_method: formik.values.payment_method
       };
+      
       getPaymentMethods(type,(response,err) => {
         if (response) {
           console.log(response);
@@ -104,7 +104,7 @@ function PaymentTab() {
             </div>
           </div>
           <div className="w-100 text-end">
-            <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting ? "Loading..." : "Save"}</button>
+            <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting? "Loading...":"Save"}</button>
           </div>
         </div>}
       </form>
