@@ -41,7 +41,6 @@ function PaymentTab() {
     }
   });
 
-
   useEffect(() => {
     if (formik.values.payment_method=="cod") {
       const type={
