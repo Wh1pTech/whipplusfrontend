@@ -50,7 +50,7 @@ export const payemntMethodsAction = (payload, cb) => {
     axios.post('/payment-method', payload)
         .then((response) => {
             if (response) {
-                // toast.success(response.data.message);
+                toast.success(response.data.message);
                 return cb(response.data);
             }
         })
