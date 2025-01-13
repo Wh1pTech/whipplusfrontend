@@ -47,7 +47,6 @@ export const getPaymentMethods=(type,cb) => {
     axios.get(`/payment-method`,{ params: type })
         .then((response) => {
             if (response) {
-                toast.success(response.data.message)
                 return cb(response.data);
             }
         })
