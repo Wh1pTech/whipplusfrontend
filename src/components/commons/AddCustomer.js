@@ -26,6 +26,7 @@ const getConfirmCustomer = (formik, setConfirmCustomer) => {
                     name='name' onChange={formik.handleChange} value={formik.values.name} />
                 {formik.errors.name && formik.touched.name && <p className='text-danger'>{formik.errors.name}</p>}
             </div>
+            
             <div className='w-100'>
                 <label className='my-2 text-secondary'>Registered Phone Number</label>
                 <input type='text'
