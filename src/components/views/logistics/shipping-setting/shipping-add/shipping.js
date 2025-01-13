@@ -5,7 +5,7 @@ import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
 import { Field, FieldArray } from 'formik';
-import { partnerOptions } from "@/components/constants/AppConstant";
+import { shippingTypeOptions } from "@/components/constants/AppConstant";
 import Select from "react-select";
 
 
@@ -133,11 +133,11 @@ function ShippingAdd() {
                     className={`   ${formik.errors.type && formik.touched.type && "error"}`}
                     id="type"
                     placeholder="select  type"
-                    value={partnerOptions.find(option => option.value === formik.values.type)}
+                    value={shippingTypeOptions.find(option => option.value === formik.values.type)}
                     onChange={(e) => {
                       formik.setFieldValue('type', e.value)
                     }}
-                    options={partnerOptions}
+                    options={shippingTypeOptions}
                   />
                   {formik.errors.from_zipcode && formik.touched.from_zipcode && (
                     <p className=" text-danger">{formik.errors.from_zipcode}</p>
