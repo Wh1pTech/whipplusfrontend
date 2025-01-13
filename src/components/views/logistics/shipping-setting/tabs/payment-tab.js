@@ -103,7 +103,7 @@ function PaymentTab() {
             </div>
           </div>
           <div className="w-100 text-end">
-            <button type="submit" className="btn btn-primary">Save</button>
+            <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting ? "Loading..." : "Save"}</button>
           </div>
         </div>}
       </form>
