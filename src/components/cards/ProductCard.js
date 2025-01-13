@@ -1,57 +1,58 @@
-import React, { useEffect, useState } from "react";
-import { AddToCartAction, ViewAddedCartAction } from "../actions";
-import { setActiveOrderItems } from "@/redux/auth/user.slice";
+import React,{ useEffect,useState } from "react";
+import { AddToCartAction,ViewAddedCartAction } from "../actions";
+import { setActiveOrderData,setActiveOrderItems } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
-import Router, { useRouter } from "next/router";
+import Router,{ useRouter } from "next/router";
 
-const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
-    const [quantity, setQuantity] = useState(1);
-    const dispatch = useDispatch();
-    const [loading, setLoading] = useState(false);
-    const router = useRouter();
-    let catSlug = router.query.category;
+const ProductCard=({ index,data,cartItemsData,setSelectedProduct,setShowNote,showNote,updateCart,setUpdateCart }) => {
+    const [quantity,setQuantity]=useState(1);
+    const dispatch=useDispatch();
+    const [loading,setLoading]=useState(false);
+    const router=useRouter();
+    let catSlug=router.query.category;
 
-    const handleAddQuantity = (data) => {
-        setQuantity(quantity + 1);
+    const handleAddQuantity=(data) => {
+        setQuantity(quantity+1);
     }
-    const handleRemoveQuantity = (data) => {
-        if (quantity > 0) {
-            setQuantity(quantity - 1);
+    const handleRemoveQuantity=(data) => {
+        if (quantity>0) {
+            setQuantity(quantity-1);
         } else {
             setQuantity(0);
         }
     }
     useEffect(() => {
-        if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
-            let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data.id);
+        if (data&&cartItemsData&&cartItemsData?.cart&&cartItemsData?.cart.length) {
+            let filteritem=cartItemsData?.cart?.find(item => item?.product?.id===data.id);
             if (filteritem) {
                 setQuantity(filteritem.quantity);
             } else {
                 setQuantity(1);
             }
         }
-    }, [cartItemsData?.cart, data]);
-    const updateCartItems = () => {
-        ViewAddedCartAction((response, err) => {
+    },[cartItemsData?.cart,data]);
+    const updateCartItems=() => {
+        ViewAddedCartAction((response,err) => {
             if (response) {
                 dispatch(setActiveOrderItems(response.data.order.quantity));
+                dispatch(setActiveOrderData(response.data.order));
             }
         });
     };
-    const redirectUrl = () => {
+    const redirectUrl=() => {
         Router.push(`/logistics/menu/${catSlug}/sender-detail`);
     }
-    const addToCart = (slug) => {
+    const addToCart=(slug) => {
         setLoading(true);
-        let payload = {
+        let payload={
             quantity: quantity,
             product_slug: slug
         }
-        AddToCartAction(payload, (response, err) => {
+        AddToCartAction(payload,(response,err) => {
             if (response) {
                 updateCartItems();
-                setUpdateCart(Number(updateCart) + 1);
-                if (!cartItemsData.receiving_address && !cartItemsData.shipping_address) {
+                setUpdateCart(Number(updateCart)+1);
+                if (!cartItemsData.receiving_address&&!cartItemsData.shipping_address) {
                     redirectUrl();
                 }
                 setLoading(false);
@@ -66,13 +67,13 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             <div className="d-flex  flex-row gap-4 ">
                 <div>
                     <img
-                        style={{ width: '90px', height: "90px", objectFit: 'cover' }}
-                        src={data && data.image_url ? data.image_url : "https://dummyimage.com/67x90"}
+                        style={{ width: '90px',height: "90px",objectFit: 'cover' }}
+                        src={data&&data.image_url? data.image_url:"https://dummyimage.com/67x90"}
                         alt={data?.title}
                         className="img-fluid rounded"
                         onError={({ currentTarget }) => {
-                            currentTarget.onerror = null; // prevents looping
-                            currentTarget.src = "https://dummyimage.com/67x90";
+                            currentTarget.onerror=null; // prevents looping
+                            currentTarget.src="https://dummyimage.com/67x90";
                         }}
 
                     />
@@ -91,18 +92,18 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             </div> */}
             <div className="d-flex flex-row my-2 my-auto">
                 <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
-                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(quantity - 1)}>-</div>
+                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(quantity-1)}>-</div>
                     <div>{quantity}</div>
-                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
+                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity+1)}>+</div>
                 </div>
                 <div className="col-4">
-                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: !showNote.show, productId: data.id }) }}>
+                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: !showNote.show,productId: data.id }) }}>
                         <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
                         <div className="fs-14 option-text">+ Note</div></div>
                 </div>
             </div>
             <div className="text-center mt-auto mb-4">
-                <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data.slug)}>{loading ? "Adding..." : "Add"}</button>
+                <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data.slug)}>{loading? "Adding...":"Add"}</button>
             </div>
 
         </div>

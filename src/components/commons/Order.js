@@ -1,82 +1,90 @@
-import React, { useEffect, useState } from 'react'
-import { AddToCartAction, CreateProductInsuranceAction, } from '../actions';
-import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
-import Router, { useRouter } from 'next/router';
-import { payemntMethodsSelectAction, removeShippingCostAction, saveOrderAction } from '../actions/OrderActions';
+import React,{ useEffect,useState } from 'react'
+import { AddToCartAction,CreateProductInsuranceAction,} from '../actions';
+import { useDispatch,useSelector } from 'react-redux';
+import { setActiveOrderData,setActiveOrderItems } from '@/redux/auth/user.slice';
+import Router,{ useRouter } from 'next/router';
+import { payemntMethodsSelectAction,removeShippingCostAction,saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
 import PaymentModal from '../modals/PaymentModal';
 import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 
-const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
-    const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
-    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
-    const [cartLoading, setCartLoading] = useState(false);
-    const [cartAmount, setCartAmount] = useState(cartItemsData && cartItemsData.order ? cartItemsData.order : {});
-    const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
-    const [selectedProduct, setSelectedProduct] = useState({});
-    const [hidePaymentModal, setHidePaymentModal] = useState(false);
-    const [emailReceiptModal, setEmailReceiptModal] = useState(false);
-    const activeOrderData = useSelector(state => state.data.activeOrderData);
-    const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData?.payment_method || 'cash' : 'cash');
-    const dispatch = useDispatch();
-    const router = useRouter();
-    const pathName = router.asPath;
-    let slug = router.query.category;
-    let currentCategory = localStorage.getItem('current_cat') || slug;
-    const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
+const Order=({ updateCart,cartItemsData,setUpdateCart }) => {
+    const [cartData,setCartData]=useState(cartItemsData&&cartItemsData.cart? cartItemsData.cart:[]);
+    const [quantity,setQuantity]=useState({ quantity: 0,product_slug: "" });
+    const [cartLoading,setCartLoading]=useState(false);
+    const [cartAmount,setCartAmount]=useState(cartItemsData&&cartItemsData.order? cartItemsData.order:{});
+    const [showDetail,setShowDetail]=useState({ show: false,productId: '' });
+    const [selectedProduct,setSelectedProduct]=useState({});
+    const [hidePaymentModal,setHidePaymentModal]=useState(false);
+    const [emailReceiptModal,setEmailReceiptModal]=useState(false);
+    const activeOrderData=useSelector(state => state.data.activeOrderData);
+    const [paymentType,setPaymentType]=useState('cash');
+    const dispatch=useDispatch();
+    const router=useRouter();
+    const pathName=router.asPath;
+    let slug=router.query.category;
+    let currentCategory=localStorage.getItem('current_cat')||slug;
+    const [customerData,setCustomerData]=useState(cartItemsData&&cartItemsData.customer? cartItemsData.customer:null);
 
-    const handleAddQuantity = (payload) => {
-        setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
+    const handleAddQuantity=(payload) => {
+        setQuantity({ quantity: payload.quantity+1,product_slug: payload.product_slug });
     }
-    const handleRemoveQuantity = (payload) => {
-        if (payload.quantity > 0 && quantity.quantity > 0) {
-            setQuantity({ quantity: payload.quantity - 1, product_slug: payload.product_slug });
+    const handleRemoveQuantity=(payload) => {
+        if (payload.quantity>0&&quantity.quantity>0) {
+            setQuantity({ quantity: payload.quantity-1,product_slug: payload.product_slug });
         } else {
-            setQuantity({ quantity: 0, product_slug: payload.product_slug });
+            setQuantity({ quantity: 0,product_slug: payload.product_slug });
         }
     }
-    const deleteCartItem = (slug) => {
-        addToCart({ quantity: 0, product_slug: slug });
+    const deleteCartItem=(slug) => {
+        addToCart({ quantity: 0,product_slug: slug });
     };
 
+    useEffect(() => {
+        console.log('activeOrderData',activeOrderData);
+        if (activeOrderData?.payment_method) {
+            setPaymentType(activeOrderData?.payment_method)
+        } else {
+            setPaymentType('cash');
+        }
+    },[activeOrderData?.payment_method]);
 
-    const addToCart = (payload) => {
-        AddToCartAction(payload, (response, err) => {
+    const addToCart=(payload) => {
+        AddToCartAction(payload,(response,err) => {
             if (response) {
-                setUpdateCart(updateCart + 1);
+                setUpdateCart(updateCart+1);
             } else {
                 console.log(err);
             }
         })
     };
 
-    const handleSaveOrder = () => {
-        if (cartData && cartData.length === 0) {
+    const handleSaveOrder=() => {
+        if (cartData&&cartData.length===0) {
             toast.error('Your Cart is Empty!');
             return false;
         };
-        if (!cartItemsData.receiving_address && !cartItemsData.shipping_address && cartData.length > 0) {
+        if (!cartItemsData.receiving_address&&!cartItemsData.shipping_address&&cartData.length>0) {
             toast.error('Address not found. Please provide your shipping address.');
             Router.push(`/logistics/menu/${slug}/sender-detail`);
         } else {
-            let payload = {
+            let payload={
                 payment_method: paymentType,
-                customer_id: customerData?.id || null
+                customer_id: customerData?.id||null
             }
             console.log(payload);
             if (!payload.customer_id) {
                 return toast.error('Please choose customer before placing a order');
             } else {
-                var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+                var paymentModal=new bootstrap.Modal(document.getElementById('paymentModal'));
                 paymentModal.show();
                 setCartLoading(true);
-                saveOrderAction(payload, (response, err) => {
+                saveOrderAction(payload,(response,err) => {
                     if (response) {
                         dispatch(setActiveOrderData(response.data));
-                        localStorage.setItem('order_number', response?.data?.order_number);
+                        localStorage.setItem('order_number',response?.data?.order_number);
                         setCartLoading(false);
                         // redirectUrl();
 
@@ -92,60 +100,60 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     useEffect(() => {
         if (hidePaymentModal) {
             // Get the modal instance
-            const modalElement = document.getElementById('paymentModal');
-            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
+            const modalElement=document.getElementById('paymentModal');
+            const modal=bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
             modal.hide(); // Hide the modal
             setHidePaymentModal(false);
-            if (paymentType === "Card") {
-                const modalReferenceElement = document.getElementById('paymentReferenceModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+            if (paymentType==="Card") {
+                const modalReferenceElement=document.getElementById('paymentReferenceModal');
+                const referencemodal=new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
                 referencemodal.show();
             } else {
-                const modalReferenceElement = document.getElementById('cashReceiptModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+                const modalReferenceElement=document.getElementById('cashReceiptModal');
+                const referencemodal=new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
                 referencemodal.show();
             }
         }
-    }, [hidePaymentModal]);
+    },[hidePaymentModal]);
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
-            const modalReferenceElement = document.getElementById('emailReceiptModal');
-            const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+            const modalReferenceElement=document.getElementById('emailReceiptModal');
+            const referencemodal=new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             referencemodal.show();
         }
-    }, [emailReceiptModal]);
+    },[emailReceiptModal]);
 
-    const deleteInsuranceAmountAction = () => {
-        const payload = {
+    const deleteInsuranceAmountAction=() => {
+        const payload={
             insurance_amount: 0,
             order_id: activeOrderData.id
         }
-        CreateProductInsuranceAction(payload, (response, err) => {
+        CreateProductInsuranceAction(payload,(response,err) => {
             if (response) {
-                setUpdateCart(updateCart + 1);
+                setUpdateCart(updateCart+1);
             } else {
                 console.log(err);
             }
         });
     }
-    const deleteShippingAmountAction = () => {
-        removeShippingCostAction((response, err) => {
+    const deleteShippingAmountAction=() => {
+        removeShippingCostAction((response,err) => {
             if (response) {
-                setUpdateCart(updateCart + 1);
+                setUpdateCart(updateCart+1);
             } else {
                 console.log(err);
             }
         });
     }
 
-    const handleSelectPaymentType = (type) => {
-        let paylaod = {
+    const handleSelectPaymentType=(type) => {
+        let paylaod={
             payment_method: type
         }
-        payemntMethodsSelectAction(paylaod, (response, err) => {
+        payemntMethodsSelectAction(paylaod,(response,err) => {
             if (response) {
-                setUpdateCart(updateCart + 1);
+                setUpdateCart(updateCart+1);
             }
         });
     };
@@ -155,27 +163,27 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
         <>
             <div className='pt-2'>
                 <div className='d-flex gap-5 align-items-center justify-content-between'>
-                    <h5>Order {cartAmount?.order_number ?? ""}</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.name : "+ Customer"}</button>
+                    <h5>Order {cartAmount?.order_number??""}</h5>
+                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData? customerData?.name:"+ Customer"}</button>
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
-                        {pathName.match('/logistics') && <button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
+                        {pathName.match('/logistics')&&<button className='btn px-2 border border-1 px-3 py-2 border-danger rounded-pill' style={{ background: "#FFD6DF" }}>Delivery</button>}
 
-                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
-                        {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
-                        {!!cartItemsData?.shipping_address && <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
+                        {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
+                        {!pathName.match('/logistics')&&<button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
+                        {!!cartItemsData?.shipping_address&&<button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory||"up-sell"}/sender-detail`)}>
                             <i class="bi bi-pencil-fill"></i> Address</button>}
                     </div>
 
 
-                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 '
+                    {cartData&&cartData.length>0&&cartData.map((item,index) => <div key={index} className='  cursor-pointer   mt-3 '
                         onClick={() => {
                             setSelectedProduct(item);
-                            setShowDetail({ show: true, productId: item?.product?.id })
-                            setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
+                            setShowDetail({ show: true,productId: item?.product?.id })
+                            setQuantity({ quantity: item.quantity,product_slug: item?.product?.slug });
                         }}>
-                        {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
+                        {showDetail&&(showDetail.productId===item.product.id)&&showDetail.show? <div>
                             <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                 <div className='d-flex flex-row '>
                                     <div className='flex-grow-1'>{item?.product?.title}</div>
@@ -187,20 +195,20 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                                 <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
                                     <div type="button" className="btn-add" onClick={(e) => {
                                         e.stopPropagation();
-                                        if (quantity.quantity > 0 && item.quantity > 1) {
-                                            handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
+                                        if (quantity.quantity>0&&item.quantity>1) {
+                                            handleRemoveQuantity({ quantity: quantity.quantity||item.quantity,product_slug: item?.product.slug })
                                         } else {
-                                            setQuantity({ quantity: 0, product_slug: '' })
+                                            setQuantity({ quantity: 0,product_slug: '' })
                                             deleteCartItem(item?.product.slug);
                                         }
 
                                     }}
                                     >-</div>
-                                    <div>{quantity.quantity || 0}</div>
+                                    <div>{quantity.quantity||0}</div>
                                     <div type="button" className="btn-add"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
+                                            handleAddQuantity({ quantity: quantity.quantity||item.quantity,product_slug: item?.product?.slug })
                                         }}
                                     >+</div>
                                 </div>
@@ -215,9 +223,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     addToCart(quantity);
-                                    setShowDetail({ show: false, productId: item?.product?.id })
+                                    setShowDetail({ show: false,productId: item?.product?.id })
                                 }}>Update</button>
-                        </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
+                        </div>:< div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
                             <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
                             <span>RM{item.amount}</span>
                         </div>}
@@ -232,12 +240,12 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Discount</span>
                             <span>RM {parseFloat(cartAmount?.discount_amount).toFixed(2)}</span>
                         </div>
-                        {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between'>
+                        {cartAmount?.insurance_amount>0&&<div className='d-flex justify-content-between'>
                             <span>Insurance Amount
                                 <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
                         </div>}
-                        {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
+                        {cartAmount?.shipping_price>0&&<div className='d-flex justify-content-between'>
                             <span>Shipping Cost
                                 <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
@@ -263,27 +271,27 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Payment Method</span>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'cash' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('cash'); setPaymentType('cash') }}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType=='cash'&&"btn-primary"}`} onClick={() => { handleSelectPaymentType('cash'); setPaymentType('cash') }}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType == 'cash' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType=='cash'? "white":"#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
                                     </div>
                                     <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('cash'); setPaymentType('cash') }}>Cash</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'cod' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('cod'); setPaymentType('cod') }}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType=='cod'&&"btn-primary"}`} onClick={() => { handleSelectPaymentType('cod'); setPaymentType('cod') }}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType == 'cod' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType=='cod'? "white":"#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
                                     </div>
                                     <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('cod'); setPaymentType('cod'); }}>Cod</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'card' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('card'); setPaymentType('card'); }}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType=='card'&&"btn-primary"}`} onClick={() => { handleSelectPaymentType('card'); setPaymentType('card'); }}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType == 'card' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType=='card'? "white":"#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
 
@@ -311,10 +319,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
                 </div >
                 <div>
-                    {cartData && cartData?.length > 0 &&
-                        customerData ?
-                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>
-                        : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                    {cartData&&cartData?.length>0&&
+                        customerData?
+                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading? "Loading...":"Checkout"}</button>
+                        :<button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading? "Loading...":"Checkout"}</button>}
                 </div>
             </div >
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />

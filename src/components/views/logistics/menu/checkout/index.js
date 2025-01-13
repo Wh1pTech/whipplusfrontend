@@ -1,37 +1,37 @@
-import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
+import { ViewAddedCartAction,ViewProductCategoryAction } from "@/components/actions";
 import ProductCard from "@/components/cards/ProductCard";
 import AddCustomer from "@/components/commons/AddCustomer";
 import DiscountPopup from "@/components/commons/DiscountPopup";
 import Order from "@/components/commons/Order";
-import { setActiveOrderItems } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
 import { useRouter } from "next/router";
-import React, { useState, useEffect } from "react";
+import React,{ useState,useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch,useSelector } from "react-redux";
 
-const CheckoutPage = () => {
-    const router = useRouter();
-    let slug = router.query.category;
-    const [showNote, setShowNote] = useState({ show: false, productId: '' });
-    const [selectedProduct, setSelectedProduct] = useState({});
-    const [currentCustomer, setCurrentCustomer] = useState(0);
-    const [updateCart, setUpdateCart] = useState(0);
-    const [userAddresses, setUserAddresses] = useState();
-    const [loadOrder, setLoadOrder] = useState(true);
-    const [confirmCustomer, setConfirmCustomer] = useState(false);
-    const [addedItemsData, setAddedItems] = useState({});
-    const activeOrderItems = useSelector(state => state.data.activeOrderItems);
-    const dispatch = useDispatch();
-    let token = localStorage.getItem('auth_token');
+const CheckoutPage=() => {
+    const router=useRouter();
+    let slug=router.query.category;
+    const [showNote,setShowNote]=useState({ show: false,productId: '' });
+    const [selectedProduct,setSelectedProduct]=useState({});
+    const [currentCustomer,setCurrentCustomer]=useState(0);
+    const [updateCart,setUpdateCart]=useState(0);
+    const [userAddresses,setUserAddresses]=useState();
+    const [loadOrder,setLoadOrder]=useState(true);
+    const [confirmCustomer,setConfirmCustomer]=useState(false);
+    const [addedItemsData,setAddedItems]=useState({});
+    const activeOrderItems=useSelector(state => state.data.activeOrderItems);
+    const dispatch=useDispatch();
+    let token=localStorage.getItem('auth_token');
 
-    const loadCartData = () => {
+    const loadCartData=() => {
         setLoadOrder(true);
-        ViewAddedCartAction((response, err) => {
+        ViewAddedCartAction((response,err) => {
             if (response) {
                 setAddedItems(response.data);
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
-
+                dispatch(setActiveOrderData(response.data.order));
             } else {
                 console.log(err);
             }
@@ -40,25 +40,25 @@ const CheckoutPage = () => {
 
     useEffect(() => {
         loadCartData();
-    }, [token, currentCustomer, activeOrderItems, updateCart]);
+    },[token,currentCustomer,activeOrderItems,updateCart]);
 
     return (<div>
-        {loadOrder ? <div className='w-100 text-center'>
+        {loadOrder? <div className='w-100 text-center'>
             <div className="spinner-border text-danger" role="status">
                 <span className="visually-hidden">Loading...</span>
-            </div></div> : <div className=' d-flex flex-row flex-wrap '>
+            </div></div>:<div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     <div id="scrollableDiv" className="">
                         <div className="d-flex flex-row flex-wrap  gap-3"   >
 
-                            {!addedItemsData?.cart && !loadOrder && <div class="spinner-border text-primary" role="status">
+                            {!addedItemsData?.cart&&!loadOrder&&<div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>}
-                            {addedItemsData && addedItemsData.cart && addedItemsData.cart.length > 0 && addedItemsData.cart.map((item, index) => {
-                                return <div className={` mb-3 ${showNote.show && (showNote.productId === item?.product?.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
+                            {addedItemsData&&addedItemsData.cart&&addedItemsData.cart.length>0&&addedItemsData.cart.map((item,index) => {
+                                return <div className={` mb-3 ${showNote.show&&(showNote.productId===item?.product?.id)? "d-flex flex-row w-100 gap-3":""}`} key={index}>
                                     <ProductCard cartItemsData={addedItemsData} data={item?.product} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
-                                    {showNote.show && (showNote.productId === item.product.id) && < div className="flex-grow-1 align-self-end me-3 ">
+                                    {showNote.show&&(showNote.productId===item.product.id)&&< div className="flex-grow-1 align-self-end me-3 ">
                                         <div className="mb-3">
                                             <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
                                             <div className="mb-2">
@@ -71,7 +71,7 @@ const CheckoutPage = () => {
                                     </div>}
                                 </div>
                             })}
-                            {addedItemsData && addedItemsData.cart && addedItemsData.cart.length === 0 && <p className="text-center">No selected products</p>}
+                            {addedItemsData&&addedItemsData.cart&&addedItemsData.cart.length===0&&<p className="text-center">No selected products</p>}
                         </div>
                     </div >
                 </div>
