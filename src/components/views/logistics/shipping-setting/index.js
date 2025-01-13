@@ -18,6 +18,9 @@ const ShippingSettings = () => {
         if (activeTab === "weight") {
             return <ShippingTab />
         }
+        if (activeTab === "payment") {
+            return <ShippingTab />
+        }
         else if (activeTab === "postcode") {
             return <PostCodeTab />
         }
@@ -28,6 +31,8 @@ const ShippingSettings = () => {
                 setActiveTab("weight");
             } else if (router.query.subTab === "postcode") {
                 setActiveTab("postcode");
+            } else if (router.query.subTab === "payment") {
+                setActiveTab("payment");
             } else {
                 setActiveTab("weight");
             }
@@ -53,6 +58,10 @@ const ShippingSettings = () => {
                 onClick={() => { setActiveTab("postcode"); redirectUrl('postcode'); }}>
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "postcode" && "active"}`}>Postcode</div>
             </li>
+            {/* <li className="nav-item"
+                onClick={() => { setActiveTab("payment"); redirectUrl('payment'); }}>
+                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "payment" && "active"}`}>Payment Method</div>
+            </li> */}
         </ul>
         <div className="container py-5 ">
             {getActiveTab()}
