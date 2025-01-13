@@ -95,7 +95,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
             <div className="modal-dialog ">
                 <div className="modal-content p-3  text-center">
                     <div className="modal-body mb-3 px-5">
-                        <p className="fs-2">Payment {type === 'cod' ? "Cash" : "Card"}</p>
+                        <p className="fs-2">Payment {type === 'cod' ? "Cash On Delivery" : type === 'cash' ? "Cash" : "Card"}</p>
                         <div className="d-flex flex-column gap-0 row-gap-2">
                             <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
                                 <div className="flex-grow-1 text-start fs-22">Amount Due</div>
