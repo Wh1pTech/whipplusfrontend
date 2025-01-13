@@ -1,28 +1,28 @@
 
-import React,{ useEffect,useState } from "react";
+import React, { useEffect, useState } from "react";
 import { paymentTypeOptions } from "@/components/constants/AppConstant";
 import { useFormik } from "formik";
 import * as     yup from "yup";
 import { payemntMethodsAction } from "@/components/actions/OrderActions";
 import { getPaymentMethods } from "@/components/actions";
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
   payment_method: yup.string().required("Payment method is required"),
-  percentage: yup.number().when('payment_method',{
+  percentage: yup.number().when('payment_method', {
     is: 'cod',
-    then: () => yup.number().min(0,'percentage must be greater than 0').required('Percentage is required'),
+    then: () => yup.number().min(0, 'percentage must be greater than 0').required('Percentage is required'),
   }),
-  fixed: yup.number().when('payment_method',{
+  fixed: yup.number().when('payment_method', {
     is: 'cod',
-    then: () => yup.number().min(0,'Amount must be greater than 0').required('Minimum amount is required'),
+    then: () => yup.number().min(0, 'Amount must be greater than 0').required('Minimum amount is required'),
   }),
 });
 
 function PaymentTab() {
-  const token=localStorage.getItem('auth_token');
-  const [loading,setLoading]=useState(true);
+  const token = localStorage.getItem('auth_token');
+  const [loading, setLoading] = useState(true);
 
-  const formik=useFormik({
+  const formik = useFormik({
     initialValues: {
       payment_method: "cash",
       percentage: 0,
@@ -30,7 +30,7 @@ function PaymentTab() {
     },
     validationSchema: schema,
     onSubmit: (values) => {
-      payemntMethodsAction(values,(response,err) => {
+      payemntMethodsAction(values, (response, err) => {
         if (response) {
           formik.setSubmitting(false);
         } else {
@@ -42,12 +42,12 @@ function PaymentTab() {
   });
 
   useEffect(() => {
-    if (formik.values.payment_method=="cod") {
-      const type={
+    if (formik.values.payment_method == "cod") {
+      const type = {
         payment_method: formik.values.payment_method
       };
-      
-      getPaymentMethods(type,(response,err) => {
+
+      getPaymentMethods(type, (response, err) => {
         if (response) {
           console.log(response);
           formik.setValues({
@@ -58,7 +58,7 @@ function PaymentTab() {
         }
       })
     }
-  },[formik.values.payment_method]);
+  }, [formik.values.payment_method]);
 
 
   return (
@@ -73,23 +73,23 @@ function PaymentTab() {
 
         <div className='d-flex flex-row flex-wrap gap-3 justify-content-between mb-4'>
 
-          {paymentTypeOptions?.map((cat,index) => {
+          {paymentTypeOptions?.map((cat, index) => {
             return (
               <div key={index}
-                onClick={() => formik.setFieldValue('payment_method',cat.value)}
-                className={` bg-theme  p-3 rounded align-content-end- fs-18 product-box text-center align-content-center ${cat.value===formik.values.payment_method&&'active'}`} >
+                onClick={() => formik.setFieldValue('payment_method', cat.value)}
+                className={` bg-theme  p-3 rounded align-content-end- fs-18 product-box text-center align-content-center ${cat.value == formik.values.payment_method && 'active'}`} >
                 {cat.label}
               </div>
             )
           })
           }
         </div>
-        {formik.values.payment_method==="cod"&&<div>
+        {formik.values.payment_method == "cod" && <div>
           <div className="mb-3 row ">
             <label htmlFor="percentage" className="col-sm-4 col-form-label  fs-16">Percentage</label>
             <div className="col-sm-8">
-              <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage&&formik.touched.percentage&&"error"}`} id="percentage" placeholder="Insert percentage" onChange={formik.handleChange} />
-              {formik.errors.percentage&&formik.touched.percentage&&(
+              <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="Insert percentage" onChange={formik.handleChange} />
+              {formik.errors.percentage && formik.touched.percentage && (
                 <p className=" text-danger">{formik.errors.percentage}</p>
               )}
             </div>
@@ -97,14 +97,14 @@ function PaymentTab() {
           <div className="mb-3 row ">
             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Amount</label>
             <div className="col-sm-8">
-              <input type="number" name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed&&formik.touched.fixed&&"error"}`} id="fixed" placeholder="Insert amount" onChange={formik.handleChange} />
-              {formik.errors.fixed&&formik.touched.fixed&&(
+              <input type="number" name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="fixed" placeholder="Insert amount" onChange={formik.handleChange} />
+              {formik.errors.fixed && formik.touched.fixed && (
                 <p className=" text-danger">{formik.errors.fixed}</p>
               )}
             </div>
           </div>
           <div className="w-100 text-end">
-            <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting? "Loading...":"Save"}</button>
+            <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting ? "Loading..." : "Save"}</button>
           </div>
         </div>}
       </form>
