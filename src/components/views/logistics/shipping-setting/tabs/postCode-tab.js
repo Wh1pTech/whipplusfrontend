@@ -85,29 +85,7 @@ function PostCodeTab() {
     }
   });
 
-  const deletePostCode = (id) => {
-    confirmAlert({
-      title: 'Postcode',
-      message: 'Are you sure. You want to delete this postcode.',
-      buttons: [
-        {
-          label: 'Yes',
-          onClick: () =>
-            deletePostCodeAction(id, (response, err) => {
-              if (response) {
-                getShippingCodes();
-              } else {
-                console.log(err);
-              }
-            })
-        },
-        {
-          label: 'No',
-          onClick: () => { }
-        }
-      ]
-    });
-  }
+
   const handlePageClick = (event) => {
     setPageSize(Number(event.selected + 1));
   };
@@ -172,7 +150,7 @@ function PostCodeTab() {
             <span className="visually-hidden">Loading...</span>
           </div></div> : <>
             {postCodeData && postCodeData.length > 0 && postCodeData.map((code) =>
-              <ZipCodeForm code={code} />
+              <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
             )}
 
           </>}
