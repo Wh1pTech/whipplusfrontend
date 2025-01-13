@@ -41,14 +41,15 @@ const Order=({ updateCart,cartItemsData,setUpdateCart }) => {
     const deleteCartItem=(slug) => {
         addToCart({ quantity: 0,product_slug: slug });
     };
-    useEffect(() => {
 
-        if (activeOrderData&&activeOrderData?.order?.payment_method) {
-            setPaymentType(activeOrderData?.order?.payment_method)
+    useEffect(() => {
+        console.log('activeOrderData',activeOrderData);
+        if (activeOrderData?.payment_method) {
+            setPaymentType(activeOrderData?.payment_method)
         } else {
             setPaymentType('cash');
         }
-    },[activeOrderData]);
+    },[activeOrderData?.payment_method]);
 
     const addToCart=(payload) => {
         AddToCartAction(payload,(response,err) => {
