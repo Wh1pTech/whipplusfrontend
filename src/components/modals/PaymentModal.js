@@ -11,7 +11,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        if (type === 'cod') {
+        if (type =='cod') {
             setTotal(activeOrderData?.payment_method_amount || 0);
         } else {
             if (activeOrderData && activeOrderData?.total_amount_with_tax) {
@@ -20,7 +20,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                 setTotal(0);
             }
         }
-    }, [activeOrderData]);
+    }, [activeOrderData,type]);
     ///add useEFfect for the keypress event
     useEffect(() => {
         const handleNumberClick = (e) => {
@@ -75,7 +75,8 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const createPayment = () => {
         setCartLoading(true);
         const payload = {
-            payment_status: "paid"
+            payment_status: "paid",
+            payment_method: type,
         }
         saveOrderAction(payload, (response, err) => {
             if (response) {
