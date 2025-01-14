@@ -144,7 +144,7 @@ const Product = () => {
 
                             <div className="d-flex flex-row flex-wrap  gap-3"   >
                                 {/* insurance Product */}
-                                {/* {slug === 'up-sell' && <div className="card-width product-card p-2 d-flex flex-column gap-1">
+                                {slug.match('up-sell') && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
@@ -168,7 +168,7 @@ const Product = () => {
                                         <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => Router.push(`/logistics/menu/${slug}/insurance`)}>Add</button>
                                     </div>
 
-                                </div>} */}
+                                </div>}
                                 {/* insurance Product */}
                                 {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
                                     return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
