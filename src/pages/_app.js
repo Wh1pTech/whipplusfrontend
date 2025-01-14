@@ -53,7 +53,7 @@ function RootLayout({ Component }) {
             // if (response.user.is_approved === "pending") {
             //   router.replace(`/signup/verify`);
             // } else {
-            router.replace(`/logistics/menu`);
+            router.push(`/logistics/menu`);
             setLoading(false);
             // }
           } else {
@@ -68,7 +68,7 @@ function RootLayout({ Component }) {
               // if (response.user.role !== ROLE.SUPERADMIN ) {
               //   router.replace(`/signup/verify`);
               // } else {
-              router.replace(`/logistics/menu`);
+              router.push(`/logistics/menu`);
               setLoading(false);
               // }
             } else {
@@ -83,12 +83,12 @@ function RootLayout({ Component }) {
           if (response) {
             localStorage.setItem('auth_profile',JSON.stringify(response.user));
             if (response.user.role!==ROLE.SUPERADMIN) {
-              router.replace(`/login`);
+              router.push(`/login`);
             } else {
               setLoading(false);
             }
           } else {
-            router.replace('/login');
+            router.push('/login');
           }
         });
       } else {
@@ -97,7 +97,7 @@ function RootLayout({ Component }) {
           router.replace('/login');
       }
     }
-  },[router]);
+  },[]);
 
   const WithSideBar=() => {
     if (!loading) {
