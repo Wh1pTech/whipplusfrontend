@@ -96,7 +96,7 @@ function ProductAdd() {
       photo: productData?.image_url ? [productData.image_url] : [],
       category: productData?.categories?.map(el => ({ value: el?.id, label: el?.title })) || [],
       summary: productData && productData.summary ? productData.summary : "",
-      status: productData && productData.status ? productData.status : "true",
+      status: productData && productData.status ? productData.status : "active",
       price: productData && productData.price ? productData.price : "",
       length: productData && productData.length ? productData.length : "",
       width: productData && productData.width ? productData.width : "",
