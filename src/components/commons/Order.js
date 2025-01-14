@@ -264,7 +264,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         </div>
                         {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
                             <span>Minimum Payable Amount</span>
-                            <span>RM{cartAmount?.payment_method_amount}</span>
+                            <span>RM{parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
                         </div>}
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
