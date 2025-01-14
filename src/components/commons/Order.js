@@ -123,7 +123,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             referencemodal.show();
         }
     }, [emailReceiptModal]);
-
     const deleteInsuranceAmountAction = () => {
         const payload = {
             insurance_amount: 0,
@@ -253,7 +252,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
 
                         <div className='d-flex justify-content-between '>
-                            <span>Tax 6%</span>
+                            <span>Tax {cartItemsData?.branch_tax || 0}%</span>
                             <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
 
