@@ -60,8 +60,8 @@ const InsuranceAmount = () => {
                             <div className="col-sm-9">
                                 <input type="number" name="price" value={formik.values.price} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00"
                                     onChange={(e) => {
-                                        formik.setFieldValue('price', Math.ceil(e.target.value));
-                                        formik.setFieldValue('insurance_amount', Math.ceil(e.target.value * formik.values.percentage));
+                                        formik.setFieldValue('price', e.target.value);
+                                        formik.setFieldValue('insurance_amount', (e.target.value * formik.values.percentage) / 100);
                                     }}
                                 />
                                 {formik.errors.price && formik.touched.price && (
@@ -75,7 +75,7 @@ const InsuranceAmount = () => {
                                 <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="1.5%"
                                     onChange={(e) => {
                                         formik.setFieldValue('percentage', e.target.value);
-                                        formik.setFieldValue('insurance_amount', Math.ceil(e.target.value * formik.values.price));
+                                        formik.setFieldValue('insurance_amount', (e.target.value * formik.values.price) / 100);
                                     }}
                                 />
                                 {formik.errors.percentage && formik.touched.percentage && (
