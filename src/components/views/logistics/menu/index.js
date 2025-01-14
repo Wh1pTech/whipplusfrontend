@@ -68,7 +68,7 @@ const Menu = () => {
     }
 
     const redirectToProduct = (cat, order) => {
-        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2") {
+        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,
                 closeOnEscape: true,

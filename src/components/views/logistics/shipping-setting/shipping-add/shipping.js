@@ -67,7 +67,7 @@ function ShippingAdd() {
       from_weight: shippingData && shippingData.from_weight ? shippingData.from_weight : '',
       to_weight: shippingData && shippingData.to_weight ? shippingData.to_weight : '',
       range_of_rates: shippingData && shippingData.range_of_rates ? JSON.parse(shippingData.range_of_rates) : [{ from_weight: "", to_weight: "", price: "" }],
-      type: shippingData && shippingData.type ? shippingData.type : 1,
+      type: shippingData && shippingData.type ? shippingData.type : '1',
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -127,9 +127,6 @@ function ShippingAdd() {
                     value={locationsOption.find(option => option.value === formik.values.name)}
                     onChange={(e) => {
                       formik.setFieldValue('name', e.value);
-                      if (e.value !== "east_malaysia") {
-                        formik.setFieldValue('type', 'standard');
-                      }
                     }}
                     options={locationsOption}
                   />
@@ -147,7 +144,7 @@ function ShippingAdd() {
                     name="type"
                     className={`   ${formik.errors.type && formik.touched.type && "error"}`}
                     id="type"
-                    isDisabled={formik.values.name !== "east_malaysia"}
+                    // isDisabled={formik.values.name !== "east_malaysia"}
                     placeholder="select  type"
                     value={shippingTypeOptions.find(option => option.value === formik.values.type)}
                     onChange={(e) => {
