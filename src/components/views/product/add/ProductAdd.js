@@ -123,6 +123,11 @@ function ProductAdd() {
           actions.setSubmitting(false);
           if (response) {
             redirectUrl();
+          } else {
+            if (err.response.data.errors.sku) {
+
+              formik.setFieldError('sku', err.response.data.message)
+            }
           }
         })
       } else {
@@ -131,6 +136,10 @@ function ProductAdd() {
           actions.setSubmitting(false);
           if (response) {
             redirectUrl();
+          } else {
+            if (err.response.data.sku) {
+              formik.setFieldError('sku', err.response.data.sku[0])
+            }
           }
         })
       }

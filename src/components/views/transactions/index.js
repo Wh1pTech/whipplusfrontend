@@ -74,7 +74,7 @@ function Transaction() {
             }
         },
         {
-            dataField: 'id', text: 'Order Number', sort: true, formatter: (cellContent, row) => {
+            dataField: 'id', text: 'Order Number', formatter: (cellContent, row) => {
                 return (
                     <>
                         {row?.order?.order_number}
@@ -83,7 +83,7 @@ function Transaction() {
             }
         },
         {
-            dataField: 'tracking_number', text: 'Tracking Number', sort: true, formatter: (cellContent, row) => {
+            dataField: 'tracking_number', text: 'Tracking Number', formatter: (cellContent, row) => {
                 return (
                     <>
                         {row?.order?.ninja_order_id}
