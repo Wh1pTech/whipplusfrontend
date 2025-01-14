@@ -262,6 +262,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Total</span>
                             <span>RM{cartAmount?.total_amount_with_tax}</span>
                         </div>
+                        {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
+                            <span>Minimum Payable Amount</span>
+                            <span>RM{cartAmount?.payment_method_amount}</span>
+                        </div>}
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
 
