@@ -1,35 +1,53 @@
-import React,{ useEffect,useState } from 'react'
-import { render,Printer,Text } from 'react-thermal-printer';
+import React, { useEffect, useState } from 'react'
+import escpos from 'escpos';
+import { promisify } from 'util';
+import PrintPreview from './PrintPreview';
 
-const PricingDetail=() => {
-    async function initJPPrinter() {
+const PricingDetail = () => {
+    const [data, setData] = useState('Hello, Thermal Printer!');
 
-        const data=await render(
-            <Printer type="epson">
-                <Text>Hello World</Text>
-            </Printer>
-        );
-       console.log("****enter");
-        const port=await window.navigator.serial.requestPort();
-        console.log("****port",port);
-        await port.open({ baudRate: 9600 });
+    const printToThermalPrinter = async (data) => {
+        try {
+            const device = new escpos.USB(); // Replace with escpos.Network or escpos.Serial for network/serial printers
+            const printer = new escpos.Printer(device);
 
-        const writer=port.writable?.getWriter();
-        console.log("****writer",writer);    
-        if (writer!=null) {
-            await writer.write(data);
-            writer.releaseLock();
+            device.open(async () => {
+                printer
+                    .font('a')
+                    .align('ct')
+                    .style('b')
+                    .size(1, 1)
+                    .text(data)
+                    .cut()
+                    .close();
+            });
+        } catch (error) {
+            console.error('Error printing to thermal printer:', error);
         }
-    }
-    useEffect(() => {
-        // initJPPrinter();
-    },[]);
+    };
+    const handlePrintToThermal = () => {
+        printToThermalPrinter(data);
+    };
     return (
         <div className='mt-4 text-center'>
             <h1 >Pricing</h1>
             <br />
             <div >Coming soon...</div>
-
+            <div style={{ padding: '20px' }}>
+                <h1>Thermal Printer Example</h1>
+                <textarea
+                    rows="4"
+                    cols="50"
+                    value={data}
+                    onChange={(e) => setData(e.target.value)}
+                    placeholder="Enter text to print"
+                />
+                <br />
+                <button onClick={handlePrintToThermal} style={{ margin: '10px' }}>
+                    Print to Thermal Printer
+                </button>
+                <PrintPreview data={data} />
+            </div>
         </div>
     )
 }
