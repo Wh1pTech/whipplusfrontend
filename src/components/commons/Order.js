@@ -238,7 +238,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM{parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
+                            <span>RM{parseFloat(Number(cartAmount?.shipping_price || 0) + Number(cartAmount?.sub_total)).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
