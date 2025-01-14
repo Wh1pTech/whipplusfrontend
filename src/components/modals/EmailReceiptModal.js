@@ -21,8 +21,9 @@ const EmailReceiptModal = () => {
     let categorySlug = router.query.category;
 
     const success = () => {
-        dispatch(setActiveOrderData({}));
-        Router.push('/logistics/menu')
+        const modalReferenceElement = document.getElementById('cashReceiptModal');
+        const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+        referencemodal.show();
     }
     const confirmCheckout = () => {
         setLoading(true);
@@ -43,7 +44,6 @@ const EmailReceiptModal = () => {
             setLoading(true);
             sendCustomerInvoiceAction(values, (response, error) => {
                 if (response) {
-                    dispatch(setActiveOrderData({}));
                     formik.setSubmitting(false);
                     setShowReceiptPage(true);
                     setLoading(false);
@@ -71,7 +71,7 @@ const EmailReceiptModal = () => {
                             <p className="fs-2">Receipt has been sent!</p>
                         </div>
                         <div className=" d-flex flex-row flex-wrap justify-content-center mb-3">
-                            <button type="button" className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() =>success() } >Done</button>
+                            <button type="button" className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " data-bs-dismiss="modal" onClick={() => success()} >Done</button>
                         </div>
                     </div>
                 </div> :

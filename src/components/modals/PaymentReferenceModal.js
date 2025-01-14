@@ -10,6 +10,7 @@ const PaymentReferenceModal = () => {
         if (button) {
             button.click(); // Trigger the click event
         }
+        dispatch(setActiveOrderData({}));
         toast.success("Thank you! Your order is confirmed. 😊");
         Router.push('/logistics/menu');
         setLoading(false);
