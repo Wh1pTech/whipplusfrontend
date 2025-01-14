@@ -54,13 +54,13 @@ const Menu = () => {
         loadCartData();
     }, [token, currentCustomer, activeOrderItems, updateCart]);
 
-    const handleSaveOrder = (order, type) => {
+    const handleSaveOrder = (cat, order, type) => {
         let payload = {
             type: type
         };
         saveOrderTypeAction(order.id, payload, (response, err) => {
             if (response) {
-
+                Router.push(`/logistics/menu/${cat.slug}`)
             } else {
                 console.log(err);
             }
@@ -78,14 +78,14 @@ const Menu = () => {
                         label: 'Normal',
                         className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
                         onClick: () => {
-                            handleSaveOrder(order, "normal");
+                            handleSaveOrder(cat, order, "normal");
                         }
                     },
                     {
                         label: 'Homeless',
                         className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
                         onClick: () => {
-                            handleSaveOrder(order, "homeless");
+                            handleSaveOrder(cat, order, "homeless");
                         }
                     }
                 ]
