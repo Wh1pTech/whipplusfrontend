@@ -230,15 +230,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>RM{item.amount}</span>
                         </div>}
                     </div>)}
-                    {cartAmount?.shipping_price > 0 && <div className='p-2 d-flex mt-3 bg-gray-40 border rounded justify-content-between'>
-                        <span>Shipping Cost
-                            <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
-                        <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
-                    </div>}
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM{parseFloat(Number(cartAmount?.shipping_price || 0) + Number(cartAmount?.sub_total)).toFixed(2)}</span>
+                            <span>RM{parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
@@ -255,7 +250,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Tax {cartItemsData?.branch_tax || 0}%</span>
                             <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
-
+                        {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
+                            <span>Shipping Cost
+                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
+                            <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
+                        </div>}
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
