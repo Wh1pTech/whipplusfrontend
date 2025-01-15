@@ -1,53 +1,60 @@
 import React, { useEffect, useState } from 'react'
-import escpos from 'escpos';
-import { promisify } from 'util';
-import PrintPreview from './PrintPreview';
+import { Printer, Text, render, Cut, QRCode, Barcode } from 'react-thermal-printer';
+
 
 const PricingDetail = () => {
-    const [data, setData] = useState('Hello, Thermal Printer!');
 
-    const printToThermalPrinter = async (data) => {
+
+    async function thermalprint() {
+
         try {
-            const device = new escpos.USB(); // Replace with escpos.Network or escpos.Serial for network/serial printers
-            const printer = new escpos.Printer(device);
+            let data = await render(
+                <Printer type="epson">
+                    <Text>Hello World</Text>
+                </Printer>
+            );
+            console.log("****enter");
 
-            device.open(async () => {
-                printer
-                    .font('a')
-                    .align('ct')
-                    .style('b')
-                    .size(1, 1)
-                    .text(data)
-                    .cut()
-                    .close();
-            });
+            if (!(data instanceof Uint8Array)) {
+                const encoder = new TextEncoder();
+                data = encoder.encode(data); // Ensure data is in Uint8Array format if not already
+            }
+
+            const port = await window.navigator.serial.requestPort();
+            console.log("****port", port);
+
+            await port.open({ baudRate: 9600 });
+
+            const writer = port.writable?.getWriter();
+            if (!writer) {
+                throw new Error("Failed to get writer.");
+            }
+
+            console.log("****writer", writer);
+
+            if (writer != null) {
+
+                const writeSuccess = await writer.write(data);
+                if (!writeSuccess) {
+                    console.log("Stream backpressure. Retrying...");
+                    await writer.ready;  // Wait for the stream to be ready
+                    await writer.write(data);
+                }
+                writer.releaseLock();
+                await port.close();
+                console.log("Data written and port closed successfully.");
+            }
         } catch (error) {
-            console.error('Error printing to thermal printer:', error);
+            console.error("Error during serial communication:", error);
         }
-    };
-    const handlePrintToThermal = () => {
-        printToThermalPrinter(data);
-    };
+    }
+
     return (
         <div className='mt-4 text-center'>
             <h1 >Pricing</h1>
             <br />
             <div >Coming soon...</div>
-            <div style={{ padding: '20px' }}>
-                <h1>Thermal Printer Example</h1>
-                <textarea
-                    rows="4"
-                    cols="50"
-                    value={data}
-                    onChange={(e) => setData(e.target.value)}
-                    placeholder="Enter text to print"
-                />
-                <br />
-                <button onClick={handlePrintToThermal} style={{ margin: '10px' }}>
-                    Print to Thermal Printer
-                </button>
-                <PrintPreview data={data} />
-            </div>
+            <button className='btn btn-primary' onClick={() => thermalprint()}>Print</button>
         </div>
     )
 }
