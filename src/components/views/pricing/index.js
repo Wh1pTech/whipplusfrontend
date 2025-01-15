@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react'
-import { Printer, Text, render, Cut, QRCode, Barcode } from 'react-thermal-printer';
+import React from 'react'
 
 
 const PricingDetail = () => {
