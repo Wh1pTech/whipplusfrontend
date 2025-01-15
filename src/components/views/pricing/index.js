@@ -6,20 +6,16 @@ const PricingDetail = () => {
 
 
     async function thermalprint() {
-
         try {
-            let data = await render(
-                <Printer type="epson">
-                    <Text>Hello World</Text>
-                </Printer>
-            );
+            let data = "Hello, Thermal Printer!\n";
             console.log("****enter");
 
-            if (!(data instanceof Uint8Array)) {
-                const encoder = new TextEncoder();
-                data = encoder.encode(data); // Ensure data is in Uint8Array format if not already
+            // Ensure that the Web Serial API is supported
+            if (!window?.navigator?.serial) {
+                throw new Error("Web Serial API is not supported by this browser.");
             }
 
+            // Request the port and open the connection
             const port = await window.navigator.serial.requestPort();
             console.log("****port", port);
 
@@ -32,22 +28,26 @@ const PricingDetail = () => {
 
             console.log("****writer", writer);
 
-            if (writer != null) {
+            // Ensure writer is ready to write
+            await writer.ready; // Wait for the writer to be ready
 
-                const writeSuccess = await writer.write(data);
-                if (!writeSuccess) {
-                    console.log("Stream backpressure. Retrying...");
-                    await writer.ready;  // Wait for the stream to be ready
-                    await writer.write(data);
-                }
-                writer.releaseLock();
-                await port.close();
-                console.log("Data written and port closed successfully.");
-            }
+            // Encoding the data to be written to the printer
+            const encoder = new TextEncoder();
+            const encodedData = encoder.encode(data);
+
+            // Write the data to the writer
+            await writer.write(encodedData);
+
+            // Release the lock and close the port after writing is completed
+            writer.releaseLock();
+            await port.close();
+
+            console.log("Data written and port closed successfully.");
         } catch (error) {
             console.error("Error during serial communication:", error);
         }
     }
+
 
     return (
         <div className='mt-4 text-center'>
