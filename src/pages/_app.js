@@ -35,67 +35,96 @@ function RootLayout({ Component }) {
   const [loading,setLoading]=useState(true);
 
   useEffect(() => {
+
     const pathname=router.pathname;
 
     if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')) {
       setLoading(false);
       return;
     }
-
     const authToken=localStorage.getItem('auth_token');
-    const profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
+    // const profileData=JSON.parse(localStorage.getItem('auth_profile')||"{}");
+    // if (profileData.role&&profileData.role!==ROLE.SUPERADMIN) {
+    //   if (profileData.role===ROLE.LOGISTICS&&!pathname.includes('/logistics')) {
+    //     profile((response,err) => {
+    //       if (response) {
+    //         localStorage.setItem('auth_profile',JSON.stringify(response.user));
+    //         // if (response.user.is_approved === "pending") {
+    //         //   router.replace(`/signup/verify`);
+    //         // } else {
+    //         router.push(`/logistics/menu`);
+    //         setLoading(false);
+    //         // }
+    //       } else {
+    //         router.replace('/login');
+    //       }
+    //     });
+    //   } else {
+    //     if (authToken) {
+    //       profile((response,err) => {
+    //         if (response) {
+    //           localStorage.setItem('auth_profile',JSON.stringify(response.user));
+    //           // if (response.user.role !== ROLE.SUPERADMIN ) {
+    //           //   router.replace(`/signup/verify`);
+    //           // } else {
+    //           router.push(`/logistics/menu`);
+    //           setLoading(false);
+    //           // }
+    //         } else {
+    //           router.replace('/login');
+    //         }
+    //       });
+    //     }
+    //   }
+    // } else {
+    //   if (authToken) {
+    //     profile((response,err) => {
+    //       if (response) {
+    //         localStorage.setItem('auth_profile',JSON.stringify(response.user));
+    //         if (response.user.role!==ROLE.SUPERADMIN) {
+    //           router.push(`/login`);
+    //         } else {
+    //           setLoading(false);
+    //         }
+    //       } else {
+    //         router.push('/login');
+    //       }
+    //     });
+    //   } else {
+    //     setLoading(false);
+    //     if (!pathname.match('/login')&&!pathname.match('/signup')&&!pathname.match('/forgot-password'))
+    //       router.replace('/login');
+    //   }
+    // }
 
-    if (profileData.role&&profileData.role!==ROLE.SUPERADMIN) {
-      if (profileData.role===ROLE.LOGISTICS&&!pathname.includes('/logistics')) {
-        profile((response,err) => {
-          if (response) {
-            localStorage.setItem('auth_profile',JSON.stringify(response.user));
-            // if (response.user.is_approved === "pending") {
-            //   router.replace(`/signup/verify`);
-            // } else {
-            router.push(`/logistics/menu`);
-            setLoading(false);
-            // }
-          } else {
-            router.replace('/login');
-          }
-        });
-      } else {
-        if (authToken) {
-          profile((response,err) => {
-            if (response) {
-              localStorage.setItem('auth_profile',JSON.stringify(response.user));
-              // if (response.user.role !== ROLE.SUPERADMIN ) {
-              //   router.replace(`/signup/verify`);
-              // } else {
-              router.push(`/logistics/menu`);
-              setLoading(false);
-              // }
+    if (authToken) {
+      profile((response,err) => {
+        if (response) {
+          localStorage.setItem('auth_profile',JSON.stringify(response.user));
+
+          if (response?.user?.role==ROLE.LOGISTICS) {
+            if (router.pathname.includes('/logistics')) {
+              router.replace(router.pathname);
             } else {
-              router.replace('/login');
+              router.replace(`/logistics/menu`);
             }
-          });
-        }
-      }
-    } else {
-      if (authToken) {
-        profile((response,err) => {
-          if (response) {
-            localStorage.setItem('auth_profile',JSON.stringify(response.user));
-            if (response.user.role!==ROLE.SUPERADMIN) {
-              router.push(`/login`);
-            } else {
-              setLoading(false);
-            }
-          } else {
-            router.push('/login');
           }
-        });
-      } else {
-        setLoading(false);
-        if (!pathname.match('/login')&&!pathname.match('/signup')&&!pathname.match('/forgot-password'))
+          else {
+            if (router.pathname.match('/')) {
+              router.replace("/dashboard");
+            } else {
+              router.replace(router.pathname);
+            }
+          }
+        } else {
           router.replace('/login');
-      }
+        }
+        setLoading(false);
+      });
+    }
+    else {
+      setLoading(false);
+      router.replace('/login');
     }
   },[]);
 
