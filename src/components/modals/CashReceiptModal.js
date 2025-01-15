@@ -3,8 +3,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
-import { printOrderInvoiceAction } from "../actions";
-import { render, Printer, Text } from 'react-thermal-printer';
+import { printOrderInvoiceAction, printOrderThermalInvoiceAction } from "../actions";
 
 const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const [loading, setLoading] = useState(false);
@@ -43,6 +42,22 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
         // Call the print method
         printWindow.print();
     }
+    function printThermalInvoice(invoice) {
+        // Define your invoice HTML as a string
+        var invoiceHtml = invoice;
+
+        // Open a new window
+        var printWindow = window.open('', '', 'width=58');
+
+        // Write the HTML content to the new window
+        printWindow.document.write(invoiceHtml);
+
+        // // Close the document to render the content
+        printWindow.document.close();
+
+        // Call the print method
+        printWindow.print();
+    }
     const printOrderInvoice = () => {
         const payload = {
             order_id: activeOrderData ? activeOrderData.id : '',
@@ -62,29 +77,25 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
             }
         })
     }
-    async function initJPPrinter() {
 
-        const data = await render(
-            <Printer type="epson">
-                <Text>Hello World</Text>
-            </Printer>
-        );
-        try {
-            const port = await window.navigator.serial.requestPort();
-            await port.open({ baudRate: 9600 });
-            const writer = port.writable?.getWriter();
-            if (writer != null) {
-                await writer.write(data);
-                writer.releaseLock();
-            }
-        } catch (err) {
-            // console.log("****errr", err)
-            toast.error("The port is already open");
-        }
-
-    }
     const thermalPrintInvoice = () => {
-        initJPPrinter();
+        const payload = {
+            order_id: activeOrderData ? activeOrderData.id : '',
+        }
+        printOrderThermalInvoiceAction(payload, (response, error) => {
+            if (response) {
+                // dispatch(setActiveOrderData({}));
+                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                // if (button) {
+                //     button.click(); // Trigger the click event
+                // }
+                printThermalInvoice(response.invoice_html);
+                setLoading(false);
+            } else {
+                setLoading(false);
+
+            }
+        })
     }
 
     return (
