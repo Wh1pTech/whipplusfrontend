@@ -6,7 +6,6 @@ import { createCustomerAddressAction, customerAddressSummaryAction } from '@/com
 import { useSelector } from 'react-redux';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
-
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -15,12 +14,11 @@ const customStyles = {
 
     }),
 };
-
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email().required("Email is required"),
-    house_number: yup.string().required('Unit Number is  required'),
+    parcel_size: yup.string().required('Area is  required'),
     street_name: yup.string().required("Street name is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
@@ -28,6 +26,10 @@ const schema = yup.object().shape({
     country: yup.string().required('Country is  required '),
     parcel_type: yup.string().required('Parcel type is  required '),
     parcel_weight: yup.number().required('Weight is  required '),
+    delivery_type: yup.boolean(),
+    instructions: yup.string(),
+    weekend_delivery: yup.boolean(),
+    is_dangerous: yup.boolean(),
 });
 
 const SendersDetail = () => {
@@ -36,6 +38,7 @@ const SendersDetail = () => {
     const categorySlug = router.query.category;
     const [loading, setLoading] = useState(true);
     const [senderAddress, setSenderAddress] = useState({});
+    const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
 
     const formik = useFormik({
@@ -44,7 +47,7 @@ const SendersDetail = () => {
             mobile_number: senderAddress ? senderAddress.mobile_number : '',
             name: senderAddress ? senderAddress.name : '',
             email: senderAddress ? senderAddress.email : '',
-            house_number: senderAddress ? senderAddress.house_number : '',
+            area: senderAddress ? senderAddress.area : '',
             street_name: senderAddress ? senderAddress.street_name : '',
             street_name_2: senderAddress ? senderAddress.street_name_2 : '',
             postcode: senderAddress ? senderAddress.postcode : '',
@@ -52,8 +55,14 @@ const SendersDetail = () => {
             state: senderAddress ? senderAddress.state : '',
             country: senderAddress ? senderAddress.country : 'MY',
             parcel_type: senderAddress ? senderAddress.parcel_type : '',
+            parcel_size: senderAddress ? senderAddress.parcel_size : '',
+            order_number: orderData ? orderData.order_number : '',
             parcel_description: senderAddress ? senderAddress.parcel_description : '',
-            parcel_weight: senderAddress ? senderAddress.parcel_weight : ''
+            parcel_weight: senderAddress ? senderAddress.parcel_weight : '',
+            delivery_type: senderAddress ? senderAddress.delivery_type : false,
+            instructions: senderAddress ? senderAddress.instructions : '',
+            weekend_delivery: senderAddress ? senderAddress.weekend_delivery : false,
+            is_dangerous: senderAddress ? senderAddress.is_dangerous : false,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -85,6 +94,7 @@ const SendersDetail = () => {
         customerAddressSummaryAction((response, err) => {
             if (response) {
                 setSenderAddress(response.data.shipping_address);
+                setOrderData(response.data.order);
                 setLoading(false);
             } else {
                 console.log(err);
@@ -134,15 +144,6 @@ const SendersDetail = () => {
                         </div>
                         <p className='fs-16 fw-bold'>Address</p>
                         <div className="mb-3 row">
-                            <label htmlFor="house_number" className="col-sm-3 col-form-label  fs-16">No.</label>
-                            <div className="col-sm-9">
-                                <input type="text" name="house_number" value={formik.values.house_number} className={`form-control p-2 ${formik.errors.house_number && formik.touched.house_number && "error"}`} id="house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
-                                {formik.errors.house_number && formik.touched.house_number && (
-                                    <p className=" text-danger">{formik.errors.house_number}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row">
                             <label htmlFor="street_name" className="col-sm-3 col-form-label  fs-16">Address 1</label>
                             <div className="col-sm-9">
                                 <input type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Insert Address 1" onChange={formik.handleChange} />
@@ -157,6 +158,15 @@ const SendersDetail = () => {
                                 <input type="text" name="street_name_2" value={formik.values.street_name_2} className={`form-control p-2 ${formik.errors.street_name_2 && formik.touched.street_name_2 && "error"}`} id="street_name_2" placeholder="Insert Address 2" onChange={formik.handleChange} />
                                 {formik.errors.street_name_2 && formik.touched.street_name_2 && (
                                     <p className=" text-danger">{formik.errors.street_name_2}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="area" className="col-sm-3 col-form-label  fs-16">Area</label>
+                            <div className="col-sm-9">
+                                <input type="text" name="area" value={formik.values.area} className={`form-control p-2 ${formik.errors.area && formik.touched.area && "error"}`} id="area" placeholder="Insert Area" onChange={formik.handleChange} />
+                                {formik.errors.area && formik.touched.area && (
+                                    <p className=" text-danger">{formik.errors.area}</p>
                                 )}
                             </div>
                         </div>
@@ -216,7 +226,7 @@ const SendersDetail = () => {
                             Parcel Details
                         </p>
                         <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type & Size</label>
+                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
                             <div className="col-sm-7">
                                 <input type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
                                 {formik.errors.parcel_type && formik.touched.parcel_type && (
@@ -225,20 +235,107 @@ const SendersDetail = () => {
                             </div>
                         </div>
                         <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_description" className="col-sm-4 col-form-label  fs-16">Parcel Description</label>
+                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Size</label>
                             <div className="col-sm-7">
-                                <textarea type="text" name="parcel_description" value={formik.values.parcel_description} className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`} id="parcel_description" placeholder="Insert short description" onChange={formik.handleChange} />
-                                {formik.errors.parcel_description && formik.touched.parcel_description && (
-                                    <p className=" text-danger">{formik.errors.parcel_description}</p>
+                                <input type="text" name="parcel_size" value={formik.values.parcel_size} className={`form-control p-2 ${formik.errors.parcel_size && formik.touched.parcel_size && "error"}`} id="parcel_size" placeholder="Insert Product Size" onChange={formik.handleChange} />
+                                {formik.errors.parcel_size && formik.touched.parcel_size && (
+                                    <p className=" text-danger">{formik.errors.parcel_size}</p>
                                 )}
                             </div>
                         </div>
                         <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
+                            <label className="col-sm-4 col-form-label fs-16">Express Delivery</label>
                             <div className="col-sm-7">
-                                <input type="number" name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
-                                {formik.errors.parcel_weight && formik.touched.parcel_weight && (
-                                    <p className=" text-danger">{formik.errors.parcel_weight}</p>
+                                <div className="form-check form-switch">
+                                    <input
+                                        type="checkbox"
+                                        name="delivery_type"
+                                        className="form-check-input"
+                                        role="switch"
+                                        checked={formik.values.delivery_type}
+                                        onChange={formik.handleChange}
+                                    />
+                                </div>
+                                {formik.errors.delivery_type && formik.touched.delivery_type && (
+                                    <p className="text-danger">{formik.errors.delivery_type}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
+                            <label htmlFor="order_number" className="col-sm-4 col-form-label  fs-16">Order Number</label>
+                            <div className="col-sm-7">
+                                <input type="text" name="parcel_size" value={formik.values.order_number} className={`form-control p-2 ${formik.errors.order_number && formik.touched.order_number && "error"}`} id="order_number" placeholder="Insert Order number" onChange={formik.handleChange} />
+                                {formik.errors.order_number && formik.touched.order_number && (
+                                    <p className=" text-danger">{formik.errors.order_number}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
+                            <label htmlFor="instructions" className="col-sm-4 col-form-label fs-16">Instructions</label>
+                            <div className="col-sm-7">
+                                <textarea
+                                    name="instructions"
+                                    value={formik.values.instructions}
+                                    className={`form-control p-2 ${formik.errors.instructions && formik.touched.instructions && "error"}`}
+                                    id="instructions"
+                                    placeholder="Add delivery instructions"
+                                    onChange={formik.handleChange}
+                                />
+                                {formik.errors.instructions && formik.touched.instructions && (
+                                    <p className="text-danger">{formik.errors.instructions}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
+                            <label className="col-sm-4 col-form-label fs-16">Weekend Delivery</label>
+                            <div className="col-sm-7">
+                                <div className="form-check form-switch">
+                                    <input
+                                        type="checkbox"
+                                        name="weekend_delivery"
+                                        className="form-check-input"
+                                        role="switch"
+                                        checked={formik.values.weekend_delivery}
+                                        onChange={formik.handleChange}
+                                    />
+                                </div>
+                                {formik.errors.weekend_delivery && formik.touched.weekend_delivery && (
+                                    <p className="text-danger">{formik.errors.weekend_delivery}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
+                            <label htmlFor="parcel_description" className="col-sm-4 col-form-label fs-16">Parcel Description</label>
+                            <div className="col-sm-7">
+                                <textarea
+                                    type="text"
+                                    name="parcel_description"
+                                    value={formik.values.parcel_description}
+                                    className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`}
+                                    id="parcel_description"
+                                    placeholder="Insert short description"
+                                    onChange={formik.handleChange}
+                                />
+                                {formik.errors.parcel_description && formik.touched.parcel_description && (
+                                    <p className="text-danger">{formik.errors.parcel_description}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
+                            <label className="col-sm-4 col-form-label fs-16">Dangerous Goods</label>
+                            <div className="col-sm-7">
+                                <div className="form-check form-switch">
+                                    <input
+                                        type="checkbox"
+                                        name="is_dangerous"
+                                        className="form-check-input"
+                                        role="switch"
+                                        checked={formik.values.is_dangerous}
+                                        onChange={formik.handleChange}
+                                    />
+                                </div>
+                                {formik.errors.is_dangerous && formik.touched.is_dangerous && (
+                                    <p className="text-danger">{formik.errors.is_dangerous}</p>
                                 )}
                             </div>
                         </div>
