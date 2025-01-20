@@ -32,6 +32,14 @@ const schema = yup.object().shape({
     instructions: yup.string(),
     weekend_delivery: yup.boolean(),
     is_dangerous: yup.boolean(),
+    cod_price: yup.string().when('delivery_type', {
+        is: true,
+        then: () => yup.string().required('Price is required')
+    }),
+    cod_percentage: yup.string().when('delivery_type', {
+        is: true,
+        then: () => yup.string().required('Percentage is required')
+    }),
 });
 
 const SendersDetail = () => {
@@ -66,11 +74,20 @@ const SendersDetail = () => {
             instructions: senderAddress && senderAddress.instructions ? senderAddress.instructions : '',
             weekend_delivery: senderAddress && senderAddress.weekend_delivery ? true : false,
             is_dangerous: senderAddress && senderAddress.is_dangerous ? true : false,
+            cod_price: senderAddress && senderAddress.cod_price ? senderAddress.cod_price : '',
+            cod_percentage: senderAddress && senderAddress.cod_percentage ? senderAddress.cod_percentage : '1.5',
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
-            let payload = values;
+            let payload = {
+                ...values,
+                cod_price: values.delivery_type ? values.cod_price : null,
+                cod_percentage: values.delivery_type ? values.cod_percentage : null,
+                cod_amount: values.delivery_type ? 
+                    (Number(values.cod_price) * (Number(values.cod_percentage) / 100)).toFixed(2) 
+                    : null
+            };
             actions.setSubmitting(true);
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
@@ -88,7 +105,6 @@ const SendersDetail = () => {
                 }
             });
             actions.setSubmitting(false);
-
         }
     });
 
@@ -141,7 +157,7 @@ const SendersDetail = () => {
                 </div></div> : <div className='row p-4 '>
                     <div className='col-sm-6'>
                         <p className='fs-20 fw-bold'>
-                            Sender’s Detail
+                            Sender's Detail
                         </p>
                         <div className="mb-3 row">
                             <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
@@ -318,11 +334,62 @@ const SendersDetail = () => {
                                         role="switch"
                                         checked={formik.values.delivery_type}
                                         onChange={formik.handleChange}
-
                                     />
                                 </div>
                             </div>
                         </div>
+                        {formik.values.delivery_type && (
+                            <>
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Price (RM)</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                            type="number"
+                                            name="cod_price"
+                                            className={`form-control p-2 ${formik.errors.cod_price && formik.touched.cod_price && "error"}`}
+                                            value={formik.values.cod_price}
+                                            onChange={formik.handleChange}
+                                            placeholder="Enter price"
+                                        />
+                                        {formik.errors.cod_price && formik.touched.cod_price && (
+                                            <p className="text-danger">{formik.errors.cod_price}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Percentage (%)</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                            type="number"
+                                            name="cod_percentage"
+                                            className={`form-control p-2 ${formik.errors.cod_percentage && formik.touched.cod_percentage && "error"}`}
+                                            value={formik.values.cod_percentage}
+                                            onChange={formik.handleChange}
+                                            placeholder="Enter percentage"
+                                        />
+                                        {formik.errors.cod_percentage && formik.touched.cod_percentage && (
+                                            <p className="text-danger">{formik.errors.cod_percentage}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Amount (RM)</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                            type="text"
+                                            className="form-control p-2"
+                                            value={formik.values.cod_price && formik.values.cod_percentage ? 
+                                                (Number(formik.values.cod_price) * (Number(formik.values.cod_percentage) / 100)).toFixed(2) 
+                                                : '0.00'
+                                            }
+                                            disabled
+                                        />
+                                    </div>
+                                </div>
+                            </>
+                        )}
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="order_number" className="col-sm-4 col-form-label  fs-16">Order Number</label>
                             <div className="col-sm-7">
