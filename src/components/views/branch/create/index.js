@@ -190,6 +190,40 @@ const Create = ({
                             )}
                         </div>
                     </div>
+
+
+
+                    <div className=' row col-7 mx-auto mt-3'>
+                        <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>
+                        <div className='col-8'>
+                            <input type="text" name="city" className={`form-control p-2  col-1${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Enter city" onChange={formik.handleChange} value={formik.values.city} />
+                            {formik.errors.city && formik.touched.city && (
+                                <p className="text-danger">{formik.errors.city}</p>
+                            )}
+                        </div>
+
+                    </div>
+
+                    <div className=' row col-7 mx-auto mt-3'>
+                        <label htmlFor="post_code" className='col-4  d-flex justify-content-start align-items-center'></label>
+                        <div className='col-8'>
+                            <input type="text" name="post_code" className={`form-control p-2  col-1${formik.errors.post_code && formik.touched.post_code && "error"}`} id="post_code" placeholder="Enter post code" onChange={formik.handleChange} value={formik.values.post_code} />
+                            {formik.errors.post_code && formik.touched.post_code && (
+                                <p className="text-danger">{formik.errors.post_code}</p>
+                            )}
+                        </div>
+                    </div>
+
+
+                    <div className=' row col-7 mx-auto mt-3'>
+                        <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
+                        <div className='col-8'>
+                            <input type="text" name="state" className={`form-control p-2  col-1${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Enter state" onChange={formik.handleChange} value={formik.values.state} />
+                            {formik.errors.state && formik.touched.state && (
+                                <p className="text-danger">{formik.errors.state}</p>
+                            )}
+                        </div>
+                    </div>
                     <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="partner_type" className='col-4  d-flex justify-content-start align-items-center'>Partner Type</label>
                         <div className='col-8 px-1'>
@@ -221,39 +255,6 @@ const Create = ({
                             <input type="text" name="branch_sku" className={`form-control p-2  col-1${formik.errors.branch_sku && formik.touched.branch_sku && "error"}`} id="branch_sku" placeholder="Enter branch sku" onChange={formik.handleChange} value={formik.values.branch_sku} />
                             {formik.errors.branch_sku && formik.touched.branch_sku && (
                                 <p className="text-danger">{formik.errors.branch_sku}</p>
-                            )}
-                        </div>
-                    </div>
-
-
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>
-                        <div className='col-8'>
-                            <input type="text" name="city" className={`form-control p-2  col-1${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Enter city" onChange={formik.handleChange} value={formik.values.city} />
-                            {formik.errors.city && formik.touched.city && (
-                                <p className="text-danger">{formik.errors.city}</p>
-                            )}
-                        </div>
-
-                    </div>
-
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="post_code" className='col-4  d-flex justify-content-start align-items-center'></label>
-                        <div className='col-8'>
-                            <input type="text" name="post_code" className={`form-control p-2  col-1${formik.errors.post_code && formik.touched.post_code && "error"}`} id="post_code" placeholder="Enter post code" onChange={formik.handleChange} value={formik.values.post_code} />
-                            {formik.errors.post_code && formik.touched.post_code && (
-                                <p className="text-danger">{formik.errors.post_code}</p>
-                            )}
-                        </div>
-                    </div>
-
-
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
-                        <div className='col-8'>
-                            <input type="text" name="state" className={`form-control p-2  col-1${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Enter state" onChange={formik.handleChange} value={formik.values.state} />
-                            {formik.errors.state && formik.touched.state && (
-                                <p className="text-danger">{formik.errors.state}</p>
                             )}
                         </div>
                     </div>

@@ -2,7 +2,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction, getPaymentMethods } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
@@ -21,7 +21,7 @@ const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
     delivery_date: yup.date().required('Delivery date is required'),
     parcel_size: yup.string().required('Size is  required'),
-    street_name: yup.string().required("Street name is required"),
+    street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
     state: yup.string().required('State is  required '),
@@ -36,10 +36,11 @@ const schema = yup.object().shape({
         is: true,
         then: () => yup.string().required('Price is required')
     }),
-    cod_percentage: yup.string().when('delivery_type', {
+    minimum_payable_amount: yup.string().when('delivery_type', {
         is: true,
-        then: () => yup.string().required('Percentage is required')
+        then: () => yup.string().required('Minimum Payable Amount is required')
     }),
+
 });
 
 const SendersDetail = () => {
@@ -50,6 +51,7 @@ const SendersDetail = () => {
     const [senderAddress, setSenderAddress] = useState({});
     const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const [codRate, setCodRate] = useState({});
 
     const formik = useFormik({
         initialValues: {
@@ -74,20 +76,13 @@ const SendersDetail = () => {
             instructions: senderAddress && senderAddress.instructions ? senderAddress.instructions : '',
             weekend_delivery: senderAddress && senderAddress.weekend_delivery ? true : false,
             is_dangerous: senderAddress && senderAddress.is_dangerous ? true : false,
-            cod_price: senderAddress && senderAddress.cod_price ? senderAddress.cod_price : '',
-            cod_percentage: senderAddress && senderAddress.cod_percentage ? senderAddress.cod_percentage : '1.5',
+            cod_price: senderAddress && senderAddress.cod_price ? senderAddress.cod_price : 0,
+            minimum_payable_amount: senderAddress && senderAddress.minimum_payable_amount ? senderAddress.minimum_payable_amount : 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
-            let payload = {
-                ...values,
-                cod_price: values.delivery_type ? values.cod_price : null,
-                cod_percentage: values.delivery_type ? values.cod_percentage : null,
-                cod_amount: values.delivery_type ? 
-                    (Number(values.cod_price) * (Number(values.cod_percentage) / 100)).toFixed(2) 
-                    : null
-            };
+            let payload = values;
             actions.setSubmitting(true);
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
@@ -131,6 +126,12 @@ const SendersDetail = () => {
 
                 }
             });
+
+            getPaymentMethods(paylaod, (response, err) => {
+                if (response) {
+                    setCodRate(response.data);
+                }
+            });
         } else {
             let paylaod = {
                 payment_method: formik.values.delivery_type ? 'cod' : 'cash'
@@ -143,8 +144,19 @@ const SendersDetail = () => {
         }
     }, [formik.values.delivery_type]);
 
+    useEffect(() => {
+        if (formik.values.cod_price) {
+            let amount = (formik.values.cod_price * codRate.percentage) / 100;
+            let fixedAmount = codRate.fixed;
+            if (amount <= fixedAmount) {
+                formik.setFieldValue('minimum_payable_amount', fixedAmount)
+            } else {
+                formik.setFieldValue('minimum_payable_amount', amount)
+            }
 
-    console.log("****Formik.values", formik.values)
+        }
+    }, [formik.values.cod_price, codRate]);
+
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -356,35 +368,15 @@ const SendersDetail = () => {
                                         )}
                                     </div>
                                 </div>
-
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Percentage (%)</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="number"
-                                            name="cod_percentage"
-                                            className={`form-control p-2 ${formik.errors.cod_percentage && formik.touched.cod_percentage && "error"}`}
-                                            value={formik.values.cod_percentage}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter percentage"
-                                        />
-                                        {formik.errors.cod_percentage && formik.touched.cod_percentage && (
-                                            <p className="text-danger">{formik.errors.cod_percentage}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Amount (RM)</label>
+                                    <label className="col-sm-4 col-form-label fs-16">PayableAmount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"
                                             className="form-control p-2"
-                                            value={formik.values.cod_price && formik.values.cod_percentage ? 
-                                                (Number(formik.values.cod_price) * (Number(formik.values.cod_percentage) / 100)).toFixed(2) 
-                                                : '0.00'
-                                            }
-                                            disabled
+                                            name='minimum_payable_amount'
+                                            value={formik?.values?.minimum_payable_amount}
+                                            readOnly
                                         />
                                     </div>
                                 </div>
