@@ -38,12 +38,12 @@ const OrderSummary = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
-    const [hidePaymentModal, setHidePaymentModal] = useState(false);
-    const [emailReceiptModal, setEmailReceiptModal] = useState(false);
+
     const [senderAddress, setSenderAddress] = useState({});
     const [receiverAddress, setReceiverAddress] = useState({});
     const [loading, setLoading] = useState(true);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const user = useSelector(state => state.data.user);
     const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
     const dispatch = useDispatch();
     const formik = useFormik({
@@ -114,7 +114,7 @@ const OrderSummary = () => {
             }
         });
     }, []);
-    console.log("****shipping", senderAddress);
+
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -359,7 +359,7 @@ const OrderSummary = () => {
                         </div>
                     </div>
                     <div className="mb-3 row ">
-                        <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax 6%</label>
+                        <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {user.branch.tax || 0}%</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="tax" value={formik.values.tax} className={`form-control p-2 ${formik.errors.tax && formik.touched.tax && "error"}`} id="tax" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.tax && formik.touched.tax && (
