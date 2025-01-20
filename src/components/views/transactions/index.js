@@ -18,24 +18,12 @@ function Transaction() {
     const [timeFilter,setTimeFilter]=useState(null);
     const [dateFilter,setDateFilter]=useState(null);
     const [activeFilter,setActiveFilter]=useState('All');
-    const [activePaymentFilter,setActivePaymentFilter]=useState('All');
-
-    const PAYMENT_METHODS=[
-        { label: 'All',value: 'All' },
-        { label: 'Cash',value: 'cash' },
-        { label: 'COD',value: 'cod' },
-        { label: 'Card',value: 'card' }
-    ];
 
     const loadTransactions=async (params) => {
         setActiveFilter(params.status);
-        setActivePaymentFilter(params.payment_method || 'All');
 
         if (params.status == 'All') {
             params.status = '';
-        }
-        if (params.payment_method == 'All' || !params.payment_method) {
-            delete params.payment_method;
         }
 
         setLoading(true);
@@ -316,37 +304,6 @@ function Transaction() {
                         status: 'refunded',
                         page: 1,
                     })}>Refunded</button>
-
-                    <div className="vr mx-2"></div>
-
-                    <div className="d-flex flex-row flex-wrap gap-3 align-items-center">
-                        {PAYMENT_METHODS.filter(method => method.value !== 'All').map((method) => (
-                            <button
-                                key={method.value}
-                                className={`filter-pill ${activePaymentFilter === method.value ? 'active' : ''}`}
-                                onClick={() => loadTransactions({
-                                    ...tableState,
-                                    payment_method: method.value,
-                                    page: 1,
-                                })}
-                            >
-                                {method.label}
-                            </button>
-                        ))}
-                        {activePaymentFilter !== 'All' && (
-                            <button
-                                className="btn btn-outline-danger btn-sm"
-                                onClick={() => loadTransactions({
-                                    ...tableState,
-                                    payment_method: 'All',
-                                    page: 1,
-                                })}
-                            >
-                                <i className="bi bi-x-lg me-1"></i>
-                                Clear Payment Filter
-                            </button>
-                        )}
-                    </div>
                 </div>
                 <div className="mb-4 d-flex gap-3 align-items-center">
                     <div className="d-flex gap-2 justify-content-center align-items-center">
