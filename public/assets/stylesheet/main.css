@@ -757,6 +757,34 @@
     color: var(--color-light-green-40);
 }
 
+.form-switch .form-check-input {
+    cursor: pointer;
+    width: 3.5em;
+    height: 26px;
+}
+
+.form-switch .form-check-input:focus {
+    --bs-form-switch-bg: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='#fff'/%3e%3c/svg%3e) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--default-color);
+    border-color: var(--default-color);
+}
+
+.form-check-input:focus {
+    border-color: var(--default-color);
+    box-shadow: none;
+}
+
+.form-switch .form-check-input:hover {
+    border: 2px solid #fa3e67c0;
+}
+
+.form-switch .form-check-input:focus {
+    --bs-form-switch-bg: url(data: image/svg+xml, <svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='%2386b7fe' /></svg>) !important;
+}
+
 /* payment Modal End */
 
 

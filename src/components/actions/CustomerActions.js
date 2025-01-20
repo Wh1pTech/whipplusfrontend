@@ -6,7 +6,7 @@ export const createCustomerAction = (payload, cb) => {
     axios.post('/check-or-create-customer', payload)
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
+                // toast.success(response.data.message);
                 return cb(response.data);
             }
         })

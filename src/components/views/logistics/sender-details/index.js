@@ -6,6 +6,7 @@ import { createCustomerAddressAction, customerAddressSummaryAction } from '@/com
 import { useSelector } from 'react-redux';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
+import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -18,7 +19,8 @@ const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email().required("Email is required"),
-    parcel_size: yup.string().required('Area is  required'),
+    delivery_date: yup.date().required('Delivery date is required'),
+    parcel_size: yup.string().required('Size is  required'),
     street_name: yup.string().required("Street name is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
@@ -44,25 +46,26 @@ const SendersDetail = () => {
     const formik = useFormik({
         initialValues: {
             address_type: "shipping",
-            mobile_number: senderAddress ? senderAddress.mobile_number : '',
-            name: senderAddress ? senderAddress.name : '',
-            email: senderAddress ? senderAddress.email : '',
-            area: senderAddress ? senderAddress.area : '',
-            street_name: senderAddress ? senderAddress.street_name : '',
-            street_name_2: senderAddress ? senderAddress.street_name_2 : '',
-            postcode: senderAddress ? senderAddress.postcode : '',
-            city: senderAddress ? senderAddress.city : '',
-            state: senderAddress ? senderAddress.state : '',
-            country: senderAddress ? senderAddress.country : 'MY',
-            parcel_type: senderAddress ? senderAddress.parcel_type : '',
-            parcel_size: senderAddress ? senderAddress.parcel_size : '',
-            order_number: orderData ? orderData.order_number : '',
-            parcel_description: senderAddress ? senderAddress.parcel_description : '',
-            parcel_weight: senderAddress ? senderAddress.parcel_weight : '',
-            delivery_type: senderAddress ? senderAddress.delivery_type : false,
-            instructions: senderAddress ? senderAddress.instructions : '',
-            weekend_delivery: senderAddress ? senderAddress.weekend_delivery : false,
-            is_dangerous: senderAddress ? senderAddress.is_dangerous : false,
+            mobile_number: senderAddress && senderAddress.mobile_number ? senderAddress.mobile_number : '',
+            name: senderAddress && senderAddress.name ? senderAddress.name : '',
+            email: senderAddress && senderAddress.email ? senderAddress.email : '',
+            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : '',
+            area: senderAddress && senderAddress.area ? senderAddress.area : '',
+            street_name: senderAddress && senderAddress.street_name ? senderAddress.street_name : '',
+            street_name_2: senderAddress && senderAddress.street_name_2 ? senderAddress.street_name_2 : '',
+            postcode: senderAddress && senderAddress.postcode ? senderAddress.postcode : '',
+            city: senderAddress && senderAddress.city ? senderAddress.city : '',
+            state: senderAddress && senderAddress.state ? senderAddress.state : '',
+            country: senderAddress && senderAddress.country ? senderAddress.country : 'MY',
+            parcel_type: senderAddress && senderAddress.parcel_type ? senderAddress.parcel_type : '',
+            parcel_size: senderAddress && senderAddress.parcel_size ? senderAddress.parcel_size : '',
+            order_number: orderData && orderData.order_number ? orderData.order_number : '',
+            parcel_description: senderAddress && senderAddress.parcel_description ? senderAddress.parcel_description : '',
+            parcel_weight: senderAddress && senderAddress.parcel_weight ? senderAddress.parcel_weight : '',
+            delivery_type: senderAddress && senderAddress.delivery_type ? true : false,
+            instructions: senderAddress && senderAddress.instructions ? senderAddress.instructions : '',
+            weekend_delivery: senderAddress && senderAddress.weekend_delivery ? true : false,
+            is_dangerous: senderAddress && senderAddress.is_dangerous ? true : false,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -101,6 +104,31 @@ const SendersDetail = () => {
             }
         });
     }, []);
+
+    useEffect(() => {
+        if (formik.values && formik.values.delivery_type) {
+            let paylaod = {
+                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
+            }
+            payemntMethodsSelectAction(paylaod, (response, err) => {
+                if (response) {
+
+                }
+            });
+        } else {
+            let paylaod = {
+                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
+            }
+            payemntMethodsSelectAction(paylaod, (response, err) => {
+                if (response) {
+
+                }
+            });
+        }
+    }, [formik.values.delivery_type]);
+
+
+    console.log("****Formik.values", formik.values)
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -226,6 +254,23 @@ const SendersDetail = () => {
                             Parcel Details
                         </p>
                         <div className="mb-3 row gap-0 column-gap-2">
+                            <label htmlFor="delivery_date" className="col-sm-4 col-form-label fs-16">Delivery Date</label>
+                            <div className="col-sm-7">
+                                <input
+                                    type="date"
+                                    name="delivery_date"
+                                    value={formik.values.delivery_date}
+                                    className={`form-control p-2 ${formik.errors.delivery_date && formik.touched.delivery_date && "error"}`}
+                                    id="delivery_date"
+                                    min={new Date().toISOString().split('T')[0]}
+                                    onChange={formik.handleChange}
+                                />
+                                {formik.errors.delivery_date && formik.touched.delivery_date && (
+                                    <p className="text-danger">{formik.errors.delivery_date}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
                             <div className="col-sm-7">
                                 <input type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
@@ -244,21 +289,38 @@ const SendersDetail = () => {
                             </div>
                         </div>
                         <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Delivery type</label>
+                            <label htmlFor="parcel_weight" className="col-sm-4 col-form-label fs-16">Weight (kg)</label>
                             <div className="col-sm-7">
-                                <div className="form-check form-switch">
+                                <input
+                                    type="number"
+                                    name="parcel_weight"
+                                    value={formik.values.parcel_weight}
+                                    className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
+                                    id="parcel_weight"
+                                    placeholder="Insert weight"
+                                    min="0"
+                                    step="0.01"
+                                    onChange={formik.handleChange}
+                                />
+                                {formik.errors.parcel_weight && formik.touched.parcel_weight && (
+                                    <p className="text-danger">{formik.errors.parcel_weight}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
+                            <label className="col-sm-4 col-form-label fs-16">Cod</label>
+                            <div className="col-sm-7">
+                                <div className="form-check form-switch d-flex align-items-center gap-2">
                                     <input
                                         type="checkbox"
                                         name="delivery_type"
-                                        className="form-check-input"
+                                        className="form-check-input me-2"
                                         role="switch"
                                         checked={formik.values.delivery_type}
                                         onChange={formik.handleChange}
+
                                     />
                                 </div>
-                                {formik.errors.delivery_type && formik.touched.delivery_type && (
-                                    <p className="text-danger">{formik.errors.delivery_type}</p>
-                                )}
                             </div>
                         </div>
                         <div className="mb-3 row gap-0 column-gap-2">

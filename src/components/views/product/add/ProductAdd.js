@@ -24,7 +24,7 @@ const schema = yup.object().shape({
   height: yup.number().required('Height is a required field'),
   photo: yup.array().min(1, "Please upload atleast one Image"),
   summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
-  price: yup.string().required('Price is a required field')
+  price: yup.string()
 });
 
 function ProductAdd() {
