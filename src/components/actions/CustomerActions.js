@@ -27,6 +27,7 @@ export const customerProfileAction = (id, cb) => {
             return cb(null, err);
         })
 }
+
 export const customerAddressSummaryAction = (cb) => {
     axios.get('/customer-addresses-pending')
         .then((response) => {
