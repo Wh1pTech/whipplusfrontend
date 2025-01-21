@@ -137,7 +137,7 @@ function Transaction() {
             formatter: (cellContent, row) => {
                 return (
                     <div>
-                        {row?.order?.payment_method}
+                        {(paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
                     </div>
                 );
             },
