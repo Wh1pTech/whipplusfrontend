@@ -97,7 +97,9 @@ const ProductCard=({ index,data,cartItemsData,setSelectedProduct,setShowNote,sho
                     <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity+1)}>+</div>
                 </div>
                 <div className="col-4">
-                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => { setSelectedProduct(data); setShowNote({ show: !showNote.show,productId: data.id }) }}>
+                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => {
+                        setSelectedProduct(data); setShowNote((prev) => ({ ...prev,show: !prev.show,productId: data.id }))
+                    }}>
                         <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
                         <div className="fs-14 option-text">+ Note</div></div>
                 </div>
