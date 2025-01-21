@@ -2,7 +2,7 @@ import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
-
+import overlayFactory from 'react-bootstrap-table2-overlay';
 const { ViewProductsAction, DeleteProductAction } = require("@/components/actions");
 
 
@@ -18,10 +18,12 @@ function Products() {
 
 
     const loadProducts = async (params) => {
+        setLoading(true);
         ViewProductsAction(params, (data) => {
             setProducts(data?.data || []);
             setTotal(data?.meta.total || 1);
             setPage(params.page);
+            setLoading(false);
         });
 
     }
@@ -203,8 +205,11 @@ function Products() {
         <div className="user-table">
             <h1>Products</h1>
             <BootstrapTable
-
-                keyField='id' data={products} columns={columns}
+                overlay={overlayFactory()}
+                keyField='id'
+                data={products}
+                columns={columns}
+                loading={loading}
                 pagination={paginationFactory({
                     pageListRenderer,
                     hideSizePerPage: true,
@@ -218,8 +223,8 @@ function Products() {
                 defaultSorted={[{
                     dataField: 'id', order: 'desc',
                 }]
-
                 }
+                noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                 onTableChange={onTableChange}
             />
         </div>

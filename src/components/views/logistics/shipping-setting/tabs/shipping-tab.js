@@ -233,6 +233,7 @@ function ShippingTab() {
           loading={loading}
           data={properties}
           columns={columns}
+          noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
           headerWrapperClasses="thead-light"
           pagination={paginationFactory({
             pageListRenderer,

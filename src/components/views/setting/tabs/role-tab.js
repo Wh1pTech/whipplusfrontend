@@ -6,6 +6,7 @@ import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
 import AddRoles from './roles/Create';
 import { confirmAlert } from 'react-confirm-alert';
+import overlayFactory from 'react-bootstrap-table2-overlay';
 
 
 
@@ -18,14 +19,17 @@ const RolesTab = () => {
     const [showEdit, setShowEdit] = useState(false);
     const [currentRole, setCurrentRole] = useState({});
     const [tableState, setTableState] = useState(null);
+    const [loading, setLoading] = useState(false);
 
 
     const loadData = (data) => {
+        setLoading(true);
         viewRolesAction(data, (response, err) => {
             if (response) {
                 setRoles(response?.data);
                 setTotal(response?.meta?.total);
                 setPage(data?.page);
+                setLoading(false);
             } else {
                 console.log(err);
             }
@@ -179,8 +183,10 @@ const RolesTab = () => {
             </div>
             <BootstrapTable bootstrap4={true}
                 keyField='id'
+                overlay={overlayFactory()}
                 data={roles}
                 columns={columns}
+                loading={loading}
                 headerWrapperClasses="thead-light"
                 pagination={paginationFactory({
                     pageListRenderer,
@@ -190,6 +196,7 @@ const RolesTab = () => {
                     totalSize: total,
                 })}
                 filterPosition="top"
+                noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                 defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
                 onTableChange={onTableChange}
                 remote={{

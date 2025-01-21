@@ -4,6 +4,7 @@ import paginationFactory from 'react-bootstrap-table2-paginator'
 import Create from './create';
 import { ViewBillingAction } from '@/components/actions';
 
+
 const Branch = () => {
     const [page, setPage] = useState(1);
     const [sizePerPage, setSizePerPage] = useState(10);
@@ -11,13 +12,17 @@ const Branch = () => {
     const [branch, setBranch] = useState([]);
     const [showEdit, setShowEdit] = useState(false);
     const [currentBranch, setCurrentBranch] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     async function loadData(data) {
+        setLoading(true);
         ViewBillingAction(data, (response, err) => {
+
             if (response) {
                 setBranch(response.data || []);
                 setTotal(response.total || 0);
                 setPage(data?.page || 1);
+                setLoading(false);
             } else {
                 console.log(err);
             }
@@ -187,7 +192,9 @@ const Branch = () => {
                 <div className="body table-responsive user-table">
                     <BootstrapTable bootstrap4={true}
                         keyField='id'
+                        loading={loading}
                         data={branch}
+                        overlay={overlayFactory()}
                         columns={columns}
                         headerWrapperClasses="thead-light"
                         pagination={paginationFactory({
@@ -197,6 +204,7 @@ const Branch = () => {
                             sizePerPage: sizePerPage,
                             totalSize: total,
                         })}
+                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                         defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
                         onTableChange={onTableChange}
                         remote={{
