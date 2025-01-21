@@ -3,7 +3,7 @@ import BootstrapTable from 'react-bootstrap-table-next'
 import paginationFactory from 'react-bootstrap-table2-paginator'
 import Create from './create';
 import { ViewBillingAction } from '@/components/actions';
-
+import overlayFactory from 'react-bootstrap-table2-overlay'
 
 const Branch = () => {
     const [page, setPage] = useState(1);
