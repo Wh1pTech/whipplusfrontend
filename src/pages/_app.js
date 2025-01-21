@@ -33,12 +33,13 @@ function RootLayout({ Component }) {
 
   useEffect(() => {
     const pathname=router.pathname;
-
+    if (!pathname) return;
     // Don't do anything for auth-related pages
     if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')||pathname.includes('/reset-password')) {
       setLoading(false);
       return false;
     }
+
 
     const authToken=localStorage.getItem('auth_token');
 
