@@ -15,16 +15,15 @@ const Menu = () => {
     let slug = router.query.slug;
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [currentCustomer, setCurrentCustomer] = useState(null);
     const [addedItemsData, setAddedItems] = useState({})
     const [updateCart, setUpdateCart] = useState(0);;
     const [loadOrder, setLoadOrder] = useState(true);
     const [confirmCustomer, setConfirmCustomer] = useState(false);
     const dispatch = useDispatch();
+    const [currentCustomer, setCurrentCustomer] = useState(null);
     let token = localStorage.getItem('auth_token');
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const user = useSelector(state => state.data.user);
-
 
     useEffect(() => {
         getCategories({ perPage: 10000, page: 1 }, (response, err) => {
@@ -118,7 +117,7 @@ const Menu = () => {
                 </div>
             </div>
             <DiscountPopup />
-            <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} />
+            <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 {loadOrder ? <div className='w-100 text-center'>
                     <div className="spinner-border text-danger" role="status">

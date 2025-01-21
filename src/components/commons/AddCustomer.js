@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Input } from 'rsuite';
@@ -26,7 +26,7 @@ const getConfirmCustomer = (formik, setConfirmCustomer) => {
                     name='name' onChange={formik.handleChange} value={formik.values.name} />
                 {formik.errors.name && formik.touched.name && <p className='text-danger'>{formik.errors.name}</p>}
             </div>
-            
+
             <div className='w-100'>
                 <label className='my-2 text-secondary'>Registered Phone Number</label>
                 <input type='text'
@@ -60,10 +60,15 @@ const getConfirmCustomer = (formik, setConfirmCustomer) => {
         </form>
     </>
 };
-const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, setConfirmCustomer }) => {
+const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, setConfirmCustomer, cartItemsData }) => {
 
     const [customerDetail, setCustomerDetail] = useState(null);
 
+    useEffect(() => {
+        if (cartItemsData && cartItemsData?.customer) {
+            setCustomerDetail(cartItemsData?.customer);
+        }
+    }, [cartItemsData]);
 
     const formik = useFormik({
         initialValues: {
@@ -94,6 +99,7 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, set
 
         },
     });
+    console.log("*****customerDetail", customerDetail);
     return (
         <div className="modal modal-lg fade " id="customerAddModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="customerAddModal" >
             <div className="modal-dialog modal-dialog-centered">
