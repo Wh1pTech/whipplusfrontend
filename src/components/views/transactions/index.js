@@ -152,7 +152,7 @@ function Transaction() {
         },
         {
             dataField: 'customer_name', text: 'Customer Name', formatter: (cellContent, row) => {
-                return (<>{row?.customer?.name}</>);
+                return (<>{(row?.customer?.name) || 'N/A'}</>);
             }
         },
         {
