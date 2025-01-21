@@ -99,7 +99,7 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, set
 
         },
     });
-    console.log("*****customerDetail", customerDetail);
+
     return (
         <div className="modal modal-lg fade " id="customerAddModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="customerAddModal" >
             <div className="modal-dialog modal-dialog-centered">
