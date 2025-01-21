@@ -1,16 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction,ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
 import { paymentTypeOptions } from "@/components/constants/AppConstant";
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import filterFactory,{ textFilter,selectFilter } from 'react-bootstrap-table2-filter';
 
-const customStyles = {
+const customStyles={
     control: (styles) => ({
         ...styles,
         minHeight: '42px',
@@ -20,39 +20,61 @@ const customStyles = {
 };
 
 function Transaction() {
-    const [transactions, setTransactions] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [page, setPage] = useState(1);
-    const [total, setTotal] = useState(0);
-    const [perPage, setPerPage] = useState(10);
-    const [tableState, setTableState] = useState({});
-    const [timeFilter, setTimeFilter] = useState(null);
-    const [dateFilter, setDateFilter] = useState(null);
-    const [activeFilter, setActiveFilter] = useState('All');
+    const [transactions,setTransactions]=useState([]);
+    const [loading,setLoading]=useState(true);
+    const [page,setPage]=useState(1);
+    const [total,setTotal]=useState(0);
+    const [perPage,setPerPage]=useState(10);
+    const [tableState,setTableState]=useState({});
+    const [timeFilter,setTimeFilter]=useState(null);
+    const [dateFilter,setDateFilter]=useState(null);
+    const [activeFilter,setActiveFilter]=useState('All');
 
-    const loadTransactions = async (params) => {
+    const loadTransactions=async (params) => {
         console.log(params);
         setActiveFilter(params.status);
 
-        if (params.status == 'All') {
-            params.status = '';
+        if (params.status=='All') {
+            params.status='';
+        }
+
+        // Add filter parameters
+        const apiParams={ ...params };
+        if (params.filters?.tracking_number?.filterVal) {
+            apiParams.tracking_number=params.filters.tracking_number.filterVal;
+        }
+        if (params.filters?.customer_name?.filterVal) {
+            apiParams.customer_name=params.filters.customer_name.filterVal;
+        }
+        if (params.filters?.order_number?.filterVal) {
+            apiParams.order_number = params.filters.order_number.filterVal;
+        }
+
+        // Add sorting parameters
+        if (params.sortField==='amount') {
+            apiParams.sort_by='amount';
+            apiParams.sort_order=params.sortOrder;
+        } else if (params.sortField==='created_at') {
+            apiParams.sort_by='created_at';
+            apiParams.sort_order=params.sortOrder;
         }
 
         setLoading(true);
-        ViewTransactionsAction(params, (response, error) => {
+        ViewTransactionsAction(apiParams,(response,error) => {
             if (response) {
-                console.log("data ", response);
-                setTransactions(response?.data?.data || []);
-                setTotal(response?.data?.total || 1);
+                console.log("data ",response);
+                setTransactions(response?.data?.data||[]);
+                setTotal(response?.data?.total||1);
                 setPage(params?.page);
                 setLoading(false);
                 // setTableState(params);
             } else {
-                console.log("error ", error);
+                console.log("error ",error);
+                setLoading(false);
             }
         });
     }
-    const handleCancelOrder = (row) => {
+    const handleCancelOrder=(row) => {
         confirmAlert({
             title: 'Order',
             message: 'Are you sure you want to cancel this order?',
@@ -60,7 +82,7 @@ function Transaction() {
                 {
                     label: 'Yes',
                     onClick: () =>
-                        deleteTransactionsAction(row.id, (response, err) => {
+                        deleteTransactionsAction(row.id,(response,err) => {
                             if (response) {
                                 loadTransactions(tableState);
                             } else {
@@ -75,37 +97,43 @@ function Transaction() {
             ]
         });
     }
-    const filterRenderer = (onFilter, column) => {
-        const selectedValue = column.filterValue ? column.filterValue.value : '';
+    const filterRenderer=(onFilter,column) => {
+        const selectedValue=column.filterValue? column.filterValue.value:'';
 
         return (
             <Select
                 type="text"
                 styles={customStyles}
-                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                value={paymentTypeOptions.find(option => option.value===selectedValue)}
                 onChange={(selectedOption) => {
-                    const filterValue = selectedOption ? selectedOption.value : '';
+                    const filterValue=selectedOption? selectedOption.value:'';
                     onFilter(filterValue); // Pass only the value to the onFilter function
-                    column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
+                    column.filterValue=selectedOption||{ label: '',value: '' }; // Update column.filterValue
                 }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                options={[{ label: 'Select Payment',value: '' },...paymentTypeOptions]}
                 placeholder="Select Payment"
             />
         );
     };
-    const columns = [
+    const columns=[
 
         {
-            dataField: 'id', text: '#', formatter: (cellContent, row, index) => {
+            dataField: 'id',text: '#',formatter: (cellContent,row,index) => {
                 return (
                     <>
-                        {index + 1}
+                        {index+1}
                     </>
                 )
             }
         },
         {
-            dataField: 'id', text: 'Order Number', formatter: (cellContent, row) => {
+            dataField: 'order_number',
+            text: 'Order Number',
+            filter: textFilter({
+                placeholder: 'Search order...',
+                className: 'form-control form-control-sm'
+            }),
+            formatter: (cellContent,row) => {
                 return (
                     <>
                         {row?.order?.order_number}
@@ -114,7 +142,13 @@ function Transaction() {
             }
         },
         {
-            dataField: 'tracking_number', text: 'Tracking Number', formatter: (cellContent, row) => {
+            dataField: 'tracking_number',
+            text: 'Tracking Number',
+            filter: textFilter({
+                placeholder: 'Search tracking...',
+                className: 'form-control form-control-sm'
+            }),
+            formatter: (cellContent,row) => {
                 return (
                     <>
                         {row?.order?.ninja_order_id}
@@ -123,7 +157,10 @@ function Transaction() {
             }
         },
         {
-            dataField: null, text: 'Amount', formatter: (cellContent, row) => {
+            dataField: 'amount',
+            text: 'Amount',
+            sort: true,
+            formatter: (cellContent,row) => {
                 return (
                     <div>
                         RM {row?.amount}
@@ -134,44 +171,56 @@ function Transaction() {
         {
             dataField: 'payment_method',
             text: 'Payment Method',
-            formatter: (cellContent, row) => {
+            formatter: (cellContent,row) => {
                 return (
                     <div>
-                        {(paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
+                        {(paymentTypeOptions.find(option => option.value==row?.order?.payment_method)?.label)||'N/A'}
                     </div>
                 );
             },
             width: '100px',
-            filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
+            filterRenderer: (onFilter,column) => filterRenderer(onFilter,column),
             filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
-                    acc[option.value] = option.label;
+                options: [{ label: 'Select Payment',value: '' },...paymentTypeOptions].reduce((acc,option) => {
+                    acc[option.value]=option.label;
                     return acc;
-                }, {}),
+                },{}),
             }),
         },
         {
-            dataField: 'customer_name', text: 'Customer Name', formatter: (cellContent, row) => {
-                return (<>{(row?.customer?.name) || 'N/A'}</>);
+            dataField: 'customer_name',
+            text: 'Customer Name',
+            filter: textFilter({
+                placeholder: 'Search customer...',
+                className: 'form-control form-control-sm'
+            }),
+            formatter: (cellContent,row) => {
+                return (<>{(row?.customer?.name)||'N/A'}</>);
             }
         },
         {
-            dataField: 'logistic_name', text: 'Logistic Name', formatter: (cellContent, row) => {
-                return (<>{row?.user?.name}</>);
+            dataField: 'store_id',text: 'Store Id',formatter: (cellContent,row) => {
+                return (<>{row?.user?.branch?.store_id??"N/A"}</>);
             }
         },
         {
             dataField: 'created_at',
             text: 'Date',
-            // sort: true,
-            formatter: (cell, row) => {
+            sort: true,
+            formatter: (cell,row) => {
                 return moment(row?.created_at).format('DD/MM/YYYY')
+            },
+            sortFunc: (a,b,order) => {
+                if (order==='asc') {
+                    return new Date(a)-new Date(b);
+                }
+                return new Date(b)-new Date(a);
             }
         },
         {
             text: 'Action',
             dataField: null,
-            formatter: (cellContent, row) => {
+            formatter: (cellContent,row) => {
                 return (
                     <div className=' '>
                         <button
@@ -190,27 +239,27 @@ function Transaction() {
 
     ];
 
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+    const pageListRenderer=({ pages,onPageChange }) => {
+        let pageWithoutIndication=pages.filter(p => typeof p.page!=='string');
 
-        const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = Math.ceil(total / perPage);
+        const currentPage=pages.find(p => p?.active)?.page;
+        const totalPages=Math.ceil(total/perPage);
 
 
-        const renderPages = () => {
-            if (totalPages > 3 && pageWithoutIndication) {
-                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
+        const renderPages=() => {
+            if (totalPages>3&&pageWithoutIndication) {
+                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length/2),0,{
+                    page: null,active: false,disabled: true,title: '...'
                 });
             }
 
-            return pageWithoutIndication.map((p, index) => (
+            return pageWithoutIndication.map((p,index) => (
                 <button
                     key={index}
                     style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
+                        backgroundColor: p?.active? '#FFD6DF':'',
                     }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+                    className={`btn ${p?.active? 'text-danger':'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
@@ -229,10 +278,10 @@ function Transaction() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
+                                    let num=pages.find(p => p?.active).page;
+                                    if (num>1) onPageChange(num-1);
                                 }}
-                                disabled={currentPage === 1}
+                                disabled={currentPage===1}
                             >
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
@@ -249,10 +298,10 @@ function Transaction() {
                             <button
                                 className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
                                 onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
+                                    let num=pages.find(p => p.active).page;
+                                    if (num<totalPages) onPageChange(num+1);
                                 }}
-                                disabled={currentPage === totalPages}
+                                disabled={currentPage===totalPages}
                             >
                                 Next
                                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -266,21 +315,33 @@ function Transaction() {
         );
     };
 
-    const onTableChange = async (type, newState) => {
+    const onTableChange=async (type,newState) => {
         console.log("onTbaleSChange");
-        if (Number(newState.page) === 0) {
-            newState.page = Number(newState.page) + 1
+        if (Number(newState.page)===0) {
+            newState.page=Number(newState.page)+1
         }
-        let data = { ...newState };
-        data.per_page = newState.sizePerPage;
-        delete data.data;
+        let data={ ...newState };
+        data.per_page=newState.sizePerPage;
 
+        // Handle filters
+        if (type==='filter') {
+            data.filters=newState.filters;
+            data.page=1; // Reset to first page when filtering
+        }
+
+        // Handle sorting
+        if (type==='sort') {
+            data.sortField=newState.sortField;
+            data.sortOrder=newState.sortOrder;
+        }
+
+        delete data.data;
 
         await loadTransactions({
             ...tableState,
             ...data
         });
-        console.log("data ", data, tableState);
+        console.log("data ",data,tableState);
         setTableState((prevState) => {
             return {
                 ...prevState,
@@ -290,25 +351,25 @@ function Transaction() {
     }
     useEffect(() => {
         loadTransactions(tableState);
-    }, []);
+    },[]);
 
     useEffect(() => {
-        if (timeFilter || dateFilter) {
-            const newState = { ...tableState };
+        if (timeFilter||dateFilter) {
+            const newState={ ...tableState };
 
             if (timeFilter) {
-                newState.start_time = timeFilter[0];
-                newState.end_time = timeFilter[1];
+                newState.start_time=timeFilter[0];
+                newState.end_time=timeFilter[1];
             }
 
             if (dateFilter) {
                 // Format dates to ISO string but only take the date part
-                newState.start_date = dateFilter[0].toISOString().split('T')[0];
-                newState.end_date = dateFilter[1].toISOString().split('T')[0];
+                newState.start_date=dateFilter[0].toISOString().split('T')[0];
+                newState.end_date=dateFilter[1].toISOString().split('T')[0];
             }
 
             // Reset to page 1 when filters change
-            newState.page = 1;
+            newState.page=1;
 
             // Update table state first
             setTableState(newState);
@@ -316,7 +377,7 @@ function Transaction() {
             loadTransactions(newState);
             setPage(1);
         }
-    }, [timeFilter, dateFilter]);
+    },[timeFilter,dateFilter]);
 
 
     return (
@@ -324,22 +385,22 @@ function Transaction() {
             <div className="user-table">
                 <p className="fs-22 fw-bold">Transaction</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3">
-                    <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
+                    <div className={`filter-pill ${(activeFilter==='All'||!activeFilter)? 'active':''}`} onClick={() => loadTransactions({
                         ...tableState,
                         status: 'All',
                         page: 1,
                     })}>All</div>
-                    <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => loadTransactions({
+                    <button className={`filter-pill ${activeFilter==='paid'? 'active':''}`} onClick={() => loadTransactions({
                         ...tableState,
                         status: 'paid',
                         page: 1,
                     })}>Succeeded</button>
-                    <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => loadTransactions({
+                    <button className={`filter-pill ${activeFilter==='unpaid'? 'active':''}`} onClick={() => loadTransactions({
                         ...tableState,
                         status: 'unpaid',
                         page: 1,
                     })} >Unpaid</button>
-                    <button className={`filter-pill ${activeFilter === 'refunded' ? 'active' : ''}`} onClick={() => loadTransactions({
+                    <button className={`filter-pill ${activeFilter==='refunded'? 'active':''}`} onClick={() => loadTransactions({
                         ...tableState,
                         status: 'refunded',
                         page: 1,
@@ -352,9 +413,9 @@ function Transaction() {
                             ranges={["Today"]}
                             format="HH:mm:ss"
                             onChange={(e) => {
-                                if (e === null) {
+                                if (e===null) {
                                     setTimeFilter(null);
-                                    const newState = { ...tableState };
+                                    const newState={ ...tableState };
                                     delete newState.start_time;
                                     delete newState.end_time;
                                     setTableState(newState);
@@ -362,16 +423,16 @@ function Transaction() {
                                     return;
                                 }
 
-                                const formatTime = (date) => {
-                                    const hours = date.getHours().toString().padStart(2, '0');
-                                    const minutes = date.getMinutes().toString().padStart(2, '0');
-                                    const seconds = date.getSeconds().toString().padStart(2, '0');
+                                const formatTime=(date) => {
+                                    const hours=date.getHours().toString().padStart(2,'0');
+                                    const minutes=date.getMinutes().toString().padStart(2,'0');
+                                    const seconds=date.getSeconds().toString().padStart(2,'0');
                                     return `${hours}:${minutes}:${seconds}`;
                                 };
 
-                                const start = formatTime(e[0]);
-                                const end = formatTime(e[1]);
-                                setTimeFilter([start, end]);
+                                const start=formatTime(e[0]);
+                                const end=formatTime(e[1]);
+                                setTimeFilter([start,end]);
                             }}
                         />
                     </div>
@@ -379,9 +440,9 @@ function Transaction() {
                         <span>Date:</span>
                         <DateRangePicker
                             onChange={(e) => {
-                                if (e === null) {
+                                if (e===null) {
                                     setDateFilter(null);
-                                    const newState = { ...tableState };
+                                    const newState={ ...tableState };
                                     delete newState.start_date;
                                     delete newState.end_date;
                                     setTableState(newState);
@@ -390,16 +451,16 @@ function Transaction() {
                                 }
 
                                 // Create new Date objects to avoid mutating the original dates
-                                const startDate = new Date(e[0]);
-                                const endDate = new Date(e[1]);
+                                const startDate=new Date(e[0]);
+                                const endDate=new Date(e[1]);
 
                                 // Set start date to beginning of day
-                                startDate.setHours(0, 0, 0, 0);
+                                startDate.setHours(0,0,0,0);
 
                                 // Set end date to end of day
-                                endDate.setHours(23, 59, 59, 999);
+                                endDate.setHours(23,59,59,999);
 
-                                setDateFilter([startDate, endDate]);
+                                setDateFilter([startDate,endDate]);
                             }}
                         />
                     </div>
@@ -418,15 +479,16 @@ function Transaction() {
                     })}
                     remote={{
                         pagination: true,
+                        filter: true,
+                        sort: true
                     }}
                     filter={filterFactory()}
                     filterPosition="top"
                     noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                     defaultSorted={[{
-                        dataField: 'created_at', order: 'desc',
-                    }]
-
-                    }
+                        dataField: 'amount',
+                        order: 'desc'
+                    }]}
                     onTableChange={onTableChange}
                 />
             </div>
