@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
@@ -36,9 +35,8 @@ const schema = yup.object().shape({
   website: yup.string(),
   card_holder_name: yup.string().required('Card holder name is a required field'),
   card_bank_name: yup.string().required('Bank name is a required field'),
-  card_number: yup.number('enter numbers only').required('Card Number  is a required field')
-
-
+  card_number: yup.number('enter numbers only').required('Card Number  is a required field'),
+  store_id: yup.string().required('Store ID is required'),
 });
 
 function BillingTab() {
@@ -86,6 +84,7 @@ function BillingTab() {
       card_holder_name: billingData && billingData.card_holder_name ? billingData.card_holder_name : "",
       card_bank_name: billingData && billingData.card_bank_name ? billingData.card_bank_name : "",
       card_number: billingData && billingData.card_number ? billingData.card_number : "",
+      store_id: billingData && billingData.store_id ? billingData.store_id : "",
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -164,6 +163,24 @@ function BillingTab() {
             <input type="text" name="business_registration_number" value={formik.values.business_registration_number} readOnly={isReadonly} className={`form-control p-2 ${formik.errors.business_registration_number && formik.touched.business_registration_number && "error"}`} id="business_registration_number" placeholder="Insert business registration number" onChange={formik.handleChange} />
             {formik.errors.business_registration_number && formik.touched.business_registration_number && (
               <p className=" text-danger">{formik.errors.business_registration_number}</p>
+            )}
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="store_id" className="col-sm-4 col-form-label fs-14">Store ID</label>
+          <div className="col-sm-8">
+            <input 
+              type="text" 
+              name="store_id" 
+              readOnly={isReadonly}
+              value={formik.values.store_id} 
+              onChange={formik.handleChange}
+              className={`form-control p-2 ${formik.errors.store_id && formik.touched.store_id && "error"}`}
+              id="store_id" 
+              placeholder="Enter store ID"
+            />
+            {formik.errors.store_id && formik.touched.store_id && (
+              <p className="text-danger">{formik.errors.store_id}</p>
             )}
           </div>
         </div>
