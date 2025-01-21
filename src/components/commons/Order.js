@@ -147,9 +147,14 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     }
 
     const handleSelectPaymentType = (type) => {
+        if (activeOrderData?.payment_method === 'cod') {
+            setPaymentType('cod');
+            return false;
+        }
         let paylaod = {
             payment_method: type
         }
+        setPaymentType(type);
         payemntMethodsSelectAction(paylaod, (response, err) => {
             if (response) {
                 setUpdateCart(updateCart + 1);
@@ -274,32 +279,23 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Payment Method</span>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${(paymentType == ('cash' || 'cod')) && "btn-primary"}`} onClick={() => { handleSelectPaymentType('cash'); setPaymentType('cash') }}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${((paymentType == 'cash') || (paymentType == 'cod')) && "btn-primary"}`} onClick={() => handleSelectPaymentType('cash')}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={(paymentType == ('cash' || "cod")) ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={((paymentType == 'cash') || (paymentType == "cod")) ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
                                     </div>
-                                    <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('cash'); setPaymentType('cash') }}>Cash</span>
+                                    <span className='cursor-pointer' onClick={() => handleSelectPaymentType('cash')}>Cash</span>
                                 </div>
-                                {/* <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'cod' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('cod'); setPaymentType('cod') }}>
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={paymentType == 'cod' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                        </svg>
-
-                                    </div>
-                                    <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('cod'); setPaymentType('cod'); }}>Cod</span>
-                                </div> */}
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'card' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('card'); setPaymentType('card'); }}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'card' && "btn-primary"}`} onClick={() => handleSelectPaymentType('card')}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType == 'card' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
 
                                     </div>
-                                    <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('card'); setPaymentType('card'); }}>Card</span>
+                                    <span className='cursor-pointer' onClick={() => handleSelectPaymentType('card')}>Card</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center'>
                                     <div className='border px-5  py-3 rounded'>
