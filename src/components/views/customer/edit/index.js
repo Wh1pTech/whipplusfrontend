@@ -22,6 +22,7 @@ const CustomerRequest=({
     setShowEdit,
     updateTable
 }) => {
+
     const [loading,setLoading]=useState(false);
     const [options,setOptions]=useState([
     ]);
@@ -29,17 +30,21 @@ const CustomerRequest=({
     const [billingDetails,setBillingDetails]=useState(null);
     const formik=useFormik({
         initialValues: {
-            role: {
-                value: 1,label: "Select a role"
+            role: currentUser?.role ? {
+                value: options.find(opt => opt.label === currentUser?.role)?.value || 1,
+                label: currentUser?.role || "Select a role"
+            } : {
+                value: 1,
+                label: "Select a role"
             },
-            partner_type: billingDetails?.partner_type??"",
+            partner_type: billingDetails?.partner_type ?? "",
         },
-        enableReinitialize: true,
+        enableReinitialize: false,
         validationSchema: yup.object({
             role: yup.object().required('Role is required'),
         }),
         onSubmit: (values) => {
-            updateStatus("accepted",values.role.label)
+            updateStatus("accepted", values.role.label)
         }
     });
 
@@ -54,25 +59,30 @@ const CustomerRequest=({
             getDocuments({ user_id: currentUser?.id },(response) => {
                 setDocuments(response.data);
             });
-            if (currentUser?.role) {
-                formik.setFieldValue('role',{ value: 1,label: currentUser?.role });
-            }
 
         }
 
     },[currentUser])
     useEffect(() => {
-        ViewRolesAction((response,err) => {
+        ViewRolesAction((response, err) => {
             if (response) {
-                setOptions(response?.data.filter((el) => el.name!="super-admin").map(role => {
-                    return {
+                const roleOptions = response?.data
+                    .filter((el) => el.name !== "super-admin")
+                    .map(role => ({
                         value: role.id,
                         label: role.name,
+                    }));
+                setOptions(roleOptions);
+
+                if (currentUser?.role && !formik.values.role.label) {
+                    const currentRole = roleOptions.find(opt => opt.label === currentUser?.role);
+                    if (currentRole) {
+                        formik.setFieldValue('role', currentRole, false);
                     }
-                }));
+                }
             }
         });
-    },[]);
+    }, [currentUser]);
 
 
     async function updateStatus(status,role) {
