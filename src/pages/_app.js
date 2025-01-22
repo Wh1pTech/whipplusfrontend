@@ -71,7 +71,7 @@ function RootLayout({ Component }) {
     } else {
       setLoading(false);
       // Only redirect to login if not already on an auth page
-      if (!pathname.match('/login')&&!pathname.match('/signup')&&!pathname.match('/forgot-password')) {
+      if (!pathname.includes('/login')&&!pathname.includes('/signup')&&!pathname.includes('/forgot-password')&&!pathname.includes('/reset-password')) {
         router.replace('/login');
       }
     }
@@ -121,7 +121,7 @@ function RootLayout({ Component }) {
   const WithoutSideBar=() => <Component />;
 
   const getLayoutDesign=() => {
-    if (router.pathname.match('/login')||router.pathname.match('/signup')||router.pathname.match('/forgot-password')) {
+    if (router.pathname.includes('/login')||router.pathname.includes('/signup')||router.pathname.includes('/forgot-password')||router.pathname.includes('/reset-password')) {
       return <WithoutSideBar />;
     } else {
       return <WithSideBar />;
