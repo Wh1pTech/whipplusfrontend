@@ -5,9 +5,9 @@ import { uploadDocument } from '../actions/DocumentActions';
 
 const schema=yup.object().shape({
     ssm: yup.mixed().required("SSM Document is required"),
-    document2: yup.mixed().required("Document 2 is required"),
-    document3: yup.mixed().required("Document 3 is required"),
-    document4: yup.mixed().required("Document 4 is required"),
+    document2: yup.mixed().optional(),
+    document3: yup.mixed().optional(),
+    document4: yup.mixed().optional(),
 });
 
 
