@@ -1,5 +1,5 @@
 # Install dependencies
-FROM node:18 as builder
+FROM node:21 as builder
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # Run the app
-FROM node:18-alpine
+FROM node:21
 
 WORKDIR /app
 COPY --from=builder /app ./
