@@ -22,4 +22,4 @@ pipelines:
             - docker push $DOCKER_IMAGE_NAME_PWA:latest
             
             # Deploy to DigitalOcean
-            - sshpass -p "$PROD_DROPLET_PASS" ssh -o StrictHostKeyChecking=no root@$PROD_DROPLET_IP "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin && docker pull $DOCKER_IMAGE_NAME_PWA:latest && (docker stop whip-pwa-app || echo 'Container whip-pwa-app does not exist') && (docker rm whip-pwa-app || echo 'Container whip-pwa-app does not exist') && docker run -d --name whip-pwa-app -p 3000:3000 $DOCKER_IMAGE_NAME_PWA:latest docker run -d --name whip-pwa-app -p 3000:3000 $DOCKER_IMAGE_NAME_PWA:latest"
+            - sshpass -p "$PROD_DROPLET_PASS" ssh -o StrictHostKeyChecking=no root@$PROD_DROPLET_IP "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin && docker pull $DOCKER_IMAGE_NAME_PWA:latest && (docker stop whip-pwa-app || echo 'Container whip-pwa-app does not exist') && (docker rm whip-pwa-app || echo 'Container whip-pwa-app does not exist') && docker run -d --name whip-pwa-app -p 3000:3000 $DOCKER_IMAGE_NAME_PWA:latest"
