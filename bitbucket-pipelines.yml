@@ -9,6 +9,8 @@ pipelines:
           services:
             - docker
           script:
+            # Install sshpass
+            - apt-get update && apt-get install -y sshpass
             # Login to Docker Hub
             - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin
             
