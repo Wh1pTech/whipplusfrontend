@@ -19,4 +19,4 @@ pipelines:
             - docker push $DOCKER_IMAGE_NAME_PWA:latest
             
             # Deploy to DigitalOcean
-            - echo $PROD_DROPLET_PASS | ssh root@$PROD_DROPLET_IP --password-stdin "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin && docker pull $DOCKER_IMAGE_NAME_PWA:latest && docker stop whip-pwa-app && docker rm whip-pwa-app && docker run -d --name whip-pwa-app -p 3000:3000 $DOCKER_IMAGE_NAME_PWA:latest"
+            - ssh root:$PROD_DROPLET_PASS@$PROD_DROPLET_IP "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin && docker pull $DOCKER_IMAGE_NAME_PWA:latest && docker stop whip-pwa-app && docker rm whip-pwa-app && docker run -d --name whip-pwa-app -p 3000:3000 $DOCKER_IMAGE_NAME_PWA:latest"
