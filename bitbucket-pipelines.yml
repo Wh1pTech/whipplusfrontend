@@ -19,4 +19,4 @@ pipelines:
             - docker push $DOCKER_IMAGE_NAME_PWA:latest
             
             # Deploy to DigitalOcean
-            - ssh root@$PROD_DROPLET_IP "docker pull $DOCKER_IMAGE_NAME_PWA:latest && docker stop whip-pwa-app && docker rm whip-pwa-app && docker run -d --name whip-pwa-app -p 8000:8000 $DOCKER_IMAGE_NAME_PWA:latest"
+            - ssh root@$PROD_DROPLET_IP "docker pull $DOCKER_IMAGE_NAME_PWA:latest && docker stop whip-pwa-app && docker rm whip-pwa-app && docker run -d --name whip-pwa-app -p 3000:3000 $DOCKER_IMAGE_NAME_PWA:latest"
