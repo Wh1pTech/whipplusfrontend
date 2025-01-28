@@ -66,7 +66,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             toast.error('Your Cart is Empty!');
             return false;
         };
-        if (!cartItemsData.receiving_address && !cartItemsData.shipping_address && cartData.length > 0) {
+        if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0) {
             toast.error('Address not found. Please provide your shipping address.');
             Router.push(`/logistics/menu/${slug}/sender-detail`);
         } else {
@@ -74,7 +74,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                 payment_method: paymentType,
                 customer_id: customerData?.id || null
             }
-            console.log(payload);
 
             var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
             paymentModal.show();
@@ -263,7 +262,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            <span>RM{cartAmount?.total_amount_with_tax}</span>
+                            <span>RM{(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
                         </div>
                         {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
                             <span>Minimum Payable Amount</span>

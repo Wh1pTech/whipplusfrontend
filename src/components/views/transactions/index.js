@@ -9,6 +9,7 @@ import Router from 'next/router';
 import Select from 'react-select';
 import { paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import StatsCard from "@/components/cards/StatsCard";
 
 const customStyles = {
     control: (styles) => ({
@@ -29,9 +30,9 @@ function Transaction() {
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
     const [activeFilter, setActiveFilter] = useState('All');
+    const [salesData, setSalesData] = useState({});
 
     const loadTransactions = async (params) => {
-        console.log(params);
         setActiveFilter(params.status);
 
         if (params.status == 'All') {
@@ -62,14 +63,13 @@ function Transaction() {
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
-                console.log("data ", response);
                 setTransactions(response?.data?.data || []);
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
                 setLoading(false);
+                setSalesData(response || {});
                 // setTableState(params);
             } else {
-                console.log("error ", error);
                 setLoading(false);
             }
         });
@@ -316,7 +316,6 @@ function Transaction() {
     };
 
     const onTableChange = async (type, newState) => {
-        console.log("onTbaleSChange");
         if (Number(newState.page) === 0) {
             newState.page = Number(newState.page) + 1
         }
@@ -341,7 +340,6 @@ function Transaction() {
             ...tableState,
             ...data
         });
-        console.log("data ", data, tableState);
         setTableState((prevState) => {
             return {
                 ...prevState,
@@ -464,6 +462,18 @@ function Transaction() {
                             }}
                         />
                     </div>
+                </div>
+                <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">
+                    <div className="flex-fill ">
+                        <StatsCard title="Total Transaction" amount={salesData?.total_sale || 0} />
+                    </div>
+                    <div className="flex-fill">
+                        <StatsCard title="This Week" amount={salesData?.weekly_sale || 0} />
+                    </div>
+                    <div className="flex-fill">
+                        <StatsCard title="This Month" amount={salesData?.monthly_sale || 0} />
+                    </div>
+
                 </div>
                 <BootstrapTable
                     bootstrap4={true}

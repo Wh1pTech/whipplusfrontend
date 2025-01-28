@@ -2,7 +2,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getPaymentMethods } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
@@ -101,6 +101,21 @@ const SendersDetail = () => {
         }
     });
 
+    const triggerApiCall = (pastedValue) => {
+        let payload = {
+            phone_number: pastedValue.replace(/\D/g, ''),
+            address_type: "shipping"
+        }
+        getCustomerAddressByPhoneAction(payload, (response, err) => {
+            if (response) {
+                setSenderAddress(response.data);
+                setLoading(false);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
     useEffect(() => {
         setLoading(true);
         customerAddressSummaryAction((response, err) => {
@@ -142,6 +157,14 @@ const SendersDetail = () => {
         }
     }, [formik.values.delivery_type]);
 
+    const handlePhoneNumberPaste = (event) => {
+        const pastedValue = event.clipboardData.getData("Text");
+        if (pastedValue.length >= 9) {
+            triggerApiCall(pastedValue);
+        }
+    };
+
+
     useEffect(() => {
         if (formik.values.cod_price) {
             let amount = (formik.values.cod_price * codRate.percentage) / 100;
@@ -154,7 +177,7 @@ const SendersDetail = () => {
 
         }
     }, [formik.values.cod_price, codRate]);
-    console.log("****formik.errors", formik.errors);
+
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -172,7 +195,7 @@ const SendersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                             <div className="col-sm-9">
-                                <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                                <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" onPaste={handlePhoneNumberPaste} placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                                 {formik.errors.mobile_number && formik.touched.mobile_number && (
                                     <p className=" text-danger">{formik.errors.mobile_number}</p>
                                 )}

@@ -52,7 +52,8 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             if (response) {
                 updateCartItems();
                 setUpdateCart(Number(updateCart) + 1);
-                if (!cartItemsData.receiving_address && !cartItemsData.shipping_address && !catSlug.toUpperCase().match('UP-SELL')) {
+
+                if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && !catSlug.toUpperCase().match('UP-SELL')) {
                     redirectUrl();
                 }
                 setLoading(false);

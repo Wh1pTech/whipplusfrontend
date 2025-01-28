@@ -15,6 +15,20 @@ export const createCustomerAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const getCustomerAddressByPhoneAction = (payload, cb) => {
+
+    axios.get('/customer-addresses-by-phone', { params: payload })
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
 export const customerProfileAction = (id, cb) => {
     axios.get(`/customers/${id}`)
         .then((response) => {

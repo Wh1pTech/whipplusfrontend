@@ -49,7 +49,6 @@ function PaymentTab() {
 
       getPaymentMethods(type, (response, err) => {
         if (response) {
-          console.log(response);
           formik.setValues({
             ...formik.values,
             percentage: response?.data?.percentage,

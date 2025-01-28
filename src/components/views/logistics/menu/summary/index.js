@@ -61,10 +61,10 @@ const OrderSummary = () => {
             parcel_type: senderAddress ? senderAddress.parcel_type : "",
             parcel_description: senderAddress ? senderAddress.parcel_description : "",
             parcel_weight: senderAddress ? senderAddress.parcel_weight : "",
-            mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
             name: receiverAddress ? receiverAddress.name : "",
             email: receiverAddress ? receiverAddress.email : "",
             house_number: receiverAddress ? receiverAddress.house_number : "",
+            receiver_mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
             street_name: receiverAddress ? receiverAddress.street_name : "",
             street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
             postcode: receiverAddress ? receiverAddress.postcode : "",
@@ -258,9 +258,9 @@ const OrderSummary = () => {
                     <div className="mb-3 row">
                         <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                         <div className="col-sm-9">
-                            <input readOnly type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
-                            {formik.errors.mobile_number && formik.touched.mobile_number && (
-                                <p className=" text-danger">{formik.errors.mobile_number}</p>
+                            <input readOnly type="text" name="mobile_number" value={formik.values.receiver_mobile_number} className={`form-control p-2 ${formik.errors.receiver_mobile_number && formik.touched.receiver_mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                            {formik.errors.receiver_mobile_number && formik.touched.receiver_mobile_number && (
+                                <p className=" text-danger">{formik.errors.receiver_mobile_number}</p>
                             )}
                         </div>
                     </div>
