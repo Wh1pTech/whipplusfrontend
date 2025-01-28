@@ -349,6 +349,15 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Order Summary
                     </p>
+                    <div className="mb-3 row">
+                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
+                        <div className="col-sm-9">
+                            <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
+                            {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
+                                <p className=" text-danger">{formik.errors.parcel_weight_price}</p>
+                            )}
+                        </div>
+                    </div>
                     <div className="mb-3 row ">
                         <label htmlFor="parcel_name" className="col-sm-3 col-form-label  fs-16">Sub Total</label>
                         <div className="col-sm-9">
@@ -367,15 +376,7 @@ const OrderSummary = () => {
                             )}
                         </div>
                     </div>
-                    <div className="mb-3 row">
-                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
-                        <div className="col-sm-9">
-                            <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
-                            {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
-                                <p className=" text-danger">{formik.errors.parcel_weight_price}</p>
-                            )}
-                        </div>
-                    </div>
+
                     <div className="mb-3 row">
                         <label htmlFor="price" className="col-sm-3 col-form-label  fs-16">Price</label>
                         <div className="col-sm-9">

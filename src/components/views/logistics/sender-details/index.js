@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
+import moment from 'moment';
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -19,7 +20,6 @@ const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email().required("Email is required"),
-    delivery_date: yup.date().required('Delivery date is required'),
     parcel_size: yup.string().required('Size is  required'),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
@@ -28,10 +28,6 @@ const schema = yup.object().shape({
     country: yup.string().required('Country is  required '),
     parcel_type: yup.string().required('Parcel type is  required '),
     parcel_weight: yup.number().required('Weight is  required '),
-    delivery_type: yup.boolean(),
-    instructions: yup.string(),
-    weekend_delivery: yup.boolean(),
-    is_dangerous: yup.boolean(),
     cod_price: yup.string().when('delivery_type', {
         is: true,
         then: () => yup.string().required('Price is required')
@@ -52,6 +48,8 @@ const SendersDetail = () => {
     const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [codRate, setCodRate] = useState({});
+    const today = moment().format('DD-MM-YYYY');
+    var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
 
     const formik = useFormik({
         initialValues: {
@@ -59,7 +57,7 @@ const SendersDetail = () => {
             mobile_number: senderAddress && senderAddress.mobile_number ? senderAddress.mobile_number : '',
             name: senderAddress && senderAddress.name ? senderAddress.name : '',
             email: senderAddress && senderAddress.email ? senderAddress.email : '',
-            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : '',
+            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : nextThreeDays,
             area: senderAddress && senderAddress.area ? senderAddress.area : '',
             street_name: senderAddress && senderAddress.street_name ? senderAddress.street_name : '',
             street_name_2: senderAddress && senderAddress.street_name_2 ? senderAddress.street_name_2 : '',
@@ -156,7 +154,7 @@ const SendersDetail = () => {
 
         }
     }, [formik.values.cod_price, codRate]);
-
+    console.log("****formik.errors", formik.errors);
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -281,7 +279,7 @@ const SendersDetail = () => {
                         <p className='fs-20 fw-bold'>
                             Parcel Details
                         </p>
-                        <div className="mb-3 row gap-0 column-gap-2">
+                        {/* <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="delivery_date" className="col-sm-4 col-form-label fs-16">Delivery Date</label>
                             <div className="col-sm-7">
                                 <input
@@ -297,7 +295,7 @@ const SendersDetail = () => {
                                     <p className="text-danger">{formik.errors.delivery_date}</p>
                                 )}
                             </div>
-                        </div>
+                        </div> */}
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
                             <div className="col-sm-7">
