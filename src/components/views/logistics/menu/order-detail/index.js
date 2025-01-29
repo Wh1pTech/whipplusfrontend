@@ -45,6 +45,7 @@ const Product = () => {
 
                 setTotalPages(response.products.total);
                 setLoading(false);
+
             }
         });
     };
@@ -230,6 +231,7 @@ const Product = () => {
 
                                     </div>
                                 })}
+                                {productsListData.length === 0 && !loading && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
                                 {(totalPages !== productsListData?.length && (totalPages > perPageSize)) &&
                                     <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
 
