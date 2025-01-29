@@ -68,7 +68,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
         };
         if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0) {
             toast.error('Address not found. Please provide your shipping address.');
-            Router.push(`/logistics/menu/${slug}/sender-detail`);
+            Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
             let payload = {
                 payment_method: paymentType,
