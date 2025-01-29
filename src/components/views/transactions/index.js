@@ -222,6 +222,7 @@ function Transaction() {
             dataField: null,
             formatter: (cellContent, row) => {
                 return (
+
                     <div className=' '>
                         <button
                             className="btn btn-primary"
@@ -229,9 +230,11 @@ function Transaction() {
                         >
                             View
                         </button>
-                        <button className="btn btn-danger m-3" onClick={() => {
-                            handleCancelOrder(row);
-                        }}>Return</button>
+                        {row?.order?.status !== 'cancelled' && (
+                            <button className="btn btn-danger m-3" onClick={() => {
+                                handleCancelOrder(row);
+                            }}>Return</button>
+                        )}
                     </div>
                 );
             }

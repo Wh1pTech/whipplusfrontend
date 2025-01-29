@@ -227,7 +227,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                                 }}>Update</button>
                         </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
                             <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
-                            <span>RM{item.amount}</span>
+                            <span>RM {item.amount}</span>
                         </div>}
                     </div>)}
 
@@ -244,7 +244,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         </div>}
                         <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM{parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
@@ -255,18 +255,18 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
                         <div className='d-flex justify-content-between '>
                             <span>Tax {cartItemsData?.branch_tax || 0}%</span>
-                            <span>RM{parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
                         </div>
 
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            <span>RM{(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
+                            <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
                         </div>
                         {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
                             <span>Minimum Payable Amount</span>
-                            <span>RM{parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
                         </div>}
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
