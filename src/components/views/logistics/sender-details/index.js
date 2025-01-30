@@ -2,11 +2,12 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getPaymentMethods } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
+import moment from 'moment';
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -19,7 +20,6 @@ const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email().required("Email is required"),
-    delivery_date: yup.date().required('Delivery date is required'),
     parcel_size: yup.string().required('Size is  required'),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
@@ -28,10 +28,6 @@ const schema = yup.object().shape({
     country: yup.string().required('Country is  required '),
     parcel_type: yup.string().required('Parcel type is  required '),
     parcel_weight: yup.number().required('Weight is  required '),
-    delivery_type: yup.boolean(),
-    instructions: yup.string(),
-    weekend_delivery: yup.boolean(),
-    is_dangerous: yup.boolean(),
     cod_price: yup.string().when('delivery_type', {
         is: true,
         then: () => yup.string().required('Price is required')
@@ -52,6 +48,8 @@ const SendersDetail = () => {
     const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [codRate, setCodRate] = useState({});
+    const today = moment().format('DD-MM-YYYY');
+    var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
 
     const formik = useFormik({
         initialValues: {
@@ -59,7 +57,7 @@ const SendersDetail = () => {
             mobile_number: senderAddress && senderAddress.mobile_number ? senderAddress.mobile_number : '',
             name: senderAddress && senderAddress.name ? senderAddress.name : '',
             email: senderAddress && senderAddress.email ? senderAddress.email : '',
-            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : '',
+            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : nextThreeDays,
             area: senderAddress && senderAddress.area ? senderAddress.area : '',
             street_name: senderAddress && senderAddress.street_name ? senderAddress.street_name : '',
             street_name_2: senderAddress && senderAddress.street_name_2 ? senderAddress.street_name_2 : '',
@@ -103,6 +101,21 @@ const SendersDetail = () => {
         }
     });
 
+    const triggerApiCall = (pastedValue) => {
+        let payload = {
+            phone_number: pastedValue.replace(/\D/g, ''),
+            address_type: "shipping"
+        }
+        getCustomerAddressByPhoneAction(payload, (response, err) => {
+            if (response) {
+                setSenderAddress(response.data);
+                setLoading(false);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
     useEffect(() => {
         setLoading(true);
         customerAddressSummaryAction((response, err) => {
@@ -144,6 +157,14 @@ const SendersDetail = () => {
         }
     }, [formik.values.delivery_type]);
 
+    const handlePhoneNumberPaste = (event) => {
+        const pastedValue = event.clipboardData.getData("Text");
+        if (pastedValue.length >= 9) {
+            triggerApiCall(pastedValue);
+        }
+    };
+
+
     useEffect(() => {
         if (formik.values.cod_price) {
             let amount = (formik.values.cod_price * codRate.percentage) / 100;
@@ -174,7 +195,7 @@ const SendersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                             <div className="col-sm-9">
-                                <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                                <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" onPaste={handlePhoneNumberPaste} placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                                 {formik.errors.mobile_number && formik.touched.mobile_number && (
                                     <p className=" text-danger">{formik.errors.mobile_number}</p>
                                 )}
@@ -281,7 +302,7 @@ const SendersDetail = () => {
                         <p className='fs-20 fw-bold'>
                             Parcel Details
                         </p>
-                        <div className="mb-3 row gap-0 column-gap-2">
+                        {/* <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="delivery_date" className="col-sm-4 col-form-label fs-16">Delivery Date</label>
                             <div className="col-sm-7">
                                 <input
@@ -297,7 +318,7 @@ const SendersDetail = () => {
                                     <p className="text-danger">{formik.errors.delivery_date}</p>
                                 )}
                             </div>
-                        </div>
+                        </div> */}
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
                             <div className="col-sm-7">

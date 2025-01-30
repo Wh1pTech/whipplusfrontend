@@ -4,26 +4,25 @@ import * as yup from "yup";
 import { resetPasswordEmail } from "../actions";
 import Router from "next/router";
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     email: yup.string().email('Invalid email address').required("Email is Required"),
 });
 
 
 function ForgotPassword() {
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
             email: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            let payload={
+            let payload = {
                 email: values.email,
             }
-            resetPasswordEmail(payload,(response,err) => {
+            resetPasswordEmail(payload, (response, err) => {
                 if (response) {
                     Router.push(`forgot-password/${values.email}`);
-                    console.log(response);
 
                 } else {
                     console.log(err);
@@ -51,18 +50,18 @@ function ForgotPassword() {
                             <div className="form-group text-start">
                                 <label className="mb-2 fs-14" htmlFor="email">Email</label>
                                 <div className="input-group mb-3">
-                                    <span className={`input-group-text bg-white ${formik.errors.email&&formik.touched.email&&"error"}`} htmlFor="email" id="email">
+                                    <span className={`input-group-text bg-white ${formik.errors.email && formik.touched.email && "error"}`} htmlFor="email" id="email">
                                         <svg width="18px" height="18px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#e60000"><g id="SVGRepo_bgCarrier" strokeWidth="0"></g><g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4 7.00005L10.2 11.65C11.2667 12.45 12.7333 12.45 13.8 11.65L20 7" stroke="#e60000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></path> <rect x="3" y="5" width="18" height="14" rx="2" stroke="#e60000" strokeWidth="2" strokeLinecap="round"></rect> </g></svg>
                                     </span>
                                     <input type="email"
                                         name="email"
                                         id="email"
-                                        className={`form-control forgot border-left-none ${formik.errors.email&&formik.touched.email&&"error"}`}
+                                        className={`form-control forgot border-left-none ${formik.errors.email && formik.touched.email && "error"}`}
                                         value={formik.values.email}
                                         onChange={formik.handleChange} />
                                 </div>
 
-                                {formik.errors.email&&formik.touched.email&&(
+                                {formik.errors.email && formik.touched.email && (
                                     <p className="text-danger">{formik.errors.email}</p>
                                 )}
                             </div>

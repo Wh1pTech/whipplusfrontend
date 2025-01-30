@@ -15,7 +15,6 @@ function ShippingView() {
       setLoading(true);
       getShippingRateAction(id, (response, err) => {
         if (response) {
-          console.log("shippingdata", response.data);
           setShippingData(response.data);
           setLoading(false);
         } else {

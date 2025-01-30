@@ -46,7 +46,6 @@ function ShippingAdd() {
       setLoading(true);
       getShippingRateAction(id, (response, err) => {
         if (response) {
-          console.log("shippingdata", response?.data);
           setShippingData(response.data);
           setLoading(false);
         } else {
@@ -59,7 +58,6 @@ function ShippingAdd() {
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
-  console.log("shippingdata3", shippingData);
   const formik = useFormik({
     initialValues: {
       name: shippingData && shippingData.name ? shippingData.name : '',
@@ -99,8 +97,6 @@ function ShippingAdd() {
     }
   });
 
-
-  console.log(formik.values);
   return (
     <FormikProvider value={formik}>
       <div>
@@ -172,8 +168,6 @@ function ShippingAdd() {
                   <FieldArray
                     name="range_of_rates"
                     render={(arrayHelpers) => {
-                      console.log(arrayHelpers),
-                        console.log(formik?.values?.range_of_rates);
                       if (!Array.isArray(formik?.values?.range_of_rates)) {
                         formik.setFieldValue('range_of_rates', JSON.parse(formik?.values?.range_of_rates));
                       }

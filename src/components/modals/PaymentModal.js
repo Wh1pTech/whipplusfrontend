@@ -11,7 +11,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        if (type =='cod') {
+        if (type == 'cod') {
             setTotal(activeOrderData?.payment_method_amount || 0);
         } else {
             if (activeOrderData && activeOrderData?.total_amount_with_tax) {
@@ -20,7 +20,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
                 setTotal(0);
             }
         }
-    }, [activeOrderData,type]);
+    }, [activeOrderData, type]);
     ///add useEFfect for the keypress event
     useEffect(() => {
         const handleNumberClick = (e) => {
@@ -96,7 +96,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
             <div className="modal-dialog ">
                 <div className="modal-content p-3  text-center">
                     <div className="modal-body mb-3 px-5">
-                        <p className="fs-2">Payment {type === 'cod' ? "Cash On Delivery" : type === 'cash' ? "Cash" : "Card"}</p>
+                        <p className="fs-2">Payment {type === 'cod' ? "Cash On Delivery" : type === 'cash' ? "Cash" : type === 'card' ? "Card" : "Wallet"}</p>
                         <div className="d-flex flex-column gap-0 row-gap-2">
                             <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
                                 <div className="flex-grow-1 text-start fs-22">Amount Due</div>

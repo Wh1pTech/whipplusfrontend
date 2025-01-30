@@ -138,10 +138,7 @@ function ShippingTab() {
     let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
     const currentPage = pages.find(p => p?.active)?.page;
-    console.log('currentPage', total, sizePerPage);
     const totalPages = Math.ceil(total / sizePerPage);
-    console.log('totalPages', totalPages);
-
     const renderPages = () => {
       if (totalPages > 3) {
         pageWithoutIndication.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
