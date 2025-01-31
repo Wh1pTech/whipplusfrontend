@@ -37,6 +37,7 @@ const schema=yup.object().shape({
   card_bank_name: yup.string().required('Bank name is a required field'),
   card_number: yup.number('enter numbers only').required('Card Number  is a required field'),
   store_id: yup.string().required('Store ID is required'),
+  user_name: yup.string(),
 });
 
 function BillingTab() {
@@ -85,6 +86,7 @@ function BillingTab() {
       card_bank_name: billingData&&billingData.card_bank_name? billingData.card_bank_name:"",
       card_number: billingData&&billingData.card_number? billingData.card_number:"",
       store_id: billingData&&billingData.store_id? billingData.store_id:"",
+      user_name: billingData&&billingData?.user?.user_name? billingData?.user?.user_name:"",
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -154,6 +156,15 @@ function BillingTab() {
             <input type="text" name="business_name" readOnly={isReadonly} value={formik.values.business_name} className={`form-control p-2 ${formik.errors.business_name&&formik.touched.business_name&&"error"}`} id="business_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
             {formik.errors.business_name&&formik.touched.business_name&&(
               <p className=" text-danger">{formik.errors.business_name}</p>
+            )}
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="user_name" className="col-sm-4 col-form-label  fs-14">User Name</label>
+          <div className="col-sm-8">
+            <input type="text" name="user_name" readOnly={isReadonly} value={formik.values.user_name} className={`form-control p-2 ${formik.errors.user_name&&formik.touched.user_name&&"error"}`} id="user_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
+            {formik.errors.user_name&&formik.touched.user_name&&(
+              <p className=" text-danger">{formik.errors.user_name}</p>
             )}
           </div>
         </div>
