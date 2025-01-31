@@ -21,6 +21,7 @@ const schema=yup.object().shape({
     branch_sku: yup.string().required('Branch SKU is a required field'),
     partner_type: yup.string().required('Partner Type is a required field'),
     store_id: yup.string().required('Store ID is a required field'),
+    user_name: yup.string().required('User Name is a required field'),
 });
 const customStyles={
     control: (styles) => ({
@@ -57,6 +58,7 @@ const Create=({
             branch_sku: currentBranch?.branch_sku||"",
             partner_type: currentBranch?.partner_type||"",
             store_id: currentBranch?.store_id||"",
+            user_name: currentBranch?.user_name||"",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -127,6 +129,15 @@ const Create=({
                         </div>
                     </div>
                     <div className=' row col-7 mx-auto mt-3'>
+                        <label htmlFor="user_name" className='col-4  d-flex justify-content-start align-items-center'>User Name</label>
+                        <div className='col-8'>
+                            <input type="text" name="user_name" className={`form-control p-2  col-1${formik.errors.user_name&&formik.touched.user_name&&"error"}`} id="user_name" placeholder="Enter User name" onChange={formik.handleChange} value={formik.values.user_name} />
+                            {formik.errors.user_name&&formik.touched.user_name&&(
+                                <p className="text-danger">{formik.errors.user_name}</p>
+                            )}
+                        </div>
+                    </div>
+                    <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="business_location" className='col-4  d-flex justify-content-start align-items-center'>Business Location</label>
                         <div className='col-8'>
                             <input type="text" name="business_location" className={`form-control p-2  col-1${formik.errors.business_location&&formik.touched.business_location&&"error"}`} id="business_location" placeholder="Enter business location" onChange={formik.handleChange} value={formik.values.business_location} />
@@ -192,8 +203,6 @@ const Create=({
                             )}
                         </div>
                     </div>
-
-
 
                     <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>

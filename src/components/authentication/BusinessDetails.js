@@ -21,6 +21,7 @@ const schema=yup.object().shape({
     branch_sku: yup.string().required("Branch SKU is required"),
     partner_type: yup.string().required("Partner Type is required"),
     store_id: yup.string().required("Store ID is required"),
+    user_name: yup.string().required("User Name is required"),
 });
 const customStyles={
     control: (styles) => ({
@@ -55,6 +56,7 @@ function BusinessDetails({
             branch_sku: "",
             partner_type: "",
             store_id: "",
+            user_name: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -100,6 +102,23 @@ function BusinessDetails({
                             />
                             {formik.errors.business_name&&formik.touched.business_name&&(
                                 <p className=" text-danger">{formik.errors.business_name}</p>
+                            )}
+                        </div>
+                    </div>
+                    <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                        <label style={{ width: "137px" }} htmlFor="user_name">User Name</label>
+                        <div>
+                            <input
+                                className={`border rounded p-2   ${formik.errors.user_name&&formik.touched.user_name&&"error"}`}
+                                type="text"
+                                name="user_name"
+                                id="user_name"
+                                style={{ width: "303px" }}
+                                value={formik.values.user_name}
+                                onChange={formik.handleChange}
+                            />
+                            {formik.errors.user_name&&formik.touched.user_name&&(
+                                <p className=" text-danger">{formik.errors.user_name}</p>
                             )}
                         </div>
                     </div>
