@@ -105,7 +105,7 @@ function BusinessDetails({
                             )}
                         </div>
                     </div>
-                    <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
+                    {/* <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
                         <label style={{ width: "137px" }} htmlFor="user_name">User Name</label>
                         <div>
                             <input
@@ -121,7 +121,7 @@ function BusinessDetails({
                                 <p className=" text-danger">{formik.errors.user_name}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
                         <label style={{ width: "137px" }} htmlFor="email" >Email</label>
                         <div>

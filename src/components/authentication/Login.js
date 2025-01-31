@@ -9,7 +9,7 @@ import { setUser } from "@/redux/auth/user.slice";
 import { ROLE } from "../constants/AppConstant";
 
 const schema=yup.object().shape({
-    email: yup.string().email().required("Email is required"),
+    email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
 });
 
@@ -64,7 +64,7 @@ function Login() {
                     <div className="d-flex  flex-column">
                         <input
                             className={`border rounded   p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
-                            type="email"
+                            type="text"
                             name="email"
                             placeholder="Username"
                             id="email"

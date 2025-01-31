@@ -58,7 +58,7 @@ const Create=({
             branch_sku: currentBranch?.branch_sku||"",
             partner_type: currentBranch?.partner_type||"",
             store_id: currentBranch?.store_id||"",
-            user_name: currentBranch?.user_name||"",
+            user_name: currentBranch?.user?.user_name||"",
         },
         validationSchema: schema,
         onSubmit: (values) => {
