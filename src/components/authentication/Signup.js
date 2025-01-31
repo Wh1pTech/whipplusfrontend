@@ -11,6 +11,7 @@ import { useEffect,useState } from "react";
 const schema=yup.object().shape({
     email: yup.string().email().required("Email is required"),
     name: yup.string().required("Name is required"),
+    // user_name: yup.string().required("User name is required"),
     password: yup.string().min(8).required("Password is required"),
 });
 
@@ -24,6 +25,7 @@ function Signup() {
             email: "",
             password: "",
             name: "",
+            user_name: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -32,6 +34,7 @@ function Signup() {
                 email: values.email,
                 password: values.password,
                 name: values.name,
+                user_name: values.user_name,
                 confirm_password: values.password,
             }
 
@@ -87,6 +90,21 @@ function Signup() {
                         />
                         {formik.errors.name&&formik.touched.name&&(
                             <span className=" text-danger">{formik.errors.name}</span>
+                        )}
+                    </div>
+                    <div className="d-flex  flex-column gap-2">
+                        <label htmlFor="user_name">User Name</label>
+                        <input
+                            className={`border rounded  p-2 ${formik.errors.user_name&&formik.touched.user_name&&"error"}`}
+                            type="text"
+                            name="user_name"
+                            placeholder="name"
+                            id="User name"
+                            value={formik.values.user_name}
+                            onChange={formik.handleChange}
+                        />
+                        {formik.errors.user_name&&formik.touched.user_name&&(
+                            <span className=" text-danger">{formik.errors.user_name}</span>
                         )}
                     </div>
 
