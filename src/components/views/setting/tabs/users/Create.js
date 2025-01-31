@@ -14,7 +14,8 @@ const countryInitials = {
 };
 
 const schema = yup.object().shape({
-    name: yup.string().required(' Name is a required field'),
+    name: yup.string().required('Name is a required field'),
+    user_name: yup.string().required('Username is a required field'),
     email: yup.string().email().required("Email is required"),
     // role: yup.string().required(' Role is a required field'),
     mobile_number: yup.string().required(' Mobile Number is a required field'),
@@ -78,6 +79,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
     const formik = useFormik({
         initialValues: {
             name: "",
+            user_name: "",
             email: "",
             role: "",
             mobile_number: "",
@@ -144,17 +146,36 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                 <h3 className="fs-18">User</h3>
             </div>
             <form onSubmit={formik.handleSubmit}>
-                <div className="mb-3 col-md-4 col-12">
-                    <label htmlFor="name" className="col-form-label  fs-14">Name</label>
-                    <div className="">
-                        <input type='text' name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
-                        {formik.errors.name && formik.touched.name && (
-                            <p className="text-end text-danger">{formik.errors.name}</p>
-                        )}
+                <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
+                        <label htmlFor="name" className="col-form-label fs-14">Name</label>
+                        <div className="">
+                            <input type='text' name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                            {formik.errors.name && formik.touched.name && (
+                                <p className="text-end text-danger">{formik.errors.name}</p>
+                            )}
+                        </div>
+                    </div>
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
+                        <label htmlFor="user_name" className="col-form-label fs-14">Username</label>
+                        <div className="">
+                            <input
+                                type='text'
+                                name="user_name"
+                                value={formik.values.user_name}
+                                className={`form-control p-2 ${formik.errors.user_name && formik.touched.user_name && "error"}`}
+                                id="user_name"
+                                placeholder="Enter username"
+                                onChange={formik.handleChange}
+                            />
+                            {formik.errors.user_name && formik.touched.user_name && (
+                                <p className="text-end text-danger">{formik.errors.user_name}</p>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
-                    <div className="mb-1 flex-fill">
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
                         <label htmlFor="mobile_number" className=" col-form-label fs-14">Mobile Number</label>
                         <div className="" ref={phoneInputRef}>
                             <PhoneInput
@@ -179,7 +200,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             )}
                         </div>
                     </div>
-                    <div className="mb-1 flex-fill">
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
                         <div className="form-group text-start">
                             <label className=" col-form-label fs-14" htmlFor="email">Customer’s email</label>
                             <div className="input-group mb-3">
@@ -221,7 +242,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                     </div> */}
                 </div>
                 <div className="d-flex flex-row gap-0 flex-wrap column-gap-3  ">
-                    <div className="mb-1 flex-fill">
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
                         <label htmlFor="password" className=" col-form-label  fs-14"> Password</label>
                         <div className=" col-12 password-section">
                             <input type={showPassword.password ? 'text' : 'password'} name="password" className={`form-control p-2 ${formik.errors.password && formik.touched.password && "error"}`} id="password" placeholder="Enter  password" onChange={formik.handleChange} />
@@ -234,8 +255,8 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             <p className="text-start text-danger">{formik.errors.password}</p>
                         )}
                     </div>
-                    <div className="mb-1  flex-fill">
-                        <label htmlFor="confirm_password" className="col-sm-4 col-form-label  fs-14">Confirm  Password</label>
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
+                        <label htmlFor="confirm_password" className=" col-form-label  fs-14">Confirm  Password</label>
                         <div className="col-12 password-section">
                             <input type={showPassword.confirm_password ? 'text' : 'password'} name="confirm_password" className={`form-control p-2 ${formik.errors.confirm_password && formik.touched.confirm_password && "error"}`} id="confirm_password" placeholder="Re-type  password" onChange={formik.handleChange} />
                             <span
