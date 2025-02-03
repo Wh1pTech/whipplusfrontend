@@ -86,15 +86,15 @@ function AppContent({ Component, pageProps }) {
 
 
   const WithSideBar = () => {
-    if (loading || !router.pathname?.includes) {
-      return (
-        <div className="container mt-5 d-flex justify-content-center align-items-center">
-          <div className="spinner-border text-danger" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      );
-    }
+    // if (!router.pathname?.includes) {
+    //   return (
+    //     <div className="container mt-5 d-flex justify-content-center align-items-center">
+    //       <div className="spinner-border text-danger" role="status">
+    //         <span className="visually-hidden">Loading...</span>
+    //       </div>
+    //     </div>
+    //   );
+    // }
 
 
     if (router.pathname.match('/logistics')) {
