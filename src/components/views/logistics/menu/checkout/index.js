@@ -76,7 +76,7 @@ const CheckoutPage = () => {
                     </div >
                 </div>
             </div>
-            <DiscountPopup />
+            {/* <DiscountPopup /> */}
 
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />

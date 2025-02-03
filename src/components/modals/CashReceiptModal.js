@@ -38,9 +38,10 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
 
         // // Close the document to render the content
         printWindow.document.close();
-
-        // Call the print method
-        printWindow.print();
+        setTimeout(() => {
+            // Call the print method
+            printWindow.print();
+        }, 100);
     }
     function printThermalInvoice(invoice) {
         // Define your invoice HTML as a string
@@ -54,9 +55,10 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
 
         // // Close the document to render the content
         printWindow.document.close();
-
-        // Call the print method
-        printWindow.print();
+        setTimeout(() => {
+            // Call the print method
+            printWindow.print();
+        }, 100);
     }
     const printOrderInvoice = () => {
         const payload = {

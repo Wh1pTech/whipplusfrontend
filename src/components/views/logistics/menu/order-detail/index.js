@@ -240,7 +240,7 @@ const Product = () => {
                     </div >
                 </div>
             </div>
-            <DiscountPopup />
+            {/* <DiscountPopup /> */}
             <AddCustomer currentCustomer={currentCustomer} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} setCurrentCustomer={(data) => setCurrentCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 {loadOrder ? <div className='w-100 text-center'>

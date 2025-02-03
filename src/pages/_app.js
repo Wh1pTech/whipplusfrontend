@@ -34,11 +34,11 @@ function AppContent({ Component, pageProps }) {
   const dispatch = useDispatch();
   const router = useRouter();
   const [show, setShow] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const pathname = router.pathname;
-    if (!pathname) return;
+    // if (!pathname) return;
     // Don't do anything for auth-related pages
     if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password')) {
       setLoading(false);
@@ -48,7 +48,7 @@ function AppContent({ Component, pageProps }) {
 
     const authToken = localStorage.getItem('auth_token');
 
-    if (authToken) {
+    if (authToken && pathname) {
       profile((response, err) => {
         if (response) {
           dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
@@ -75,7 +75,7 @@ function AppContent({ Component, pageProps }) {
         }
         setLoading(false);
       });
-    } else {
+    } else if (pathname) {
       setLoading(false);
       // Only redirect to login if not already on an auth page
       if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password')) {
@@ -86,15 +86,15 @@ function AppContent({ Component, pageProps }) {
 
 
   const WithSideBar = () => {
-    // if (!router.pathname?.includes) {
-    //   return (
-    //     <div className="container mt-5 d-flex justify-content-center align-items-center">
-    //       <div className="spinner-border text-danger" role="status">
-    //         <span className="visually-hidden">Loading...</span>
-    //       </div>
-    //     </div>
-    //   );
-    // }
+    if (loading || !router.pathname?.includes) {
+      return (
+        <div className="container mt-5 d-flex justify-content-center align-items-center">
+          <div className="spinner-border text-danger" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      );
+    }
 
 
     if (router.pathname.match('/logistics')) {

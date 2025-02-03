@@ -9,6 +9,7 @@ import PaymentModal from '../modals/PaymentModal';
 import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
+import DiscountPopup from '@/components/commons/DiscountPopup';
 
 const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
@@ -27,6 +28,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     let slug = router.query.category;
     let currentCategory = localStorage.getItem('current_cat') || slug;
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
+    const [showDiscountModal, setShowDiscountModal] = useState(false);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -99,7 +101,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
             modal.hide(); // Hide the modal
             setHidePaymentModal(false);
-            if (paymentType === "Card") {
+            if (paymentType === "card") {
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
                 const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
                 referencemodal.show();
@@ -113,6 +115,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
+            console.log('emailReceiptModal', emailReceiptModal);
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             referencemodal.show();
@@ -150,9 +153,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             payment_method: type
         }
         setPaymentType(type);
+        dispatch(setActiveOrderData({ ...activeOrderData, payment_method: type }));
         payemntMethodsSelectAction(paylaod, (response, err) => {
             if (response) {
-                setUpdateCart(updateCart + 1);
+                // setUpdateCart(updateCart + 1);
             }
         });
     };
@@ -276,10 +280,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
                         </div>
 
-                        <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
+                        <div className='d-flex justify-content-center '
                         >
 
-                            <button className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
+                            <button onClick={() => setShowDiscountModal(true)} className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column '>
                             <span>Payment Method</span>
@@ -330,6 +334,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
+            {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} />}
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />

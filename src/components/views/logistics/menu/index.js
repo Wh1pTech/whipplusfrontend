@@ -1,7 +1,6 @@
 import Order from '@/components/commons/Order';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
-import DiscountPopup from '@/components/commons/DiscountPopup';
 import AddCustomer from '@/components/commons/AddCustomer';
 import { getCategories, ViewAddedCartAction } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
@@ -116,7 +115,7 @@ const Menu = () => {
                         }</>}
                 </div>
             </div>
-            <DiscountPopup />
+
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 {loadOrder ? <div className='w-100 text-center'>
