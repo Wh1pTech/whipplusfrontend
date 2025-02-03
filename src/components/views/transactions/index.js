@@ -52,11 +52,11 @@ function Transaction() {
         }
 
         // Add sorting parameters
-        if (params.sortField === 'amount') {
-            apiParams.sort_by = 'amount';
-            apiParams.sort_order = params.sortOrder;
-        } else if (params.sortField === 'created_at') {
+        if (params.sortField === 'created_at') {
             apiParams.sort_by = 'created_at';
+            apiParams.sort_order = params.sortOrder;
+        } else if (params.sortField === 'amount') {
+            apiParams.sort_by = 'amount';
             apiParams.sort_order = params.sortOrder;
         }
 
@@ -350,9 +350,9 @@ function Transaction() {
             }
         });
     }
-    useEffect(() => {
-        loadTransactions(tableState);
-    }, []);
+    // useEffect(() => {
+    //     loadTransactions(tableState);
+    // }, []);
 
     useEffect(() => {
         if (timeFilter || dateFilter) {
@@ -499,7 +499,7 @@ function Transaction() {
                     filterPosition="top"
                     noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                     defaultSorted={[{
-                        dataField: 'amount',
+                        dataField: 'created_at',
                         order: 'desc'
                     }]}
                     onTableChange={onTableChange}

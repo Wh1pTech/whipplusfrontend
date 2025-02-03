@@ -1,4 +1,4 @@
-import { LogoutAction, profile } from "@/components/actions";
+import { LogoutAction } from "@/components/actions";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
 import React, { useEffect, useState } from "react";
@@ -7,29 +7,11 @@ import { useDispatch, useSelector } from "react-redux";
 function HeaderPage({
     setShow
 }) {
-
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token') || "";
     const [count, setCount] = useState(1);
 
-    useEffect(() => {
-        if (!!token) {
-            profile((response, err) => {
-                if (response) {
-                    // if (response?.user?.is_approved!="accepted") {
-                    //     Router.push('/signup/verify');
-                    // }
-                    // console.log("response", response);  
-                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
-                } else {
-                    Router.replace('/login');
-                }
-            });
-        } else {
-            Router.replace('/login');
-        }
-    }, [token]);
 
     return (
         <nav className="navbar text-lightgray bg-white sticky-top p-1">
@@ -67,7 +49,7 @@ function HeaderPage({
                             </li>
 
                             <li>
-                                <a className="dropdown-item" href="/login" onClick={() => LogoutAction()}>Log out</a>
+                                <a className="dropdown-item" href="/login" onClick={() => LogoutAction(dispatch)}>Log out</a>
                             </li>
                         </ul>
                     </div> : <div className="m-auto">

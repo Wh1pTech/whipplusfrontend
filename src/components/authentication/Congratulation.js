@@ -1,11 +1,10 @@
 
 
 import Router from 'next/router';
-import React,{ useEffect,useState } from 'react'
-import { profile } from '../actions';
+import React, { useEffect, useState } from 'react'
 
-const Congratulation=() => {
-    const [isApproved,setIsApproved]=useState(false);
+const Congratulation = () => {
+    const [isApproved, setIsApproved] = useState(false);
 
 
     return (
@@ -13,7 +12,7 @@ const Congratulation=() => {
             <h1>Congratulations</h1>
             <p className='text-center mt-3'>Your account has been created. While we are verifying your account,<br />  you may sign in to your account and start using Whip.</p>
             <button className="btn btn-danger" href="/login" onClick={() => Router.push('/login')}>Log In</button>
-            {isApproved&&<div className="d-flex justify-content-center mt-3">
+            {isApproved && <div className="d-flex justify-content-center mt-3">
                 <button type="button" className="btn btn-danger px-5 " onClick={() => {
                     Router.push('/login')
                 }}>Sign In</button>

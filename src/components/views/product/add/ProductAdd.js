@@ -24,7 +24,6 @@ const schema = yup.object().shape({
   height: yup.number().required('Height is a required field'),
   photo: yup.array().min(1, "Please upload atleast one Image"),
   summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
-  price: yup.string()
 });
 
 function ProductAdd() {
@@ -97,7 +96,7 @@ function ProductAdd() {
       category: productData?.categories?.map(el => ({ value: el?.id, label: el?.title })) || [],
       summary: productData && productData.summary ? productData.summary : "",
       status: productData && productData.status ? productData.status : "active",
-      price: productData && productData.price ? productData.price : "",
+      price: productData && productData.price ? productData.price : 0,
       length: productData && productData.length ? productData.length : "",
       width: productData && productData.width ? productData.width : "",
       height: productData && productData.height ? productData.height : "",

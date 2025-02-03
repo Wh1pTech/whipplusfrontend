@@ -8,10 +8,12 @@ const userSlice = createSlice({
         user: null,
         activeOrderItems: 0,
         activeOrderData: {},
+        loading: true,
     },
     reducers: {
         setUser: (state, action) => {
             state.user = action.payload;
+            state.loading = false;
         },
         setActiveOrderItems: (state, action) => {
             state.activeOrderItems = action.payload;

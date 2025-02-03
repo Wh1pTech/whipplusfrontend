@@ -10,6 +10,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     const [loading, setLoading] = useState(false);
     const router = useRouter();
     let catSlug = router.query.category;
+    const [isProductAdded, setIsProductAdded] = useState(false);
 
     const handleAddQuantity = (data) => {
         setQuantity(quantity + 1);
@@ -63,6 +64,35 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             }
         })
     };
+    const removeToCart = (slug) => {
+        setLoading(true);
+        let payload = {
+            quantity: 0,
+            product_slug: slug
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+                updateCartItems();
+                setUpdateCart(Number(updateCart) - 1);
+                setLoading(false);
+            } else {
+                setLoading(false);
+                console.log(err);
+            }
+        })
+    };
+
+    useEffect(() => {
+        if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
+            if (cartItemsData?.cart.find(item => item?.product?.id === data?.id && item?.price === 0)) {
+                setIsProductAdded(true);
+            }
+            else {
+                setIsProductAdded(false);
+            }
+        }
+    }, [data, cartItemsData])
+
     return (
         <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
             <div className="d-flex  flex-row gap-4 ">
@@ -81,7 +111,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
                 <div>
                     <div className="fs-16">{data?.title}</div>
-                    <div className="text-primary fs-15">RM {data?.price}</div>
+                    {data && data.price > 0 && <div className="text-primary fs-15">RM {data?.price}</div>}
                     <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 
@@ -106,7 +136,10 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
             </div>
             <div className="text-center mt-auto mb-4">
-                <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data.slug)}>{loading ? "Adding..." : "Add"}</button>
+                {isProductAdded ? <button disabled={loading} className='btn  border border-1 border-danger rounded-pill' style={{ background: "#FFD6DF", paddingBlock: "6px", paddingInline: "33px" }} onClick={() => removeToCart(data.slug)}>{loading ? "Removing..." : "Remove"}</button> :
+                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data.slug)}>{loading ? "Adding..." : "Add"}</button>
+                }
+
             </div>
 
         </div>
