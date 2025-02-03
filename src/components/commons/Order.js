@@ -176,66 +176,77 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                     </div>
 
 
-                    {cartData && cartData.length > 0 && cartData.map((item, index) => <div key={index} className='  cursor-pointer   mt-3 '
-                        onClick={() => {
-                            setSelectedProduct(item);
-                            setShowDetail({ show: true, productId: item?.product?.id })
-                            setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
-                        }}>
-                        {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
-                            <div className='p-2 d-flex flex-column  quantity-add rounded'>
-                                <div className='d-flex flex-row '>
-                                    <div className='flex-grow-1'>{item?.product?.title}</div>
-                                    <div className='cursor-pointer' onClick={() => deleteCartItem(item?.product?.slug)}><i className="bi bi-trash"></i></div>
-                                </div>
-                            </div>
+                    {cartData && cartData.length > 0 && cartData.map((item, index) => {
+                        if (item.price > 0) {
+                            return <div key={index} className='  cursor-pointer   mt-3 '
+                                onClick={() => {
+                                    setSelectedProduct(item);
+                                    setShowDetail({ show: true, productId: item?.product?.id })
+                                    setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
+                                }}>
 
-                            <div className="d-flex flex-row my-2">
-                                <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
-                                    <div type="button" className="btn-add" onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (quantity.quantity > 0 && item.quantity > 1) {
-                                            handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
-                                        } else {
-                                            setQuantity({ quantity: 0, product_slug: '' })
-                                            deleteCartItem(item?.product.slug);
-                                        }
+                                {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
+                                    <div className='p-2 d-flex flex-column  quantity-add rounded'>
+                                        <div className='d-flex flex-row '>
+                                            <div className='flex-grow-1'>{item?.product?.title}</div>
+                                            <div className='cursor-pointer' onClick={() => deleteCartItem(item?.product?.slug)}><i className="bi bi-trash"></i></div>
+                                        </div>
+                                    </div>
 
-                                    }}
-                                    >-</div>
-                                    <div>{quantity.quantity || 0}</div>
-                                    <div type="button" className="btn-add"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
-                                        }}
-                                    >+</div>
-                                </div>
-                            </div>
-                            {/* <div className="row text-center">
+                                    <div className="d-flex flex-row my-2">
+                                        <div className="flex-grow-1 d-flex flex-row gap-3  justify-content-start text-center align-items-cneter">
+                                            <div type="button" className="btn-add" onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (quantity.quantity > 0 && item.quantity > 1) {
+                                                    handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
+                                                } else {
+                                                    setQuantity({ quantity: 0, product_slug: '' })
+                                                    deleteCartItem(item?.product.slug);
+                                                }
+
+                                            }}
+                                            >-</div>
+                                            <div>{quantity.quantity || 0}</div>
+                                            <div type="button" className="btn-add"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
+                                                }}
+                                            >+</div>
+                                        </div>
+                                    </div>
+                                    {/* <div className="row text-center">
                                 <div className="col-4 cart-option">Small</div>
                                 <div className="col-4 cart-option active">Regular</div>
                                 <div className="col-4 cart-option">Large</div>
                             </div> */}
 
-                            <div className='my-3' style={{ borderBottom: "1px dashed gray" }} />
-                            <button className='border-1 py-2 w-100 bg-white btn mb-3 border-light-subtle rounded'
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    addToCart(quantity);
-                                    setShowDetail({ show: false, productId: item?.product?.id })
-                                }}>Update</button>
-                        </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
-                            <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
-                            <span>RM {item.amount}</span>
-                        </div>}
-                    </div>)}
+                                    <div className='my-3' style={{ borderBottom: "1px dashed gray" }} />
+                                    <button className='border-1 py-2 w-100 bg-white btn mb-3 border-light-subtle rounded'
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            addToCart(quantity);
+                                            setShowDetail({ show: false, productId: item?.product?.id })
+                                        }}>Update</button>
+                                </div> : < div className='border p-2 bg-gray-40 d-flex justify-content-between rounded'>
+                                    <span>{item?.product?.title} <span className=''>x{item.quantity}</span></span>
+                                    <span>RM {item.amount}</span>
+                                </div>}
+                            </div>
+                        } else {
+                            return false;
+                        }
+                    })}
 
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
                             <span>Shipping Cost
                                 <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
+                        </div>}
+                        {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
+                            <span>COD</span>
+                            <span>RM {parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between'>
                             <span>Insurance Amount
@@ -264,10 +275,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Total</span>
                             <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
                         </div>
-                        {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
-                            <span>Minimum Payable Amount</span>
-                            <span>RM {parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
-                        </div>}
+
                         <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
                         >
 

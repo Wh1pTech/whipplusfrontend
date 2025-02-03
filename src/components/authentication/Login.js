@@ -1,45 +1,45 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { login,profile } from "../actions";
+import { login } from "../actions";
 import { useDispatch } from "react-redux";
 import Router from "next/router";
 import { useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
 import { ROLE } from "../constants/AppConstant";
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
 });
 
 
 function Login() {
-    const dispatch=useDispatch();
-    const [showPassword,setShowPassword]=useState(false);
+    const dispatch = useDispatch();
+    const [showPassword, setShowPassword] = useState(false);
 
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
             email: "",
             password: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            let payload={
+            let payload = {
                 email: values.email,
                 password: values.password,
             }
-            login(payload,(response,err) => {
+            login(payload, (response, err) => {
                 if (response) {
-                    const user=response.data.user;
-                    localStorage.setItem('auth_profile',JSON.stringify(user));
-                    if (user.role===ROLE.SUPERADMIN) {
+                    const user = response.data.user;
+                    localStorage.setItem('auth_profile', JSON.stringify(user));
+                    if (user.role === ROLE.SUPERADMIN) {
                         Router.push('/dashboard');
-                    } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
+                    } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
                         Router.push('/logistics/menu');
                     } else {
-                        Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`)
+                        Router.push(`/signup/verify?step=${Number(user.steps) + Number(1)}`)
                     }
                     formik.setSubmitting(false);
                 } else {
@@ -49,7 +49,7 @@ function Login() {
             });
         }
     });
-    const togglePasswordVisibility=() => {
+    const togglePasswordVisibility = () => {
         setShowPassword(!showPassword);
     };
 
@@ -63,7 +63,7 @@ function Login() {
                 <form className="d-flex  flex-column gap-4 container-sm" style={{ maxWidth: "475px" }} onSubmit={formik.handleSubmit}>
                     <div className="d-flex  flex-column">
                         <input
-                            className={`border rounded   p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
+                            className={`border rounded   p-2  ${formik.errors.email && formik.touched.email && "error"}`}
                             type="text"
                             name="email"
                             placeholder="Username"
@@ -72,15 +72,15 @@ function Login() {
                             onChange={formik.handleChange}
                         />
 
-                        {formik.errors.email&&formik.touched.email&&(
+                        {formik.errors.email && formik.touched.email && (
                             <p className=" text-danger">{formik.errors.email}</p>
                         )}
                     </div>
 
                     <div className="d-flex  flex-column password-section">
                         <input
-                            className={`border rounded  p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
-                            type={showPassword? 'text':'password'}
+                            className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
+                            type={showPassword ? 'text' : 'password'}
                             name="password"
                             placeholder="password"
                             id="password"
@@ -88,14 +88,14 @@ function Login() {
                             onChange={formik.handleChange}
                         />
                         <span
-                            className={`bi ${showPassword? 'bi-eye-slash':'bi-eye'}`}
+                            className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
                             onClick={() => togglePasswordVisibility()}
                         ></span>
-                    </div>{formik.errors.password&&formik.touched.password&&(
+                    </div>{formik.errors.password && formik.touched.password && (
                         <p className=" text-danger">{formik.errors.password}</p>
                     )}
                     <button disabled={formik.isSubmitting} type="submit" className="p-2 btn btn-danger" >
-                        <span>{formik.isSubmitting? 'loading...':'Next'}</span>
+                        <span>{formik.isSubmitting ? 'loading...' : 'Next'}</span>
                     </button>
                 </form>
                 <div className="d-flex flex-column justify-content-center align-items-center">
@@ -106,7 +106,7 @@ function Login() {
             </div>
 
             <div style={{ width: "60%" }} className="h-100 d-lg-flex d-none">
-                <img style={{ height: "100vh",width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
+                <img style={{ height: "100vh", width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
             </div>
 
         </div >

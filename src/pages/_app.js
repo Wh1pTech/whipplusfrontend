@@ -1,12 +1,12 @@
 import dynamic from 'next/dynamic';
-import { Fragment,useEffect,useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
 import LogisticsSidebar from '../../layout/LogisticsSidebar';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { store,persistor } from '../redux/store';
+import { store, persistor } from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
@@ -18,38 +18,45 @@ import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { profile } from '@/components/actions';
 import { useRouter } from 'next/router';
 import { ROLE } from '@/components/constants/AppConstant';
-
-const Header=dynamic(() => import('../../layout/Header'),{
+import { useDispatch } from 'react-redux';
+import { setUser } from '../redux/auth/user.slice';
+const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
 })
 
 // const Footer = dynamic(() => import('../../layout/Footer'), {
 //   ssr: false
 // })
-function RootLayout({ Component }) {
-  const router=useRouter();
-  const [show,setShow]=useState(false);
-  const [loading,setLoading]=useState(true);
+
+
+// Separate component to use hooks inside Provider
+function AppContent({ Component, pageProps }) {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const pathname=router.pathname;
+    const pathname = router.pathname;
     if (!pathname) return;
     // Don't do anything for auth-related pages
-    if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')||pathname.includes('/reset-password')) {
+    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password')) {
       setLoading(false);
       return false;
     }
 
 
-    const authToken=localStorage.getItem('auth_token');
+    const authToken = localStorage.getItem('auth_token');
 
     if (authToken) {
-      profile((response,err) => {
+      profile((response, err) => {
         if (response) {
-          localStorage.setItem('auth_profile',JSON.stringify(response.user));
+          dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
+
+          localStorage.setItem('auth_profile', JSON.stringify(response.user));
 
           // For logistics users
-          if (response?.user?.role===ROLE.LOGISTICS) {
+          if (response?.user?.role === ROLE.LOGISTICS) {
             // Only redirect if not already on a logistics page
             if (!pathname.includes('/logistics')) {
               router.replace('/logistics/menu');
@@ -58,7 +65,7 @@ function RootLayout({ Component }) {
           // For non-logistics users
           else {
             // Only redirect if on root path
-            if (pathname==='/') {
+            if (pathname === '/') {
               router.replace('/dashboard');
             }
           }
@@ -71,43 +78,15 @@ function RootLayout({ Component }) {
     } else {
       setLoading(false);
       // Only redirect to login if not already on an auth page
-      if (!pathname.includes('/login')&&!pathname.includes('/signup')&&!pathname.includes('/forgot-password')&&!pathname.includes('/reset-password')) {
+      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password')) {
         router.replace('/login');
       }
     }
-  },[]);
+  }, []);
 
-  const WithSideBar=() => {
-    if (!loading) {
-      if (router.pathname.match('/logistics')) {
-        return (
-          <div className="container-fluid">
-            <div className="">
-              <LogisticsSidebar />
-              <div className="">
-                <div className="layout-margin">
-                  <Component />
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      } else {
-        return (
-          <div className="container-fluid">
-            <div className="row flex-nowrap">
-              <Sidebar setShow={setShow} show={show} />
-              <div className="col px-0">
-                <Header setShow={setShow} />
-                <div className="layout-margin bg-theme">
-                  <Component />
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      }
-    } else {
+
+  const WithSideBar = () => {
+    if (loading || !router.pathname?.includes) {
       return (
         <div className="container mt-5 d-flex justify-content-center align-items-center">
           <div className="spinner-border text-danger" role="status">
@@ -116,17 +95,47 @@ function RootLayout({ Component }) {
         </div>
       );
     }
-  };
 
-  const WithoutSideBar=() => <Component />;
 
-  const getLayoutDesign=() => {
-    if (router.pathname.includes('/login')||router.pathname.includes('/signup')||router.pathname.includes('/forgot-password')||router.pathname.includes('/reset-password')) {
-      return <WithoutSideBar />;
-    } else {
-      return <WithSideBar />;
+    if (router.pathname.match('/logistics')) {
+
+      return (
+        <div className="container-fluid">
+          <div className="">
+            <LogisticsSidebar />
+            <div className="">
+              <div className="layout-margin">
+                <Component />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
     }
+
+    return (
+      <div className="container-fluid">
+        <div className="row flex-nowrap">
+          <Sidebar setShow={setShow} show={show} />
+          <div className="col px-0">
+            <Header setShow={setShow} />
+            <div className="layout-margin bg-theme">
+              <Component />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   };
+
+  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password')) {
+    return <Component />;
+  }
+
+  return <WithSideBar />;
+}
+
+function RootLayout({ Component, pageProps }) {
 
   return (
     <Fragment>
@@ -137,7 +146,7 @@ function RootLayout({ Component }) {
       <ToastContainer />
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
-          {getLayoutDesign()}
+          <AppContent Component={Component} pageProps={pageProps} />
         </PersistGate>
       </Provider>
     </Fragment>

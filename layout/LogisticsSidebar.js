@@ -8,6 +8,8 @@ import { useDispatch, useSelector } from "react-redux";
 
 
 const LogisticsSidebar = () => {
+
+
     let router = useRouter();
     const [showMenu, setShowMenu] = useState(false);
     const pathName = router.asPath;
@@ -20,20 +22,6 @@ const LogisticsSidebar = () => {
         let userDetail = localStorage.getItem(PROFILE_KEY);
         if (userDetail) {
             setUserData(JSON.parse(userDetail));
-        }
-    }, []);
-    useEffect(() => {
-        const token = localStorage.getItem('auth_token') || "";
-        if (!!token) {
-            profile((response, err) => {
-                if (response) {
-                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
-                } else {
-                    Router.replace('/login');
-                }
-            });
-        } else {
-            Router.replace('/login');
         }
     }, []);
 
@@ -129,7 +117,7 @@ const LogisticsSidebar = () => {
                                 <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                         </li>
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                            <span onClick={() => LogoutAction()} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
+                            <span onClick={() => LogoutAction(dispatch)} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
                                 <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Sign Out</div></span>
                         </li>

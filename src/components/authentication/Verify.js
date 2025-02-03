@@ -1,29 +1,25 @@
 import BusinessDetails from '@/components/authentication/BusinessDetails';
 import MobileNumber from '@/components/authentication/MobileNumber';
 import VerifyEmailOtp from '@/components/authentication/VerifyEmailOtp';
-import { useEffect,useState } from 'react';
-import { Step,Stepper } from 'react-form-stepper';
+import { useEffect, useState } from 'react';
+import { Step, Stepper } from 'react-form-stepper';
 import Documents from './Documents';
 import Agreement from './Agreement';
-import { LogoutAction,profile,verifyEmail,verifyMobileCode } from '../actions';
+import { LogoutAction, verifyEmail, verifyMobileCode } from '../actions';
 import Congratulation from './Congratulation';
 import Router from 'next/router';
+import { useSelector } from 'react-redux';
 
 
 function Verify() {
-    const [stepState,setStepState]=useState(0);
+    const [stepState, setStepState] = useState(0);
+    const user = useSelector(state => state.data.user);
+
     useEffect(() => {
-        profile((response,err) => {
-            if (response) {
-
-                setStepState(response?.user?.steps==0? 1:response?.user?.steps);
-
-            } else {
-                console.log(err);
-            }
+        if (user) {
+            setStepState(user?.steps == 0 ? 1 : user?.steps);
         }
-        );
-    },[]);
+    }, [user]);
 
 
     return <div div className='px-2'>
@@ -44,16 +40,16 @@ function Verify() {
             </Stepper>
         </div>
         {
-            stepState==0&&
+            stepState == 0 &&
             <div className='container text-center mt-5 '>
                 <h1>Loading...</h1>
             </div>
         }
 
-        {stepState==1&&
-            <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code,setLoading) => {
+        {stepState == 1 &&
+            <VerifyEmailOtp heading={"Email Verification"} subHeading={"Please insert the code sent to your email"} onSubmit={(code, setLoading) => {
                 setLoading(true);
-                verifyEmail({ verification_code: code },(response,err) => {
+                verifyEmail({ verification_code: code }, (response, err) => {
                     if (response) {
                         setStepState(2);
                         setLoading(false);
@@ -65,12 +61,12 @@ function Verify() {
             }} />
         }
         {
-            stepState==2&&<MobileNumber setStepState={setStepState} />
+            stepState == 2 && <MobileNumber setStepState={setStepState} />
         }
-        {stepState==3&&
-            <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code,setLoading) => {
+        {stepState == 3 &&
+            <VerifyEmailOtp heading={"Mobile Verification"} subHeading={"Please insert the code sent to your Mobile number"} onSubmit={(code, setLoading) => {
                 setLoading(true);
-                verifyMobileCode({ verification_code: code },(response,err) => {
+                verifyMobileCode({ verification_code: code }, (response, err) => {
                     if (response) {
                         setStepState(4);
                         setLoading(false);
@@ -84,16 +80,16 @@ function Verify() {
         }
 
         {
-            stepState==4&&<BusinessDetails setStepState={setStepState} />
+            stepState == 4 && <BusinessDetails setStepState={setStepState} />
         }
         {/* {
             stepState==5&&<Documents setStepState={setStepState} />
         } */}
         {
-            stepState==5&&<Agreement setStepState={setStepState} />
+            stepState == 5 && <Agreement setStepState={setStepState} />
         }
         {
-            stepState==6&&<Congratulation />
+            stepState == 6 && <Congratulation />
         }
 
 
