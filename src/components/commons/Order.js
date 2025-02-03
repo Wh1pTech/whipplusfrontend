@@ -257,27 +257,27 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                                 <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
                         </div>}
-                        <div className='d-flex justify-content-between'>
+                        {cartAmount?.payment_method_amount < 1 && <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
                             <span>RM {parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
-                        </div>
+                        </div>}
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
                             <span>RM {parseFloat(cartAmount?.discount_amount).toFixed(2)}</span>
                         </div>
 
 
-
+                        {console.log('****cartAmount', cartAmount)}
                         <div className='d-flex justify-content-between '>
                             <span>Tax {cartItemsData?.branch_tax || 0}%</span>
-                            <span>RM {parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
+                            {cartAmount?.payment_method_amount > 0 ? <span>RM {parseFloat(cartAmount?.cod_tax).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>}
                         </div>
 
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
+                            {cartAmount?.payment_method_amount > 0 ? <span>RM {(cartAmount?.cod_total_amount).toFixed(2)}</span> : <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>}
                         </div>
 
                         <div className='d-flex justify-content-center '
