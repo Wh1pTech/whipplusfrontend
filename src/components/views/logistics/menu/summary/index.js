@@ -72,10 +72,10 @@ const OrderSummary = () => {
             state: receiverAddress ? receiverAddress.state : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
-            tax: activeOrderData ? activeOrderData.tax_amount : "",
+            tax: activeOrderData && (activeOrderData.payment_method_amount > 0) ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
-            price: activeOrderData ? activeOrderData?.total_amount_with_tax : '',
-            minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : '',
+            price: activeOrderData && (activeOrderData.payment_method_amount > 0) ? activeOrderData.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
+            minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -114,7 +114,6 @@ const OrderSummary = () => {
             }
         });
     }, []);
-
     return (
         <div className=''>
             <div className='d-flex flex-row'>
