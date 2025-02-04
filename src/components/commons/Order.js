@@ -265,9 +265,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <span>Discount</span>
                             <span>RM {parseFloat(cartAmount?.discount_amount || 0).toFixed(2)}</span>
                         </div>
-
-
-                        {console.log('****cartAmount', cartAmount)}
                         <div className='d-flex justify-content-between '>
                             <span>Tax {cartItemsData?.branch_tax || 0}%</span>
                             {(cartAmount?.payment_method == 'cod') ? <span>RM {parseFloat(cartAmount?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount || 0).toFixed(2)}</span>}
