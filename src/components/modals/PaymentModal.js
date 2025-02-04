@@ -12,7 +12,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
 
     useEffect(() => {
         if (type == 'cod') {
-            setTotal(activeOrderData?.payment_method_amount || 0);
+            setTotal(activeOrderData?.cod_total_amount || 0);
         } else {
             if (activeOrderData && activeOrderData?.total_amount_with_tax) {
                 setTotal(activeOrderData?.total_amount_with_tax);

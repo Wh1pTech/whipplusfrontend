@@ -33,12 +33,12 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
         }
     }, [cartItemsData?.cart, data]);
     const updateCartItems = () => {
-        ViewAddedCartAction((response, err) => {
-            if (response) {
-                dispatch(setActiveOrderItems(response.data.order.quantity));
-                dispatch(setActiveOrderData(response.data.order));
-            }
-        });
+        // ViewAddedCartAction((response, err) => {
+        //     if (response) {
+        //         dispatch(setActiveOrderItems(response.data.order.quantity));
+        //         dispatch(setActiveOrderData(response.data.order));
+        //     }
+        // });
     };
     const redirectUrl = () => {
         Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
@@ -50,9 +50,10 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             product_slug: slug
         }
         AddToCartAction(payload, (response, err) => {
+            setUpdateCart(Number(updateCart) + 1);
             if (response) {
                 updateCartItems();
-                setUpdateCart(Number(updateCart) + 1);
+                // setUpdateCart(Number(updateCart) + 1);
 
                 if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && !catSlug.toUpperCase().match('UP-SELL')) {
                     redirectUrl();

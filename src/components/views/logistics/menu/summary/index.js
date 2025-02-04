@@ -72,10 +72,10 @@ const OrderSummary = () => {
             state: receiverAddress ? receiverAddress.state : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
-            tax: activeOrderData ? activeOrderData.tax_amount : "",
+            tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
-            price: activeOrderData ? activeOrderData?.total_amount_with_tax : '',
-            minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : '',
+            price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
+            minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -114,7 +114,6 @@ const OrderSummary = () => {
             }
         });
     }, []);
-
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -358,7 +357,16 @@ const OrderSummary = () => {
                             )}
                         </div>
                     </div>
-                    <div className="mb-3 row ">
+                    {activeOrderData?.payment_method == 'cod' && < div className="mb-3 row">
+                        <label htmlFor="minimum_payable_amount" className="col-sm-3 col-form-label  fs-16">COD</label>
+                        <div className="col-sm-9">
+                            <input readOnly type="text" name="price" value={formik.values.minimum_payable_amount} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00" onChange={formik.handleChange} />
+                            {formik.errors.minimum_payable_amount && formik.touched.minimum_payable_amount && (
+                                <p className=" text-danger">{formik.errors.minimum_payable_amount}</p>
+                            )}
+                        </div>
+                    </div>}
+                    {/* <div className="mb-3 row ">
                         <label htmlFor="parcel_name" className="col-sm-3 col-form-label  fs-16">Sub Total</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_name" value={formik.values.parcel_name} className={`form-control p-2 ${formik.errors.parcel_name && formik.touched.parcel_name && "error"}`} id="parcel_name" placeholder="RM 0.00" onChange={formik.handleChange} />
@@ -366,7 +374,7 @@ const OrderSummary = () => {
                                 <p className=" text-danger">{formik.errors.parcel_name}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mb-3 row ">
                         <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {user.branch.tax || 0}%</label>
                         <div className="col-sm-9">
@@ -386,15 +394,7 @@ const OrderSummary = () => {
                             )}
                         </div>
                     </div>
-                    {formik.values.minimum_payable_amount > 0 && < div className="mb-3 row">
-                        <label htmlFor="minimum_payable_amount" className="col-sm-3 col-form-label  fs-16">Minimum Payable Amount</label>
-                        <div className="col-sm-9">
-                            <input readOnly type="text" name="price" value={formik.values.minimum_payable_amount} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00" onChange={formik.handleChange} />
-                            {formik.errors.minimum_payable_amount && formik.touched.minimum_payable_amount && (
-                                <p className=" text-danger">{formik.errors.minimum_payable_amount}</p>
-                            )}
-                        </div>
-                    </div>}
+
                     <div className='text-end'>
                         <button type="button" className='btn btn-primary px-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}>Confirm</button>
                     </div>

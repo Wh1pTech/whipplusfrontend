@@ -1,5 +1,5 @@
 
-const nextConfig={
+const nextConfig = {
   reactStrictMode: false,
   experimental: {
     modern: true,

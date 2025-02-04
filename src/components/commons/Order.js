@@ -9,6 +9,7 @@ import PaymentModal from '../modals/PaymentModal';
 import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
+import DiscountPopup from '@/components/commons/DiscountPopup';
 
 const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
@@ -27,6 +28,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     let slug = router.query.category;
     let currentCategory = localStorage.getItem('current_cat') || slug;
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
+    const [showDiscountModal, setShowDiscountModal] = useState(false);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -99,7 +101,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
             modal.hide(); // Hide the modal
             setHidePaymentModal(false);
-            if (paymentType === "Card") {
+            if (paymentType === "card") {
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
                 const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
                 referencemodal.show();
@@ -113,6 +115,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
+            console.log('emailReceiptModal', emailReceiptModal);
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             referencemodal.show();
@@ -150,9 +153,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             payment_method: type
         }
         setPaymentType(type);
+        dispatch(setActiveOrderData({ ...activeOrderData, payment_method: type }));
         payemntMethodsSelectAction(paylaod, (response, err) => {
             if (response) {
-                setUpdateCart(updateCart + 1);
+                // setUpdateCart(updateCart + 1);
             }
         });
     };
@@ -172,7 +176,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
                         {!!cartItemsData?.shipping_address && <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
-                            <i class="bi bi-pencil-fill"></i> Address</button>}
+                            <i className="bi bi-pencil-fill"></i> Address</button>}
                     </div>
 
 
@@ -241,45 +245,42 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
                             <span>Shipping Cost
-                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
-                            <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
+                                <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
+                            <span>RM {parseFloat(cartAmount?.shipping_price || 0).toFixed(2)}</span>
                         </div>}
-                        {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
+                        {(cartAmount?.payment_method == 'cod') && <div className='d-flex justify-content-between '>
                             <span>COD</span>
-                            <span>RM {parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.payment_method_amount || 0).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between'>
                             <span>Insurance Amount
-                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
-                            <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
+                                <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
+                            <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
+                        </div>}
+                        {(cartAmount?.payment_method !== 'cod') && <div className='d-flex justify-content-between'>
+                            <span>Subtotal</span>
+                            <span>RM {parseFloat(cartAmount?.sub_total || 0).toFixed(2)}</span>
                         </div>}
                         <div className='d-flex justify-content-between'>
-                            <span>Subtotal</span>
-                            <span>RM {parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
-                        </div>
-                        <div className='d-flex justify-content-between'>
                             <span>Discount</span>
-                            <span>RM {parseFloat(cartAmount?.discount_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.discount_amount || 0).toFixed(2)}</span>
                         </div>
-
-
-
                         <div className='d-flex justify-content-between '>
                             <span>Tax {cartItemsData?.branch_tax || 0}%</span>
-                            <span>RM {parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>
+                            {(cartAmount?.payment_method == 'cod') ? <span>RM {parseFloat(cartAmount?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount || 0).toFixed(2)}</span>}
                         </div>
 
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>
+                            {(cartAmount?.payment_method == 'cod') ? <span>RM {(cartAmount?.cod_total_amount || 0).toFixed(2)}</span> : <span>RM {(cartAmount?.total_amount_with_tax || 0).toFixed(2)}</span>}
                         </div>
 
-                        <div className='d-flex justify-content-center ' data-bs-toggle="modal" data-bs-target="#discountModal"
+                        <div className='d-flex justify-content-center '
                         >
 
-                            <button className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
+                            <button onClick={() => setShowDiscountModal(true)} className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column '>
                             <span>Payment Method</span>
@@ -330,6 +331,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
+            {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />

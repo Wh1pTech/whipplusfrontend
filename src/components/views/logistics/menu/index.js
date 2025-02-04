@@ -1,13 +1,14 @@
 import Order from '@/components/commons/Order';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
-import DiscountPopup from '@/components/commons/DiscountPopup';
 import AddCustomer from '@/components/commons/AddCustomer';
 import { getCategories, ViewAddedCartAction } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
 import { saveOrderTypeAction } from '@/components/actions/OrderActions';
+import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
+import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 
 
 const Menu = () => {
@@ -36,6 +37,7 @@ const Menu = () => {
         });
     }, []);
 
+
     const loadCartData = () => {
         setLoadOrder(true);
         ViewAddedCartAction((response, err) => {
@@ -51,7 +53,7 @@ const Menu = () => {
     }
     useEffect(() => {
         loadCartData();
-    }, [token, currentCustomer, activeOrderItems, updateCart]);
+    }, [currentCustomer, updateCart]);
 
     const handleSaveOrder = (cat, order, type) => {
         let payload = {
@@ -100,10 +102,12 @@ const Menu = () => {
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
-                    {loading ? <div className='w-100 text-center'>
-                        <div className="spinner-border text-danger" role="status">
-                            <span className="visually-hidden">Loading...</span>
-                        </div></div> :
+                    {loading ? <div className="d-flex flex-row flex-wrap gap-3">
+
+                        {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className=" p-3 rounded align-content-end fs-22 category-box d-flex flex-column gap-1 bg-light-subtle">
+                            <ScheltonCategoryCard />
+                        </div>))}
+                    </div> :
                         <>{categories?.map((cat, index) => {
                             return (
                                 <div key={index}
@@ -116,13 +120,10 @@ const Menu = () => {
                         }</>}
                 </div>
             </div>
-            <DiscountPopup />
+
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <div className='w-100 text-center'>
-                    <div className="spinner-border text-danger" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                    </div></div> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
+                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
             </div>
         </div >
     )

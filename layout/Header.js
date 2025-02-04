@@ -1,16 +1,18 @@
 import { LogoutAction } from "@/components/actions";
-import { setUser } from "@/redux/auth/user.slice";
-import Router from "next/router";
+import { PROFILE_KEY } from "@/components/constants/AuthConstant";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 function HeaderPage({
-    setShow
+    setShow,
+    userData
 }) {
     const dispatch = useDispatch();
-    const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token') || "";
+    const user = useSelector(state => state.data.user);
+    const [usersData, setUsersData] = useState(userData || user);
     const [count, setCount] = useState(1);
+
 
 
     return (
@@ -38,10 +40,10 @@ function HeaderPage({
                         </li>
 
                     </ul>
-                    {user ? <div className="nav-item dropdown my-auto">
+                    {usersData ? <div className="nav-item dropdown my-auto">
                         <a data-mdb-dropdown-init className="nav-link dropdown-toggle text-lightgray" href="#" id="navbarDropdown" role="button"
-                            type="button" data-bs-toggle="dropdown" aria-expanded="false"> <i className="fas fa-user mx-1"></i> <img src="https://www.w3schools.com/howto/img_avatar.png" alt="img" style={{ width: '40px' }} className="rounded-pill" />
-                            <span className="fw-bold"> {user.name}</span>
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false"> <i className="fas fa-usersData mx-1"></i> <img src="https://www.w3schools.com/howto/img_avatar.png" alt="img" style={{ width: '40px' }} className="rounded-pill" />
+                            <span className="fw-bold"> {usersData.name}</span>
                         </a>
                         <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                             <li>

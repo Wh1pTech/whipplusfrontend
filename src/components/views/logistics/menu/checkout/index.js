@@ -1,5 +1,7 @@
 import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
 import ProductCard from "@/components/cards/ProductCard";
+import ScheltonOrderLoading from "@/components/loaders/ScheltonOrderLoading";
+import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
 import AddCustomer from "@/components/commons/AddCustomer";
 import DiscountPopup from "@/components/commons/DiscountPopup";
 import Order from "@/components/commons/Order";
@@ -43,18 +45,16 @@ const CheckoutPage = () => {
     }, [token, currentCustomer, activeOrderItems, updateCart]);
 
     return (<div>
-        {loadOrder ? <div className='w-100 text-center'>
-            <div className="spinner-border text-danger" role="status">
-                <span className="visually-hidden">Loading...</span>
-            </div></div> : <div className=' d-flex flex-row flex-wrap '>
+        <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
-                <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
+                {loadOrder ? <div className="d-flex flex-row flex-wrap gap-3">
+
+                    {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
+                        <ScheltonProductCard />
+                    </div>))}
+                </div> : <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     <div id="scrollableDiv" className="">
                         <div className="d-flex flex-row flex-wrap  gap-3"   >
-
-                            {!addedItemsData?.cart && !loadOrder && <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>}
                             {addedItemsData && addedItemsData.cart && addedItemsData.cart.length > 0 && addedItemsData.cart.map((item, index) => {
                                 return <div className={` mb-3 ${showNote.show && (showNote.productId === item?.product?.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
                                     <ProductCard cartItemsData={addedItemsData} data={item?.product} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
@@ -74,14 +74,14 @@ const CheckoutPage = () => {
                             {addedItemsData && addedItemsData.cart && addedItemsData.cart.length === 0 && <p className="text-center">No selected products</p>}
                         </div>
                     </div >
-                </div>
+                </div>}
             </div>
-            <DiscountPopup />
+            {/* <DiscountPopup /> */}
 
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
+                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
             </div>
-        </div>}
+        </div>
         <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
     </div>
     )

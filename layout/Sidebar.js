@@ -1,27 +1,29 @@
 import { ROLE } from "@/components/constants/AppConstant";
-import Router,{ useRouter } from "next/router";
-import React,{ useEffect,useState } from "react";
+import Router, { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
+const Sidebar = ({ setShow, show, userData }) => {
+    const [showMenu, setShowMenu] = useState(false);
+    let router = useRouter();
+    const pathName = router.asPath;
+    const user = useSelector(state => state.data.user);
+    const [usersData, setUsersData] = useState(userData || user);
 
-const Sidebar=({ setShow,show }) => {
-    const [showMenu,setShowMenu]=useState(false);
-    let router=useRouter();
-    const pathName=router.asPath;
-    const user=useSelector(state => state.data.user);
 
     useEffect(() => {
-        if (router.query.user&&pathName.match('/customers')) {
+        if (router.query.usersData && pathName.match('/customers')) {
             setShowMenu(true);
         }
-    },[router,pathName]);
+    }, [router, pathName]);
+
 
     return (
-        <div style={{ zIndex: "9999999" }} className={`d-sm-block col-12 col-sm-4 col-md-3 col-xl-3 col-lg-3 px-0 bg-white ${show? "position-absolute ":"d-none"}`}  >
+        <div style={{ zIndex: "9999999" }} className={`d-sm-block col-12 col-sm-4 col-md-3 col-xl-3 col-lg-3 px-0 bg-white ${show ? "position-absolute " : "d-none"}`}  >
             <div className="sidebar">
                 <div className="d-flex flex-column align-items-center align-items-sm-start  text-white min-vh-100">
                     <span onClick={() => {
-                        if (router.asPath!='/dashboard')
+                        if (router.asPath != '/dashboard')
                             router.push('/dashboard');
                     }} className="d-flex align-items-center justify-content-center p-2 mb-md-0 me-md-auto bg-primary w-100 text-decoration-none">
                         <span className=" d-none- d-sm-inline- mx-auto">
@@ -44,13 +46,13 @@ const Sidebar=({ setShow,show }) => {
                                 />
                             </div>
                         </li>
-                        {user?.role===ROLE.SUPERADMIN&&<li className="nav-item w-100">
+                        {usersData?.role == ROLE.SUPERADMIN && <li className="nav-item w-100">
                             <span onClick={() => {
 
-                                if (router.asPath!='/dashboard')
+                                if (router.asPath != '/dashboard')
                                     router.push('/dashboard');
 
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/dashboard')&&"active"}`} >
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/dashboard') && "active"}`} >
                                 <div><i className="fs-4 bi bi-house me-2"></i></div>
                                 <div className="ms-1  my-auto d-sm-inline">Dashboard</div>
                             </span>
@@ -58,27 +60,27 @@ const Sidebar=({ setShow,show }) => {
 
                         <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/customers?user=all')
-                                    router.push('/customers?user=all');
+                                if (router.asPath != '/customers?usersData=all')
+                                    router.push('/customers?usersData=all');
                                 setShowMenu(!showMenu)
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/customers')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/customers') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-people me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Customers</div>
                             </span>
-                            {showMenu&&<ul className="my-3">
+                            {showMenu && <ul className="my-3">
                                 <li className="mb-2">
                                     <span onClick={() => {
-                                        if (router.asPath!='/customers?user=all')
-                                            router.push('/customers?user=all');
-                                    }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers')&&(router.query.user==="all")&&"active"}`}>
+                                        if (router.asPath != '/customers?usersData=all')
+                                            router.push('/customers?usersData=all');
+                                    }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && (router.query.usersData === "all") && "active"}`}>
                                         All
                                     </span>
                                 </li>
-                                {user?.role===ROLE.SUPERADMIN&&<li>
+                                {usersData?.role == ROLE.SUPERADMIN && <li>
                                     <span onClick={() => {
-                                        if (router.asPath!='/customers?user=pending')
-                                            router.push('/customers?user=pending');
-                                    }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers')&&(router.query.user==="pending")&&"active"}`}>
+                                        if (router.asPath != '/customers?usersData=pending')
+                                            router.push('/customers?usersData=pending');
+                                    }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/customers') && (router.query.usersData === "pending") && "active"}`}>
                                         Request
                                     </span>
                                 </li>}
@@ -87,59 +89,59 @@ const Sidebar=({ setShow,show }) => {
                         <li className="nav-item w-100">
                             <span onClick={
                                 () => {
-                                    if (router.asPath!='/transaction')
+                                    if (router.asPath != '/transaction')
                                         router.push('/transaction');
                                 }
-                            } className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/transaction')&&"active"}`}>
+                            } className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/transaction') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
                         </li>
-                        {user?.role!==ROLE.SUPERADMIN&&<li className="nav-item w-100">
+                        {usersData?.role != ROLE.SUPERADMIN && <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/branch')
+                                if (router.asPath != '/branch')
                                     router.push('/branch');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
                         </li>}
                         <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/report')
+                                if (router.asPath != '/report')
                                     router.push('/report');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/report')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/report') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Report</div></span>
                         </li>
-                        {user?.role!==ROLE.SUPERADMIN&&<li className="nav-item w-100">
+                        {usersData?.role != ROLE.SUPERADMIN && <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/category')
+                                if (router.asPath != '/category')
                                     router.push('/product');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/product')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/product') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
                         </li>}
-                        {user?.role!==ROLE.SUPERADMIN&&<li className="nav-item w-100">
+                        {usersData?.role != ROLE.SUPERADMIN && <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/price')
+                                if (router.asPath != '/price')
                                     router.push('/price');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/price')&&"active"}`}>
-                                <div className="me-2" style={{ width: '24px',height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/price') && "active"}`}>
+                                <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
                         </li>}
                         <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/notification')
+                                if (router.asPath != '/notification')
                                     router.push('/notification');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                         </li>
                         <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath!='/settings')
+                                if (router.asPath != '/settings')
                                     router.push('/settings');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/settings')&&"active"}`}>
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/settings') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                         </li>

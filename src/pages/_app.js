@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
@@ -34,7 +34,8 @@ function AppContent({ Component, pageProps }) {
   const dispatch = useDispatch();
   const router = useRouter();
   const [show, setShow] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [userData, setUserData] = useState(null);
 
   useEffect(() => {
     const pathname = router.pathname;
@@ -48,10 +49,11 @@ function AppContent({ Component, pageProps }) {
 
     const authToken = localStorage.getItem('auth_token');
 
-    if (authToken) {
+    if (authToken && pathname) {
       profile((response, err) => {
         if (response) {
           dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
+          setUserData({ ...response?.user, token: response?.token, branch: response?.branch });
 
           localStorage.setItem('auth_profile', JSON.stringify(response.user));
 
@@ -75,7 +77,7 @@ function AppContent({ Component, pageProps }) {
         }
         setLoading(false);
       });
-    } else {
+    } else if (pathname) {
       setLoading(false);
       // Only redirect to login if not already on an auth page
       if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password')) {
@@ -85,7 +87,7 @@ function AppContent({ Component, pageProps }) {
   }, []);
 
 
-  const WithSideBar = () => {
+  const WithSideBar = useCallback(() => {
     if (loading || !router.pathname?.includes) {
       return (
         <div className="container mt-5 d-flex justify-content-center align-items-center">
@@ -102,7 +104,7 @@ function AppContent({ Component, pageProps }) {
       return (
         <div className="container-fluid">
           <div className="">
-            <LogisticsSidebar />
+            <LogisticsSidebar userData={userData} />
             <div className="">
               <div className="layout-margin">
                 <Component />
@@ -116,9 +118,9 @@ function AppContent({ Component, pageProps }) {
     return (
       <div className="container-fluid">
         <div className="row flex-nowrap">
-          <Sidebar setShow={setShow} show={show} />
+          <Sidebar setShow={setShow} show={show} userData={userData} />
           <div className="col px-0">
-            <Header setShow={setShow} />
+            <Header setShow={setShow} userData={userData} />
             <div className="layout-margin bg-theme">
               <Component />
             </div>
@@ -126,7 +128,7 @@ function AppContent({ Component, pageProps }) {
         </div>
       </div>
     );
-  };
+  }, [router.pathname])
 
   if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password')) {
     return <Component />;
