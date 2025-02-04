@@ -88,7 +88,6 @@ function AppContent({ Component, pageProps }) {
 
 
   const WithSideBar = useCallback(() => {
-    console.log('****router.pathname', router.pathname);
     if (loading || !router.pathname?.includes) {
       return (
         <div className="container mt-5 d-flex justify-content-center align-items-center">

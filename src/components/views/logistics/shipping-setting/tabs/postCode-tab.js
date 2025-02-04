@@ -98,7 +98,7 @@ function PostCodeTab() {
         </div>
         <div className="ms-auto d-flex">
           <div className=" fs-4 my-auto">
-            <i class="bi bi-upload me-3 cursor-pointer" data-bs-toggle="modal" data-bs-target="#uploadCsvModal"></i>
+            <i className="bi bi-upload me-3 cursor-pointer" data-bs-toggle="modal" data-bs-target="#uploadCsvModal"></i>
           </div>
           <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setShowInput(!showInput)}><i className="bi bi-plus-lg me-2"></i>Add</button>
         </div>
@@ -171,8 +171,8 @@ function PostCodeTab() {
             breakClassName={"page-item"}
             breakLinkClassName={"page-link"}
             activeClassName={"active"}
-            previousLabel={<i class="bi bi-caret-left"></i>}
-            nextLabel={<i class="bi bi-caret-right"></i>}
+            previousLabel={<i className="bi bi-caret-left"></i>}
+            nextLabel={<i className="bi bi-caret-right"></i>}
           />
         </div>
       </div>

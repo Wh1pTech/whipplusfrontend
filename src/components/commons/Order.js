@@ -176,7 +176,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
                         {!!cartItemsData?.shipping_address && <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
-                            <i class="bi bi-pencil-fill"></i> Address</button>}
+                            <i className="bi bi-pencil-fill"></i> Address</button>}
                     </div>
 
 
@@ -245,7 +245,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                     <div className=' border flex-column d-flex justify-content-between rounded p-2 mt-3 gap-3 bg-gray-40'>
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
                             <span>Shipping Cost
-                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
+                                <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.shipping_price || 0).toFixed(2)}</span>
                         </div>}
                         {(cartAmount?.payment_method == 'cod') && <div className='d-flex justify-content-between '>
@@ -254,7 +254,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         </div>}
                         {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between'>
                             <span>Insurance Amount
-                                <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
+                                <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
                         </div>}
                         {(cartAmount?.payment_method !== 'cod') && <div className='d-flex justify-content-between'>
@@ -331,7 +331,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
-            {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} />}
+            {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />

@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { applyDiscount, getDiscounts } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderItems } from '@/redux/auth/user.slice';
 
-const DiscountPopup = ({ setShowDiscountModal }) => {
+const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
   const [loading, setLoading] = useState(false);
-  const dispatch = useDispatch();
-  const activeOrderItems = useSelector(state => state.data.activeOrderItems);
   const [discounts, setDiscounts] = useState([]);
   const [selectedDiscount, setSelectedDiscount] = useState('');
 
@@ -16,7 +13,7 @@ const DiscountPopup = ({ setShowDiscountModal }) => {
     setLoading(true);
     applyDiscount({ coupon_code: selectedDiscount }, (response, err) => {
       if (response) {
-        dispatch(setActiveOrderItems(activeOrderItems + 1));
+        setUpdateCart();
         document.getElementById('closeDiscountModal').click();
         setShowDiscountModal(false);
         setLoading(false);

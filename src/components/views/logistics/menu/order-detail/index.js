@@ -1,6 +1,8 @@
 import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
 import { addProductNote, getProductNote } from "@/components/actions/ProductsActions";
 import ProductCard from "@/components/cards/ProductCard";
+import ScheltonOrderLoading from "@/components/cards/ScheltonOrderLoading";
+import ScheltonProductCard from "@/components/cards/ScheltonProductCard";
 import AddCustomer from "@/components/commons/AddCustomer";
 import DiscountPopup from "@/components/commons/DiscountPopup";
 import Order from "@/components/commons/Order";
@@ -15,6 +17,7 @@ const Product = () => {
     let slug = router.query.category || "up-sell";
     const [productsListData, setProductsListData] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [saveNoteLoading, setSaveNoteLoading] = useState(false);
     const [pageSize, setPageSize] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [perPageSize, setPerPageSize] = useState(10);
@@ -42,30 +45,20 @@ const Product = () => {
                 } else {
                     setProductsListData([...productsListData, ...response.products.data]);
                 }
-
-                setTotalPages(response.products.total);
+                let totalpage = Math.ceil(response.products.total / perPageSize);
+                setTotalPages(totalpage);
+                setPageSize(Number(response.products.current_page) + 1);
                 setLoading(false);
 
             }
         });
     };
-    useEffect(() => {
-        if (pageSize > 1) {
-            loadData();
-        }
-
-    }, [pageSize]);
 
     useEffect(() => {
         setPageSize(1);
         loadData(true);
     }, [slug]);
 
-    const loadFunc = () => {
-        if (productsListData.length <= totalPages && !loading) {
-            setPageSize(pageSize + 1);
-        }
-    };
     function debounce(fn, delay) {
         let timer;
         return function () {
@@ -78,14 +71,11 @@ const Product = () => {
         };
     };
     const getMoreProducts = () => {
-        let pages = Math.ceil(totalPages / 10);
         if (loading) {
             return false
         } else {
-            if (pageSize < pages) {
-                debounce(loadFunc(), 5000);
-            } else if (pages === pageSize) {
-                return false;
+            if (pageSize <= totalPages) {
+                debounce(loadData(), 100);
             } else {
                 return false;
             }
@@ -108,17 +98,17 @@ const Product = () => {
     }
 
     const handleAddNote = (noteText, productId) => {
-        setLoading(true);
+        setSaveNoteLoading(true);
         addProductNote(productId, { note: noteText }, (response, error) => {
-            setLoading(false);
+            setSaveNoteLoading(false);
             setShowNote({ show: false });
         });
     };
     const getProductNotes = (productId) => {
-        setLoading(true);
+        setSaveNoteLoading(true);
         getProductNote(productId, (response, error) => {
             setShowNote({ ...showNote, note: response?.data?.note });
-            setLoading(false);
+            setSaveNoteLoading(false);
         });
     }
     useEffect(() => {
@@ -129,8 +119,7 @@ const Product = () => {
 
     useEffect(() => {
         loadCartData();
-    }, [token, currentCustomer, activeOrderItems, updateCart]);
-
+    }, [token, currentCustomer, updateCart]);
     return (
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
@@ -138,33 +127,36 @@ const Product = () => {
                     <div id="scrollableDiv" className="" style={{
                         height: "100vh",
                         overflow: 'auto',
-                        display: 'flex'
+                        display: 'flex',
+                        flexDirection: 'column',
                     }}>
                         <InfiniteScroll
                             // height={'95vh'}
                             // className="my-scroll"
-                            loader={loading ? <div className="text-center"><div className="spinner-border text-info" role="status">
-                                <span className="visually-hidden">Loading...</span>
-                            </div></div> : null}
-                            hasMore={(totalPages !== productsListData?.length && (totalPages > perPageSize)) ? true : false}
-                            dataLength={productsListData?.length}
-                            onScroll={() => getMoreProducts()}
-                            scrollableTarget="scrollableDiv"
-                            endMessage={
-                                <div className="text-center">
-                                    <h5 className="mx-auto">
-                                        {loading &&
-                                            <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
-                                                <span className="visually-hidden">Loading...</span>
-                                            </div></div>
-                                        }
-                                    </h5>
-                                </div>
-                            }
-                            style={{ msOverflowY: "hidden", overflow: 'unset', }}
-                            next={loadFunc}>
+                            loader={loading ? <div className="d-flex flex-row flex-wrap gap-3">
 
-                            <div className="d-flex flex-row flex-wrap  gap-3"   >
+                                {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
+                                    <ScheltonProductCard />
+                                </div>))}
+                            </div> : null}
+                            hasMore={pageSize <= totalPages}
+                            dataLength={productsListData?.length}
+                            scrollableTarget="scrollableDiv"
+                            // endMessage={
+                            //     <div className="text-center">
+                            //         <h5 className="mx-auto">
+                            //             {loading &&
+                            //                 <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
+                            //                     <span className="visually-hidden">Loading...</span>
+                            //                 </div></div>
+                            //             }
+                            //         </h5>
+                            //     </div>
+                            // }
+                            style={{ msOverflowY: "hidden", overflow: 'unset', }}
+                            next={getMoreProducts}>
+
+                            <div className="d-flex flex-row flex-wrap  gap-3" id="scrollableDiv"   >
                                 {/* insurance Product */}
                                 {slug.match('up-sell') && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
@@ -192,6 +184,7 @@ const Product = () => {
 
                                 </div>}
                                 {/* insurance Product */}
+
                                 {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
                                     return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
                                         <ProductCard data={item} cartItemsData={addedItemsData} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
@@ -199,7 +192,7 @@ const Product = () => {
                                             <div className="mb-3">
                                                 <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
                                                 <div className="mb-2">
-                                                    {loading ? (
+                                                    {saveNoteLoading ? (
                                                         <div className="form-control note p-2 d-flex align-items-center justify-content-center" style={{ minHeight: '80px' }}>
                                                             <div className="spinner-border spinner-border-sm text-primary" role="status">
                                                                 <span className="visually-hidden">Loading...</span>
@@ -208,6 +201,7 @@ const Product = () => {
                                                     ) : (
                                                         <textarea
                                                             type="text"
+                                                            row={2}
                                                             value={showNote.note}
                                                             onChange={(e) => setShowNote({ ...showNote, note: e.target.value })}
                                                             name="title"
@@ -218,7 +212,7 @@ const Product = () => {
                                                 </div>
                                                 <div className="text-end">
                                                     <button
-                                                        disabled={loading}
+                                                        disabled={saveNoteLoading}
                                                         onClick={() => handleAddNote(showNote.note, showNote.productId)}
                                                         type="button"
                                                         className="btn btn-primary rounded-pill px-5"
@@ -232,9 +226,6 @@ const Product = () => {
                                     </div>
                                 })}
                                 {productsListData.length === 0 && !loading && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
-                                {(totalPages !== productsListData?.length && (totalPages > perPageSize)) &&
-                                    <div className="text-center mx-auto"><h3 className="mt-3">Loading...</h3></div>}
-
                             </div>
                         </InfiniteScroll>
                     </div >
@@ -243,10 +234,7 @@ const Product = () => {
             {/* <DiscountPopup /> */}
             <AddCustomer currentCustomer={currentCustomer} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} setCurrentCustomer={(data) => setCurrentCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <div className='w-100 text-center'>
-                    <div className="spinner-border text-danger" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                    </div></div> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
+                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
             </div>
         </div>
     )
