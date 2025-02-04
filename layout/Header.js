@@ -9,16 +9,10 @@ function HeaderPage({
 }) {
     const dispatch = useDispatch();
     const token = localStorage.getItem('auth_token') || "";
-    const [usersData, setUsersData] = useState(userData);
+    const user = useSelector(state => state.data.user);
+    const [usersData, setUsersData] = useState(userData || user);
     const [count, setCount] = useState(1);
 
-
-    useEffect(() => {
-        let userDetail = localStorage.getItem(PROFILE_KEY);
-        if (userDetail) {
-            setUsersData(JSON.parse(userDetail));
-        }
-    }, []);
 
 
     return (

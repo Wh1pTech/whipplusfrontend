@@ -1,21 +1,14 @@
 import { ROLE } from "@/components/constants/AppConstant";
-import { PROFILE_KEY } from "@/components/constants/AuthConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-
+import { useSelector } from "react-redux";
 
 const Sidebar = ({ setShow, show, userData }) => {
     const [showMenu, setShowMenu] = useState(false);
     let router = useRouter();
     const pathName = router.asPath;
-    const [usersData, setUsersData] = useState(userData);
-
-    useEffect(() => {
-        let userDetail = localStorage.getItem(PROFILE_KEY);
-        if (userDetail) {
-            setUsersData(JSON.parse(userDetail));
-        }
-    }, []);
+    const user = useSelector(state => state.data.user);
+    const [usersData, setUsersData] = useState(userData || user);
 
 
     useEffect(() => {

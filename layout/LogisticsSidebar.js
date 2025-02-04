@@ -1,6 +1,5 @@
 import { LogoutAction, profile } from "@/components/actions";
 import { ROLE } from "@/components/constants/AppConstant";
-import { PROFILE_KEY } from "@/components/constants/AuthConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,15 +12,9 @@ const LogisticsSidebar = ({ userData }) => {
     const [showMenu, setShowMenu] = useState(false);
     const pathName = router.asPath;
     const dispatch = useDispatch();
+    const user = useSelector(state => state.data.user);
 
-    const [usersData, setUsersData] = useState(userData);
-
-    useEffect(() => {
-        let userDetail = localStorage.getItem(PROFILE_KEY);
-        if (userDetail) {
-            setUsersData(JSON.parse(userDetail));
-        }
-    }, []);
+    const [usersData, setUsersData] = useState(userData || user);
 
     useEffect(() => {
         if (router.query.usersData && pathName.match('/customers')) {

@@ -33,6 +33,7 @@ function Login() {
             login(payload, (response, err) => {
                 if (response) {
                     const user = response.data.user;
+                    dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch }));
                     localStorage.setItem('auth_profile', JSON.stringify(user));
                     if (user.role === ROLE.SUPERADMIN) {
                         Router.push('/dashboard');

@@ -35,6 +35,7 @@ const Menu = () => {
         });
     }, []);
 
+
     const loadCartData = () => {
         setLoadOrder(true);
         ViewAddedCartAction((response, err) => {
@@ -50,7 +51,7 @@ const Menu = () => {
     }
     useEffect(() => {
         loadCartData();
-    }, [token, currentCustomer, activeOrderItems, updateCart]);
+    }, [currentCustomer, updateCart]);
 
     const handleSaveOrder = (cat, order, type) => {
         let payload = {
