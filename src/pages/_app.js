@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
@@ -39,7 +39,7 @@ function AppContent({ Component, pageProps }) {
 
   useEffect(() => {
     const pathname = router.pathname;
-    // if (!pathname) return;
+    if (!pathname) return;
     // Don't do anything for auth-related pages
     if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password')) {
       setLoading(false);
@@ -87,7 +87,8 @@ function AppContent({ Component, pageProps }) {
   }, []);
 
 
-  const WithSideBar = () => {
+  const WithSideBar = useCallback(() => {
+    console.log('****router.pathname', router.pathname);
     if (loading || !router.pathname?.includes) {
       return (
         <div className="container mt-5 d-flex justify-content-center align-items-center">
@@ -128,7 +129,7 @@ function AppContent({ Component, pageProps }) {
         </div>
       </div>
     );
-  };
+  }, [router.pathname])
 
   if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password')) {
     return <Component />;
