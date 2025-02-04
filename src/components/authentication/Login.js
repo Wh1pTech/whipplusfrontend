@@ -2,11 +2,12 @@
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { login } from "../actions";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Router from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
 import { ROLE } from "../constants/AppConstant";
+import React from "react";
 
 const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
@@ -17,7 +18,16 @@ const schema = yup.object().shape({
 function Login() {
     const dispatch = useDispatch();
     const [showPassword, setShowPassword] = useState(false);
+    const user = useSelector(state => state.data.user);
+    console.log(user);
 
+    useEffect(() => {
+        if (user && user?.role === ROLE.SUPERADMIN) {
+            Router.push('/dashboard');
+        } else if (user && user?.role !== ROLE.SUPERADMIN) {
+            Router.push('/logistics/menu');
+        }
+    }, [user]);
 
     const formik = useFormik({
         initialValues: {

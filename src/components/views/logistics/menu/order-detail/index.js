@@ -1,8 +1,8 @@
 import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
 import { addProductNote, getProductNote } from "@/components/actions/ProductsActions";
 import ProductCard from "@/components/cards/ProductCard";
-import ScheltonOrderLoading from "@/components/cards/ScheltonOrderLoading";
-import ScheltonProductCard from "@/components/cards/ScheltonProductCard";
+import ScheltonOrderLoading from "@/components/loaders/ScheltonOrderLoading";
+import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
 import AddCustomer from "@/components/commons/AddCustomer";
 import DiscountPopup from "@/components/commons/DiscountPopup";
 import Order from "@/components/commons/Order";
