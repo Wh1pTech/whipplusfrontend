@@ -3,36 +3,34 @@ import { ROLE } from "@/components/constants/AppConstant";
 import { PROFILE_KEY } from "@/components/constants/AuthConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-import { setUser } from "@/redux/auth/user.slice";
 import { useDispatch, useSelector } from "react-redux";
 
 
-const LogisticsSidebar = () => {
+const LogisticsSidebar = ({ userData }) => {
 
 
     let router = useRouter();
     const [showMenu, setShowMenu] = useState(false);
     const pathName = router.asPath;
     const dispatch = useDispatch();
-    const user = useSelector(state => state.data.user);
 
-    const [userData, setUserData] = useState({});
+    const [usersData, setUsersData] = useState(userData);
 
     useEffect(() => {
         let userDetail = localStorage.getItem(PROFILE_KEY);
         if (userDetail) {
-            setUserData(JSON.parse(userDetail));
+            setUsersData(JSON.parse(userDetail));
         }
     }, []);
 
     useEffect(() => {
-        if (router.query.user && pathName.match('/customers')) {
+        if (router.query.usersData && pathName.match('/customers')) {
             setShowMenu(true);
         }
     }, [router, pathName]);
 
     const showMenuOptions = () => {
-        if (user && (!user?.parent_branch_id || (user?.parent_branch_id == user?.branch_id))) {
+        if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
             return true;
         } else {
             return false;
@@ -43,17 +41,17 @@ const LogisticsSidebar = () => {
         <div className=" position-fixed w-100 bg-white z-3" >
             <div className="d-flex flex-row gap-3 align-items-center ">
                 <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
-                <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{userData?.name}</div>
+                <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData?.name}</div>
 
                 {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
             </div>
             <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
                 {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                    <div className="offcanvas-title cursor-pointer d-flex flex-row gap-3  align-items-center" id="offcanvasScrollingLabel" > <i className="bi bi-list fs-3"></i> <p className="mb-0">{user?.name}</p></div>
+                    <div className="offcanvas-title cursor-pointer d-flex flex-row gap-3  align-items-center" id="offcanvasScrollingLabel" > <i className="bi bi-list fs-3"></i> <p className="mb-0">{usersData?.name}</p></div>
                 </div> */}
                 <div className="offcanvas-body overflow-y-auto">
                     <ul className="nav nav-pills w-100 mx-auto mt-3 flex-column mb-sm-auto mb-0 align-items-start list-unstyled" id="menu">
-                        {userData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                        {usersData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => Router.push('/logistics/menu')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/menu') && "active"}`} >
                                 <div><i className="fs-4 bi bi-house me-2"></i></div>
                                 <div className="ms-1  my-auto d-sm-inline">Menu</div>
@@ -61,7 +59,7 @@ const LogisticsSidebar = () => {
                         </li>}
                         <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                             <span onClick={() => {
-                                Router.push('/logistics/customers?user=all');
+                                Router.push('/logistics/customers?usersData=all');
                                 setShowMenu(!showMenu)
                             }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && "active"}`}>
                                 <div> <i className="fs-4 bi bi-people me-2"></i></div>
@@ -69,12 +67,12 @@ const LogisticsSidebar = () => {
                             </span>
                             {showMenu && <ul className="my-3 ms-3 list-unstyled">
                                 <li className="mb-2" data-bs-dismiss="offcanvas" aria-label="Close">
-                                    <span onClick={() => Router.push('/logistics/customers?user=all')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.user === "all") && "active"}`}>
+                                    <span onClick={() => Router.push('/logistics/customers?usersData=all')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.usersData === "all") && "active"}`}>
                                         All
                                     </span>
                                 </li>
-                                {userData?.role === ROLE.SUPERADMIN && <li data-bs-dismiss="offcanvas" aria-label="Close">
-                                    <span onClick={() => Router.push('/logistics/customers?user=pending')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.user === "pending") && "active"}`}>
+                                {usersData?.role === ROLE.SUPERADMIN && <li data-bs-dismiss="offcanvas" aria-label="Close">
+                                    <span onClick={() => Router.push('/logistics/customers?usersData=pending')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.usersData === "pending") && "active"}`}>
                                         Request
                                     </span>
                                 </li>}

@@ -35,6 +35,7 @@ function AppContent({ Component, pageProps }) {
   const router = useRouter();
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [userData, setUserData] = useState(null);
 
   useEffect(() => {
     const pathname = router.pathname;
@@ -52,6 +53,7 @@ function AppContent({ Component, pageProps }) {
       profile((response, err) => {
         if (response) {
           dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
+          setUserData({ ...response?.user, token: response?.token, branch: response?.branch });
 
           localStorage.setItem('auth_profile', JSON.stringify(response.user));
 
@@ -102,7 +104,7 @@ function AppContent({ Component, pageProps }) {
       return (
         <div className="container-fluid">
           <div className="">
-            <LogisticsSidebar />
+            <LogisticsSidebar userData={userData} />
             <div className="">
               <div className="layout-margin">
                 <Component />
@@ -116,9 +118,9 @@ function AppContent({ Component, pageProps }) {
     return (
       <div className="container-fluid">
         <div className="row flex-nowrap">
-          <Sidebar setShow={setShow} show={show} />
+          <Sidebar setShow={setShow} show={show} userData={userData} />
           <div className="col px-0">
-            <Header setShow={setShow} />
+            <Header setShow={setShow} userData={userData} />
             <div className="layout-margin bg-theme">
               <Component />
             </div>
