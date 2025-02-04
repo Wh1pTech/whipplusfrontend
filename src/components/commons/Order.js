@@ -246,38 +246,38 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between'>
                             <span>Shipping Cost
                                 <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteShippingAmountAction()}></i></span>
-                            <span>RM {parseFloat(cartAmount?.shipping_price).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.shipping_price || 0).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.payment_method_amount > 0 && <div className='d-flex justify-content-between '>
                             <span>COD</span>
-                            <span>RM {parseFloat(cartAmount?.payment_method_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.payment_method_amount || 0).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between'>
                             <span>Insurance Amount
                                 <i type="button" class="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
-                            <span>RM {parseFloat(cartAmount?.insurance_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.payment_method_amount < 1 && <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
-                            <span>RM {parseFloat(cartAmount?.sub_total).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.sub_total || 0).toFixed(2)}</span>
                         </div>}
                         <div className='d-flex justify-content-between'>
                             <span>Discount</span>
-                            <span>RM {parseFloat(cartAmount?.discount_amount).toFixed(2)}</span>
+                            <span>RM {parseFloat(cartAmount?.discount_amount || 0).toFixed(2)}</span>
                         </div>
 
 
                         {console.log('****cartAmount', cartAmount)}
                         <div className='d-flex justify-content-between '>
                             <span>Tax {cartItemsData?.branch_tax || 0}%</span>
-                            {cartAmount?.payment_method_amount > 0 ? <span>RM {parseFloat(cartAmount?.cod_tax).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount).toFixed(2)}</span>}
+                            {cartAmount?.payment_method_amount > 0 ? <span>RM {parseFloat(cartAmount?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount || 0).toFixed(2)}</span>}
                         </div>
 
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
                         <div className='d-flex justify-content-between '>
                             <span>Total</span>
-                            {cartAmount?.payment_method_amount > 0 ? <span>RM {(cartAmount?.cod_total_amount).toFixed(2)}</span> : <span>RM {(cartAmount?.total_amount_with_tax).toFixed(2)}</span>}
+                            {cartAmount?.payment_method_amount > 0 ? <span>RM {(cartAmount?.cod_total_amount || 0).toFixed(2)}</span> : <span>RM {(cartAmount?.total_amount_with_tax || 0).toFixed(2)}</span>}
                         </div>
 
                         <div className='d-flex justify-content-center '
