@@ -162,7 +162,7 @@ const Product = () => {
 
                             <div className="d-flex flex-row flex-wrap  gap-3" id="scrollableDiv"   >
                                 {/* insurance Product */}
-                                {slug.match('up-sell') && <div className="card-width product-card p-2 d-flex flex-column gap-1">
+                                {slug?.match('up-sell') && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
