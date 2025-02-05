@@ -85,7 +85,6 @@ function BusinessDetails({
         }
     }, [token])
 
-    console.log("*****user", formik.values, formik.errors);
 
     return (
         <>
