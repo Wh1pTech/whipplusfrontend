@@ -49,21 +49,9 @@ axios.interceptors.response.use((response) => {
         notificationParam.message = error?.response?.data?.message, error || 'Time Out'
     }
     if (error?.response?.status === 401 || error?.response?.status === 403) {
-        if (notificationParam?.message) {
-            toast.error(notificationParam?.message, {
-                toastId: 'error1',
-            });
 
-        }
-        else {
-            toast.error('Something Went Wrong', {
-                toastId: 'error1',
-            });
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('auth_profile');
-        }
-
-
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('auth_profile');
 
         if (Router.pathname == '/login' || Router.pathname == '/signup') {
             Router.push(Router.pathname);

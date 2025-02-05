@@ -50,7 +50,7 @@ const SendersDetail = () => {
     const [codRate, setCodRate] = useState({});
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
-
+    const token = localStorage.getItem('auth_token');
     const formik = useFormik({
         initialValues: {
             address_type: "shipping",
@@ -118,19 +118,21 @@ const SendersDetail = () => {
 
     useEffect(() => {
         setLoading(true);
-        customerAddressSummaryAction((response, err) => {
-            if (response) {
-                setSenderAddress(response.data.shipping_address);
-                setOrderData(response.data.order);
-                setLoading(false);
-            } else {
-                console.log(err);
-            }
-        });
-    }, []);
+        if (token) {
+            customerAddressSummaryAction((response, err) => {
+                if (response) {
+                    setSenderAddress(response.data.shipping_address);
+                    setOrderData(response.data.order);
+                    setLoading(false);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
 
     useEffect(() => {
-        if (formik.values && formik.values.delivery_type) {
+        if (formik.values && formik.values.delivery_type && token) {
             let paylaod = {
                 payment_method: formik.values.delivery_type ? 'cod' : 'cash'
             }
@@ -161,7 +163,7 @@ const SendersDetail = () => {
                 }
             });
         }
-    }, [formik.values.delivery_type]);
+    }, [formik.values.delivery_type, token]);
 
     const handlePhoneNumberPaste = (event) => {
         const pastedValue = event.clipboardData.getData("Text");
@@ -172,7 +174,7 @@ const SendersDetail = () => {
 
 
     useEffect(() => {
-        if (formik?.values?.cod_price) {
+        if (formik?.values?.cod_price && token) {
             let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
             let fixedAmount = codRate.fixed;
             if (amount <= fixedAmount) {
@@ -182,7 +184,7 @@ const SendersDetail = () => {
             }
 
         }
-    }, [formik?.values?.cod_price, codRate]);
+    }, [formik?.values?.cod_price, codRate, token]);
 
 
     return (

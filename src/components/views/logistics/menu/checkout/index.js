@@ -24,7 +24,7 @@ const CheckoutPage = () => {
     const [addedItemsData, setAddedItems] = useState({});
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const dispatch = useDispatch();
-    let token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('auth_token');
 
     const loadCartData = () => {
         setLoadOrder(true);
@@ -41,7 +41,9 @@ const CheckoutPage = () => {
     }
 
     useEffect(() => {
-        loadCartData();
+        if (token) {
+            loadCartData();
+        }
     }, [token, currentCustomer, activeOrderItems, updateCart]);
 
     return (<div>

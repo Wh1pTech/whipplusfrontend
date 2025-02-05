@@ -10,8 +10,9 @@ function ShippingView() {
   const rangeOfRatesRef = useRef();
   const router = useRouter();
   let id = router?.query?.id;
+
   useEffect(() => {
-    if (id) {
+    if (id && token) {
       setLoading(true);
       getShippingRateAction(id, (response, err) => {
         if (response) {
@@ -22,7 +23,7 @@ function ShippingView() {
         }
       });
     }
-  }, [id]);
+  }, [id, token]);
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }

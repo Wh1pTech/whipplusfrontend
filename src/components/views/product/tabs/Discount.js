@@ -16,6 +16,7 @@ const Discount = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const user = JSON.parse(localStorage.getItem('auth_profile'));
+    const token = localStorage.getItem('auth_token');
 
     const redirectUrl = (id) => {
         if (pathName.match('/logistics')) {
@@ -26,8 +27,10 @@ const Discount = () => {
     }
 
     useEffect(() => {
-        loadDiscounts({ perPage: sizePerPage, page: page });
-    }, []);
+        if (token) {
+            loadDiscounts({ perPage: sizePerPage, page: page });
+        }
+    }, [token]);
 
 
 

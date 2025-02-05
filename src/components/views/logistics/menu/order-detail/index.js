@@ -56,8 +56,10 @@ const Product = () => {
 
     useEffect(() => {
         setPageSize(1);
-        loadData(true);
-    }, [slug]);
+        if (token) {
+            loadData(true);
+        }
+    }, [slug, token]);
 
     function debounce(fn, delay) {
         let timer;
@@ -118,7 +120,9 @@ const Product = () => {
     }, [showNote.productId]);
 
     useEffect(() => {
-        loadCartData();
+        if (token) {
+            loadCartData();
+        }
     }, [token, currentCustomer, updateCart]);
     return (
         <div className=' d-flex flex-row flex-wrap '>

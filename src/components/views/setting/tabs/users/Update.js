@@ -31,7 +31,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const phoneInputRef = useRef(null);
     const router = useRouter();
     const pathName = router.asPath;
-    const token = localStorage.getItem('auth_token') || "";
+    const token = localStorage.getItem('auth_token');
     const [userData, setUserData] = useState({});
     const [rolesData, setRolesData] = useState([]);
     const [countryCode, setCountryCode] = useState({
@@ -51,7 +51,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                 }
             });
         }
-    }, [userId]);
+    }, [userId, token]);
 
     const formatString = (str) =>
         str

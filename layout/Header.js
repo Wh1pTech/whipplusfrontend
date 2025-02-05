@@ -8,7 +8,7 @@ function HeaderPage({
     userData
 }) {
     const dispatch = useDispatch();
-    const token = localStorage.getItem('auth_token') || "";
+    const token = localStorage.getItem('auth_token');
     const user = useSelector(state => state.data.user);
     const [usersData, setUsersData] = useState(userData || user);
     const [count, setCount] = useState(1);

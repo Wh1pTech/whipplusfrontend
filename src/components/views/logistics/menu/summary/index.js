@@ -45,6 +45,7 @@ const OrderSummary = () => {
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const user = useSelector(state => state.data.user);
     const [paymentType, setPaymentType] = useState(activeOrderData ? activeOrderData.payment_method : 'cod');
+    const token = localStorage.getItem('auth_token');
     const dispatch = useDispatch();
     const formik = useFormik({
         initialValues: {
@@ -103,17 +104,19 @@ const OrderSummary = () => {
 
     useEffect(() => {
         setLoading(true);
-        customerAddressSummaryAction((response, err) => {
-            if (response) {
-                setSenderAddress(response.data.shipping_address);
-                setReceiverAddress(response.data.receiving_address);
-                dispatch(setActiveOrderData(response.data.order));
-                setLoading(false);
-            } else {
-                console.log(err);
-            }
-        });
-    }, []);
+        if (token) {
+            customerAddressSummaryAction((response, err) => {
+                if (response) {
+                    setSenderAddress(response.data.shipping_address);
+                    setReceiverAddress(response.data.receiving_address);
+                    dispatch(setActiveOrderData(response.data.order));
+                    setLoading(false);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
     return (
         <div className=''>
             <div className='d-flex flex-row'>

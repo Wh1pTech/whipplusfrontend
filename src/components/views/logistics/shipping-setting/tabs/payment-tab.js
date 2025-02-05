@@ -42,7 +42,7 @@ function PaymentTab() {
   });
 
   useEffect(() => {
-    if (formik.values.payment_method == "cod") {
+    if (formik.values.payment_method == "cod" && token) {
       const type = {
         payment_method: formik.values.payment_method
       };
@@ -57,7 +57,7 @@ function PaymentTab() {
         }
       })
     }
-  }, [formik.values.payment_method]);
+  }, [formik.values.payment_method, token]);
 
 
   return (

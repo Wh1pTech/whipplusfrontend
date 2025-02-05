@@ -20,44 +20,46 @@ const CategoryAdd = () => {
     const router = useRouter();
     const query = router.query;
     const pathName = router.asPath;
-
+    const token = localStorage.getItem('auth_token');
     useEffect(() => {
-        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
-            if (response) {
+        if (token) {
+            getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+                if (response) {
 
-                setOptions([
+                    setOptions([
 
-                    ...response?.categories.filter(category => {
-                        if (query.id == category.id) {
-                            formik.setFieldValue('title', category.title);
-                            if (category.parent_id) {
-                                formik.setFieldValue('parentCategory', {
-                                    value: category.parent_id,
-                                    label: response.categories.find(cat => cat?.id == category?.parent_id)?.title,
-                                });
+                        ...response?.categories.filter(category => {
+                            if (query.id == category.id) {
+                                formik.setFieldValue('title', category.title);
+                                if (category.parent_id) {
+                                    formik.setFieldValue('parentCategory', {
+                                        value: category.parent_id,
+                                        label: response.categories.find(cat => cat?.id == category?.parent_id)?.title,
+                                    });
+                                }
+                            }
+                            if (query.id) {
+                                return category.id != query.id && query.id != category.parent_id;
+                            }
+                            return category.id != query.id
+
+                        }).map(category => {
+
+                            return {
+                                value: category.id,
+                                label: category.title,
                             }
                         }
-                        if (query.id) {
-                            return category.id != query.id && query.id != category.parent_id;
-                        }
-                        return category.id != query.id
-
-                    }).map(category => {
-
-                        return {
-                            value: category.id,
-                            label: category.title,
-                        }
-                    }
-                    )
-                ]);
+                        )
+                    ]);
 
 
-            } else {
-                console.log(err);
-            }
-        });
-    }, []);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
 
     const formik = useFormik({
         initialValues: {
