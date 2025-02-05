@@ -42,7 +42,7 @@ function Signup() {
             signup(payload, (response, err) => {
                 if (response) {
                     toast.success('Signup Successful');
-                    dispatch(setUser({ ...response?.user, token: response?.token }));
+                    dispatch(setUser({ ...response?.data?.user, token: response?.data?.token }));
                     Router.push('/signup/verify');
                 } else {
                     setLoading(false);
