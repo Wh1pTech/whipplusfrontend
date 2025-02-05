@@ -1,14 +1,27 @@
 
 
+import { setUser } from '@/redux/auth/user.slice';
 import Router from 'next/router';
 import React, { useEffect, useState } from 'react'
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { profile } from '../actions';
 
 const Congratulation = () => {
     const [isApproved, setIsApproved] = useState(false);
     const user = useSelector(state => state.data.user);
-    console.log("*****user", user);
+    const token = localStorage.getItem('auth_token');
+    const dispatch = useDispatch();
 
+    useEffect(() => {
+        if (token) {
+            profile((response, err) => {
+                if (response) {
+                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
+                    localStorage.setItem('auth_profile', JSON.stringify(response.user));
+                }
+            });
+        }
+    }, [token]);
 
     return (
         <div className="mt-5  d-flex justify-content-center align-items-center flex-column">

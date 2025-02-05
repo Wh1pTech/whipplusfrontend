@@ -174,7 +174,7 @@ const SendersDetail = () => {
 
 
     useEffect(() => {
-        if (formik?.values?.cod_price && token) {
+        if (formik?.values?.cod_price && token && codRate) {
             let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
             let fixedAmount = codRate.fixed;
             if (amount <= fixedAmount) {
