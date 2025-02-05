@@ -21,7 +21,6 @@ const schema = yup.object().shape({
     branch_sku: yup.string().required("Branch SKU is required"),
     partner_type: yup.string().required("Partner Type is required"),
     store_id: yup.string().required("Store ID is required"),
-    user_name: yup.string().required("User Name is required"),
 });
 const customStyles = {
     control: (styles) => ({

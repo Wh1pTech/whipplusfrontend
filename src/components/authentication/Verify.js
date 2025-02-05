@@ -21,13 +21,12 @@ function Verify() {
         }
     }, [user]);
 
-
     return <div div className='px-2'>
         {/* <div className='container mt-2'>
             <button className="mb-3 btn btn-primary fw-semibold" onClick={() => { if (stepState>=1) setStepState(stepState-1) }
             }><i className="bi bi-chevron-left"></i>Back</button>
         </div> */}
-        <button className="btn btn-danger" href="/login" onClick={() => LogoutAction()}>Log out</button>
+        {user?.steps > 5 && <button className="btn btn-danger" href="/login" onClick={() => LogoutAction()}>Log out</button>}
         <div className='d-none d-sm-block'>
             <Stepper activeStep={stepState} >
                 <Step label="Sign Up" />
