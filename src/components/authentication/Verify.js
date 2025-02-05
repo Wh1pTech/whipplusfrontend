@@ -27,7 +27,6 @@ function Verify() {
                     localStorage.setItem('auth_profile', JSON.stringify(response.user));
                     setStepState(response?.user.steps == 0 ? 1 : response?.user?.steps);
                 }
-                setLoading(false);
             });
         }
     }, [token]);

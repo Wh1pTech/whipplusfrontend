@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Documents from "./Documents";
 import Select from "react-select";
 import { partnerTypeOptions } from "../constants/AppConstant";
+import { useSelector } from "react-redux";
 
 const schema = yup.object().shape({
     business_name: yup.string().required("Business Name is required"),
@@ -57,7 +58,6 @@ function BusinessDetails({
             branch_sku: "",
             partner_type: "",
             store_id: "",
-            user_name: user?.user_name || "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -84,6 +84,8 @@ function BusinessDetails({
             });
         }
     }, [token])
+
+    console.log("*****user", formik.values, formik.errors);
 
     return (
         <>
