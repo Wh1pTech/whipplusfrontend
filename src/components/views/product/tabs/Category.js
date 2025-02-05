@@ -17,7 +17,7 @@ function Category() {
     const router = useRouter();
     const pathName = router.asPath;
     const user = JSON.parse(localStorage.getItem('auth_profile'));
-
+    const token = localStorage.getItem('auth_token');
     const redirectUrl = (id) => {
         if (pathName.match('/logistics')) {
             Router.push(`/logistics/product/category?id=${id}`);
@@ -84,8 +84,10 @@ function Category() {
     }
 
     useEffect(() => {
-        loadCategories({ perPage: sizePerPage, page: page });
-    }, []);
+        if (token) {
+            loadCategories({ perPage: sizePerPage, page: page });
+        }
+    }, [token]);
 
 
 

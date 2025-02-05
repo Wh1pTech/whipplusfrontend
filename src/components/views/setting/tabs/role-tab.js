@@ -12,6 +12,7 @@ import overlayFactory from 'react-bootstrap-table2-overlay';
 
 
 const RolesTab = () => {
+    const token = localStorage.getItem('auth_token');
     const [page, setPage] = useState(1);
     const [sizePerPage, setSizePerPage] = useState(10);
     const [total, setTotal] = useState(0);
@@ -41,8 +42,10 @@ const RolesTab = () => {
         loadData(tableState);
     }
     useEffect(() => {
-        loadData({ per_page: sizePerPage, page: page });
-    }, []);
+        if (token) {
+            loadData({ per_page: sizePerPage, page: page });
+        }
+    }, [token]);
     const columns = [
         { text: 'ID', dataField: 'id' },
         {

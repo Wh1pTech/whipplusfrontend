@@ -27,15 +27,17 @@ const Menu = () => {
     const user = useSelector(state => state.data.user);
 
     useEffect(() => {
-        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
-            if (response) {
-                setCategories(response?.categories);
-                setLoading(false);
-            } else {
-                console.log(err);
-            }
-        });
-    }, []);
+        if (token) {
+            getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+                if (response) {
+                    setCategories(response?.categories);
+                    setLoading(false);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
 
 
     const loadCartData = () => {
@@ -53,7 +55,7 @@ const Menu = () => {
     }
     useEffect(() => {
         loadCartData();
-    }, [currentCustomer, updateCart]);
+    }, [currentCustomer, updateCart, token]);
 
     const handleSaveOrder = (cat, order, type) => {
         let payload = {

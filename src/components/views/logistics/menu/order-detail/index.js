@@ -14,7 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 const Product = () => {
     const router = useRouter();
-    let slug = router.query.category || "up-sell";
+    let slug = router.query.category;
     const [productsListData, setProductsListData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saveNoteLoading, setSaveNoteLoading] = useState(false);
@@ -38,7 +38,7 @@ const Product = () => {
             per_page: perPageSize,
         };
         setLoading(true);
-        ViewProductCategoryAction(slug, payload, (response, err) => {
+        ViewProductCategoryAction((slug || "up-sell"), payload, (response, err) => {
             if (response) {
                 if (isOverite) {
                     setProductsListData(response.products.data);
@@ -56,8 +56,10 @@ const Product = () => {
 
     useEffect(() => {
         setPageSize(1);
-        loadData(true);
-    }, [slug]);
+        if (token) {
+            loadData(true);
+        }
+    }, [slug, token]);
 
     function debounce(fn, delay) {
         let timer;
@@ -118,7 +120,9 @@ const Product = () => {
     }, [showNote.productId]);
 
     useEffect(() => {
-        loadCartData();
+        if (token) {
+            loadCartData();
+        }
     }, [token, currentCustomer, updateCart]);
     return (
         <div className=' d-flex flex-row flex-wrap '>

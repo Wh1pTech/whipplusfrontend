@@ -6,6 +6,7 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
   const [loading, setLoading] = useState(false);
   const [discounts, setDiscounts] = useState([]);
   const [selectedDiscount, setSelectedDiscount] = useState('');
+  const token = localStorage.getItem('auth_token') || "";
 
   function handleClickUpdate() {
 
@@ -25,15 +26,16 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
 
   useEffect(() => {
     document.getElementById("discountModalPopup").click();
-    getDiscounts({}, (response, err) => {
-      if (response) {
-        setDiscounts(response?.data);
-      } else {
-        console.log(err);
-      }
+    if (token) {
+      getDiscounts({}, (response, err) => {
+        if (response) {
+          setDiscounts(response?.data);
+        } else {
+          console.log(err);
+        }
+      })
     }
-    )
-  }, [])
+  }, [token]);
 
   return (
     <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="discountModalLabel" >

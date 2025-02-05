@@ -15,7 +15,7 @@ function Products() {
     const [perPage, setPerPage] = useState(10);
     const router = useRouter();
     const pathName = router.asPath;
-
+    const token = localStorage.getItem('auth_token');
 
     const loadProducts = async (params) => {
         setLoading(true);
@@ -28,8 +28,10 @@ function Products() {
 
     }
     useEffect(() => {
-        loadProducts({ page: page, per_page: perPage });
-    }, []);
+        if (token) {
+            loadProducts({ page: page, per_page: perPage });
+        }
+    }, [token]);
 
     const deleteProductAction = (id) => {
         DeleteProductAction(id, (response, err) => {

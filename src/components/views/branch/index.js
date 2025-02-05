@@ -13,6 +13,7 @@ const Branch = () => {
     const [showEdit, setShowEdit] = useState(false);
     const [currentBranch, setCurrentBranch] = useState(null);
     const [loading, setLoading] = useState(false);
+    const token = localStorage.getItem('auth_token');
 
     async function loadData(data) {
         setLoading(true);
@@ -29,9 +30,10 @@ const Branch = () => {
         })
     }
     useEffect(() => {
-
-        loadData({ page: page, per_page: sizePerPage });
-    }, []);
+        if (token) {
+            loadData({ page: page, per_page: sizePerPage });
+        }
+    }, [token]);
 
     const columns = [
 

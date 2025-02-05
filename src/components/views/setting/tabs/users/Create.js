@@ -35,7 +35,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
     const phoneInputRef = useRef(null);
     const router = useRouter();
     const pathName = router.asPath;
-    const token = localStorage.getItem('auth_token') || "";
+    const token = localStorage.getItem('auth_token');
     const [rolesData, setRolesData] = useState([]);
     const [showPassword, setShowPassword] = useState({
         password: false,

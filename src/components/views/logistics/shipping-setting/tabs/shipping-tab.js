@@ -20,8 +20,10 @@ function ShippingTab() {
   const [tableState, setTableState] = useState();
 
   useEffect(() => {
-    loadData({ page: 1, per_page: 10 });
-  }, []);
+    if (token) {
+      loadData({ page: 1, per_page: 10 });
+    }
+  }, [token]);
 
   const columns = [
     // {

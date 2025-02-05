@@ -59,7 +59,7 @@ function ProductAdd() {
     }
   }, options)
   useEffect(() => {
-    if (slug) {
+    if (slug && token) {
       ViewProductAction(slug, (response, err) => {
         if (response) {
           setProductData(response.product_detail);
@@ -68,23 +68,25 @@ function ProductAdd() {
         }
       });
     }
-  }, [slug]);
+  }, [slug, token]);
 
   useEffect(() => {
-    getCategories({ perPage: 10000, page: 1 }, (response, err) => {
-      if (response) {
-        setOptions([
-          ...response?.categories.map(category => {
-            return {
-              value: category.id,
-              label: category.title,
+    if (token) {
+      getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+        if (response) {
+          setOptions([
+            ...response?.categories.map(category => {
+              return {
+                value: category.id,
+                label: category.title,
+              }
             }
-          }
-          )
-        ]);
-      }
-    })
-  }, []);
+            )
+          ]);
+        }
+      })
+    }
+  }, [token]);
 
 
   const formik = useFormik({

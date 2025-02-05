@@ -51,8 +51,10 @@ function PostCodeTab() {
   }
 
   useEffect(() => {
-    getShippingCodes();
-  }, [pageSize]);
+    if (token) {
+      getShippingCodes();
+    }
+  }, [pageSize, token]);
 
 
   const formik_Pincode = useFormik({

@@ -34,7 +34,7 @@ const ReceicersDetail = () => {
     const [loading, setLoading] = useState(true);
     const [receiverAddress, setReceiverAddress] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
-
+    const token = localStorage.getItem('auth_token');
     const formik = useFormik({
         initialValues: {
             address_type: "receiving",
@@ -78,15 +78,17 @@ const ReceicersDetail = () => {
     });
     useEffect(() => {
         setLoading(true);
-        customerAddressSummaryAction((response, err) => {
-            if (response) {
-                setReceiverAddress(response.data.receiving_address);
-                setLoading(false);
-            } else {
-                console.log(err);
-            }
-        });
-    }, []);
+        if (token) {
+            customerAddressSummaryAction((response, err) => {
+                if (response) {
+                    setReceiverAddress(response.data.receiving_address);
+                    setLoading(false);
+                } else {
+                    console.log(err);
+                }
+            });
+        }
+    }, [token]);
 
     const triggerApiCall = (pastedValue) => {
         setLoading(true);

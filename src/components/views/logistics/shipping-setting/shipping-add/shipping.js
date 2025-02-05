@@ -41,8 +41,9 @@ function ShippingAdd() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   let id = router?.query?.id;
+
   useEffect(() => {
-    if (id) {
+    if (id && token) {
       setLoading(true);
       getShippingRateAction(id, (response, err) => {
         if (response) {
@@ -54,7 +55,7 @@ function ShippingAdd() {
         }
       });
     }
-  }, [id]);
+  }, [id, token]);
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }

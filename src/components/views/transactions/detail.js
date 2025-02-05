@@ -10,6 +10,7 @@ const TransactionDetails = () => {
     const { id } = router.query;
     const [transaction, setTransaction] = useState(null);
     const [loading, setLoading] = useState(true);
+    const token = localStorage.getItem('auth_token');
 
     const loadTransactionDetails = (transactionId) => {
         ViewTransactionAction(transactionId, (response, error) => {
@@ -23,10 +24,10 @@ const TransactionDetails = () => {
         });
     };
     useEffect(() => {
-        if (id) {
+        if (id && token) {
             loadTransactionDetails(id);
         }
-    }, [id]);
+    }, [id, token]);
 
     return (
         <div className=" mt-4">

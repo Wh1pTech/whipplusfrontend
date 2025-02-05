@@ -23,6 +23,7 @@ const DiscountAdd = () => {
   const router = useRouter();
   const query = router.query;
   const pathName = router.asPath;
+  const token = localStorage.getItem('auth_token');
   const formik = useFormik({
     initialValues: {
       name: '',
@@ -68,7 +69,7 @@ const DiscountAdd = () => {
   });
 
   useEffect(() => {
-    if (query.id) {
+    if (query.id && token) {
       getDiscount(query.id, (response, err) => {
         if (response) {
 
@@ -84,7 +85,7 @@ const DiscountAdd = () => {
         }
       });
     }
-  }, []);
+  }, [query.id, token]);
 
 
   const redirectUrl = () => {

@@ -1,9 +1,90 @@
 import { toast } from "react-toastify";
 import axios from "../api/axios";
 
-export const AddBillingAction=(payload,cb) => {
+export const AddBillingAction = (payload, cb) => {
+    axios.post('/branch/add', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message, {
+                    toastId: 'branchAdded',
+                });
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const AddUserBillingAction = (payload, cb) => {
+    axios.post('/branch', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message, {
+                    toastId: 'billingAdded',
+                });
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const UpdateUserBillingAction = (payload, cb) => {
+    axios.put('/branch', payload, { params: { id: payload.id } })
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message, {
+                    toastId: 'billingUpdated',
+                });
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const ViewBillingAction = (payload, cb) => {
+    axios.get('/branch', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const ViewUserBillingAction = (id, cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.post('/branch/add',payload)
+    axios.get('/branch/' + id)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const getBillingAction = (cb) => {
+    axios.get(`/branch`, { params: { self: true } })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const updateBranchStatus = (id, payload, cb) => {
+    axios.put(`branch/approved/${id}`, payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -11,104 +92,25 @@ export const AddBillingAction=(payload,cb) => {
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            return cb(null, err);
         })
 }
-export const AddUserBillingAction=(payload,cb) => {
-    // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.post('/branch',payload)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const UpdateUserBillingAction=(payload,cb) => {
-    // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.put('/branch',payload,{ params: { id: payload.id } })
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const ViewBillingAction=(payload,cb) => {
-    // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.get('/branch',{ params: payload })
+export const ViewUsersAction = (payload, cb) => {
+    axios.get('/admin/users', { params: payload })
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const ViewUserBillingAction=(id,cb) => {
-    // toast.success(`Email sent Successfully to ${payload.email}`);
-    axios.get('/branch/'+id)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const getBillingAction=(cb) => {
-    axios.get(`/branch`,{ params: { self: true } })
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const updateBranchStatus=(id,payload,cb) => {
-    axios.put(`branch/approved/${id}`,payload)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-}
-export const ViewUsersAction=(payload,cb) => {
-    axios.get('/admin/users',{ params: payload })
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }
 
-export const CreateAdminUserAction=(payload,cb) => {
-    axios.post('/admin/users',payload)
+export const CreateAdminUserAction = (payload, cb) => {
+    axios.post('/admin/users', payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -116,12 +118,12 @@ export const CreateAdminUserAction=(payload,cb) => {
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }
-export const UpdateAdminUserAction=(id,payload,cb) => {
-    axios.put(`/admin/user/${id}`,payload)
+export const UpdateAdminUserAction = (id, payload, cb) => {
+    axios.put(`/admin/user/${id}`, payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -129,11 +131,11 @@ export const UpdateAdminUserAction=(id,payload,cb) => {
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }
-export const ViewUserDetailAction=(id,cb) => {
+export const ViewUserDetailAction = (id, cb) => {
     axios.get(`/admin/user/${id}`)
         .then((response) => {
             if (response) {
@@ -141,35 +143,35 @@ export const ViewUserDetailAction=(id,cb) => {
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }
 
-export const ViewRolesAction=(cb) => {
-    axios.get('/roles',{ params: { page: 1,per_page: 100 } })
+export const ViewRolesAction = (cb) => {
+    axios.get('/roles', { params: { page: 1, per_page: 100 } })
         .then((response) => {
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }
 
-export const updateRequestStatus=(id,payload,cb) => {
+export const updateRequestStatus = (id, payload, cb) => {
 
-    axios.put(`/admin/profileApproved/${id}`,payload)
+    axios.put(`/admin/profileApproved/${id}`, payload)
         .then((response) => {
             if (response) {
-                toast.success(response?.data?.message||"Status Updated Successfully");
+                toast.success(response?.data?.message || "Status Updated Successfully");
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
+            console.log("err ", err);
+            cb(null, err);
         })
 }   
