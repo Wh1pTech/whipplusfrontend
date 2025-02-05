@@ -39,6 +39,7 @@ function BusinessDetails({
 
     const [showDocs, setShowDocs] = useState(false);
     const token = localStorage.getItem('auth_token');
+    const user = useSelector(state => state.data.user);
 
     const formik = useFormik({
         initialValues: {
@@ -56,7 +57,7 @@ function BusinessDetails({
             branch_sku: "",
             partner_type: "",
             store_id: "",
-            user_name: "",
+            user_name: user?.user_name || "",
         },
         validationSchema: schema,
         onSubmit: (values) => {

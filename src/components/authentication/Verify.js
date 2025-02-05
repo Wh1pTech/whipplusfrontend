@@ -5,21 +5,32 @@ import { useEffect, useState } from 'react';
 import { Step, Stepper } from 'react-form-stepper';
 import Documents from './Documents';
 import Agreement from './Agreement';
-import { LogoutAction, verifyEmail, verifyMobileCode } from '../actions';
+import { LogoutAction, profile, verifyEmail, verifyMobileCode } from '../actions';
 import Congratulation from './Congratulation';
 import Router from 'next/router';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { setUser } from '@/redux/auth/user.slice';
+import { ROLE } from '../constants/AppConstant';
 
 
 function Verify() {
     const [stepState, setStepState] = useState(0);
     const user = useSelector(state => state.data.user);
+    const token = localStorage.getItem('auth_token');
+    const dispatch = useDispatch();
 
     useEffect(() => {
-        if (user) {
-            setStepState(user?.steps == 0 ? 1 : user?.steps);
+        if (token) {
+            profile((response, err) => {
+                if (response) {
+                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
+                    localStorage.setItem('auth_profile', JSON.stringify(response.user));
+                    setStepState(response?.user.steps == 0 ? 1 : response?.user?.steps);
+                }
+                setLoading(false);
+            });
         }
-    }, [user]);
+    }, [token]);
 
     return <div div className='px-2'>
         {/* <div className='container mt-2'>
