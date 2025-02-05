@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Documents from "./Documents";
 import Select from "react-select";
 import { partnerTypeOptions } from "../constants/AppConstant";
+import { useSelector } from "react-redux";
 
 const schema = yup.object().shape({
     business_name: yup.string().required("Business Name is required"),
@@ -21,7 +22,6 @@ const schema = yup.object().shape({
     branch_sku: yup.string().required("Branch SKU is required"),
     partner_type: yup.string().required("Partner Type is required"),
     store_id: yup.string().required("Store ID is required"),
-    user_name: yup.string().required("User Name is required"),
 });
 const customStyles = {
     control: (styles) => ({
@@ -40,6 +40,7 @@ function BusinessDetails({
 
     const [showDocs, setShowDocs] = useState(false);
     const token = localStorage.getItem('auth_token');
+    const user = useSelector(state => state.data.user);
 
     const formik = useFormik({
         initialValues: {
@@ -57,7 +58,6 @@ function BusinessDetails({
             branch_sku: "",
             partner_type: "",
             store_id: "",
-            user_name: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -84,6 +84,7 @@ function BusinessDetails({
             });
         }
     }, [token])
+
 
     return (
         <>

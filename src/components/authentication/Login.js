@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
 import { ROLE } from "../constants/AppConstant";
 import React from "react";
-
+import { toast } from "react-toastify";
 const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
@@ -55,6 +55,7 @@ function Login() {
                     formik.setSubmitting(false);
                 } else {
                     formik.setSubmitting(false);
+                    toast.error(err?.response?.data?.message);
                     console.log(err);
                 }
             });

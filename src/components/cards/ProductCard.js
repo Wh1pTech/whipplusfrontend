@@ -85,7 +85,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
-            if (cartItemsData?.cart.find(item => item?.product?.id === data?.id && item?.price === 0)) {
+            if (cartItemsData?.cart.find(item => (item?.product?.id == data?.id) && (item?.price == 0))) {
                 setIsProductAdded(true);
             }
             else {

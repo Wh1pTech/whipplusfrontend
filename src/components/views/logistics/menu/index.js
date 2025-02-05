@@ -22,7 +22,7 @@ const Menu = () => {
     const [confirmCustomer, setConfirmCustomer] = useState(false);
     const dispatch = useDispatch();
     const [currentCustomer, setCurrentCustomer] = useState(null);
-    let token = localStorage.getItem('auth_token');
+    let token = localStorage.getItem('auth_token') || "";
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const user = useSelector(state => state.data.user);
 
@@ -99,7 +99,6 @@ const Menu = () => {
             Router.replace(`/logistics/menu/${cat.slug}`);
         }
     }
-
     return (
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>

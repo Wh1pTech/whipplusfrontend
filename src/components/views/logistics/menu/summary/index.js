@@ -104,18 +104,16 @@ const OrderSummary = () => {
 
     useEffect(() => {
         setLoading(true);
-        if (token) {
-            customerAddressSummaryAction((response, err) => {
-                if (response) {
-                    setSenderAddress(response.data.shipping_address);
-                    setReceiverAddress(response.data.receiving_address);
-                    dispatch(setActiveOrderData(response.data.order));
-                    setLoading(false);
-                } else {
-                    console.log(err);
-                }
-            });
-        }
+        customerAddressSummaryAction((response, err) => {
+            if (response) {
+                setSenderAddress(response.data.shipping_address);
+                setReceiverAddress(response.data.receiving_address);
+                dispatch(setActiveOrderData(response.data.order));
+                setLoading(false);
+            } else {
+                console.log(err);
+            }
+        });
     }, [token]);
     return (
         <div className=''>
@@ -379,7 +377,7 @@ const OrderSummary = () => {
                         </div>
                     </div> */}
                     <div className="mb-3 row ">
-                        <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {user.branch.tax || 0}%</label>
+                        <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {user?.branch?.tax || 0}%</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="tax" value={formik.values.tax} className={`form-control p-2 ${formik.errors.tax && formik.touched.tax && "error"}`} id="tax" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.tax && formik.touched.tax && (
