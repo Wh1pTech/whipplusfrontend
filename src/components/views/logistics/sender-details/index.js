@@ -163,7 +163,7 @@ const SendersDetail = () => {
                 }
             });
         }
-    }, [formik.values.delivery_type, token]);
+    }, [formik.values.delivery_type]);
 
     const handlePhoneNumberPaste = (event) => {
         const pastedValue = event.clipboardData.getData("Text");

@@ -6,9 +6,9 @@ import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import Router from "next/router";
 import { toast } from "react-toastify";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 
-const schema=yup.object().shape({
+const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
     name: yup.string().required("Name is required"),
     // user_name: yup.string().required("User name is required"),
@@ -18,9 +18,10 @@ const schema=yup.object().shape({
 
 function Signup() {
 
-    const [showPassword,setShowPassword]=useState(false);
-    const [loading,setLoading]=useState(false);
-    const formik=useFormik({
+    const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const dispatch = useDispatch();
+    const formik = useFormik({
         initialValues: {
             email: "",
             password: "",
@@ -30,7 +31,7 @@ function Signup() {
         validationSchema: schema,
         onSubmit: (values) => {
             setLoading(true);
-            let payload={
+            let payload = {
                 email: values.email,
                 password: values.password,
                 name: values.name,
@@ -38,9 +39,10 @@ function Signup() {
                 confirm_password: values.password,
             }
 
-            signup(payload,(response,err) => {
+            signup(payload, (response, err) => {
                 if (response) {
                     toast.success('Signup Successful');
+                    dispatch(setUser({ ...response?.user, token: response?.token }));
                     Router.push('/signup/verify');
                 } else {
                     setLoading(false);
@@ -50,7 +52,7 @@ function Signup() {
         }
     });
 
-    const togglePasswordVisibility=(field) => {
+    const togglePasswordVisibility = (field) => {
         setShowPassword(!showPassword);
     };
 
@@ -64,7 +66,7 @@ function Signup() {
                     <div className="d-flex  flex-column gap-2">
                         <label htmlFor="email">Email</label>
                         <input
-                            className={`border rounded p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
+                            className={`border rounded p-2  ${formik.errors.email && formik.touched.email && "error"}`}
                             type="email"
                             name="email"
                             placeholder="Username"
@@ -72,7 +74,7 @@ function Signup() {
                             value={formik.values.email}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.email&&formik.touched.email&&(
+                        {formik.errors.email && formik.touched.email && (
                             <span className=" text-danger">{formik.errors.email}</span>
                         )}
                     </div>
@@ -80,7 +82,7 @@ function Signup() {
                     <div className="d-flex  flex-column gap-2">
                         <label htmlFor="name">Name</label>
                         <input
-                            className={`border rounded  p-2 ${formik.errors.name&&formik.touched.name&&"error"}`}
+                            className={`border rounded  p-2 ${formik.errors.name && formik.touched.name && "error"}`}
                             type="text"
                             name="name"
                             placeholder="name"
@@ -88,14 +90,14 @@ function Signup() {
                             value={formik.values.name}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.name&&formik.touched.name&&(
+                        {formik.errors.name && formik.touched.name && (
                             <span className=" text-danger">{formik.errors.name}</span>
                         )}
                     </div>
                     <div className="d-flex  flex-column gap-2">
                         <label htmlFor="user_name">User Name</label>
                         <input
-                            className={`border rounded  p-2 ${formik.errors.user_name&&formik.touched.user_name&&"error"}`}
+                            className={`border rounded  p-2 ${formik.errors.user_name && formik.touched.user_name && "error"}`}
                             type="text"
                             name="user_name"
                             placeholder="name"
@@ -103,7 +105,7 @@ function Signup() {
                             value={formik.values.user_name}
                             onChange={formik.handleChange}
                         />
-                        {formik.errors.user_name&&formik.touched.user_name&&(
+                        {formik.errors.user_name && formik.touched.user_name && (
                             <span className=" text-danger">{formik.errors.user_name}</span>
                         )}
                     </div>
@@ -112,8 +114,8 @@ function Signup() {
                     <div className="d-flex  flex-column gap-2 password-signin">
                         <label htmlFor="password">Password</label>
                         <input
-                            className={`border rounded  p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
-                            type={showPassword? 'text':'password'}
+                            className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
+                            type={showPassword ? 'text' : 'password'}
                             name="password"
                             placeholder="password"
                             id="password"
@@ -121,11 +123,11 @@ function Signup() {
                             onChange={formik.handleChange}
                         />
                         <span
-                            className={`bi ${showPassword? 'bi-eye-slash':'bi-eye'}`}
+                            className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
                             onClick={() => togglePasswordVisibility()}
                         ></span>
                     </div>
-                    {formik.errors.password&&formik.touched.password&&(
+                    {formik.errors.password && formik.touched.password && (
                         <span className=" text-danger">{formik.errors.password}</span>
                     )}
                     <div className="d-flex gap-2 justify-content-center align-items-start">
@@ -133,13 +135,13 @@ function Signup() {
                         <span className="">Get emails from Whip about product updates, industry, news, and events. You can unsubscribe at any time. Privacy Policy. </span>
                     </div>
                     <button disabled={loading} type="submit" className="p-2 btn btn-danger" >
-                        <span>{loading? 'loading...':'Next'}</span>
+                        <span>{loading ? 'loading...' : 'Next'}</span>
                     </button>
                 </form>
             </div>
 
             <div style={{ width: "65%" }} className="h-100 d-lg-flex d-none">
-                <img style={{ height: "100vh",width: "100%" }} src="/assets/images/iStock-942520110.png" alt="login" />
+                <img style={{ height: "100vh", width: "100%" }} src="/assets/images/iStock-942520110.png" alt="login" />
             </div>
 
         </div>
