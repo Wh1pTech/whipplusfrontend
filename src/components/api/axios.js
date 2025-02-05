@@ -50,13 +50,20 @@ axios.interceptors.response.use((response) => {
     }
     if (error?.response?.status === 401 || error?.response?.status === 403) {
         if (notificationParam?.message) {
-            toast.error(notificationParam?.message);
+            toast.error(notificationParam?.message, {
+                toastId: 'error1',
+            });
+
         }
         else {
-            toast.error('Something Went Wrong');
+            toast.error('Something Went Wrong', {
+                toastId: 'error1',
+            });
             localStorage.removeItem('auth_token');
             localStorage.removeItem('auth_profile');
         }
+
+
 
         if (Router.pathname == '/login' || Router.pathname == '/signup') {
             Router.push(Router.pathname);
@@ -67,10 +74,15 @@ axios.interceptors.response.use((response) => {
         return Promise.reject(error);
     }
     if (notificationParam.message) {
-        toast.error(notificationParam?.message);
+        toast.error(notificationParam?.message, {
+            toastId: 'error1',
+        });
     } else {
-        toast.error('Something Went Wrong');
+        toast.error('Something Went Wrong', {
+            toastId: 'error1',
+        });
     }
+
 
 
     return Promise.reject(error);

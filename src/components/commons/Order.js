@@ -65,11 +65,15 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
 
     const handleSaveOrder = () => {
         if (cartData && cartData.length === 0) {
-            toast.error('Your Cart is Empty!');
+            toast.error('Your Cart is Empty!', {
+                toastId: 'cartEmpty',
+            });
             return false;
         };
         if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0) {
-            toast.error('Address not found. Please provide your shipping address.');
+            toast.error('Address not found. Please provide your shipping address.', {
+                toastId: 'addressNotFound',
+            });
             Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
             let payload = {
