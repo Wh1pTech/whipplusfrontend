@@ -411,7 +411,7 @@ const SendersDetail = () => {
                                     </div>
                                 </div>
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">PayableAmount (RM)</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"
