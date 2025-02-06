@@ -1,7 +1,7 @@
 import { toast } from "react-toastify";
 import axios from "../api/axios";
 import Router from "next/router";
-import { logout } from "@/redux/auth/user.slice";
+import { logout, setUser } from "@/redux/auth/user.slice";
 
 
 
@@ -83,6 +83,7 @@ export const profile = (cb) => {
 export const LogoutAction = (dispatch = null) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
+    dispatch(setUser(null));
     toast.success("You have been logged out successfully. See you soon again! 😊");
     Router.replace('/login');
     if (dispatch) {

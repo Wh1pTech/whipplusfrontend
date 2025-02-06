@@ -31,6 +31,7 @@ const CategoryAdd = () => {
                         ...response?.categories.filter(category => {
                             if (query.id == category.id) {
                                 formik.setFieldValue('title', category.title);
+                                formik.setFieldValue('is_upsell', category.is_upsell);
                                 if (category.parent_id) {
                                     formik.setFieldValue('parentCategory', {
                                         value: category.parent_id,
@@ -65,16 +66,17 @@ const CategoryAdd = () => {
         initialValues: {
             title: '',
             parentCategory: null,
+            is_upsell: false,
         },
         validationSchema: Yup.object({
             title: Yup.string().required('Category Name is required'),
         }),
 
         onSubmit: values => {
-
             let payload = {
                 title: values.title,
                 parent_id: values?.parentCategory?.value,
+                is_upsell: values.is_upsell,
             }
             if (query.id) {
                 updateCategory({ id: query.id, ...payload }, (response, err) => {
@@ -159,6 +161,29 @@ const CategoryAdd = () => {
                         )}
                     </div>
                 </div>
+                <div className='d-flex flex-row gap-2  align-items-center '>
+                    <label className='col-form-label fs-16'>Is Upsell</label>
+                    <div className=' form-check form-switch'>
+                        <input
+                            className="form-check-input"
+                            type="checkbox"
+                            name="is_upsell"
+                            id="is_upsell"
+                            onChange={(e) => {
+                                formik.setFieldValue('is_upsell', e.target.checked ? 1 : 0)
+                            }}
+                            value={formik.values.is_upsell}
+                            checked={formik.values.is_upsell}
+                        />
+
+
+                        {formik.errors.is_upsell && formik.touched.is_upsell && (
+                            <span className=" text-danger">{formik.errors
+                                .is_upsell}</span>
+                        )}
+                    </div>
+
+                </div >
                 <div>
                     <button disabled={formik.isSubmitting} type="submit" className=" text-capitalize btn btn-danger p-2 px-5 " >
                         <span>{formik.isSubmitting ? 'loading...' : query.id ? "Edit Category" : "Add Category"}</span>
