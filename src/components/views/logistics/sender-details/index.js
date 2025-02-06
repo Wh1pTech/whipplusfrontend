@@ -4,7 +4,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { CountryOptions } from '@/components/constants/AppConstant';
+import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import moment from 'moment';
@@ -277,7 +277,19 @@ const SendersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="state" className="col-sm-3 col-form-label  fs-16">State</label>
                             <div className="col-sm-9">
-                                <input type="text" name="state" value={formik.values.state} className={`form-control p-2 ${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Select State" onChange={formik.handleChange} />
+                                <Select
+                                    type="text"
+                                    styles={customStyles}
+                                    name="state"
+                                    className={`form-control-  p-2-  ${formik.errors.state && formik.touched.state && "error"}`}
+                                    id="state"
+                                    placeholder="Select State"
+                                    value={StateOptions.filter(e => e.value == formik?.values?.state)}
+                                    onChange={(e) => {
+                                        formik.setFieldValue('state', e.value)
+                                    }}
+                                    options={StateOptions}
+                                />
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>
                                 )}
@@ -399,7 +411,7 @@ const SendersDetail = () => {
                                     </div>
                                 </div>
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">PayableAmount (RM)</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"

@@ -16,6 +16,7 @@ const Product = () => {
     const router = useRouter();
     let slug = router.query.category;
     const [productsListData, setProductsListData] = useState([]);
+    const [categoryData, setCategoryData] = useState({});
     const [loading, setLoading] = useState(true);
     const [saveNoteLoading, setSaveNoteLoading] = useState(false);
     const [pageSize, setPageSize] = useState(1);
@@ -42,8 +43,10 @@ const Product = () => {
             if (response) {
                 if (isOverite) {
                     setProductsListData(response.products.data);
+                    setCategoryData(response.category);
                 } else {
                     setProductsListData([...productsListData, ...response.products.data]);
+                    setCategoryData(response.category);
                 }
                 let totalpage = Math.ceil(response.products.total / perPageSize);
                 setTotalPages(totalpage);
@@ -162,7 +165,7 @@ const Product = () => {
 
                             <div className="d-flex flex-row flex-wrap  gap-3" id="scrollableDiv"   >
                                 {/* insurance Product */}
-                                {slug.match('up-sell') && <div className="card-width product-card p-2 d-flex flex-column gap-1">
+                                {!!categoryData?.is_upsell && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
@@ -229,7 +232,7 @@ const Product = () => {
 
                                     </div>
                                 })}
-                                {productsListData.length === 0 && !loading && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
+                                {productsListData.length === 0 && !loading && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
                             </div>
                         </InfiniteScroll>
                     </div >

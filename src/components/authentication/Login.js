@@ -112,7 +112,7 @@ function Login() {
                 </form>
                 <div className="d-flex flex-column justify-content-center align-items-center">
                     <span className="m-2"> <a href="/forgot-password">Forgot your password?</a></span>
-                    <span className="text-center"> <a href="/signup" >Don't have an account?<br />Create account</a></span>
+                    {/* <span className="text-center"> <a href="/signup" >Don't have an account?<br />Create account</a></span> */}
 
                 </div>
             </div>

@@ -70,7 +70,7 @@ function Signup() {
                             className={`border rounded p-2  ${formik.errors.email && formik.touched.email && "error"}`}
                             type="email"
                             name="email"
-                            placeholder="Username"
+                            placeholder="Insert Email"
                             id="email"
                             value={formik.values.email}
                             onChange={formik.handleChange}
@@ -86,7 +86,7 @@ function Signup() {
                             className={`border rounded  p-2 ${formik.errors.name && formik.touched.name && "error"}`}
                             type="text"
                             name="name"
-                            placeholder="name"
+                            placeholder="Insert Name"
                             id="name"
                             value={formik.values.name}
                             onChange={formik.handleChange}
@@ -101,7 +101,7 @@ function Signup() {
                             className={`border rounded  p-2 ${formik.errors.user_name && formik.touched.user_name && "error"}`}
                             type="text"
                             name="user_name"
-                            placeholder="name"
+                            placeholder="Insert Username"
                             id="User name"
                             value={formik.values.user_name}
                             onChange={formik.handleChange}
@@ -118,7 +118,7 @@ function Signup() {
                             className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
                             type={showPassword ? 'text' : 'password'}
                             name="password"
-                            placeholder="password"
+                            placeholder="Insert Password"
                             id="password"
                             value={formik.values.password}
                             onChange={formik.handleChange}

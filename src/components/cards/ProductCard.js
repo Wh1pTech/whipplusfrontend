@@ -84,15 +84,18 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     };
 
     useEffect(() => {
-        if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
-            if (cartItemsData?.cart.find(item => (item?.product?.id == data?.id) && (item?.price == 0))) {
+        if (data && cartItemsData && cartItemsData?.cart) {
+            if (cartItemsData?.cart.find(item => (item?.product?.id === data?.id) && (item?.price === 0))) {
                 setIsProductAdded(true);
             }
             else {
                 setIsProductAdded(false);
             }
+        } else {
+            setIsProductAdded(false);
         }
     }, [data, cartItemsData])
+    console.log("*****data", data.is, isProductAdded);
 
     return (
         <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">

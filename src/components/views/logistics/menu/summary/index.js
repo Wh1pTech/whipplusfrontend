@@ -9,7 +9,7 @@ import * as yup from "yup";
 import { customerAddressSummaryAction } from '@/components/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData } from '@/redux/auth/user.slice';
-import { CountryOptions } from '@/components/constants/AppConstant';
+import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -52,7 +52,6 @@ const OrderSummary = () => {
             mobile_number: senderAddress ? senderAddress.mobile_number : '',
             sender_name: senderAddress ? senderAddress.name : '',
             sender_email: senderAddress ? senderAddress.email : "",
-            sender_house_number: senderAddress ? senderAddress.house_number : "",
             sender_street_name: senderAddress ? senderAddress.street_name : "",
             sender_street_name_2: senderAddress ? senderAddress.street_name_2 : "",
             sender_postcode: senderAddress ? senderAddress.postcode : "",
@@ -64,13 +63,12 @@ const OrderSummary = () => {
             parcel_weight: senderAddress ? senderAddress.parcel_weight : "",
             name: receiverAddress ? receiverAddress.name : "",
             email: receiverAddress ? receiverAddress.email : "",
-            house_number: receiverAddress ? receiverAddress.house_number : "",
             receiver_mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
             street_name: receiverAddress ? receiverAddress.street_name : "",
             street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
             postcode: receiverAddress ? receiverAddress.postcode : "",
             city: receiverAddress ? receiverAddress.city : "",
-            state: receiverAddress ? receiverAddress.state : "",
+            state: receiverAddress ? StateOptions?.find(item => item.value === receiverAddress?.state)?.label : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
@@ -156,7 +154,7 @@ const OrderSummary = () => {
                         </div>
                     </div>
                     <p className='fs-16 fw-bold'>Address</p>
-                    <div className="mb-3 row">
+                    {/* <div className="mb-3 row">
                         <label htmlFor="sender_house_number" className="col-sm-4 col-form-label  fs-16">No.</label>
                         <div className="col-sm-8">
                             <input readOnly type="text" name="sender_house_number" value={formik.values.sender_house_number} className={`form-control p-2 ${formik.errors.sender_house_number && formik.touched.sender_house_number && "error"}`} id="sender_house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
@@ -164,7 +162,7 @@ const OrderSummary = () => {
                                 <p className=" text-danger">{formik.errors.sender_house_number}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mb-3 row">
                         <label htmlFor="sender_street_name" className="col-sm-4 col-form-label  fs-16">Street Name</label>
                         <div className="col-sm-8">
@@ -283,7 +281,7 @@ const OrderSummary = () => {
                         </div>
                     </div>
                     <p className='fs-16 fw-bold'>Address</p>
-                    <div className="mb-3 row">
+                    {/* <div className="mb-3 row">
                         <label htmlFor="house_number" className="col-sm-3 col-form-label  fs-16">No.</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="house_number" value={formik.values.house_number} className={`form-control p-2 ${formik.errors.house_number && formik.touched.house_number && "error"}`} id="house_number" placeholder="Insert Unit No." onChange={formik.handleChange} />
@@ -291,7 +289,7 @@ const OrderSummary = () => {
                                 <p className=" text-danger">{formik.errors.house_number}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mb-3 row">
                         <label htmlFor="street_name" className="col-sm-3 col-form-label  fs-16">Street Name</label>
                         <div className="col-sm-9">
