@@ -76,11 +76,10 @@ const ZipCodeForm = ({ code, updatePostCode }) => {
     }
 
     return (
-        <div className="col-md-3">
+        <div className="">
             <form onSubmit={formik.handleSubmit}>
                 <div className=" d-flex gap-2">
-                    <div>
-                        <div className="mb-2">
+                    {/* <div className="mb-2">
                             <Select
                                 type="text"
                                 styles={customStyles}
@@ -94,18 +93,14 @@ const ZipCodeForm = ({ code, updatePostCode }) => {
                                 }}
                                 options={locationsOption}
                             />
-                        </div>
-                        <div className="mb-5">
-                            <input type="text" name="zipcode" value={formik.values.zipcode} id="zipcode" className='form-control p-2 ' onChange={formik.handleChange} />
-                        </div>
-
-                    </div>
+                        </div> */}
+                    <input type="text" name="zipcode" value={formik.values.zipcode} id="zipcode" className='form-control p-2 ' onChange={formik.handleChange} />
                     <i type="button" onClick={formik.handleSubmit} className="bi text-success  bi-check-square-fill fs-3 my-auto"></i>
-                    <i type="button" className="bi text-primary   bi-trash3-fill fs-3 my-auto" onClick={() => deletePostCode(code.id)}></i>
+                    <i type="button" className="bi text-primary   bi-trash3-fill fs-3 me-2" onClick={() => deletePostCode(code.id)}></i>
                 </div>
             </form >
 
-        </div>
+        </div >
     )
 }
 export default ZipCodeForm;

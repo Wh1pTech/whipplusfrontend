@@ -30,7 +30,7 @@ function PostCodeTab() {
   const [loading, setLoading] = useState(true);
   const [showInput, setShowInput] = useState(true);
   const [pageSize, setPageSize] = useState(1);
-  const [perPageSize, setPerPageSize] = useState(20);
+  const [perPageSize, setPerPageSize] = useState(500);
   const [totalItems, setTotalItems] = useState(0);
   const pageCount = Math.ceil(totalItems / perPageSize);
   const getShippingCodes = () => {
@@ -41,7 +41,11 @@ function PostCodeTab() {
     };
     viewAvailablePincodesAction(payload, (response, err) => {
       if (response) {
-        setPostCodeData(response.data);
+        if (payload.page === 1) {
+          setPostCodeData(response.data);
+        } else {
+          setPostCodeData([...postCodeData, ...response.data]);
+        }
         setLoading(false);
         setTotalItems(response.pagination.total);
       } else {
@@ -150,13 +154,50 @@ function PostCodeTab() {
         {loading ?
           <div className="text-center p-5"><div className="spinner-border text-primary mx-auto" role="status">
             <span className="visually-hidden">Loading...</span>
-          </div></div> : <>
-            {postCodeData && postCodeData.length > 0 && postCodeData.map((code) =>
-              <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
-            )}
+          </div></div> : <div className="d-flex flex-row row-gap-2 flex-wrap">
+            {locationsOption.map((area) => {
+              if (area.value === "west_malaysia") {
+                return <div className="d-flex flex-column row-gap-2 col-md-4  pe-2">
+                  <p className="fs-18 fw-semibold">West Malaysia</p>
+                  <div className="d-flex flex-row  flex-wrap row-gap-2">
 
-          </>}
-        <div className="d-flex mt-3 justify-content-end">
+                    {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
+                      if (code.region === "west_malaysia") {
+                        return <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
+                      }
+                    })}
+                  </div>
+                </div>
+              } else if (area.value === "east_malaysia") {
+                return <div className="d-flex flex-column row-gap-2 col-md-4 pe-2">
+                  <p className="fs-18 fw-semibold">East Malaysia</p>
+                  <div className="d-flex flex-row  flex-wrap row-gap-2">
+
+                    {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
+                      if (code.region === "east_malaysia") {
+                        return <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
+                      }
+                    })}
+                  </div>
+                </div>
+              } else {
+                return <div className="d-flex flex-column row-gap-2 col-md-4">
+                  <p className="fs-18 fw-semibold">Singapore</p>
+                  <div className="d-flex flex-row  flex-wrap row-gap-2">
+
+                    {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
+                      if (code.region !== "east_malaysia" && code.region !== "west_malaysia") {
+                        return <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
+                      }
+                    })}
+                  </div>
+                </div>
+              }
+            })}
+
+
+          </div>}
+        {pageCount > 1 && <div className="d-flex mt-3 justify-content-end">
           <ReactPaginate
             breakLabel="..."
             onPageChange={handlePageClick}
@@ -176,7 +217,7 @@ function PostCodeTab() {
             previousLabel={<i className="bi bi-caret-left"></i>}
             nextLabel={<i className="bi bi-caret-right"></i>}
           />
-        </div>
+        </div>}
       </div>
 
 
