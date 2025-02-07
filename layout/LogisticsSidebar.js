@@ -22,6 +22,12 @@ const LogisticsSidebar = ({ userData }) => {
         }
     }, [router, pathName]);
 
+    useEffect(() => {
+        if (user) {
+            setUsersData(user);
+        }
+    }, [user]);
+
     const showMenuOptions = () => {
         if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
             return true;

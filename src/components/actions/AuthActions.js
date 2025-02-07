@@ -2,6 +2,7 @@ import { toast } from "react-toastify";
 import axios from "../api/axios";
 import Router from "next/router";
 import { logout, setUser } from "@/redux/auth/user.slice";
+import { persistor } from "@/redux/store";
 
 
 
@@ -83,9 +84,11 @@ export const profile = (cb) => {
 export const LogoutAction = (dispatch = null) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
-    dispatch(setUser(null));
     toast.success("You have been logged out successfully. See you soon again! 😊");
     Router.replace('/login');
+    persistor.purge(); // ✅ Clear persisted Redux state
+    persistor.flush();
+    dispatch(setUser(null));
     if (dispatch) {
         dispatch(logout());
     }

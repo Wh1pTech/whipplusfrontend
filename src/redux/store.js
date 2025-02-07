@@ -19,7 +19,14 @@ const store = configureStore({
         getDefaultMiddleware({
             serializableCheck: {
                 // Only check certain actions and paths for non-serializable values
-                ignoredActions: ['persist/PERSIST'], // Ignore persist-related actions
+                ignoredActions: [
+                    'persist/PERSIST',
+                    'persist/REHYDRATE',
+                    'persist/REGISTER',
+                    'persist/PURGE',
+                    'persist/FLUSH',
+                    'persist/PAUSE'
+                ], // Ignore persist-related actions
                 ignoredPaths: ['data'] // Avoid serializability check for persisted data
             },
         }),

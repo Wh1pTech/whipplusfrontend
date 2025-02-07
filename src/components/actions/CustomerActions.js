@@ -138,3 +138,15 @@ export const ViewLogisticsCustomersAction = (payload, cb) => {
             cb(null, err);
         })
 }
+export const ViewLogisticsCustomerAction = (id, cb) => {
+    axios.get(`/customers/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
