@@ -58,6 +58,7 @@ function BusinessDetails({
             branch_sku: "",
             partner_type: "",
             store_id: "",
+            is_homeless: false,
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -274,7 +275,31 @@ function BusinessDetails({
                                 )}
                             </div>
                         </div>
+                        {formik.values?.partner_type === "2" && <div className='mt-4 d-flex gap-2 align-items-center flex-wrap' style={{ width: "450px" }}>
+                            <label htmlFor='is_homeless' style={{ width: "137px" }} >Is Homeless</label>
+                            <div className="" >
+                                <div className=' form-check form-switch  '>
+                                    <input
+                                        className="form-check-input "
+                                        type="checkbox"
+                                        name="is_homeless"
+                                        id="is_homeless"
+                                        onChange={(e) => {
+                                            formik.setFieldValue('is_homeless', e.target.checked ? 1 : 0)
+                                        }}
+                                        value={formik.values.is_homeless}
+                                        checked={formik.values.is_homeless}
+                                    />
 
+
+                                    {formik.errors.is_homeless && formik.touched.is_homeless && (
+                                        <span className=" text-danger">{formik.errors
+                                            .is_homeless}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                        </div >}
 
                         <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
                             <label style={{ width: "137px" }} htmlFor="business_address">Business Address</label>
