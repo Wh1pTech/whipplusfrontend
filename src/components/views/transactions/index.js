@@ -195,7 +195,7 @@ function Transaction() {
                 className: 'form-control form-control-sm'
             }),
             formatter: (cellContent, row) => {
-                return (<>{(row?.customer?.name) || 'N/A'}</>);
+                return (<>{row?.customer?.name || row?.customer_addresses?.name || ""}</>);
             }
         },
         {
