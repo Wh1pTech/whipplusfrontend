@@ -14,6 +14,7 @@ const TransactionDetails = () => {
     const [transaction, setTransaction] = useState(null);
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('auth_token');
+    const [showAddress, setShowAddress] = useState(false);
     const contentRef = useRef(null);
 
     const loadTransactionDetails = (transactionId) => {
@@ -66,6 +67,9 @@ const TransactionDetails = () => {
                     <h2 className="fs-22 fw-bold mb-0">Transaction Details</h2>
                 </div>
                 <div>
+                    <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
+                        {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
+                    </button>
                     <button className='btn btn-danger me-2 ' disabled={loading || true} >
                         <i className="bi bi-envelope mx-1"></i>Email
                     </button>
@@ -194,7 +198,7 @@ const TransactionDetails = () => {
                             </div>
                         </div>
                     </div>
-                    <div className='d-flex flex-row justify-content-between mt-3'>
+                    {showAddress ? <div className='d-flex flex-row justify-content-between mt-3'>
                         <div className='col-md-5'>
                             <h5 className='mb-3'> Shipping Address</h5>
                             <div className="form-group row mb-3">
@@ -421,7 +425,7 @@ const TransactionDetails = () => {
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> : null}
                 </div>
                 )}
             </div>
