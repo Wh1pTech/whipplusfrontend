@@ -181,6 +181,10 @@ const CustomerRequest = ({
                     <label>No of staff</label>
                     <input placeholder='City' type="text" className='form-control p-2 ' value={billingDetails?.number_of_staff} />
                 </div>
+                <div className='d-flex flex-column flex-wrap  col-4'>
+                    <label>Store ID</label>
+                    <input placeholder='Store ID' type="text" className='form-control p-2 ' value={billingDetails?.store_id} />
+                </div>
                 {/* //partner type */}
                 {/* <div className='d-flex flex-column flex-wrap  col-4'>
                     <label htmlFor="partner_type" className='col-4  d-flex justify-content-start align-items-center'>Partner Type</label>

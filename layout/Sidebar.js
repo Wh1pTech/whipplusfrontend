@@ -12,6 +12,12 @@ const Sidebar = ({ setShow, show, userData }) => {
 
 
     useEffect(() => {
+        if (user) {
+            setUsersData(user);
+        }
+    }, [user]);
+
+    useEffect(() => {
         if (router.query.usersData && pathName.match('/customers')) {
             setShowMenu(true);
         }

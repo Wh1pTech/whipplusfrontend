@@ -13,7 +13,11 @@ function HeaderPage({
     const [usersData, setUsersData] = useState(userData || user);
     const [count, setCount] = useState(1);
 
-
+    useEffect(() => {
+        if (user) {
+            setUsersData(user);
+        }
+    }, [user]);
 
     return (
         <nav className="navbar text-lightgray bg-white sticky-top p-1">
