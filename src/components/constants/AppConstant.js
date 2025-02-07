@@ -56,6 +56,7 @@ export const paymentTypeOptions = [
     { value: "cash", label: "CASH" },
     { value: "card", label: "CARD" },
     { value: "cod", label: "CASH ON DELIVERY" },
+    { value: "wallet", label: "E-WALLET" },
 ]
 export const partnerTypeOptions = [
     { value: "1", label: "NSOS" },
