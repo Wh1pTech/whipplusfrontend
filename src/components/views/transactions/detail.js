@@ -7,6 +7,7 @@ import { CountryOptions, paymentTypeOptions, StateOptions } from '@/components/c
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 
 const TransactionDetails = () => {
     const router = useRouter();
@@ -15,6 +16,7 @@ const TransactionDetails = () => {
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('auth_token');
     const [showAddress, setShowAddress] = useState(false);
+    const [showEmailModal, setShowEmailModal] = useState(false);
     const contentRef = useRef(null);
 
     const loadTransactionDetails = (transactionId) => {
@@ -55,6 +57,10 @@ const TransactionDetails = () => {
         pdf.save("Transaction_Details.pdf");
     };
 
+    const handleCloseEmailModal = () => {
+        setShowEmailModal(false);
+    }
+
     return (
         <div className=" mt-4">
             <div className='d-flex flex-row justify-content-between'>
@@ -70,7 +76,7 @@ const TransactionDetails = () => {
                     <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
                         {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
                     </button>
-                    <button className='btn btn-danger me-2 ' disabled={loading || true} >
+                    <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowEmailModal(true)}>
                         <i className="bi bi-envelope mx-1"></i>Email
                     </button>
                     <button className='btn btn-danger me-2' disabled={loading} onClick={() => printContent()}>
@@ -429,6 +435,7 @@ const TransactionDetails = () => {
                 </div>
                 )}
             </div>
+            {showEmailModal && <EmailTransactionModal transactionData={transaction} show={showEmailModal} onClose={handleCloseEmailModal} />}
         </div >
     );
 };
