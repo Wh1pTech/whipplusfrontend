@@ -54,6 +54,7 @@ const Create = ({
             contact_number: currentBranch?.contact_number || "",
             business_address: currentBranch?.business_address || "",
             city: currentBranch?.city || "",
+            is_homeless: currentBranch?.is_homeless || false,
             post_code: currentBranch?.post_code || "",
             state: currentBranch?.state || "",
             branch_sku: currentBranch?.branch_sku || "",
@@ -225,8 +226,6 @@ const Create = ({
                             )}
                         </div>
                     </div>
-
-
                     <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
                         <div className='col-8'>
@@ -277,7 +276,31 @@ const Create = ({
                             )}
                         </div>
                     </div>
+                    {formik.values?.partner_type === "2" && <div className='row col-7 mx-auto mt-3 '>
+                        <label htmlFor='is_homeless' className='col-4 d-flex justify-content-start align-items-center'>Is Homeless</label>
+                        <div className='col-8'>
+                            <div className=' form-check form-switch  '>
+                                <input
+                                    className="form-check-input "
+                                    type="checkbox"
+                                    name="is_homeless"
+                                    id="is_homeless"
+                                    onChange={(e) => {
+                                        formik.setFieldValue('is_homeless', e.target.checked ? 1 : 0)
+                                    }}
+                                    value={formik.values.is_homeless}
+                                    checked={formik.values.is_homeless}
+                                />
 
+
+                                {formik.errors.is_homeless && formik.touched.is_homeless && (
+                                    <span className=" text-danger">{formik.errors
+                                        .is_homeless}</span>
+                                )}
+                            </div>
+                        </div>
+
+                    </div >}
                     <div className=' row col-7 mx-auto mt-3'>
                         <label htmlFor="branch_sku" className='col-4  d-flex justify-content-start align-items-center'>Branch SKU</label>
                         <div className='col-8'>
