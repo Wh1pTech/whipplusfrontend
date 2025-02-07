@@ -19,13 +19,10 @@ function Customer() {
     const [tableState, setTableState] = useState(null);
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
-    const [showEdit, setShowEdit] = useState(false);
-    const [currentUser, setCurrentUser] = useState(null);
     const query = useRouter().query;
 
     useEffect(() => {
-
-        if (timeFilter) {
+        if (timeFilter || dateFilter) {
             tableState.start_time = timeFilter[0];
             tableState.end_time = timeFilter[1];
         }
@@ -66,15 +63,15 @@ function Customer() {
             // sort: true,
             // filter: textFilter()
         },
-        {
-            dataField: 'dob',
-            text: 'DOB',
-            formatter: (cell, row) => {
-                return moment(row.created_at).format('DD/MM/YYYY')
-            }
-            // sort: true,
-            // filter: textFilter()
-        },
+        // {
+        //     dataField: 'dob',
+        //     text: 'DOB',
+        //     formatter: (cell, row) => {
+        //         return moment(row.created_at).format('DD/MM/YYYY')
+        //     }
+        //     // sort: true,
+        //     // filter: textFilter()
+        // },
 
         // {
         //     dataField: 'roleId',
@@ -104,7 +101,7 @@ function Customer() {
             formatter: (cell, row) => {
                 return <>
                     <div className="">
-                        <button onClick={() => { setShowEdit(true); setCurrentUser(row) }} className="btn px-2 btn-white text-dark">View</button>
+                        <button onClick={() => router.push(`/logistics/customers/view/${row?.id}`)} className="btn px-2 btn-white text-dark">View</button>
                     </div>
                 </>
             },
@@ -119,9 +116,6 @@ function Customer() {
         }
     }
 
-    const updateTable = async () => {
-        loadData(tableState);
-    }
 
     const loadData = (data) => {
         setLoading(true);
@@ -229,12 +223,9 @@ function Customer() {
         );
     };
 
-    return (
-        <>
-            {
-                !showEdit && <div className="">
-                    <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user || 'all')}</p>
-                    {/* <div className="input-group my-3">
+    return (<div className="">
+        <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user || 'all')}</p>
+        {/* <div className="input-group my-3">
                         <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
                             <i className="bi bi-search "></i>
                         </span>
@@ -247,86 +238,80 @@ function Customer() {
                         />
 
                     </div> */}
-                    <div className="my-5 d-flex gap-3 align-items-center">
-                        <div className="d-flex gap-2 justify-content-center align-items-center">
-                            <span>Time:</span>
-                            <DateRangePicker ranges={[
-                                "Today",
-                            ]} format="HH:mm:ss" onChange={(e) => {
+        <div className="my-5 d-flex gap-3 align-items-center">
+            <div className="d-flex gap-2 justify-content-center align-items-center">
+                <span>Time:</span>
+                <DateRangePicker ranges={[
+                    "Today",
+                ]} format="HH:mm:ss" onChange={(e) => {
 
-                                if (!e == null) {
-                                    setTimeFilter(null);
-                                    delete tableState.start_time;
-                                    delete tableState.end_time;
-                                    return
-                                }
-                                let endHour = (e[1].getHours()).toString().padStart(2, '0');
-                                let endMinute = e[1].getMinutes().toString().padStart(2, '0');
-                                let endSecond = e[1].getSeconds().toString().padStart(2, '0');
-                                let startHour = e[0].getHours().toString().padStart(2, '0');
-                                let startMinute = e[0].getMinutes().toString().padStart(2, '0');
-                                let startSecond = e[0].getSeconds().toString().padStart(2, '0');
-                                let start = `${startHour}:${startMinute}:${startSecond}`;
-                                let end = `${endHour}:${endMinute}:${endSecond}`;
-                                setTimeFilter([start, end]);
-                            }} />
-                        </div>
-                        <div className="d-flex gap-2 justify-content-center align-items-center">
-                            <span>Date:</span>
-                            <DateRangePicker onChange={(e) => {
-                                if (e == null) {
-                                    setDateFilter(null);
-                                    delete tableState.start_date;
-                                    delete tableState.end_date;
-                                    return
-                                }
-                                //add one day to the end date
-                                e[1].setDate(e[1].getDate() + 1);
-                                e[0].setDate(e[0].getDate() + 1);
-                                //reset the time to 00:00:00
-                                e[0].setHours(0, 0, 0);
-                                e[1].setHours(0, 0, 0);
-                                setDateFilter(e);
-                            }} />
-                        </div>
-                    </div>
+                    if (!e == null) {
+                        setTimeFilter(null);
+                        delete tableState.start_time;
+                        delete tableState.end_time;
+                        return
+                    }
+                    let endHour = (e[1].getHours()).toString().padStart(2, '0');
+                    let endMinute = e[1].getMinutes().toString().padStart(2, '0');
+                    let endSecond = e[1].getSeconds().toString().padStart(2, '0');
+                    let startHour = e[0].getHours().toString().padStart(2, '0');
+                    let startMinute = e[0].getMinutes().toString().padStart(2, '0');
+                    let startSecond = e[0].getSeconds().toString().padStart(2, '0');
+                    let start = `${startHour}:${startMinute}:${startSecond}`;
+                    let end = `${endHour}:${endMinute}:${endSecond}`;
+                    setTimeFilter([start, end]);
+                }} />
+            </div>
+            <div className="d-flex gap-2 justify-content-center align-items-center">
+                <span>Date:</span>
+                <DateRangePicker onChange={(e) => {
+                    if (e == null) {
+                        setDateFilter(null);
+                        delete tableState.start_date;
+                        delete tableState.end_date;
+                        return
+                    }
+                    //add one day to the end date
+                    e[1].setDate(e[1].getDate() + 1);
+                    e[0].setDate(e[0].getDate() + 1);
+                    //reset the time to 00:00:00
+                    e[0].setHours(0, 0, 0);
+                    e[1].setHours(0, 0, 0);
+                    setDateFilter(e);
+                }} />
+            </div>
+        </div>
 
-                    <div className="body table-responsive user-table px-2">
-                        <BootstrapTable bootstrap4={true}
-                            keyField='id'
+        <div className="body table-responsive user-table px-2">
+            <BootstrapTable bootstrap4={true}
+                keyField='id'
 
-                            loading={loading}
-                            data={properties}
-                            columns={columns}
-                            headerWrapperClasses="thead-light"
-                            pagination={paginationFactory({
-                                pageListRenderer,
-                                hideSizePerPage: true,
-                                page: page,
-                                sizePerPage: sizePerPage,
-                                totalSize: total,
-                            })}
-                            filter={filterFactory()}
-                            filterPosition="top"
-                            noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
-                            defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
-                            overlay={overlayFactory()}
-                            onTableChange={onTableChange}
-                            remote={{
-                                filter: true,
-                                pagination: true,
-                                sort: true,
-                                cellEdit: false
-                            }}
-                        />
-                    </div>
-                </div>
-            }
-
-            {
-                showEdit && <CustomerRequest currentUser={currentUser} setShowEdit={setShowEdit} />
-            }
-        </>
+                loading={loading}
+                data={properties}
+                columns={columns}
+                headerWrapperClasses="thead-light"
+                pagination={paginationFactory({
+                    pageListRenderer,
+                    hideSizePerPage: true,
+                    page: page,
+                    sizePerPage: sizePerPage,
+                    totalSize: total,
+                })}
+                filter={filterFactory()}
+                filterPosition="top"
+                noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
+                overlay={overlayFactory()}
+                onTableChange={onTableChange}
+                remote={{
+                    filter: true,
+                    pagination: true,
+                    sort: true,
+                    cellEdit: false
+                }}
+            />
+        </div>
+    </div>
 
     )
 
