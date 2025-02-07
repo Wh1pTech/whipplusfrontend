@@ -62,6 +62,7 @@ const Create = ({
             store_id: currentBranch?.store_id || "",
             user_name: currentBranch?.user?.user_name || "",
         },
+        enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values) => {
             if (currentBranch?.id) {
@@ -73,7 +74,14 @@ const Create = ({
 
                     } else {
                         formik.setSubmitting(false);
-                        console.log(err);
+                        console.log(err.response.data.message);
+                        if (err.response.data.errors) {
+                            Object.keys(err.response.data.errors).forEach(key => {
+                                formik.setErrors({
+                                    [key]: err.response.data.errors[key],
+                                });
+                            });
+                        }
                     }
                 })
             }
@@ -87,6 +95,13 @@ const Create = ({
                     } else {
                         formik.setSubmitting(false);
                         console.log(err);
+                        if (err.response.data.errors) {
+                            Object.keys(err.response.data.errors).forEach(key => {
+                                formik.setErrors({
+                                    [key]: err.response.data.errors[key],
+                                });
+                            });
+                        }
                     }
                 })
             }
@@ -114,7 +129,6 @@ const Create = ({
                 setDocuments(response.data);
             });
     }, [token]);
-
     return (
         <div className=''>
             <button className="btn btn-primary" onClick={() => setShowEdit(false)}>Back</button>

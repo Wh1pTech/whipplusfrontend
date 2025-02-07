@@ -4,6 +4,7 @@ import paginationFactory from 'react-bootstrap-table2-paginator'
 import Create from './create';
 import { ViewBillingAction } from '@/components/actions';
 import overlayFactory from 'react-bootstrap-table2-overlay'
+import { partnerTypeOptions } from '@/components/constants/AppConstant';
 
 const Branch = () => {
     const [page, setPage] = useState(1);
@@ -44,12 +45,26 @@ const Branch = () => {
         },
         {
             dataField: 'business_name',
-            text: 'Branch ID',
+            text: 'Business Name',
             sort: true,
+            formatter: (cell, row) => {
+                return row.business_name ? row.business_name : "N/A"
+            }
+
         },
         {
-            dataField: 'business_address',
-            text: 'Location',
+            dataField: 'store_id',
+            text: 'Store ID',
+            formatter: (cell, row) => {
+                return row.store_id ? row.store_id : "N/A"
+            }
+        },
+        {
+            dataField: 'partner_type',
+            text: 'Partner Type',
+            formatter: (cell, row) => {
+                return partnerTypeOptions.find(option => option.value === row.partner_type)?.label || "N/A"
+            }
         },
 
         {

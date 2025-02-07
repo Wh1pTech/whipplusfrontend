@@ -1,15 +1,15 @@
 import { createSlice } from "@reduxjs/toolkit";
 import Router from "next/router";
 
-
+const initialState = {
+    user: null,
+    activeOrderItems: 0,
+    activeOrderData: {},
+    loading: true,
+};
 const userSlice = createSlice({
     name: 'user',
-    initialState: {
-        user: null,
-        activeOrderItems: 0,
-        activeOrderData: {},
-        loading: true,
-    },
+    initialState: initialState,
     reducers: {
         setUser: (state, action) => {
             state.user = action.payload;
@@ -25,6 +25,7 @@ const userSlice = createSlice({
             localStorage.removeItem('auth_token');
             state.user = null;
             Router.replace('/login');
+            return initialState; // ✅ Reset Redux state completely
         },
     },
 });
