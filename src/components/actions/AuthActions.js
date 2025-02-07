@@ -84,12 +84,15 @@ export const profile = (cb) => {
 export const LogoutAction = (dispatch = null) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
-    toast.success("You have been logged out successfully. See you soon again! 😊");
+    toast.success("You have been logged out successfully. See you soon again! 😊", {
+        toastId: 'logout',
+    });
     Router.replace('/login');
     persistor.purge(); // ✅ Clear persisted Redux state
     persistor.flush();
-    dispatch(setUser(null));
+
     if (dispatch) {
+        dispatch(setUser(null));
         dispatch(logout());
     }
 

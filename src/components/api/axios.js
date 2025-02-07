@@ -2,6 +2,7 @@ import axios from 'axios';
 import CONSTANT from './constants';
 import { toast } from 'react-toastify';
 import Router from 'next/router';
+import { LogoutAction } from '../actions';
 
 
 axios.interceptors.request.use(function (config) {

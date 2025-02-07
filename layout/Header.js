@@ -19,6 +19,12 @@ function HeaderPage({
         }
     }, [user]);
 
+    useEffect(() => {
+        if (!token) {
+            LogoutAction(dispatch);
+        }
+    }, [token]);
+
     return (
         <nav className="navbar text-lightgray bg-white sticky-top p-1">
             <div className="container-fluid d-flex justify-content-between">

@@ -13,6 +13,7 @@ const LogisticsSidebar = ({ userData }) => {
     const pathName = router.asPath;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
+    const token = localStorage.getItem('auth_token');
 
     const [usersData, setUsersData] = useState(userData || user);
 
@@ -27,6 +28,12 @@ const LogisticsSidebar = ({ userData }) => {
             setUsersData(user);
         }
     }, [user]);
+
+    useEffect(() => {
+        if (!token) {
+            LogoutAction(dispatch);
+        }
+    }, [token]);
 
     const showMenuOptions = () => {
         if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
