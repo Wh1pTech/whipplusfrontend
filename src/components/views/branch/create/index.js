@@ -9,6 +9,7 @@ import { partnerTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { StateOptions } from '@/components/constants/AppConstant';
 
 const schema = yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
