@@ -200,7 +200,7 @@ const Discount = () => {
     }
 
     return (
-        <div className='user-table'>
+        <div className="body table-responsive user-table " style={{ overflowX: 'unset' }}>
             <h1>Discounts</h1>
 
             <BootstrapTable
