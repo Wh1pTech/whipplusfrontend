@@ -55,18 +55,38 @@ export const customerAddressSummaryAction = (cb) => {
         })
 }
 export const createCustomerAddressAction = (payload, cb) => {
-
-    axios.post('/customer-addresses', payload)
-        .then((response) => {
-            if (response) {
-                // toast.success(response.data.message);
-                return cb(response.data);
+    if (payload.address_type == "shipping") {
+        let formData = new FormData();
+        Object.keys(payload).forEach(key => {
+            formData.append(key, payload[key]);
+        });
+        axios.post('/customer-addresses', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
             }
         })
-        .catch(err => {
-            console.log("err ", err);
-            return cb(null, err);
-        })
+            .then((response) => {
+                if (response) {
+                    // toast.success(response.data.message);
+                    return cb(response.data);
+                }
+            })
+            .catch(err => {
+                console.log("err ", err);
+                return cb(null, err);
+            })
+    } else {
+        axios.post('/customer-addresses', payload)
+            .then((response) => {
+                if (response) {
+                    return cb(response.data);
+                }
+            })
+            .catch(err => {
+                console.log("err ", err);
+                return cb(null, err);
+            })
+    }
 };
 export const sendCustomerInvoiceAction = (payload, cb) => {
 
