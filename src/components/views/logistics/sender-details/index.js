@@ -506,54 +506,57 @@ const SendersDetail = () => {
                                 )}
                             </div>
                         </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Bank Name</label>
-                            <div className="col-sm-7">
-                                <input
-                                    type="text"
-                                    name="bank_name"
-                                    className={`form-control p-2 ${formik.errors.bank_name && formik.touched.bank_name && "error"}`}
-                                    value={formik.values.bank_name}
-                                    onChange={formik.handleChange}
-                                    placeholder="Enter bank name"
-                                />
-                                {formik.errors.bank_name && formik.touched.bank_name && (
-                                    <p className="text-danger">{formik.errors.bank_name}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Bank Account Name</label>
-                            <div className="col-sm-7">
-                                <input
-                                    type="text"
-                                    name="bank_account_name"
-                                    className={`form-control p-2 ${formik.errors.bank_account_name && formik.touched.bank_account_name && "error"}`}
-                                    value={formik.values.bank_account_name}
-                                    onChange={formik.handleChange}
-                                    placeholder="Enter bank account name"
-                                />
-                                {formik.errors.bank_account_name && formik.touched.bank_account_name && (
-                                    <p className="text-danger">{formik.errors.bank_account_name}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Bank Account Number</label>
-                            <div className="col-sm-7">
-                                <input
-                                    type="text"
-                                    name="bank_account_number"
-                                    className={`form-control p-2 ${formik.errors.bank_account_number && formik.touched.bank_account_number && "error"}`}
-                                    value={formik.values.bank_account_number}
-                                    onChange={formik.handleChange}
-                                    placeholder="Enter bank account number"
-                                />
-                                {formik.errors.bank_account_number && formik.touched.bank_account_number && (
-                                    <p className="text-danger">{formik.errors.bank_account_number}</p>
-                                )}
-                            </div>
-                        </div>
+                        {formik.values.delivery_type === 1 && (
+                            <>
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Bank Name</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                            type="text"
+                                            name="bank_name"
+                                            className={`form-control p-2 ${formik.errors.bank_name && formik.touched.bank_name && "error"}`}
+                                            value={formik.values.bank_name}
+                                            onChange={formik.handleChange}
+                                            placeholder="Enter bank name"
+                                        />
+                                        {formik.errors.bank_name && formik.touched.bank_name && (
+                                            <p className="text-danger">{formik.errors.bank_name}</p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Bank Account Name</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                            type="text"
+                                            name="bank_account_name"
+                                            className={`form-control p-2 ${formik.errors.bank_account_name && formik.touched.bank_account_name && "error"}`}
+                                            value={formik.values.bank_account_name}
+                                            onChange={formik.handleChange}
+                                            placeholder="Enter bank account name"
+                                        />
+                                        {formik.errors.bank_account_name && formik.touched.bank_account_name && (
+                                            <p className="text-danger">{formik.errors.bank_account_name}</p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Bank Account Number</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                            type="text"
+                                            name="bank_account_number"
+                                            className={`form-control p-2 ${formik.errors.bank_account_number && formik.touched.bank_account_number && "error"}`}
+                                            value={formik.values.bank_account_number}
+                                            onChange={formik.handleChange}
+                                            placeholder="Enter bank account number"
+                                        />
+                                        {formik.errors.bank_account_number && formik.touched.bank_account_number && (
+                                            <p className="text-danger">{formik.errors.bank_account_number}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </>)}
 
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label className="col-sm-4 col-form-label fs-16">Weekend Delivery</label>
