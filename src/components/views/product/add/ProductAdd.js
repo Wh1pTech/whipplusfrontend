@@ -104,7 +104,7 @@ function ProductAdd() {
       length: productData && productData.length ? productData.length : "",
       width: productData && productData.width ? productData.width : "",
       height: productData && productData.height ? productData.height : "",
-      partner_type: productData && productData.partner_type ? partnerTypeOptions.find(option => option?.value == productData.partner_type) : "",
+      partner_type: productData && productData.partner_type ? partnerTypeOptions.find(option => option?.value == productData.partner_type)?.value : "",
       merchant: productData?.branches?.map(el => ({ value: el?.id, label: el?.business_name })) || [],
       condition_id: 1
     },
@@ -344,7 +344,9 @@ function ProductAdd() {
                 className={`  ${formik.errors.partner_type && formik.touched.partner_type && "error"}`}
                 id="partner_type"
                 placeholder="select partner"
-                value={formik.values.partner_type}
+                value={
+                  partnerTypeOptions.find(option => option?.value == formik.values?.partner_type)
+                }
                 onChange={(e) => {
                   formik.setFieldValue('partner_type', e?.value)
                 }}

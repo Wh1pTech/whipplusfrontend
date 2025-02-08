@@ -383,7 +383,7 @@ function Transaction() {
 
     return (
         <div className="">
-            <div className="user-table">
+            <div>
                 <p className="fs-22 fw-bold">Transaction</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3">
                     <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
@@ -478,10 +478,12 @@ function Transaction() {
                     </div>
 
                 </div>
+            </div>
+            <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
                 <BootstrapTable
                     bootstrap4={true}
                     loading={loading}
-
+                    headerWrapperClasses="thead-light"
                     keyField='id' data={transactions} columns={columns}
                     pagination={paginationFactory({
                         pageListRenderer,
@@ -505,7 +507,7 @@ function Transaction() {
                     onTableChange={onTableChange}
                 />
             </div>
-        </div>
+        </div >
     )
 
 

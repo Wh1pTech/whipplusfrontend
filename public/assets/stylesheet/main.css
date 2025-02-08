@@ -855,3 +855,42 @@
         background-position: -200% 0;
     }
 }
+
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+}
+
+/* Ensure table cells don't break into multiple lines */
+.table td,
+.table th {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* Optional: Add horizontal padding to cells for better spacing */
+.table td,
+.table th {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+/* Optional: Fix header position */
+.react-bootstrap-table th {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+}
+
+/* Ensure filters don't overflow */
+.react-bootstrap-table-filter-text {
+    max-width: 100%;
+}
+
+/* Handle Select component overflow */
+.react-select__control {
+    min-width: 150px;
+    /* Adjust based on your needs */
+}

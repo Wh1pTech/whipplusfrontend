@@ -182,7 +182,7 @@ function Category() {
 
 
     return (
-        <div className='user-table'>
+        <div className="body table-responsive user-table" style={{ overflowX: 'unset' }}>
             <h1>Category</h1>
             <BootstrapTable
                 keyField="id"

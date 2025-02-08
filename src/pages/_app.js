@@ -119,7 +119,7 @@ function AppContent({ Component, pageProps }) {
       <div className="container-fluid">
         <div className="row flex-nowrap">
           <Sidebar setShow={setShow} show={show} userData={userData} />
-          <div className="col px-0">
+          <div className="col px-0" style={{ overflow: 'hidden' }}>
             <Header setShow={setShow} userData={userData} />
             <div className="layout-margin bg-theme">
               <Component />
