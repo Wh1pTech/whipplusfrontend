@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { CreateProductAction, getCategories, UpdateProductAction, ViewProductAction } from "@/components/actions";
+import { CreateProductAction, getCategories, UpdateProductAction, ViewBillingAction, ViewProductAction } from "@/components/actions";
 import Select from "react-select";
 import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
+import { partnerTypeOptions } from "@/components/constants/AppConstant";
 
 const customStyles = {
   control: (styles) => ({
@@ -37,6 +38,7 @@ function ProductAdd() {
   const [selectedfiles, setSelectedfiles] = useState();
   const [productData, setProductData] = useState({});
   const token = localStorage.getItem('auth_token');
+  const [listOfMerchant, setListOfMerchant] = useState([]);
   const [countryCode, setCountryCode] = useState({
     whatsapp_number: 'us',
     contact_number: 'us',
@@ -102,19 +104,26 @@ function ProductAdd() {
       length: productData && productData.length ? productData.length : "",
       width: productData && productData.width ? productData.width : "",
       height: productData && productData.height ? productData.height : "",
+      partner_type: productData && productData.partner_type ? partnerTypeOptions.find(option => option?.value == productData.partner_type) : "",
+      merchant: productData?.branches?.map(el => ({ value: el?.id, label: el?.business_name })) || [],
       condition_id: 1
     },
     enableReinitialize: true,
     validationSchema: schema,
     onSubmit: (values, actions) => {
 
-      const { photo, category, ...payload } = values;
+      const { photo, merchant, category, ...payload } = values;
 
       let cat = [];
+      let mer = [];
       for (let items of category) {
         cat.push(items.value)
       }
+      for (let items of merchant) {
+        mer.push(items.value)
+      }
       payload.category = cat;
+      payload.merchant = mer;
 
       actions.setSubmitting(true);
       if (slug) {
@@ -125,9 +134,12 @@ function ProductAdd() {
           if (response) {
             redirectUrl();
           } else {
-            if (err.response.data.errors.sku) {
-
-              formik.setFieldError('sku', err.response.data.message)
+            if (err && err.response && err.response.data && err.response.data.errors) {
+              Object.keys(err.response.data.errors).forEach(key => {
+                formik.setErrors({
+                  [key]: err.response.data.errors[key],
+                });
+              });
             }
           }
         })
@@ -138,8 +150,12 @@ function ProductAdd() {
           if (response) {
             redirectUrl();
           } else {
-            if (err.response.data.sku) {
-              formik.setFieldError('sku', err.response.data.sku[0])
+            if (err && err.response && err.response.data && err.response.data.errors) {
+              Object.keys(err.response.data.errors).forEach(key => {
+                formik.setErrors({
+                  [key]: err.response.data.errors[key],
+                });
+              });
             }
           }
         })
@@ -174,6 +190,28 @@ function ProductAdd() {
       Router.push('/product?tab=product')
     }
   }
+
+  useEffect(() => {
+    if (formik.values.partner_type) {
+      let payload = {
+        per_page: 10000,
+        page: 1,
+        partner_type: formik.values.partner_type
+      }
+      ViewBillingAction(payload, (response, err) => {
+        if (response) {
+          let merchant = []
+          response.data.data.map(item => {
+            merchant.push({
+              value: item.id,
+              label: item.business_name
+            })
+          })
+          setListOfMerchant(merchant)
+        }
+      })
+    }
+  }, [formik.values.partner_type])
   return (
     <div>
       <div className='d-flex flex-row column-gap-2'>
@@ -280,7 +318,7 @@ function ProductAdd() {
                 type="text"
                 styles={customStyles}
                 name="category"
-                className={`form-control p-2 ${formik.errors.category && formik.touched.category && "error"}`}
+                className={` ${formik.errors.category && formik.touched.category && "error"}`}
                 id="category"
                 isMulti
                 isSearchable
@@ -296,6 +334,50 @@ function ProductAdd() {
               )}
             </div>
           </div>
+          <div className=' row  mb-3'>
+            <label htmlFor="partner_type" className='col-sm-3 col-form-label fs-14'>Partner</label>
+            <div className='col-sm-6'>
+              <Select
+                type="text"
+                styles={customStyles}
+                name="partner_type"
+                className={`  ${formik.errors.partner_type && formik.touched.partner_type && "error"}`}
+                id="partner_type"
+                placeholder="select partner"
+                value={formik.values.partner_type}
+                onChange={(e) => {
+                  formik.setFieldValue('partner_type', e?.value)
+                }}
+                options={partnerTypeOptions}
+              />
+              {formik.errors.partner_type && formik.touched.partner_type && (
+                <span className=" text-danger">{formik.errors.partner_type}</span>
+              )}
+            </div>
+          </div>
+          {formik.values.partner_type && <div className=' row  mb-3'>
+            <label htmlFor="merchant" className='col-sm-3 col-form-label fs-14'>Merchant</label>
+            <div className='col-sm-6'>
+              <Select
+                type="text"
+                styles={customStyles}
+                name="merchant"
+                className={`  ${formik.errors.merchant && formik.touched.merchant && "error"}`}
+                id="merchant"
+                placeholder="select merchant"
+                isSearchable
+                isMulti
+                value={formik.values.merchant}
+                onChange={(e) => {
+                  formik.setFieldValue('merchant', e)
+                }}
+                options={listOfMerchant}
+              />
+              {formik.errors.merchant && formik.touched.merchant && (
+                <span className=" text-danger">{formik.errors.merchant}</span>
+              )}
+            </div>
+          </div>}
           <div className="mb-3 row">
             <label htmlFor="photo" className="col-sm-3 col-form-label fs-14">Product Photo</label>
             <div className="col-sm-6">

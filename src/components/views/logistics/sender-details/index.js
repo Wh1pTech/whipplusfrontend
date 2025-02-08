@@ -151,11 +151,15 @@ const SendersDetail = () => {
         }
         getCustomerAddressByPhoneAction(payload, (response, err) => {
             if (response) {
-                setSenderAddress(response.data);
-                setExistingFiles({
-                    item_image_url: response.data.item_image || '',
-                    authorzie_letter_url: response.data.authorzie_letter || ''
-                });
+                if (response.data) {
+                    setSenderAddress(response.data);
+                    if (response.data.item_image_url || response.data.authorzie_letter_url) {
+                        setExistingFiles({
+                            item_image_url: response.data.item_image || '',
+                            authorzie_letter_url: response.data.authorzie_letter || ''
+                        });
+                    }
+                }
                 setLoading(false);
             } else {
                 console.log(err);
@@ -168,11 +172,15 @@ const SendersDetail = () => {
         if (token) {
             customerAddressSummaryAction((response, err) => {
                 if (response) {
-                    setSenderAddress(response.data.shipping_address);
-                    setExistingFiles({
-                        item_image_url: response.data.shipping_address.item_image_url || '',
-                        authorzie_letter_url: response.data.shipping_address.authorzie_letter_url || ''
-                    });
+                    if (response.data.shipping_address) {
+                        setSenderAddress(response.data.shipping_address);
+                        if (response.data.shipping_address.item_image_url || response.data.shipping_address.authorzie_letter_url) {
+                            setExistingFiles({
+                                item_image_url: response.data.shipping_address.item_image_url || '',
+                                authorzie_letter_url: response.data.shipping_address.authorzie_letter_url || ''
+                            });
+                        }
+                    }
                     setOrderData(response.data.order);
                     setLoading(false);
                 } else {

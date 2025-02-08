@@ -50,20 +50,20 @@ function Products() {
     }
     const columns = [
         { dataField: 'id', text: 'ID', hidden: true, sort: true },
-        {
-            dataField: 'image_url', text: 'Product Image', formatter: (cellContent, row) => {
-                return (
-                    <div className="d-flex align-items-center">
-                        <img src={row.image_url} alt="product" className="img-fluid" style={{ width: '50px', height: '50px' }} />
-                    </div>
-                );
-            }
-        },
+        // {
+        //     dataField: 'image_url', text: 'Product Image', formatter: (cellContent, row) => {
+        //         return (
+        //             <div className="d-flex align-items-center">
+        //                 <img src={row.image_url} alt="product" className="img-fluid" style={{ width: '50px', height: '50px' }} />
+        //             </div>
+        //         );
+        //     }
+        // },
         { dataField: 'title', text: 'Name' },
 
         {
             dataField: 'sku', text: 'SKU', formatter: (cellContent, row) => {
-                return (<p>{row.sku || row.slug || "N/A"}</p>
+                return (<span>{row.sku || row.slug || "N/A"}</span>
                 );
             }
         },
@@ -204,9 +204,9 @@ function Products() {
     }
 
     return (
-        <div className="user-table">
+        <div className="body table-responsive user-table" style={{ overflowX: 'unset' }}>
             <h1>Products</h1>
-            <BootstrapTable
+            <BootstrapTable bootstrap4={true}
                 overlay={overlayFactory()}
                 keyField='id'
                 data={products}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next'
 import paginationFactory from 'react-bootstrap-table2-paginator'
 import Create from './create';
@@ -15,15 +15,15 @@ const Branch = () => {
     const [currentBranch, setCurrentBranch] = useState(null);
     const [loading, setLoading] = useState(false);
     const token = localStorage.getItem('auth_token');
-
+    const [searchTimeout, setSearchTimeout] = useState(null);
     async function loadData(data) {
         setLoading(true);
         ViewBillingAction(data, (response, err) => {
 
             if (response) {
-                setBranch(response.data || []);
-                setTotal(response.total || 0);
-                setPage(data?.page || 1);
+                setBranch(response.data.data || []);
+                setTotal(response.data.total || 0);
+                setPage(response.data?.current_page || 1);
                 setLoading(false);
             } else {
                 console.log(err);
@@ -49,7 +49,8 @@ const Branch = () => {
             sort: true,
             formatter: (cell, row) => {
                 return row.business_name ? row.business_name : "N/A"
-            }
+            },
+
 
         },
         {
@@ -57,7 +58,8 @@ const Branch = () => {
             text: 'Store ID',
             formatter: (cell, row) => {
                 return row.store_id ? row.store_id : "N/A"
-            }
+            },
+
         },
         {
             dataField: 'partner_type',
@@ -100,6 +102,30 @@ const Branch = () => {
         loadData(data);
     }
 
+    const handleSearchChange = (e) => {
+        const searchQuery = e.target.value;
+
+        // Clear the existing timeout
+        if (searchTimeout) {
+            clearTimeout(searchTimeout);
+        }
+
+        // Set a new timeout
+        const timeoutId = setTimeout(() => {
+            loadData({ page: 1, per_page: sizePerPage, keyword: searchQuery });
+        }, 500);
+
+        setSearchTimeout(timeoutId);
+    };
+
+    // Clear timeout on component unmount
+    useEffect(() => {
+        return () => {
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+        };
+    }, [searchTimeout]);
 
     const pageListRenderer = ({ pages, onPageChange }) => {
         let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
@@ -131,6 +157,7 @@ const Branch = () => {
 
 
         };
+
 
 
 
@@ -183,6 +210,7 @@ const Branch = () => {
         await loadData({ page: page, per_page: sizePerPage });
     }
 
+
     return (
         <>
             {!showEdit && <div>
@@ -198,6 +226,7 @@ const Branch = () => {
                             id="search"
                             className="form-control searchbar border-left-none"
                             style={{}}
+                            onChange={handleSearchChange}
                         />
                     </div>
                     <button className="btn btn-primary  h-50 py-2" onClick={() => {
@@ -206,7 +235,7 @@ const Branch = () => {
                     }}>Create Branch</button>
                 </div>
 
-                <div className="body table-responsive user-table">
+                <div className="body table-responsive user-table" style={{ overflowX: 'unset' }}>
                     <BootstrapTable bootstrap4={true}
                         keyField='id'
                         loading={loading}
