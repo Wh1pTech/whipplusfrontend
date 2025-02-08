@@ -1,5 +1,6 @@
 import { updateRequestStatus, ViewRolesAction, ViewUserBillingAction } from '@/components/actions';
 import { getDocuments } from '@/components/actions/DocumentActions';
+import { StateOptions } from '@/components/constants/AppConstant';
 import { useFormik } from 'formik';
 import React, { useEffect, useState } from 'react'
 import Select from "react-select";
@@ -167,7 +168,7 @@ const CustomerRequest = ({
                 </div>
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>State</label>
-                    <input placeholder='State' type="text" className='form-control p-2 ' value={billingDetails?.state} />
+                    <input placeholder='State' type="text" className='form-control p-2 ' value={StateOptions?.find(item => item.value === billingDetails?.state)?.label || 'N/A'} />
                 </div>
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>City</label>

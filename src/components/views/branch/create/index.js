@@ -61,7 +61,7 @@ const Create = ({
             city: currentBranch?.city || "",
             is_homeless: currentBranch?.is_homeless || false,
             post_code: currentBranch?.post_code || "",
-            state: currentBranch?.state || "",
+            state: StateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
             branch_sku: currentBranch?.branch_sku || "",
             partner_type: currentBranch?.partner_type || "",
             store_id: currentBranch?.store_id || "",
