@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { getDocuments } from '@/components/actions/DocumentActions';
@@ -6,6 +6,10 @@ import { AddBillingAction, updateBranchStatus } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import Select from 'react-select';
 import { partnerTypeOptions } from '@/components/constants/AppConstant';
+import { useReactToPrint } from 'react-to-print';
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
 const schema = yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
     business_location: yup.string().required('Business Location is a required field'),
@@ -42,6 +46,7 @@ const Create = ({
     const [documents, setDocuments] = useState([]);
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
+    const contentPrintRef = useRef(null);
 
     const formik = useFormik({
         initialValues: {
@@ -109,6 +114,28 @@ const Create = ({
         }
     });
 
+    const printContent = useReactToPrint({
+        contentRef: contentPrintRef,
+        documentTitle: 'Customer Details',
+        onAfterPrint: () => {
+            console.log('Printed');
+        }
+    });
+
+    const handleDownloadPDF = async () => {
+        const content = contentPrintRef.current;
+        const canvas = await html2canvas(content, { scale: 2 });
+        const imgData = canvas.toDataURL("image/png");
+
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+        pdf.save("Branch_Details.pdf");
+    };
+
+
     const handleBranchStatus = (status) => {
         formik.setSubmitting(true);
         updateBranchStatus(currentBranch?.id, { is_approved: status }, async (response, err) => {
@@ -132,210 +159,212 @@ const Create = ({
     return (
         <div className=''>
             <button className="btn btn-primary" onClick={() => setShowEdit(false)}>Back</button>
-            <div className='  d-flex flex-column justify-content-center align-items-center'>
+            <div className='  d-flex flex-column justify-content-center align-items-center' >
                 <h2>Branch Details</h2>
-                <form className='container mt-3' onSubmit={formik.handleSubmit}>
-                    <div className=' row col-7 mx-auto'>
-                        <label htmlFor="business_name" className='col-4  d-flex justify-content-start align-items-center'>Business Name</label>
-                        <div className='col-8'>
-                            <input type="text" name="business_name" className={`form-control p-2  col-1${formik.errors.business_name && formik.touched.business_name && "error"}`} id="business_name" placeholder="Enter business name" onChange={formik.handleChange} value={formik.values.business_name} />
-                            {formik.errors.business_name && formik.touched.business_name && (
-                                <p className="text-danger">{formik.errors.business_name}</p>
-                            )}
+                <form className='container ' onSubmit={formik.handleSubmit}>
+                    <div className='mt-4' ref={contentPrintRef}>
+                        <div className=' row col-7 mx-auto'>
+                            <label htmlFor="business_name" className='col-4  d-flex justify-content-start align-items-center'>Business Name</label>
+                            <div className='col-8'>
+                                <input type="text" name="business_name" className={`form-control p-2  col-1${formik.errors.business_name && formik.touched.business_name && "error"}`} id="business_name" placeholder="Enter business name" onChange={formik.handleChange} value={formik.values.business_name} />
+                                {formik.errors.business_name && formik.touched.business_name && (
+                                    <p className="text-danger">{formik.errors.business_name}</p>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="user_name" className='col-4  d-flex justify-content-start align-items-center'>User Name</label>
-                        <div className='col-8'>
-                            <input type="text" name="user_name" className={`form-control p-2  col-1${formik.errors.user_name && formik.touched.user_name && "error"}`} id="user_name" placeholder="Enter User name" onChange={formik.handleChange} value={formik.values.user_name} />
-                            {formik.errors.user_name && formik.touched.user_name && (
-                                <p className="text-danger">{formik.errors.user_name}</p>
-                            )}
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="user_name" className='col-4  d-flex justify-content-start align-items-center'>User Name</label>
+                            <div className='col-8'>
+                                <input type="text" name="user_name" className={`form-control p-2  col-1${formik.errors.user_name && formik.touched.user_name && "error"}`} id="user_name" placeholder="Enter User name" onChange={formik.handleChange} value={formik.values.user_name} />
+                                {formik.errors.user_name && formik.touched.user_name && (
+                                    <p className="text-danger">{formik.errors.user_name}</p>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="business_location" className='col-4  d-flex justify-content-start align-items-center'>Business Location</label>
-                        <div className='col-8'>
-                            <input type="text" name="business_location" className={`form-control p-2  col-1${formik.errors.business_location && formik.touched.business_location && "error"}`} id="business_location" placeholder="Enter business location" onChange={formik.handleChange} value={formik.values.business_location} />
-                            {formik.errors.business_location && formik.touched.business_location && (
-                                <p className="text-danger">{formik.errors.business_location}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="business_registration_number" className='col-4  d-flex justify-content-start align-items-center'>Business Registration Number</label>
-                        <div className='col-8'>
-                            <input type="text" name="business_registration_number" className={`form-control p-2  col-1${formik.errors.business_registration_number && formik.touched.business_registration_number && "error"}`} id="business_registration_number" placeholder="Enter business registration number" onChange={formik.handleChange} value={formik.values.business_registration_number} />
-                            {formik.errors.business_registration_number && formik.touched.business_registration_number && (
-                                <p className="text-danger">{formik.errors.business_registration_number}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="business_type" className='col-4  d-flex justify-content-start align-items-center'>Business Type</label>
-                        <div className='col-8'>
-                            <input type="text" name="business_type" className={`form-control p-2  col-1${formik.errors.business_type && formik.touched.business_type && "error"}`} id="business_type" placeholder="Enter business type" onChange={formik.handleChange} value={formik.values.business_type} />
-                            {formik.errors.business_type && formik.touched.business_type && (
-                                <p className="text-danger">{formik.errors.business_type}</p>
-                            )}
-
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="number_of_staff" className='col-4  d-flex justify-content-start align-items-center'>No of Staff</label>
-                        <div className='col-8'>
-                            <input type="number" name="number_of_staff" className={`form-control p-2  col-1${formik.errors.number_of_staff && formik.touched.number_of_staff && "error"}`} id="number_of_staff" placeholder="Enter no of staff" onChange={formik.handleChange} value={formik.values.number_of_staff} />
-
-                            {formik.errors.number_of_staff && formik.touched.number_of_staff && (
-                                <p className="text-danger">{formik.errors.number_of_staff}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="email" className='col-4  d-flex justify-content-start align-items-center'>Email</label>
-                        <div className='col-8'>
-                            <input type="email" name="email" className={`form-control p-2  col-1${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Enter email" onChange={formik.handleChange} value={formik.values.email} />
-                            {formik.errors.email && formik.touched.email && (
-                                <p className="text-danger">{formik.errors.email}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="contact_number" className='col-4  d-flex justify-content-start align-items-center'>Contact Number</label>
-                        <div className='col-8'>
-                            <input type="text" name="contact_number" className={`form-control p-2  col-1${formik.errors.contact_number && formik.touched.contact_number && "error"}`} id="contact_number" placeholder="Enter contact number" onChange={formik.handleChange} value={formik.values.contact_number} />
-                            {formik.errors.contact_number && formik.touched.contact_number && (
-                                <p className="text-danger">{formik.errors.contact_number}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="business_address" className='col-4  d-flex justify-content-start align-items-center'>Business Address</label>
-                        <div className='col-8'>
-                            <input type="text" name="business_address" className={`form-control p-2  col-1${formik.errors.business_address && formik.touched.business_address && "error"}`} id="business_address" placeholder="Enter business address" onChange={formik.handleChange} value={formik.values.business_address} />
-                            {formik.errors.business_address && formik.touched.business_address && (
-                                <p className="text-danger">{formik.errors.business_address}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>
-                        <div className='col-8'>
-                            <input type="text" name="city" className={`form-control p-2  col-1${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Enter city" onChange={formik.handleChange} value={formik.values.city} />
-                            {formik.errors.city && formik.touched.city && (
-                                <p className="text-danger">{formik.errors.city}</p>
-                            )}
-                        </div>
-
-                    </div>
-
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="post_code" className='col-4  d-flex justify-content-start align-items-center'></label>
-                        <div className='col-8'>
-                            <input type="text" name="post_code" className={`form-control p-2  col-1${formik.errors.post_code && formik.touched.post_code && "error"}`} id="post_code" placeholder="Enter post code" onChange={formik.handleChange} value={formik.values.post_code} />
-                            {formik.errors.post_code && formik.touched.post_code && (
-                                <p className="text-danger">{formik.errors.post_code}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
-                        <div className='col-8'>
-                            <input type="text" name="state" className={`form-control p-2  col-1${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Enter state" onChange={formik.handleChange} value={formik.values.state} />
-                            {formik.errors.state && formik.touched.state && (
-                                <p className="text-danger">{formik.errors.state}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="store_id" className='col-4 d-flex justify-content-start align-items-center'>Store ID</label>
-                        <div className='col-8'>
-                            <input
-                                type="text"
-                                name="store_id"
-                                className={`form-control p-2 col-1${formik.errors.store_id && formik.touched.store_id && "error"}`}
-                                id="store_id"
-                                placeholder="Enter store ID"
-                                onChange={formik.handleChange}
-                                value={formik.values.store_id}
-                            />
-                            {formik.errors.store_id && formik.touched.store_id && (
-                                <p className="text-danger">{formik.errors.store_id}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="partner_type" className='col-4  d-flex justify-content-start align-items-center'>Partner Type</label>
-                        <div className='col-8 px-1'>
-                            <Select
-                                type="text"
-                                styles={customStyles}
-                                name="partner_type"
-                                className={`  p-2  ${formik.errors.partner_type && formik.touched.partner_type && "error"}`}
-                                id="partner_type"
-                                placeholder="select partner type"
-                                value={
-                                    partnerTypeOptions.find(option => option?.value === formik.values?.partner_type)
-                                }
-                                onChange={(e) => {
-                                    console.log(e)
-                                    formik.setFieldValue('partner_type', e?.value)
-                                }}
-                                options={partnerTypeOptions}
-                            />
-                            {formik.errors.partner_type && formik.touched.partner_type && (
-                                <span className=" text-danger">{formik.errors.partner_type}</span>
-                            )}
-                        </div>
-                    </div>
-                    {formik.values?.partner_type === "2" && <div className='row col-7 mx-auto mt-3 '>
-                        <label htmlFor='is_homeless' className='col-4 d-flex justify-content-start align-items-center'>Is Homeless</label>
-                        <div className='col-8'>
-                            <div className=' form-check form-switch  '>
-                                <input
-                                    className="form-check-input "
-                                    type="checkbox"
-                                    name="is_homeless"
-                                    id="is_homeless"
-                                    onChange={(e) => {
-                                        formik.setFieldValue('is_homeless', e.target.checked ? 1 : 0)
-                                    }}
-                                    value={formik.values.is_homeless}
-                                    checked={formik.values.is_homeless}
-                                />
-
-
-                                {formik.errors.is_homeless && formik.touched.is_homeless && (
-                                    <span className=" text-danger">{formik.errors
-                                        .is_homeless}</span>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="business_location" className='col-4  d-flex justify-content-start align-items-center'>Business Location</label>
+                            <div className='col-8'>
+                                <input type="text" name="business_location" className={`form-control p-2  col-1${formik.errors.business_location && formik.touched.business_location && "error"}`} id="business_location" placeholder="Enter business location" onChange={formik.handleChange} value={formik.values.business_location} />
+                                {formik.errors.business_location && formik.touched.business_location && (
+                                    <p className="text-danger">{formik.errors.business_location}</p>
                                 )}
                             </div>
                         </div>
 
-                    </div >}
-                    <div className=' row col-7 mx-auto mt-3'>
-                        <label htmlFor="branch_sku" className='col-4  d-flex justify-content-start align-items-center'>Branch SKU</label>
-                        <div className='col-8'>
-                            <input type="text" name="branch_sku" className={`form-control p-2  col-1${formik.errors.branch_sku && formik.touched.branch_sku && "error"}`} id="branch_sku" placeholder="Enter branch sku" onChange={formik.handleChange} value={formik.values.branch_sku} />
-                            {formik.errors.branch_sku && formik.touched.branch_sku && (
-                                <p className="text-danger">{formik.errors.branch_sku}</p>
-                            )}
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="business_registration_number" className='col-4  d-flex justify-content-start align-items-center'>Business Registration Number</label>
+                            <div className='col-8'>
+                                <input type="text" name="business_registration_number" className={`form-control p-2  col-1${formik.errors.business_registration_number && formik.touched.business_registration_number && "error"}`} id="business_registration_number" placeholder="Enter business registration number" onChange={formik.handleChange} value={formik.values.business_registration_number} />
+                                {formik.errors.business_registration_number && formik.touched.business_registration_number && (
+                                    <p className="text-danger">{formik.errors.business_registration_number}</p>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    {
-                        documents?.map((document) => (
-                            <div className=' row col-7 mx-auto mt-3'>
-                                <label htmlFor={document.title} className='col-4  d-flex justify-content-start align-items-center'>{document.title}</label>
-                                <div className='col-8 d-flex gap-5'>
-                                    <a href={"http://localhost:8000/storage/" + document.file_path} target="_blank" className='text-primary'>View</a>
-                                    <a href={"http://localhost:8000/storage/" + document.file_path} download={true} className='text-primary'>Download</a>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="business_type" className='col-4  d-flex justify-content-start align-items-center'>Business Type</label>
+                            <div className='col-8'>
+                                <input type="text" name="business_type" className={`form-control p-2  col-1${formik.errors.business_type && formik.touched.business_type && "error"}`} id="business_type" placeholder="Enter business type" onChange={formik.handleChange} value={formik.values.business_type} />
+                                {formik.errors.business_type && formik.touched.business_type && (
+                                    <p className="text-danger">{formik.errors.business_type}</p>
+                                )}
+
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="number_of_staff" className='col-4  d-flex justify-content-start align-items-center'>No of Staff</label>
+                            <div className='col-8'>
+                                <input type="number" name="number_of_staff" className={`form-control p-2  col-1${formik.errors.number_of_staff && formik.touched.number_of_staff && "error"}`} id="number_of_staff" placeholder="Enter no of staff" onChange={formik.handleChange} value={formik.values.number_of_staff} />
+
+                                {formik.errors.number_of_staff && formik.touched.number_of_staff && (
+                                    <p className="text-danger">{formik.errors.number_of_staff}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="email" className='col-4  d-flex justify-content-start align-items-center'>Email</label>
+                            <div className='col-8'>
+                                <input type="email" name="email" className={`form-control p-2  col-1${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Enter email" onChange={formik.handleChange} value={formik.values.email} />
+                                {formik.errors.email && formik.touched.email && (
+                                    <p className="text-danger">{formik.errors.email}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="contact_number" className='col-4  d-flex justify-content-start align-items-center'>Contact Number</label>
+                            <div className='col-8'>
+                                <input type="text" name="contact_number" className={`form-control p-2  col-1${formik.errors.contact_number && formik.touched.contact_number && "error"}`} id="contact_number" placeholder="Enter contact number" onChange={formik.handleChange} value={formik.values.contact_number} />
+                                {formik.errors.contact_number && formik.touched.contact_number && (
+                                    <p className="text-danger">{formik.errors.contact_number}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="business_address" className='col-4  d-flex justify-content-start align-items-center'>Business Address</label>
+                            <div className='col-8'>
+                                <input type="text" name="business_address" className={`form-control p-2  col-1${formik.errors.business_address && formik.touched.business_address && "error"}`} id="business_address" placeholder="Enter business address" onChange={formik.handleChange} value={formik.values.business_address} />
+                                {formik.errors.business_address && formik.touched.business_address && (
+                                    <p className="text-danger">{formik.errors.business_address}</p>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="city" className='col-4  d-flex justify-content-start align-items-center'></label>
+                            <div className='col-8'>
+                                <input type="text" name="city" className={`form-control p-2  col-1${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="Enter city" onChange={formik.handleChange} value={formik.values.city} />
+                                {formik.errors.city && formik.touched.city && (
+                                    <p className="text-danger">{formik.errors.city}</p>
+                                )}
+                            </div>
+
+                        </div>
+
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="post_code" className='col-4  d-flex justify-content-start align-items-center'></label>
+                            <div className='col-8'>
+                                <input type="text" name="post_code" className={`form-control p-2  col-1${formik.errors.post_code && formik.touched.post_code && "error"}`} id="post_code" placeholder="Enter post code" onChange={formik.handleChange} value={formik.values.post_code} />
+                                {formik.errors.post_code && formik.touched.post_code && (
+                                    <p className="text-danger">{formik.errors.post_code}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
+                            <div className='col-8'>
+                                <input type="text" name="state" className={`form-control p-2  col-1${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Enter state" onChange={formik.handleChange} value={formik.values.state} />
+                                {formik.errors.state && formik.touched.state && (
+                                    <p className="text-danger">{formik.errors.state}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="store_id" className='col-4 d-flex justify-content-start align-items-center'>Store ID</label>
+                            <div className='col-8'>
+                                <input
+                                    type="text"
+                                    name="store_id"
+                                    className={`form-control p-2 col-1${formik.errors.store_id && formik.touched.store_id && "error"}`}
+                                    id="store_id"
+                                    placeholder="Enter store ID"
+                                    onChange={formik.handleChange}
+                                    value={formik.values.store_id}
+                                />
+                                {formik.errors.store_id && formik.touched.store_id && (
+                                    <p className="text-danger">{formik.errors.store_id}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="partner_type" className='col-4  d-flex justify-content-start align-items-center'>Partner Type</label>
+                            <div className='col-8 px-1'>
+                                <Select
+                                    type="text"
+                                    styles={customStyles}
+                                    name="partner_type"
+                                    className={`  p-2  ${formik.errors.partner_type && formik.touched.partner_type && "error"}`}
+                                    id="partner_type"
+                                    placeholder="select partner type"
+                                    value={
+                                        partnerTypeOptions.find(option => option?.value === formik.values?.partner_type)
+                                    }
+                                    onChange={(e) => {
+                                        console.log(e)
+                                        formik.setFieldValue('partner_type', e?.value)
+                                    }}
+                                    options={partnerTypeOptions}
+                                />
+                                {formik.errors.partner_type && formik.touched.partner_type && (
+                                    <span className=" text-danger">{formik.errors.partner_type}</span>
+                                )}
+                            </div>
+                        </div>
+                        {formik.values?.partner_type === "2" && <div className='row col-7 mx-auto mt-3 '>
+                            <label htmlFor='is_homeless' className='col-4 d-flex justify-content-start align-items-center'>Is Homeless</label>
+                            <div className='col-8'>
+                                <div className=' form-check form-switch  '>
+                                    <input
+                                        className="form-check-input "
+                                        type="checkbox"
+                                        name="is_homeless"
+                                        id="is_homeless"
+                                        onChange={(e) => {
+                                            formik.setFieldValue('is_homeless', e.target.checked ? 1 : 0)
+                                        }}
+                                        value={formik.values.is_homeless}
+                                        checked={formik.values.is_homeless}
+                                    />
+
+
+                                    {formik.errors.is_homeless && formik.touched.is_homeless && (
+                                        <span className=" text-danger">{formik.errors
+                                            .is_homeless}</span>
+                                    )}
                                 </div>
                             </div>
-                        ))
 
-                    }
+                        </div >}
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="branch_sku" className='col-4  d-flex justify-content-start align-items-center'>Branch SKU</label>
+                            <div className='col-8'>
+                                <input type="text" name="branch_sku" className={`form-control p-2  col-1${formik.errors.branch_sku && formik.touched.branch_sku && "error"}`} id="branch_sku" placeholder="Enter branch sku" onChange={formik.handleChange} value={formik.values.branch_sku} />
+                                {formik.errors.branch_sku && formik.touched.branch_sku && (
+                                    <p className="text-danger">{formik.errors.branch_sku}</p>
+                                )}
+                            </div>
+                        </div>
+                        {
+                            documents?.map((document) => (
+                                <div className=' row col-7 mx-auto mt-3'>
+                                    <label htmlFor={document.title} className='col-4  d-flex justify-content-start align-items-center'>{document.title}</label>
+                                    <div className='col-8 d-flex gap-5'>
+                                        <a href={"http://localhost:8000/storage/" + document.file_path} target="_blank" className='text-primary'>View</a>
+                                        <a href={"http://localhost:8000/storage/" + document.file_path} download={true} className='text-primary'>Download</a>
+                                    </div>
+                                </div>
+                            ))
+
+                        }
+                    </div>
                     <div className='d-flex justify-content-end mt-5 gap-2  col-7 mx-auto'>
                         {formik?.isSubmitting ? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span> : <div>
                             {/* {user.role===ROLE.SUPERADMIN&&<div>{currentBranch?.id&&
@@ -345,6 +374,12 @@ const Create = ({
                             {currentBranch?.id&&<button onClick={() => handleBranchStatus("rejected")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
                                 Reject
                             </button>}</div>} */}
+                            <button type='button' className='btn btn-danger me-2' onClick={() => printContent()}>
+                                <i className="bi bi-printer mx-1"></i>Print
+                            </button>
+                            <button type='button' className='btn btn-danger me-2' onClick={handleDownloadPDF}>
+                                <i className="bi bi-download mx-1"></i>Download
+                            </button>
                             <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
                                 {currentBranch?.id ? "Update" : "Submit"}
                             </button></div>
