@@ -226,7 +226,7 @@ function ShippingTab() {
         </div>
       </div>
       <hr className="py-2" />
-      <div className="body table-responsive user-table p-2">
+      <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
         <BootstrapTable bootstrap4={true}
           keyField='id'
           loading={loading}

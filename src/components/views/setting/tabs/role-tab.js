@@ -179,7 +179,7 @@ const RolesTab = () => {
         );
     };
     return <>
-        {!showEdit && <div className="body table-responsive user-table p-2">
+        {!showEdit && <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
             {/* create button */}
             <div className="d-flex justify-content-end  mb-3">
                 <button className="btn btn-primary" onClick={() => setShowEdit(true)}>Add Role</button>

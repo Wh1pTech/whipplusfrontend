@@ -12,8 +12,13 @@ export const CreateProductAction = (payload, file, cb) => {
             for (let i = 0; i < payload[field].length; i++) {
                 formdata.append(field + "[]", payload[field][i]);
             }
-        } else
+        } else if (field == "merchant") {
+            for (let i = 0; i < payload[field].length; i++) {
+                formdata.append(field + "[]", payload[field][i]);
+            }
+        } else {
             formdata.append(field, payload[field]);
+        }
     }
 
     axios.post('/products', formdata, {
@@ -66,6 +71,10 @@ export const UpdateProductAction = (payload, file, cb) => {
 
     for (let field in payload) {
         if (field == "category") {
+            for (let i = 0; i < payload[field].length; i++) {
+                formdata.append(field + "[]", payload[field][i]);
+            }
+        } else if (field == "merchant") {
             for (let i = 0; i < payload[field].length; i++) {
                 formdata.append(field + "[]", payload[field][i]);
             }

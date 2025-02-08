@@ -271,7 +271,7 @@ function Customer() {
                         </div>
                     </div>
 
-                    <div className="body table-responsive user-table px-2">
+                    <div className="body table-responsive user-table px-2" style={{ overflowX: 'unset' }}>
                         <BootstrapTable bootstrap4={true}
                             keyField='id'
                             loading={loading}

@@ -1,8 +1,10 @@
 import { updateRequestStatus, ViewRolesAction, ViewUserBillingAction } from '@/components/actions';
 import { getDocuments } from '@/components/actions/DocumentActions';
+import { StateOptions } from '@/components/constants/AppConstant';
 import { useFormik } from 'formik';
 import React, { useEffect, useState } from 'react'
 import Select from "react-select";
+
 
 import * as yup from 'yup';
 const customStyles = {
@@ -167,7 +169,7 @@ const CustomerRequest = ({
                 </div>
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>State</label>
-                    <input placeholder='State' type="text" className='form-control p-2 ' value={billingDetails?.state} />
+                    <input placeholder='State' type="text" className='form-control p-2 ' value={StateOptions?.find(item => item.value === billingDetails?.state)?.label || 'N/A'} />
                 </div>
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>City</label>
@@ -180,6 +182,10 @@ const CustomerRequest = ({
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>No of staff</label>
                     <input placeholder='City' type="text" className='form-control p-2 ' value={billingDetails?.number_of_staff} />
+                </div>
+                <div className='d-flex flex-column flex-wrap  col-4'>
+                    <label>Store ID</label>
+                    <input placeholder='Store ID' type="text" className='form-control p-2 ' value={billingDetails?.store_id} />
                 </div>
                 {/* //partner type */}
                 {/* <div className='d-flex flex-column flex-wrap  col-4'>

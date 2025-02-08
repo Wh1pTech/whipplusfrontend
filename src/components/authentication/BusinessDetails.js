@@ -4,7 +4,7 @@ import { AddUserBillingAction, getBillingAction } from "../actions";
 import { useEffect, useState } from "react";
 import Documents from "./Documents";
 import Select from "react-select";
-import { partnerTypeOptions } from "../constants/AppConstant";
+import { partnerTypeOptions, StateOptions } from "../constants/AppConstant";
 import { useSelector } from "react-redux";
 
 const schema = yup.object().shape({
@@ -359,17 +359,21 @@ function BusinessDetails({
                         </div>
                         <div className="mt-4 d-flex justify-content-between align-items-center flex-wrap" style={{ width: "450px" }} >
                             <label style={{ width: "137px" }} htmlFor="state"></label>
-                            <div  >
-                                <input
-                                    className={`border rounded p-2  ${formik.errors.state && formik.touched.state && "error"}`}
+                            <div className=" mt-2  " style={{ width: "313px" }}>
+                                <Select
                                     type="text"
+                                    styles={customStyles}
                                     name="state"
-                                    placeholder="State"
+                                    className={` ms-1 p-1  ${formik.errors.state && formik.touched.state && "error"}`}
                                     id="state"
-                                    style={{ width: "303px" }}
-                                    value={formik.values.state}
-                                    onChange={formik.handleChange}
+                                    placeholder="select state"
+                                    value={StateOptions.find(option => option.value === formik.values.state)}
+                                    onChange={(e) => {
+                                        formik.setFieldValue('state', e.value)
+                                    }}
+                                    options={StateOptions}
                                 />
+
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>
                                 )}
