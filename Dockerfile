@@ -3,7 +3,8 @@ FROM node:21 as builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+RUN rm -rf node_modules package-lock.json
+COPY package.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
