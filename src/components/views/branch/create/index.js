@@ -375,12 +375,13 @@ const Create = ({
                             {currentBranch?.id&&<button onClick={() => handleBranchStatus("rejected")} disabled={formik.isSubmitting} type="button" className="btn btn-primary">
                                 Reject
                             </button>}</div>} */}
-                            <button type='button' className='btn btn-danger me-2' onClick={() => printContent()}>
+                            {currentBranch?.id && <> <button type='button' className='btn btn-danger me-2' onClick={() => printContent()}>
                                 <i className="bi bi-printer mx-1"></i>Print
                             </button>
-                            <button type='button' className='btn btn-danger me-2' onClick={handleDownloadPDF}>
-                                <i className="bi bi-download mx-1"></i>Download
-                            </button>
+                                <button type='button' className='btn btn-danger me-2' onClick={handleDownloadPDF}>
+                                    <i className="bi bi-download mx-1"></i>Download
+                                </button>
+                            </>}
                             <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
                                 {currentBranch?.id ? "Update" : "Submit"}
                             </button></div>
