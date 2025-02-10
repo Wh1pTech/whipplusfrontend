@@ -60,7 +60,7 @@ const Create = ({
             contact_number: currentBranch?.contact_number || "",
             business_address: currentBranch?.business_address || "",
             city: currentBranch?.city || "",
-            is_homeless: currentBranch?.is_homeless || false,
+            is_homeless: currentBranch?.is_homeless || 0,
             post_code: currentBranch?.post_code || "",
             state: StateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
             branch_sku: currentBranch?.branch_sku || "",

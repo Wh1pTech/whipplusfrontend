@@ -66,7 +66,7 @@ const CategoryAdd = () => {
         initialValues: {
             title: '',
             parentCategory: null,
-            is_upsell: false,
+            is_upsell: 0,
         },
         validationSchema: Yup.object({
             title: Yup.string().required('Category Name is required'),
@@ -76,7 +76,7 @@ const CategoryAdd = () => {
             let payload = {
                 title: values.title,
                 parent_id: values?.parentCategory?.value,
-                is_upsell: values.is_upsell,
+                is_upsell: values.is_upsell || 0,
             }
             if (query.id) {
                 updateCategory({ id: query.id, ...payload }, (response, err) => {
@@ -178,8 +178,7 @@ const CategoryAdd = () => {
 
 
                         {formik.errors.is_upsell && formik.touched.is_upsell && (
-                            <span className=" text-danger">{formik.errors
-                                .is_upsell}</span>
+                            <span className=" text-danger">{formik.errors.is_upsell}</span>
                         )}
                     </div>
 
