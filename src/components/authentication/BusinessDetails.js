@@ -58,7 +58,7 @@ function BusinessDetails({
             branch_sku: "",
             partner_type: "",
             store_id: "",
-            is_homeless: false,
+            is_homeless: 0,
         },
         validationSchema: schema,
         onSubmit: (values) => {
