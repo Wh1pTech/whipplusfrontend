@@ -29,39 +29,39 @@ const schema = yup.object().shape({
     parcel_type: yup.string().required('Parcel type is  required '),
     parcel_weight: yup.number().required('Weight is  required '),
     cod_price: yup.string().when('delivery_type', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Price is required')
     }),
     minimum_payable_amount: yup.string().when('delivery_type', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Minimum Payable Amount is required')
     }),
     bank_name: yup.string().when('delivery_type', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Bank Name is required')
     }),
     bank_account_number: yup.string().when('delivery_type', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Bank Account Number is required')
     }),
     bank_account_name: yup.string().when('delivery_type', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Bank Account Name is required')
     }),
     identification_number: yup.string().when('is_dangerous', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Identification Number is required')
     }),
     item_description: yup.string().when('is_dangerous', {
-        is: true,
+        is: 1,
         then: () => yup.string().required('Item Description is required')
     }),
     item_quantity: yup.number().when('is_dangerous', {
-        is: true,
+        is: 1,
         then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1')
     }),
     item_price: yup.number().when('is_dangerous', {
-        is: true,
+        is: 1,
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
     }),
 
@@ -115,8 +115,8 @@ const SendersDetail = () => {
             bank_account_name: senderAddress && senderAddress.bank_account_name ? senderAddress.bank_account_name : '',
             identification_number: senderAddress && senderAddress.identification_number ? senderAddress.identification_number : '',
             item_description: senderAddress && senderAddress.item_description ? senderAddress.item_description : '',
-            item_quantity: senderAddress && senderAddress.item_quantity ? senderAddress.item_quantity : '',
-            item_price: senderAddress && senderAddress.item_price ? senderAddress.item_price : '',
+            item_quantity: senderAddress && senderAddress.item_quantity ? senderAddress.item_quantity : 0,
+            item_price: senderAddress && senderAddress.item_price ? senderAddress.item_price : 0,
             item_image: '',
             authorzie_letter: '',
         },
