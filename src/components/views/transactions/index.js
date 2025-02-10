@@ -230,7 +230,8 @@ function Transaction() {
                         >
                             View
                         </button>
-                        {row?.order?.status !== 'cancelled' && (
+                        {console.log(row)}
+                        {(row?.status !== 'cancelled') && (
                             <button className="btn btn-danger m-3" onClick={() => {
                                 handleCancelOrder(row);
                             }}>Return</button>
