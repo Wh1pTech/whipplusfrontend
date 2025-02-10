@@ -357,7 +357,7 @@ function ProductAdd() {
               )}
             </div>
           </div>
-          {formik.values.partner_type && formik.values.partner_type != 0 && <div className=' row  mb-3'>
+          {formik.values.partner_type && formik.values.partner_type != 0 ? <div className=' row  mb-3'>
             <label htmlFor="merchant" className='col-sm-3 col-form-label fs-14'>Merchant</label>
             <div className='col-sm-6'>
               <Select
@@ -379,7 +379,7 @@ function ProductAdd() {
                 <span className=" text-danger">{formik.errors.merchant}</span>
               )}
             </div>
-          </div>}
+          </div> : null}
           <div className="mb-3 row">
             <label htmlFor="photo" className="col-sm-3 col-form-label fs-14">Product Photo</label>
             <div className="col-sm-6">
