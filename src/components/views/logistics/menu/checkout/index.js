@@ -8,7 +8,7 @@ import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice
 import { useRouter } from "next/router";
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { toast } from "react-toastify";
 const CheckoutPage = () => {
     const router = useRouter();
     let slug = router.query.category;
@@ -45,23 +45,26 @@ const CheckoutPage = () => {
         }
     }, [token, currentCustomer, activeOrderItems, updateCart]);
     const handleAddNote = (noteText, productId) => {
-        setSaveNoteLoading(true);
-        addProductNote(productId, { note: noteText }, (response, error) => {
-            if (response) {
-                setUpdateCart(Number(updateCart) + 1);
-                setSaveNoteLoading(false);
-                setShowNote({ show: false });
-            } else {
-                setSaveNoteLoading(false);
-            }
+        if (addedItemsData.cart.length > 0 && addedItemsData.cart.some(item => item.product.id === productId)) {
+            setSaveNoteLoading(true);
+            addProductNote(productId, { note: noteText }, (response, error) => {
+                if (response) {
+                    setSaveNoteLoading(false);
+                    setShowNote({ show: false });
+                } else {
+                    setSaveNoteLoading(false);
+                }
 
-        });
+            });
+        } else {
+            toast.error('Product not found in cart');
+        }
     };
 
     const getProductNotes = (productId) => {
         setSaveNoteLoading(true);
         getProductNote(productId, (response, error) => {
-            setShowNote({ ...showNote, note: response?.data?.note });
+            setShowNote({ ...showNote, note: response?.data });
             setSaveNoteLoading(false);
         });
     }
