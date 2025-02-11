@@ -211,7 +211,7 @@ function Report() {
                 className: 'form-control form-control-sm'
             }),
             formatter: (cellContent, row) => {
-                return (<>{row?.customer?.name || row?.customeraddressshipping_name || ""}</>);
+                return (<>{row?.customeraddressshipping_name || ""}</>);
             }
         },
         {
