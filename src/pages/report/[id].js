@@ -1,7 +1,7 @@
 import React from 'react';
 import dynamic from "next/dynamic";
 
-const ReportDetailsPage = dynamic(() => import("../../../components/views/report/detail"), { ssr: false });
+const ReportDetailsPage = dynamic(() => import("@/components/views/report/detail"), { ssr: false });
 const Reports = () => {
 
     return (

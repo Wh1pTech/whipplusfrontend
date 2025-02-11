@@ -10,6 +10,7 @@ import Select from 'react-select';
 import { paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
+import { usePathname } from "next/navigation";
 
 const customStyles = {
     control: (styles) => ({
@@ -30,6 +31,7 @@ function Report() {
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
     const [selectedOptions, setSelectedOptions] = useState([]);
+    const pathName = usePathname();
 
 
 
