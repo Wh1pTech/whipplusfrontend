@@ -1,0 +1,483 @@
+import { useEffect, useState } from "react";
+import BootstrapTable from "react-bootstrap-table-next";
+import paginationFactory from "react-bootstrap-table2-paginator";
+import moment from "moment";
+import DateRangePicker from 'rsuite/DateRangePicker';
+import { deleteTransactionsAction, ViewTransactionsAction } from "@/components/actions";
+import { confirmAlert } from 'react-confirm-alert';
+import Router from 'next/router';
+import Select from 'react-select';
+import { paymentTypeOptions } from "@/components/constants/AppConstant";
+import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import StatsCard from "@/components/cards/StatsCard";
+
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+
+    }),
+};
+
+function Report() {
+    const [transactions, setTransactions] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
+    const [perPage, setPerPage] = useState(10);
+    const [tableState, setTableState] = useState({});
+    const [activeFilter, setActiveFilter] = useState('All');
+    const [salesData, setSalesData] = useState({});
+    const [selectedOptions, setSelectedOptions] = useState([]);
+
+
+
+    const loadTransactions = async (params) => {
+        setActiveFilter(params.status);
+
+        if (params.status == 'All') {
+            params.status = '';
+        }
+
+        // Add filter parameters
+        const apiParams = { ...params };
+        if (params.filters?.tracking_number?.filterVal) {
+            apiParams.tracking_number = params.filters.tracking_number.filterVal;
+        }
+        if (params.filters?.customer_name?.filterVal) {
+            apiParams.customer_name = params.filters.customer_name.filterVal;
+        }
+        if (params.filters?.order_number?.filterVal) {
+            apiParams.order_number = params.filters.order_number.filterVal;
+        }
+
+        // Add sorting parameters
+        if (params.sortField === 'created_at') {
+            apiParams.sort_by = 'created_at';
+            apiParams.sort_order = params.sortOrder;
+        } else if (params.sortField === 'amount') {
+            apiParams.sort_by = 'amount';
+            apiParams.sort_order = params.sortOrder;
+        }
+        apiParams.start_time = "07:00:00";
+        apiParams.end_time = "19:00:00";
+        apiParams.start_date = moment().startOf('day').format('YYYY-MM-DD');
+        apiParams.end_date = moment().endOf('day').format('YYYY-MM-DD');
+
+        setLoading(true);
+        ViewTransactionsAction(apiParams, (response, error) => {
+            if (response) {
+                setTransactions(response?.data?.data || []);
+                setTotal(response?.data?.total || 1);
+                setPage(params?.page);
+                setLoading(false);
+                setSalesData(response || {});
+                // setTableState(params);
+            } else {
+                setLoading(false);
+            }
+        });
+    }
+    const handleCancelOrder = (row) => {
+        confirmAlert({
+            title: 'Order',
+            message: 'Are you sure you want to cancel this order?',
+            buttons: [
+                {
+                    label: 'Yes',
+                    onClick: () =>
+                        deleteTransactionsAction(row.id, (response, err) => {
+                            if (response) {
+                                loadTransactions(tableState);
+                            } else {
+                                console.log(err);
+                            }
+                        })
+                },
+                {
+                    label: 'No',
+                    onClick: () => { }
+                }
+            ]
+        });
+    }
+    const filterRenderer = (onFilter, column) => {
+        const selectedValue = column.filterValue ? column.filterValue.value : '';
+
+        return (
+            <Select
+                type="text"
+                styles={customStyles}
+                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                onChange={(selectedOption) => {
+                    const filterValue = selectedOption ? selectedOption.value : '';
+                    onFilter(filterValue); // Pass only the value to the onFilter function
+                    column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
+                }}
+                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                placeholder="Select Payment"
+            />
+        );
+    };
+
+    const redirectUrl = (id) => {
+        if (pathName.match('/logistics')) {
+            Router.push(`/logistics/report/${id}`)
+        } else {
+            Router.push(`/report/${id}`)
+        }
+    };
+
+    const columns = [
+
+        {
+            dataField: 'id', text: '#', formatter: (cellContent, row, index) => {
+                return (
+                    <>
+                        {index + 1}
+                    </>
+                )
+            }
+        },
+        {
+            dataField: 'order_number',
+            text: 'Order Number',
+            filter: textFilter({
+                placeholder: 'Search order...',
+                className: 'form-control form-control-sm'
+            }),
+            formatter: (cellContent, row) => {
+                return (
+                    <>
+                        {row?.order?.order_number}
+                    </>
+                )
+            }
+        },
+        {
+            dataField: 'tracking_number',
+            text: 'Tracking Number',
+            filter: textFilter({
+                placeholder: 'Search tracking...',
+                className: 'form-control form-control-sm'
+            }),
+            formatter: (cellContent, row) => {
+                return (
+                    <>
+                        {row?.order?.ninja_order_id}
+                    </>
+                )
+            }
+        },
+        {
+            dataField: 'amount',
+            text: 'Amount',
+            sort: true,
+            formatter: (cellContent, row) => {
+                return (
+                    <div>
+                        RM {row?.amount}
+                    </div>
+                );
+            }
+        },
+        {
+            dataField: 'payment_method',
+            text: 'Payment Method',
+            formatter: (cellContent, row) => {
+                return (
+                    <div>
+                        {(paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
+                    </div>
+                );
+            },
+            width: '100px',
+            filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
+            filter: selectFilter({
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
+                    acc[option.value] = option.label;
+                    return acc;
+                }, {}),
+            }),
+        },
+        {
+            dataField: 'customer_name',
+            text: 'Customer Name',
+            filter: textFilter({
+                placeholder: 'Search customer...',
+                className: 'form-control form-control-sm'
+            }),
+            formatter: (cellContent, row) => {
+                return (<>{row?.customer?.name || row?.customeraddressshipping_name || ""}</>);
+            }
+        },
+        {
+            dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
+                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>);
+            }
+        },
+        {
+            dataField: 'created_at',
+            text: 'Date',
+            sort: true,
+            formatter: (cell, row) => {
+                return moment(row?.created_at).format('DD/MM/YYYY')
+            },
+            sortFunc: (a, b, order) => {
+                if (order === 'asc') {
+                    return new Date(a) - new Date(b);
+                }
+                return new Date(b) - new Date(a);
+            }
+        },
+        {
+            text: 'Action',
+            dataField: null,
+            formatter: (cellContent, row) => {
+                return (
+
+                    <div className=' '>
+                        <button
+                            className="btn btn-primary"
+                            onClick={() => redirectUrl(row.id)}
+                        >
+                            View
+                        </button>
+                        {/* {(row?.status !== 'cancelled') && (
+                            <button className="btn btn-danger m-3" onClick={() => {
+                                handleCancelOrder(row);
+                            }}>Return</button>
+                        )} */}
+                    </div>
+                );
+            }
+        }
+
+    ];
+
+    const pageListRenderer = ({ pages, onPageChange }) => {
+        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+
+        const currentPage = pages.find(p => p?.active)?.page;
+        const totalPages = Math.ceil(total / perPage);
+
+
+        const renderPages = () => {
+            if (totalPages > 3 && pageWithoutIndication) {
+                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
+                    page: null, active: false, disabled: true, title: '...'
+                });
+            }
+
+            return pageWithoutIndication.map((p, index) => (
+                <button
+                    key={index}
+                    style={{
+                        backgroundColor: p?.active ? '#FFD6DF' : '',
+                    }}
+                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+                    onClick={() => onPageChange(p.page)}
+                    disabled={p.disabled}
+                >
+                    {p.title}
+                </button>
+            ));
+        };
+
+
+
+        return (
+            <table className='' >
+                <tbody>
+                    <tr className="d-flex justify-content-between p-2  align-items-center ">
+                        <td>
+                            <button
+                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                                onClick={() => {
+                                    let num = pages.find(p => p?.active).page;
+                                    if (num > 1) onPageChange(num - 1);
+                                }}
+                                disabled={currentPage === 1}
+                            >
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                                Previous
+                            </button>
+                        </td>
+                        <td>
+                            <div className="mx-3">
+                                {renderPages()}
+                            </div>
+                        </td>
+                        <td>
+                            <button
+                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                                onClick={() => {
+                                    let num = pages.find(p => p.active).page;
+                                    if (num < totalPages) onPageChange(num + 1);
+                                }}
+                                disabled={currentPage === totalPages}
+                            >
+                                Next
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        );
+    };
+
+    const onTableChange = async (type, newState) => {
+        if (Number(newState.page) === 0) {
+            newState.page = Number(newState.page) + 1
+        }
+        let data = { ...newState };
+        data.per_page = newState.sizePerPage;
+
+        // Handle filters
+        if (type === 'filter') {
+            data.filters = newState.filters;
+            data.page = 1; // Reset to first page when filtering
+        }
+
+        // Handle sorting
+        if (type === 'sort') {
+            data.sortField = newState.sortField;
+            data.sortOrder = newState.sortOrder;
+        }
+
+        delete data.data;
+
+        await loadTransactions({
+            ...tableState,
+            ...data
+        });
+        setTableState((prevState) => {
+            return {
+                ...prevState,
+                ...data
+            }
+        });
+    }
+    // useEffect(() => {
+    //     loadTransactions(tableState);
+    // }, []);
+
+    const handleCheckboxChange = (event) => {
+        const { value, checked } = event.target;
+
+        setSelectedOptions((prevSelected) =>
+            checked
+                ? [...prevSelected, value] // Add value if checked
+                : prevSelected.filter((item) => item !== value) // Remove value if unchecked
+        );
+    };
+
+    useEffect(() => {
+        if (selectedOptions.length > 0) {
+            loadTransactions({
+                ...tableState,
+                status: 'All',
+                page: 1,
+                payment_method: selectedOptions,
+            })
+        }
+    }, [selectedOptions]);
+
+    return (
+        <div className="">
+            <div>
+                <p className="fs-22 fw-bold">Report</p>
+                <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
+                    <div className="d-flex flex-row flex-wrap  gap-3">
+                        <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
+                            ...tableState,
+                            status: 'All',
+                            page: 1,
+                        })}>All</div>
+                        <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => loadTransactions({
+                            ...tableState,
+                            status: 'paid',
+                            page: 1,
+                        })}>Succeeded</button>
+                        <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => loadTransactions({
+                            ...tableState,
+                            status: 'unpaid',
+                            page: 1,
+                        })} >Unpaid</button>
+                        <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => loadTransactions({
+                            ...tableState,
+                            status: 'cancelled',
+                            page: 1,
+                        })}>Cancelled</button>
+                    </div>
+                    <div className="d-flex flex-row flex-wrap  gap-3">
+                        {paymentTypeOptions.map((option) => (
+                            <div key={option.value} className="d-flex flex-row flex-wrap gap-1 align-items-center">
+                                <label htmlFor={option.value} className="form-check-label">
+                                    {option.label}
+                                </label>
+                                <input
+                                    id={option.value}
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    value={option.value}
+                                    checked={selectedOptions.includes(option.value)}
+                                    onChange={handleCheckboxChange}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">
+                    <div className="flex-fill ">
+                        <StatsCard title="Today Transaction" amount={salesData?.todays_sale || 0} />
+                    </div>
+                    <div className="flex-fill">
+                        <StatsCard title="This Week" amount={salesData?.weekly_sale || 0} />
+                    </div>
+                    <div className="flex-fill">
+                        <StatsCard title="This Month" amount={salesData?.monthly_sale || 0} />
+                    </div>
+
+                </div>
+            </div>
+            <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
+                <BootstrapTable
+                    bootstrap4={true}
+                    loading={loading}
+                    headerWrapperClasses="thead-light"
+                    keyField='id' data={transactions} columns={columns}
+                    pagination={paginationFactory({
+                        pageListRenderer,
+                        hideSizePerPage: true,
+                        page: page,
+                        sizePerPage: perPage,
+                        totalSize: total,
+                    })}
+                    remote={{
+                        pagination: true,
+                        filter: true,
+                        sort: true
+                    }}
+                    filter={filterFactory()}
+                    filterPosition="top"
+                    noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                    defaultSorted={[{
+                        dataField: 'created_at',
+                        order: 'desc'
+                    }]}
+                    onTableChange={onTableChange}
+                />
+            </div>
+        </div >
+    )
+
+
+}
+export default Report;  
