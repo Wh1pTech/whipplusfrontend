@@ -105,8 +105,14 @@ const Product = () => {
     const handleAddNote = (noteText, productId) => {
         setSaveNoteLoading(true);
         addProductNote(productId, { note: noteText }, (response, error) => {
-            setSaveNoteLoading(false);
-            setShowNote({ show: false });
+            if (response) {
+                setUpdateCart(Number(updateCart) + 1);
+                setSaveNoteLoading(false);
+                setShowNote({ show: false });
+            } else {
+                setSaveNoteLoading(false);
+            }
+
         });
     };
     const getProductNotes = (productId) => {
