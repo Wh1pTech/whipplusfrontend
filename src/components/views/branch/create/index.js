@@ -83,9 +83,7 @@ const Create = ({
                         console.log(err.response.data.message);
                         if (err.response.data.errors) {
                             Object.keys(err.response.data.errors).forEach(key => {
-                                formik.setErrors({
-                                    [key]: err.response.data.errors[key],
-                                });
+                                formik.setFieldError(key, err.response.data.errors[key]);
                             });
                         }
                     }
@@ -103,9 +101,7 @@ const Create = ({
                         console.log(err);
                         if (err.response.data.errors) {
                             Object.keys(err.response.data.errors).forEach(key => {
-                                formik.setErrors({
-                                    [key]: err.response.data.errors[key],
-                                });
+                                formik.setFieldError(key, err.response.data.errors[key]);
                             });
                         }
                     }

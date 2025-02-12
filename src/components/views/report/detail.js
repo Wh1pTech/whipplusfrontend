@@ -1,0 +1,443 @@
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
+import { ViewTransactionAction } from '@/components/actions';
+import { ViewUserBillingAction } from '@/components/actions/AdminActions';
+import moment from 'moment';
+import { CountryOptions, paymentTypeOptions, StateOptions } from '@/components/constants/AppConstant';
+import { useReactToPrint } from 'react-to-print';
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
+
+const ReportDetails = () => {
+    const router = useRouter();
+    const { id } = router.query;
+    const [transaction, setTransaction] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const token = localStorage.getItem('auth_token');
+    const [showAddress, setShowAddress] = useState(false);
+    const [showEmailModal, setShowEmailModal] = useState(false);
+    const contentRef = useRef(null);
+
+    const loadTransactionDetails = (transactionId) => {
+        ViewTransactionAction(transactionId, (response, error) => {
+            if (response) {
+                setTransaction(response);
+                setLoading(false);
+            } else {
+                console.error('Error loading transaction:', error);
+                setLoading(false);
+            }
+        });
+    };
+    useEffect(() => {
+        if (id && token) {
+            loadTransactionDetails(id);
+        }
+    }, [id, token]);
+
+    const printContent = useReactToPrint({
+        contentRef: contentRef,
+        documentTitle: 'Transaction Details',
+        onAfterPrint: () => {
+            console.log('Printed');
+        }
+    });
+
+    const handleDownloadPDF = async () => {
+        const content = contentRef.current;
+        const canvas = await html2canvas(content, { scale: 2 });
+        const imgData = canvas.toDataURL("image/png");
+
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+        pdf.save("Transaction_Details.pdf");
+    };
+
+    const handleCloseEmailModal = () => {
+        setShowEmailModal(false);
+    }
+
+    return (
+        <div className=" mt-4">
+            <div className='d-flex flex-row justify-content-between'>
+                <div className="d-flex align-items-center mb-4">
+                    <button
+                        className="btn btn-danger me-2"
+                        onClick={() => router.back()}>
+                        <i className="bi bi-arrow-left mx-1"></i>Back
+                    </button>
+                    <h2 className="fs-22 fw-bold mb-0">Details</h2>
+                </div>
+                <div>
+                    <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
+                        {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
+                    </button>
+                    <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowEmailModal(true)}>
+                        <i className="bi bi-envelope mx-1"></i>Email
+                    </button>
+                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => printContent()}>
+                        <i className="bi bi-printer mx-1"></i>Print
+                    </button>
+                    <button className='btn btn-danger me-2' disabled={loading} onClick={handleDownloadPDF}>
+                        <i className="bi bi-download mx-1"></i>Download
+                    </button>
+                </div>
+
+            </div>
+            <div className='container py-3' ref={contentRef}>
+                {loading ? (
+                    <div className="text-center">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                ) : (<div >
+                    <div className="d-flex flex-column" >
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Order Number</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.order?.order_number || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Tracking Number</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.order?.ninja_order_id || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Amount</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={`RM ${transaction?.amount || ''}`}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">SKU</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.order?.sku || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Payment Method</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={paymentTypeOptions.find((item) => item.value === transaction?.order?.payment_method)?.label || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Customer Name</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer?.name || transaction?.customer_shipping_address?.name || ""}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Branch</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.user?.branch?.business_name || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Date</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={moment(transaction?.created_at).format('DD/MM/YYYY')}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Time</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={moment(transaction?.created_at).format('HH:mm:ss')}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    {showAddress ? <div className='d-flex flex-row justify-content-between mt-3'>
+                        <div className='col-md-5'>
+                            <h5 className='mb-3'> Shipping Address</h5>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Name</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.name || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Phone Number</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.mobile_number || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Email</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.email || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Address 1</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.street_name || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Address 2</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.street_name_2 || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Area</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.area || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">City</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.city || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Postcode</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_shipping_address?.postcode || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">State</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={StateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Country</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={CountryOptions?.find(item => item.value === transaction?.customer_shipping_address?.country)?.label || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        <div className='col-md-5'>
+                            <h5 className='mb-3'> Receiver Address</h5>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Name</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.name || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Phone Number</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.mobile_number || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Email</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.email || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Address 1</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.street_name || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Address 2</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.street_name_2 || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Area</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.area || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">City</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.city || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Postcode</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.postcode || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">State</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={StateOptions?.find(item => item.value === transaction?.customer_receiving_address?.state)?.label || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Country</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={CountryOptions?.find(item => item.value === transaction?.customer_receiving_address?.country)?.label || 'N/A'}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div> : null}
+                </div>
+                )}
+            </div>
+            {showEmailModal && <EmailTransactionModal transactionData={transaction} show={showEmailModal} onClose={handleCloseEmailModal} />}
+        </div >
+    );
+};
+
+export default ReportDetails;

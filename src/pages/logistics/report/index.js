@@ -1,13 +1,15 @@
-import React from 'react'
+import React from 'react';
 
-const Report=() => {
+import dynamic from "next/dynamic";
+
+const ReportsPage = dynamic(() => import("../../../components/views/report/index"), { ssr: false });
+
+const Report = () => {
     return (
-        <div className='mt-4 text-center'>
-            <h1>Report</h1>
-            <br />
-            <div>Coming soon...</div>
-        </div>
-    )
-}
+        <>
+            <ReportsPage />
+        </>
+    );
+};
 
-export default Report;
+export default Report;    

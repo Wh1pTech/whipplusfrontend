@@ -136,9 +136,7 @@ function ProductAdd() {
           } else {
             if (err && err.response && err.response.data && err.response.data.errors) {
               Object.keys(err.response.data.errors).forEach(key => {
-                formik.setErrors({
-                  [key]: err.response.data.errors[key],
-                });
+                formik.setFieldError(key, err.response.data.errors[key]);
               });
             }
           }
@@ -152,9 +150,7 @@ function ProductAdd() {
           } else {
             if (err && err.response && err.response.data && err.response.data.errors) {
               Object.keys(err.response.data.errors).forEach(key => {
-                formik.setErrors({
-                  [key]: err.response.data.errors[key],
-                });
+                formik.setFieldError(key, err.response.data.errors[key]);
               });
             }
           }
