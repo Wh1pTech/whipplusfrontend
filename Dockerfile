@@ -3,12 +3,16 @@ FROM node:21 as builder
 
 WORKDIR /app
 
+# Set the max memory limit for Node.js build process
+ENV NODE_OPTIONS="--max_old_space_size=14096"
+
 # Copy package.json and package-lock.json to install dependencies
 COPY package.json package-lock.json ./
 
 ENV NODE_ENV=production
 
-RUN npm ci --legacy-peer-deps
+# Enable verbose logging for npm ci and install dependencies
+RUN npm ci --legacy-peer-deps --loglevel verbose
 
 # Copy the rest of the application files
 COPY . .
