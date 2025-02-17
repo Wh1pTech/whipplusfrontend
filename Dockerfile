@@ -3,25 +3,30 @@ FROM node:21 as builder
 
 WORKDIR /app
 
-# Copy package.json and install dependencies
+# Copy package.json and package-lock.json to install dependencies
 COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps
 
-# Copy all files and build the project
+# Copy the rest of the application files
 COPY . .
-RUN npm run build
+
+# Run the build for production # or explicitly: RUN npm run build
+RUN npx next build  
 
 # Step 2: Production stage
 FROM node:21
 
 WORKDIR /app
 
-# Copy only the necessary files from the builder
-COPY --from=builder /app ./
+# Copy only the necessary files from the builder stage
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/package-lock.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 
+# Expose the port
 EXPOSE 3000
+
+# Run the production server
 CMD ["npm", "start"]
