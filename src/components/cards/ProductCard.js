@@ -24,7 +24,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     }
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
-            let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data.id);
+            let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data?.id);
             if (filteritem) {
                 setQuantity(filteritem.quantity);
             } else {
@@ -103,7 +103,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 <div>
                     <img
                         style={{ width: '90px', height: "90px", objectFit: 'cover' }}
-                        src={data && data.image_url ? data.image_url : "https://dummyimage.com/67x90"}
+                        src={data && data?.image_url ? data?.image_url : "https://dummyimage.com/67x90"}
                         alt={data?.title}
                         className="img-fluid rounded"
                         onError={({ currentTarget }) => {
@@ -115,7 +115,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
                 <div>
                     <div className="fs-16">{data?.title}</div>
-                    {data && data.price > 0 && <div className="text-primary fs-15">RM {data?.price}</div>}
+                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {data?.price}</div>}
                     <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 
@@ -133,15 +133,15 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
                 <div className="col-4">
                     <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => {
-                        setSelectedProduct(data); setShowNote((prev) => ({ ...prev, show: !prev.show, productId: data.id }))
+                        setSelectedProduct(data); setShowNote((prev) => ({ ...prev, show: !prev.show, productId: data?.id }))
                     }}>
                         <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
                         <div className="fs-14 option-text">+ Note</div></div>
                 </div>
             </div>
             <div className="text-center mt-auto mb-4">
-                {isProductAdded ? <button disabled={loading} className='btn  border border-1 border-danger rounded-pill' style={{ background: "#FFD6DF", paddingBlock: "6px", paddingInline: "33px" }} onClick={() => removeToCart(data.slug)}>{loading ? "Removing..." : "Remove"}</button> :
-                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data.slug)}>{loading ? "Adding..." : "Add"}</button>
+                {isProductAdded ? <button disabled={loading} className='btn  border border-1 border-danger rounded-pill' style={{ background: "#FFD6DF", paddingBlock: "6px", paddingInline: "33px" }} onClick={() => removeToCart(data?.slug)}>{loading ? "Removing..." : "Remove"}</button> :
+                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data?.slug)}>{loading ? "Adding..." : "Add"}</button>
                 }
 
             </div>
