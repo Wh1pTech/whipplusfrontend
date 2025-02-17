@@ -14,7 +14,7 @@ RUN npm ci --legacy-peer-deps
 COPY . .
 
 # Run the build for production # or explicitly: RUN npm run build
-RUN npm run build
+RUN npm run build || { echo "Build failed!"; exit 1; }
 
 # Step 2: Production stage
 FROM node:21
