@@ -5,13 +5,14 @@ WORKDIR /app
 
 # Copy package.json and package-lock.json to install dependencies
 COPY package.json package-lock.json ./
-RUN rm -rf .next
-RUN npm install --legacy-peer-deps
+
+ENV NODE_ENV=production
+
+RUN npm ci --legacy-peer-deps
 
 # Copy the rest of the application files
 COPY . .
 
-RUN rm -rf .next
 # Run the build for production # or explicitly: RUN npm run build
 RUN npm run build
 
