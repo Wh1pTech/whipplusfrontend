@@ -192,7 +192,7 @@ const Product = () => {
                                         </div>
                                         <div>
                                             <div className="fs-16">Insurance Fees</div>
-                                            <div className="text-primary fs-15">RM 200</div>
+                                            {/* <div className="text-primary fs-15">RM 200</div> */}
                                         </div>
                                     </div>
                                     <div className="text-center mt-auto mb-4">

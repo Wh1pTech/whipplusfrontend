@@ -121,7 +121,6 @@ export const printOrderThermalInvoiceAction = (payload, cb) => {
     axios.post('/send-thermal-invoice', payload)
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
                 return cb(response.data);
             }
         })
