@@ -49,7 +49,9 @@ const EmailTransactionModal = ({ transactionData, show, onClose }) => {
         if (show) {
             const modalReferenceElement = document.getElementById('emailTransactionModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-            referencemodal.show();
+            if (referencemodal) {
+                referencemodal.show();
+            }
         }
     }, [show]);
 

@@ -708,7 +708,6 @@ const SendersDetail = () => {
                                             }}
                                             accept="image/*"
                                         />
-                                        {console.log("****existingFiles.item_image_url", existingFiles.item_image_url)}
                                         {existingFiles.item_image_url && (
                                             <div className="mt-2">
                                                 <img
