@@ -95,7 +95,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             setIsProductAdded(false);
         }
     }, [data, cartItemsData])
-    console.log("*****data", data.is, isProductAdded);
+
 
     return (
         <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
