@@ -23,7 +23,9 @@ const EmailReceiptModal = () => {
     const success = () => {
         const modalReferenceElement = document.getElementById('cashReceiptModal');
         const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-        referencemodal.show();
+        if (referencemodal) {
+            referencemodal.show();
+        }
     }
     const confirmCheckout = () => {
         setLoading(true);

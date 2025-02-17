@@ -82,7 +82,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             }
 
             var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
-            paymentModal.show();
+            if (paymentModal) {
+                paymentModal.show();
+            }
             setCartLoading(true);
             saveOrderAction(payload, (response, err) => {
                 if (response) {
@@ -103,16 +105,22 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             // Get the modal instance
             const modalElement = document.getElementById('paymentModal');
             const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
-            modal.hide(); // Hide the modal
+            if (modal) {
+                modal.hide(); // Hide the modal
+            }
             setHidePaymentModal(false);
             if (paymentType === "card") {
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
                 const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                referencemodal.show();
+                if (referencemodal) {
+                    referencemodal.show();
+                }
             } else {
                 const modalReferenceElement = document.getElementById('cashReceiptModal');
                 const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                referencemodal.show();
+                if (referencemodal) {
+                    referencemodal.show();
+                }
             }
         }
     }, [hidePaymentModal]);
@@ -122,7 +130,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             console.log('emailReceiptModal', emailReceiptModal);
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-            referencemodal.show();
+            if (referencemodal) {
+                referencemodal.show();
+            }
         }
     }, [emailReceiptModal]);
     const deleteInsuranceAmountAction = () => {

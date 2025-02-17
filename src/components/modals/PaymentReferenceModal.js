@@ -14,7 +14,9 @@ const PaymentReferenceModal = () => {
         }
         const modalReferenceElement = document.getElementById('cashReceiptModal');
         const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-        referencemodal.show();
+        if (referencemodal) {
+            referencemodal.show();
+        }
         setLoading(false);
     }
 
