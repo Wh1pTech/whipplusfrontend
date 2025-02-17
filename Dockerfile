@@ -5,6 +5,7 @@ WORKDIR /app
 
 # Copy package.json and package-lock.json to install dependencies
 COPY package.json package-lock.json ./
+RUN rm -rf .next
 RUN npm install --legacy-peer-deps
 
 # Copy the rest of the application files
@@ -12,7 +13,7 @@ COPY . .
 
 RUN rm -rf .next
 # Run the build for production # or explicitly: RUN npm run build
-RUN npx next build  
+RUN npm run build
 
 # Step 2: Production stage
 FROM node:21
