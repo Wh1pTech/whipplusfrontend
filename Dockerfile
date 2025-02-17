@@ -14,6 +14,7 @@ RUN npm run build
 # Step 2: Production stage
 FROM node:21
 
+# Copy only the necessary files from the builder
 WORKDIR /app
 
 # Copy only the necessary files from the builder
