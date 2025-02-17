@@ -7,6 +7,7 @@ import { LogoutAction } from '../actions';
 
 axios.interceptors.request.use(function (config) {
     config.baseURL = CONSTANT.API_BASE_URL;
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     if (!config.headers['Content-Type']) {
         config.headers['Content-Type'] = 'application/json';
@@ -14,6 +15,7 @@ axios.interceptors.request.use(function (config) {
     }
     if (localStorage.getItem('auth_token')) {
         config.headers.Authorization = "Bearer " + localStorage.getItem('auth_token');
+        config.headers['timezone'] = timezone;
     }
     return config;
 });

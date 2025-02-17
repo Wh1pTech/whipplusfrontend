@@ -129,7 +129,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                     </div>
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className=" btn  bg-success-light px-5 py-3 " onClick={() => printOrderInvoice()}>Print Receipt</button>
-                        <button type="button" disabled={loading} className=" btn  bg-success-light px-4 py-3 " onClick={() => thermalPrintInvoice()}>Thermal Print</button>
+                        <button type="button" disabled={loading} className=" btn btn-light bg-white px-4 py-3 border  border-light-subtle" onClick={() => thermalPrintInvoice()}>Thermal Print</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>

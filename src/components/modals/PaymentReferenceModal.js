@@ -1,18 +1,20 @@
 import Router from "next/router";
 import React, { useState } from "react";
+import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 
 const PaymentReferenceModal = () => {
     const [loading, setLoading] = useState(false);
+    const dispatch = useDispatch();
     const confirmCheckout = () => {
         setLoading(true);
         const button = document.getElementById('cancelPaymentRef'); // Access the button by ID
         if (button) {
             button.click(); // Trigger the click event
         }
-        dispatch(setActiveOrderData({}));
-        toast.success("Thank you! Your order is confirmed. 😊");
-        Router.push('/logistics/menu');
+        const modalReferenceElement = document.getElementById('cashReceiptModal');
+        const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
+        referencemodal.show();
         setLoading(false);
     }
 

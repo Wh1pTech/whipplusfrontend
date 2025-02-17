@@ -60,6 +60,7 @@ const EmailReceiptModal = () => {
         }
     });
 
+
     return (
         <div className="modal fade modal-xl" id="emailReceiptModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
             <div className="modal-dialog ">
@@ -122,7 +123,7 @@ const EmailReceiptModal = () => {
                                 </div>
                             </div>
                             <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                                <button type="button" id="cancelEmailRecRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" id="cancelEmailRecRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => success()}>Cancel</button>
                                 <button type="submit" disabled={loading} className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
                             </div>
                         </div>
