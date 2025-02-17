@@ -10,6 +10,7 @@ RUN npm install --legacy-peer-deps
 # Copy the rest of the application files
 COPY . .
 
+RUN rm -rf .next
 # Run the build for production # or explicitly: RUN npm run build
 RUN npx next build  
 
