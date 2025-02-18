@@ -3,15 +3,22 @@ FROM node:21 as builder
 
 WORKDIR /app
 
+# Set the max memory limit for Node.js build process
+ENV NODE_OPTIONS="--max_old_space_size=14096"
+
 # Copy package.json and package-lock.json to install dependencies
 COPY package.json package-lock.json ./
-RUN npm install --legacy-peer-deps
+
+ENV NODE_ENV=production
+
+# Enable verbose logging for npm ci and install dependencies
+RUN npm ci --legacy-peer-deps --loglevel verbose
 
 # Copy the rest of the application files
 COPY . .
 
 # Run the build for production # or explicitly: RUN npm run build
-RUN npx next build  
+RUN npm run build || { echo "Build failed!"; exit 1; }
 
 # Step 2: Production stage
 FROM node:21
