@@ -222,6 +222,11 @@ const Product = () => {
                                                             value={showNote.note}
                                                             onChange={(e) => setShowNote({ ...showNote, note: e.target.value })}
                                                             name="title"
+                                                            onKeyDownCapture={(e) => {
+                                                                if (e.key=="Enter") {
+                                                                    e.stopPropagation();
+                                                                }
+                                                            }}
                                                             className="form-control note p-2"
                                                             id="title"
                                                         />

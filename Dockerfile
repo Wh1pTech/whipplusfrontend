@@ -11,14 +11,17 @@ COPY package.json package-lock.json ./
 
 ENV NODE_ENV=production
 
-# Enable verbose logging for npm ci and install dependencies
-RUN npm ci --legacy-peer-deps --loglevel verbose
+# Use --no-cache and verbose logging for better debugging
+RUN npm ci --legacy-peer-deps --no-cache --loglevel verbose
 
 # Copy the rest of the application files
 COPY . .
 
 # Run the build for production # or explicitly: RUN npm run build
-RUN npm run build || { echo "Build failed!"; exit 1; }
+RUN npm run build --loglevel verbose || { echo "Build failed!"; exit 1; }
+
+# Ensure build output exists
+RUN ls -lah .next || { echo "Build output missing!"; exit 1; }
 
 # Step 2: Production stage
 FROM node:21
