@@ -197,7 +197,7 @@ const SendersDetail = () => {
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (!formik.values.delivery_type) {
+                    if (formik.values.delivery_type == 'cash') {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -215,7 +215,7 @@ const SendersDetail = () => {
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (!formik.values.delivery_type) {
+                    if (formik.values.delivery_type == 'cash') {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -433,7 +433,7 @@ const SendersDetail = () => {
                                     placeholder="Insert weight"
                                     min="0"
                                     step="1"
-                                    onChange={formik.handleChange}
+                                    onChange={(e) => formik.setFieldValue('parcel_weight', Math.round(e.target.value))}
                                 />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className="text-danger">{formik.errors.parcel_weight}</p>

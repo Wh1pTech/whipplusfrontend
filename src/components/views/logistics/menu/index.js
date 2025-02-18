@@ -80,14 +80,14 @@ const Menu = () => {
                 buttons: [
                     {
                         label: 'Normal',
-                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
+                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
                         onClick: () => {
                             handleSaveOrder(cat, order, "normal");
                         }
                     },
                     {
                         label: 'Homeless',
-                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box',
+                        className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
                         onClick: () => {
                             handleSaveOrder(cat, order, "homeless");
                         }
