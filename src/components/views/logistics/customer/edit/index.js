@@ -56,7 +56,7 @@ const CustomerRequest = () => {
                     </div>
                     <div className='d-flex flex-row justify-content-between'>
                         <div className=''>
-                            <h5 className='mb-3'> Sendor  Address</h5>
+                            <h5 className='mb-3'> Sender  Address</h5>
                             <div className=' d-flex flex-row justify-content-between flex-wrap mb-3'>
                                 <div className='d-flex flex-column flex-wrap col-md-5'>
                                     <p><strong>Name:- </strong>{currentUser?.sender_address?.name || "N/A"}</p>
