@@ -75,6 +75,15 @@ const OrderSummary = () => {
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
             price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
             minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : 0,
+            bank_name: senderAddress ? senderAddress?.bank_name : "",
+            bank_account_name: senderAddress ? senderAddress?.bank_account_name : "",
+            bank_account_number: senderAddress ? senderAddress?.bank_account_number : "",
+            identification_number: senderAddress ? senderAddress?.identification_number : "",
+            item_description: senderAddress ? senderAddress?.item_description : "",
+            item_price: senderAddress ? senderAddress?.item_price : "",
+            item_quantity: senderAddress ? senderAddress?.item_quantity : "",
+            item_image_url: senderAddress ? senderAddress?.item_image_url : "",
+            authorzie_letter_url: senderAddress ? senderAddress?.authorzie_letter_url : "",
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -113,6 +122,7 @@ const OrderSummary = () => {
             }
         });
     }, [token]);
+
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -347,6 +357,92 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Order Summary
                     </p>
+
+                    {activeOrderData?.payment_method == 'cod' && <>
+                        <p className='fs-16 fw-bold'>COD Details:</p>
+                        <div className="mb-3 row">
+                            <label htmlFor="minimum_payable_amount" className="col-sm-3 col-form-label  fs-16">Bank Name</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="bank_name" value={formik.values.bank_name} className={`form-control p-2 ${formik.errors.bank_name && formik.touched.bank_name && "error"}`} id="bank_name" placeholder="Insert Bank Name" onChange={formik.handleChange} />
+                                {formik.errors.bank_name && formik.touched.bank_name && (
+                                    <p className=" text-danger">{formik.errors.bank_name}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="bank_account_name" className="col-sm-3 col-form-label  fs-16">Bank Account Name</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="bank_account_name" value={formik.values.bank_account_name} className={`form-control p-2 ${formik.errors.bank_account_name && formik.touched.bank_account_name && "error"}`} id="bank_account_name" placeholder="Insert Bank Account Name" onChange={formik.handleChange} />
+                                {formik.errors.bank_account_name && formik.touched.bank_account_name && (
+                                    <p className=" text-danger">{formik.errors.bank_account_name}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="bank_account_number" className="col-sm-3 col-form-label  fs-16">Bank Account Number</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="bank_account_number" value={formik.values.bank_account_number} className={`form-control p-2 ${formik.errors.bank_account_number && formik.touched.bank_account_number && "error"}`} id="bank_account_number" placeholder="Insert Bank Account Number" onChange={formik.handleChange} />
+                            </div>
+                        </div>
+
+                    </>}
+                    {senderAddress?.is_dangerous == "1" && <>
+                        <p className='fs-16 fw-bold'>Dangerous Goods Details:</p>
+                        <div className="mb-3 row">
+                            <label htmlFor="identification_number" className="col-sm-3 col-form-label  fs-16">Identification Number</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="identification_number" value={formik.values.identification_number} className={`form-control p-2 ${formik.errors.identification_number && formik.touched.identification_number && "error"}`} id="identification_number" placeholder="Insert Identification Number" onChange={formik.handleChange} />
+                                {formik.errors.identification_number && formik.touched.identification_number && (
+                                    <p className=" text-danger">{formik.errors.identification_number}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_description" className="col-sm-3 col-form-label  fs-16">Item Description</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="item_description" value={formik.values.item_description} className={`form-control p-2 ${formik.errors.item_description && formik.touched.item_description && "error"}`} id="item_description" placeholder="Insert Item Description" onChange={formik.handleChange} />
+                                {formik.errors.item_description && formik.touched.item_description && (
+                                    <p className=" text-danger">{formik.errors.item_description}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_quantity" className="col-sm-3 col-form-label  fs-16">Item Quantity</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="item_quantity" value={formik.values.item_quantity} className={`form-control p-2 ${formik.errors.item_quantity && formik.touched.item_quantity && "error"}`} id="item_quantity" placeholder="Insert Item Quantity" onChange={formik.handleChange} />
+                                {formik.errors.item_quantity && formik.touched.item_quantity && (
+                                    <p className=" text-danger">{formik.errors.item_quantity}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_price" className="col-sm-3 col-form-label  fs-16">Item Price</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="item_price" value={formik.values.item_price} className={`form-control p-2 ${formik.errors.item_price && formik.touched.item_price && "error"}`} id="item_price" placeholder="Insert Item Price" onChange={formik.handleChange} />
+                                {formik.errors.item_price && formik.touched.item_price && (
+                                    <p className=" text-danger">{formik.errors.item_price}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_image_url" className="col-sm-3 col-form-label  fs-16">Item Image URL</label>
+                            <div className="col-sm-9">
+                                <img src={formik.values.item_image_url} alt="Item Image" className="img-fluid rounded" style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
+                            </div>
+                            {formik.errors.item_image_url && formik.touched.item_image_url && (
+                                <p className=" text-danger">{formik.errors.item_image_url}</p>
+                            )}
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="authorzie_letter_url" className="col-sm-3 col-form-label  fs-16">Authorize Letter URL</label>
+                            <div className="col-sm-9">
+                                <img src={formik.values.authorzie_letter_url} alt="Authorize Letter" className="img-fluid rounded" style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
+                                {formik.errors.authorzie_letter_url && formik.touched.authorzie_letter_url && (
+                                    <p className=" text-danger">{formik.errors.authorzie_letter_url}</p>
+                                )}
+                            </div>
+                        </div>
+                    </>}
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
                         <div className="col-sm-9">
