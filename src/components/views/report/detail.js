@@ -155,7 +155,18 @@ const ReportDetails = () => {
                                 />
                             </div>
                         </div>
-
+                        {transaction?.order?.payment_method === "card" && <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Reference Number</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.transaction_reference_number || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+                        }
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Customer Name</label>
                             <div className="col-sm-9">

@@ -74,21 +74,38 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
 
     const createPayment = () => {
         setCartLoading(true);
-        const payload = {
-            payment_status: "paid",
-            payment_method: type,
-        }
-        saveOrderAction(payload, (response, err) => {
-            if (response) {
-                dispatch(setActiveOrderData(response.data));
-                setHidePaymentModal(true)
-                setCartLoading(false);
-            } else {
-                setCartLoading(false);
-                console.log(err);
+        if (type === 'card') {
+            const payload = {
+                payment_method: type,
             }
+            saveOrderAction(payload, (response, err) => {
+                if (response) {
+                    dispatch(setActiveOrderData(response.data));
+                    setHidePaymentModal(true)
+                    setCartLoading(false);
+                } else {
+                    setCartLoading(false);
+                    console.log(err);
+                }
+            }
+            )
+        } else {
+            const payload = {
+                payment_status: "paid",
+                payment_method: type,
+            }
+            saveOrderAction(payload, (response, err) => {
+                if (response) {
+                    dispatch(setActiveOrderData(response.data));
+                    setHidePaymentModal(true)
+                    setCartLoading(false);
+                } else {
+                    setCartLoading(false);
+                    console.log(err);
+                }
+            }
+            )
         }
-        )
     }
 
     return (

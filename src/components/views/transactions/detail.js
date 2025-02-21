@@ -156,7 +156,7 @@ const TransactionDetails = () => {
                             </div>
                         </div>
                         {transaction?.order?.payment_method === "card" && <div className="form-group col-md-8 row mb-3">
-                            <label className="col-sm-3 col-form-label text-secondary">Card Number</label>
+                            <label className="col-sm-3 col-form-label text-secondary">Reference Number</label>
                             <div className="col-sm-9">
                                 <input
                                     type="text"

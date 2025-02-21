@@ -233,17 +233,23 @@ const SendersDetail = () => {
 
 
     useEffect(() => {
-        if (formik?.values?.cod_price && token && codRate) {
-            let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
-            let fixedAmount = codRate.fixed;
-            if (amount <= fixedAmount) {
-                formik.setFieldValue('minimum_payable_amount', fixedAmount)
-            } else {
-                formik.setFieldValue('minimum_payable_amount', amount)
-            }
+        if (formik?.values?.delivery_type == 1) {
+            if (formik?.values?.cod_price && token && codRate) {
+                let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
+                let fixedAmount = codRate.fixed;
+                if (amount <= fixedAmount) {
+                    formik.setFieldValue('minimum_payable_amount', fixedAmount)
+                } else {
+                    formik.setFieldValue('minimum_payable_amount', amount)
+                }
 
+            }
+        } else {
+            formik.setFieldValue('cod_price', 0);
+            formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, token]);
+    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type]);
+
 
     const handleFileChange = (event, fieldName) => {
         formik.setFieldValue(fieldName, event.currentTarget.files[0]);
@@ -482,7 +488,7 @@ const SendersDetail = () => {
                                             type="text"
                                             className="form-control p-2"
                                             name='minimum_payable_amount'
-                                            value={formik?.values?.minimum_payable_amount || 0}
+                                            value={formik?.values?.minimum_payable_amount}
                                             readOnly
                                         />
                                     </div>
