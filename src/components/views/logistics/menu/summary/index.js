@@ -548,7 +548,7 @@ const OrderSummary = () => {
                                         <tr>
                                             <th className="border-0 text-uppercase small fw-bold px-4">Item Name</th>
                                             <th className="border-0 text-uppercase small fw-bold">Quantity</th>
-                                            <th className="border-0 text-uppercase small fw-bold">Value (RM)</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Value {formik.values.sender_country === 'SG' ? '(SGD$)' : '(₱)'}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -559,11 +559,6 @@ const OrderSummary = () => {
                                                 <td>{item.value.toFixed(2)}</td>
                                             </tr>
                                         ))}
-                                        <tr className="bg-light fw-bold">
-                                            <td className="px-4">Total</td>
-                                            <td>{shippingItems.reduce((sum, item) => sum + item.quantity, 0)}</td>
-                                            <td>{shippingItems.reduce((sum, item) => sum + (item.value * item.quantity), 0).toFixed(2)}</td>
-                                        </tr>
                                     </tbody>
                                 </table>
                             </div>

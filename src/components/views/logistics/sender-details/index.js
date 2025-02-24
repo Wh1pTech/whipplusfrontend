@@ -872,7 +872,7 @@ const SendersDetail = () => {
                                         </div>
 
                                         <div className="mb-3 row">
-                                            <label htmlFor={`value_${index}`} className="col-sm-4 col-form-label fs-16">Value</label>
+                                            <label htmlFor={`value_${index}`} className="col-sm-4 col-form-label fs-16">Value {formik.values.country === 'SG' ? '(SGD$)' : '(₱)'}</label>
                                             <div className="col-sm-7">
                                                 <input
                                                     type="number"
