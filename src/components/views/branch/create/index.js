@@ -288,6 +288,28 @@ const Create = ({
                                 )}
                             </div>
                         </div>
+                        <div className="row col-7 mx-auto mt-3" >
+                            <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
+                            <div className="col-8 " >
+                                <Select
+                                    type="text"
+                                    styles={customStyles}
+                                    name="state"
+                                    className={`${formik.errors.state && formik.touched.state && "error"}`}
+                                    id="state"
+                                    placeholder="select state"
+                                    value={stateOptions.find(option => option.value === formik.values.state)}
+                                    onChange={(e) => {
+                                        formik.setFieldValue('state', e.value)
+                                    }}
+                                    options={stateOptions}
+                                />
+
+                                {formik.errors.state && formik.touched.state && (
+                                    <p className=" text-danger">{formik.errors.state}</p>
+                                )}
+                            </div>
+                        </div>
                         <div className=' row col-7 mx-auto mt-3'>
                             <label htmlFor="store_id" className='col-4 d-flex justify-content-start align-items-center'>Store ID</label>
                             <div className='col-8'>
