@@ -9,7 +9,8 @@ import * as yup from "yup";
 import { customerAddressSummaryAction } from '@/components/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData } from '@/redux/auth/user.slice';
-import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions } from '@/components/constants/AppConstant';
+import { GetState } from 'react-country-state-city';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -38,6 +39,8 @@ const OrderSummary = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
+    const [stateOptions, setStateOptions] = useState([]);
+    const [stateOptions2, setStateOptions2] = useState([]);
 
     const [senderAddress, setSenderAddress] = useState({});
     const [receiverAddress, setReceiverAddress] = useState({});
@@ -56,7 +59,7 @@ const OrderSummary = () => {
             sender_street_name_2: senderAddress ? senderAddress.street_name_2 : "",
             sender_postcode: senderAddress ? senderAddress.postcode : "",
             sender_city: senderAddress ? senderAddress.city : "",
-            sender_state: senderAddress ? StateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
+            sender_state: senderAddress ? stateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
             sender_country: senderAddress ? CountryOptions?.find(item => item.value === senderAddress?.country)?.label : "",
             parcel_type: senderAddress ? senderAddress.parcel_type : "",
             parcel_description: senderAddress ? senderAddress.parcel_description : "",
@@ -68,7 +71,7 @@ const OrderSummary = () => {
             street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
             postcode: receiverAddress ? receiverAddress.postcode : "",
             city: receiverAddress ? receiverAddress.city : "",
-            state: receiverAddress ? StateOptions?.find(item => item.value === receiverAddress?.state)?.label : "",
+            state: receiverAddress ? stateOptions2?.find(item => item.value === receiverAddress?.state)?.label : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
@@ -107,7 +110,40 @@ const OrderSummary = () => {
     });
 
 
+    useEffect(() => {
+        if (formik.values && formik.values.country) {
+            let option = CountryOptions.find(item => item.label === formik.values.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions2(states);
+                });
+            }
 
+        }
+    }, [formik.values.country]);
+    useEffect(() => {
+        if (formik.values && formik.values.sender_country) {
+            let option = CountryOptions.find(item => item.label === formik.values.sender_country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions(states);
+                });
+            }
+
+        }
+    }, [formik.values.sender_country]);
 
     useEffect(() => {
         setLoading(true);

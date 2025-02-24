@@ -1,8 +1,8 @@
 import { updateRequestStatus, ViewRolesAction, ViewUserBillingAction } from '@/components/actions';
 import { getDocuments } from '@/components/actions/DocumentActions';
-import { StateOptions } from '@/components/constants/AppConstant';
 import { useFormik } from 'formik';
 import React, { useEffect, useState } from 'react'
+import { GetState } from 'react-country-state-city';
 import Select from "react-select";
 
 
@@ -30,6 +30,8 @@ const CustomerRequest = ({
     ]);
     const [documents, setDocuments] = useState([]);
     const [billingDetails, setBillingDetails] = useState(null);
+    const [stateOptions, setStateOptions] = useState([]);
+
     const formik = useFormik({
         initialValues: {
             role: currentUser?.role ? {
@@ -104,6 +106,18 @@ const CustomerRequest = ({
         })
     }
 
+    useEffect(() => {
+
+        GetState(parseInt(132)).then((result) => {
+            let states = result.map((item) => {
+                return {
+                    value: item.name,
+                    label: item.name
+                }
+            })
+            setStateOptions(states);
+        });
+    }, []);
 
     return <div className='px-5'>
         <button onClick={() => setShowEdit(false)} className='btn btn-primary'>Back</button>
@@ -169,7 +183,7 @@ const CustomerRequest = ({
                 </div>
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>State</label>
-                    <input placeholder='State' type="text" className='form-control p-2 ' value={StateOptions?.find(item => item.value === billingDetails?.state)?.label || 'N/A'} />
+                    <input placeholder='State' type="text" className='form-control p-2 ' value={stateOptions?.find(item => item.value === billingDetails?.state)?.label || 'N/A'} />
                 </div>
                 <div className='d-flex flex-column flex-wrap  col-4'>
                     <label>City</label>

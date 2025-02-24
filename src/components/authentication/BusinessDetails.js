@@ -4,8 +4,9 @@ import { AddUserBillingAction, getBillingAction } from "../actions";
 import { useEffect, useState } from "react";
 import Documents from "./Documents";
 import Select from "react-select";
-import { partnerTypeOptions, StateOptions } from "../constants/AppConstant";
+import { partnerTypeOptions } from "../constants/AppConstant";
 import { useSelector } from "react-redux";
+import { GetState } from "react-country-state-city";
 
 const schema = yup.object().shape({
     business_name: yup.string().required("Business Name is required"),
@@ -41,6 +42,7 @@ function BusinessDetails({
     const [showDocs, setShowDocs] = useState(false);
     const token = localStorage.getItem('auth_token');
     const user = useSelector(state => state.data.user);
+    const [stateOptions, setStateOptions] = useState([]);
 
     const formik = useFormik({
         initialValues: {
@@ -85,7 +87,18 @@ function BusinessDetails({
             });
         }
     }, [token])
+    useEffect(() => {
 
+        GetState(parseInt(132)).then((result) => {
+            let states = result.map((item) => {
+                return {
+                    value: item.name,
+                    label: item.name
+                }
+            })
+            setStateOptions(states);
+        });
+    }, []);
 
     return (
         <>
@@ -367,11 +380,11 @@ function BusinessDetails({
                                     className={` ms-1 p-1  ${formik.errors.state && formik.touched.state && "error"}`}
                                     id="state"
                                     placeholder="select state"
-                                    value={StateOptions.find(option => option.value === formik.values.state)}
+                                    value={stateOptions.find(option => option.value === formik.values.state)}
                                     onChange={(e) => {
                                         formik.setFieldValue('state', e.value)
                                     }}
-                                    options={StateOptions}
+                                    options={stateOptions}
                                 />
 
                                 {formik.errors.state && formik.touched.state && (

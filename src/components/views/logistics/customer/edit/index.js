@@ -3,13 +3,15 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { ViewLogisticsCustomerAction } from '@/components/actions';
-import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions } from '@/components/constants/AppConstant';
 import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
+import { GetState } from 'react-country-state-city';
 
 const CustomerRequest = () => {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [currentUser, setCurrentUser] = useState([]);
+    const [stateOptions, setStateOptions] = useState([]);
     const id = router.query.id;
 
     const loadData = (id) => {
@@ -30,6 +32,24 @@ const CustomerRequest = () => {
             loadData(id);
         }
     }, [id]);
+
+    useEffect(() => {
+        if (currentUser && currentUser?.sender_address && currentUser?.sender_address?.country) {
+            let option = CountryOptions.find(item => item.value === currentUser?.sender_address?.country);
+            if (option) {
+
+            }
+            GetState(parseInt(option.id)).then((result) => {
+                let states = result.map((item) => {
+                    return {
+                        value: item.name,
+                        label: item.name
+                    }
+                })
+                setStateOptions(states);
+            });
+        }
+    }, [currentUser?.sender_address?.country]);
 
     return <div className='px-5 mt-4'>
         <button onClick={() => router.back()} className='btn btn-primary'>Back</button>
@@ -83,7 +103,7 @@ const CustomerRequest = () => {
                                     <p><strong>Postcode:- </strong>{currentUser?.sender_address?.postcode || "N/A"}</p>
                                 </div>
                                 <div className='d-flex flex-column flex-wrap col-md-5'>
-                                    <p><strong>State:- </strong>{StateOptions?.find(item => item.value === currentUser?.sender_address?.state)?.label || "N/A"}</p>
+                                    <p><strong>State:- </strong>{stateOptions?.find(item => item.value === currentUser?.sender_address?.state)?.label || "N/A"}</p>
                                 </div>
                                 <div className='d-flex flex-column flex-wrap col-md-5'>
                                     <p><strong>Country:- </strong>{CountryOptions?.find(item => item.value === currentUser?.sender_address?.country)?.label || "N/A"}</p>

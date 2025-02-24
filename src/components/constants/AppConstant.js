@@ -7,13 +7,13 @@ export const ROLE = {
     "LOGISTICS": "logistics"
 };
 export const CountryOptions = [
-    { label: "Indonesia", value: "ID" },
-    { label: "Malaysia", value: "MY" },
-    { label: "Philippines", value: "PH" },
-    { label: "Singapore", value: "SG" },
-    { label: "Thailand", value: "TH" },
-    { label: "Vietnam", value: "VN" },
-    { label: "China", value: "MM" },
+    { label: "Indonesia", value: "ID", id: '102' },
+    { label: "Malaysia", value: "MY", id: '132' },
+    { label: "Philippines", value: "PH", id: '174' },
+    { label: "Singapore", value: "SG", id: '199' },
+    { label: "Thailand", value: "TH", id: '219' },
+    { label: "Vietnam", value: "VN", id: '240' },
+    { label: "China", value: "MM", id: '45' },
 
 
 ];

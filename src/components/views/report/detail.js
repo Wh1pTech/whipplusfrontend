@@ -3,11 +3,12 @@ import { useRouter } from 'next/router';
 import { ViewTransactionAction } from '@/components/actions';
 import { ViewUserBillingAction } from '@/components/actions/AdminActions';
 import moment from 'moment';
-import { CountryOptions, paymentTypeOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions, paymentTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
+import { GetState } from 'react-country-state-city';
 
 const ReportDetails = () => {
     const router = useRouter();
@@ -17,6 +18,8 @@ const ReportDetails = () => {
     const token = localStorage.getItem('auth_token');
     const [showAddress, setShowAddress] = useState(false);
     const [showEmailModal, setShowEmailModal] = useState(false);
+    const [stateOptions, setStateOptions] = useState([]);
+    const [stateOptions2, setStateOptions2] = useState([]);
     const contentRef = useRef(null);
 
     const loadTransactionDetails = (transactionId) => {
@@ -60,6 +63,42 @@ const ReportDetails = () => {
     const handleCloseEmailModal = () => {
         setShowEmailModal(false);
     }
+
+    useEffect(() => {
+        if (transaction && transaction?.customer_receiving_address && transaction?.customer_receiving_address?.country) {
+            let option = CountryOptions.find(item => item.value === transaction?.customer_receiving_address?.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions2(states);
+                });
+            }
+
+        }
+    }, [transaction?.customer_receiving_address?.country]);
+    useEffect(() => {
+        if (transaction && transaction?.customer_shipping_address && transaction?.customer_shipping_address?.country) {
+            let option = CountryOptions.find(item => item.value === transaction?.customer_shipping_address?.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions(states);
+                });
+            }
+
+        }
+    }, [transaction?.customer_shipping_address?.country]);
+
 
     return (
         <div className=" mt-4">
@@ -312,7 +351,7 @@ const ReportDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={StateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
+                                        value={stateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
                                         readOnly
                                     />
                                 </div>
@@ -425,7 +464,7 @@ const ReportDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={StateOptions?.find(item => item.value === transaction?.customer_receiving_address?.state)?.label || 'N/A'}
+                                        value={stateOptions2?.find(item => item.value === transaction?.customer_receiving_address?.state)?.label || 'N/A'}
                                         readOnly
                                     />
                                 </div>

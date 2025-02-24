@@ -4,8 +4,9 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
+import { GetState } from 'react-country-state-city';
 
 const customStyles = {
     control: (styles) => ({
@@ -34,6 +35,7 @@ const ReceicersDetail = () => {
     const [loading, setLoading] = useState(true);
     const [receiverAddress, setReceiverAddress] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const [stateOptions, setStateOptions] = useState([]);
     const token = localStorage.getItem('auth_token');
     const formik = useFormik({
         initialValues: {
@@ -114,6 +116,24 @@ const ReceicersDetail = () => {
         }
     };
 
+
+    useEffect(() => {
+        if (formik.values && formik.values.country) {
+            let option = CountryOptions.find(item => item.value === formik.values.country);
+            if (option) {
+
+            }
+            GetState(parseInt(option.id)).then((result) => {
+                let states = result.map((item) => {
+                    return {
+                        value: item.name,
+                        label: item.name
+                    }
+                })
+                setStateOptions(states);
+            });
+        }
+    }, [formik.values.country]);
 
     return (
         <div className=''>
@@ -212,11 +232,11 @@ const ReceicersDetail = () => {
                                     className={`form-control-  p-2-  ${formik.errors.state && formik.touched.state && "error"}`}
                                     id="state"
                                     placeholder="Select State"
-                                    value={StateOptions.filter(e => e.value == formik?.values?.state)}
+                                    value={stateOptions.filter(e => e.value == formik?.values?.state)}
                                     onChange={(e) => {
                                         formik.setFieldValue('state', e.value)
                                     }}
-                                    options={StateOptions}
+                                    options={stateOptions}
                                 />
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>

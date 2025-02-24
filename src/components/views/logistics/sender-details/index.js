@@ -4,9 +4,10 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
+import { GetState } from "react-country-state-city";
 import moment from 'moment';
 const customStyles = {
     control: (styles) => ({
@@ -76,6 +77,7 @@ const SendersDetail = () => {
     const [senderAddress, setSenderAddress] = useState({});
     const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const [stateOptions, setStateOptions] = useState([]);
     const [codRate, setCodRate] = useState({});
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
@@ -84,7 +86,6 @@ const SendersDetail = () => {
         item_image_url: '',
         authorzie_letter_url: ''
     });
-
     const formik = useFormik({
         initialValues: {
             address_type: "shipping",
@@ -233,6 +234,24 @@ const SendersDetail = () => {
 
 
     useEffect(() => {
+        if (formik.values && formik.values.country) {
+            let option = CountryOptions.find(item => item.value === formik.values.country);
+            if (option) {
+
+            }
+            GetState(parseInt(option.id)).then((result) => {
+                let states = result.map((item) => {
+                    return {
+                        value: item.name,
+                        label: item.name
+                    }
+                })
+                setStateOptions(states);
+            });
+        }
+    }, [formik.values.country]);
+
+    useEffect(() => {
         if (formik?.values?.delivery_type == 1) {
             if (formik?.values?.cod_price && token && codRate) {
                 let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
@@ -353,11 +372,11 @@ const SendersDetail = () => {
                                     className={`form-control-  p-2-  ${formik.errors.state && formik.touched.state && "error"}`}
                                     id="state"
                                     placeholder="Select State"
-                                    value={StateOptions.filter(e => e.value == formik?.values?.state)}
+                                    value={stateOptions.filter(e => e.value == formik?.values?.state)}
                                     onChange={(e) => {
                                         formik.setFieldValue('state', e.value)
                                     }}
-                                    options={StateOptions}
+                                    options={stateOptions}
                                 />
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>

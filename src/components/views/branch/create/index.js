@@ -9,7 +9,7 @@ import { partnerTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import { StateOptions } from '@/components/constants/AppConstant';
+import { GetState } from 'react-country-state-city';
 
 const schema = yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
@@ -48,6 +48,20 @@ const Create = ({
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
     const contentPrintRef = useRef(null);
+    const [stateOptions, setStateOptions] = useState([]);
+
+    useEffect(() => {
+
+        GetState(parseInt(132)).then((result) => {
+            let states = result.map((item) => {
+                return {
+                    value: item.name,
+                    label: item.name
+                }
+            })
+            setStateOptions(states);
+        });
+    }, []);
 
     const formik = useFormik({
         initialValues: {
@@ -62,7 +76,7 @@ const Create = ({
             city: currentBranch?.city || "",
             is_homeless: currentBranch?.is_homeless || 0,
             post_code: currentBranch?.post_code || "",
-            state: StateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
+            state: stateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
             branch_sku: currentBranch?.branch_sku || "",
             partner_type: currentBranch?.partner_type || "",
             store_id: currentBranch?.store_id || "",
