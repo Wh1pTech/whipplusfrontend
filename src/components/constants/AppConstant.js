@@ -62,3 +62,13 @@ export const partnerTypeOptions = [
     { value: "1", label: "NSOS" },
     { value: "2", label: "ASN" },
 ]
+export const cardTypeOptions = [
+    { value: "debit_card", label: "Debit Card" },
+    { value: "credit_card", label: "Credit Card" },
+    { value: "prepaid_card", label: "Prepaid Card" },
+]
+export const processorTypeOptions = [
+    { value: "visa", label: "Visa" },
+    { value: "mastercard", label: "Mastercard" },
+    { value: "amex", label: "Amex" },
+]
