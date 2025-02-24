@@ -21,13 +21,11 @@ const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email().required("Email is required"),
-    parcel_size: yup.string().required('Size is  required'),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
     state: yup.string().required('State is  required '),
     country: yup.string().required('Country is  required '),
-    parcel_type: yup.string().required('Parcel type is  required '),
     parcel_weight: yup.number().required('Weight is  required '),
     cod_price: yup.string().when('delivery_type', {
         is: 1,
