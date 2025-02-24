@@ -462,24 +462,26 @@ const SendersDetail = () => {
                                 )}
                             </div>
                         </div> */}
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
-                            <div className="col-sm-7">
-                                <input type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
-                                {formik.errors.parcel_type && formik.touched.parcel_type && (
-                                    <p className=" text-danger">{formik.errors.parcel_type}</p>
-                                )}
+                        {categorySlug.match('new-order') ? "" : <>
+                            <div className="mb-3 row gap-0 column-gap-2">
+                                <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
+                                <div className="col-sm-7">
+                                    <input type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
+                                    {formik.errors.parcel_type && formik.touched.parcel_type && (
+                                        <p className=" text-danger">{formik.errors.parcel_type}</p>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Size</label>
-                            <div className="col-sm-7">
-                                <input type="text" name="parcel_size" value={formik.values.parcel_size} className={`form-control p-2 ${formik.errors.parcel_size && formik.touched.parcel_size && "error"}`} id="parcel_size" placeholder="Insert Product Size" onChange={formik.handleChange} />
-                                {formik.errors.parcel_size && formik.touched.parcel_size && (
-                                    <p className=" text-danger">{formik.errors.parcel_size}</p>
-                                )}
+                            <div className="mb-3 row gap-0 column-gap-2">
+                                <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Size</label>
+                                <div className="col-sm-7">
+                                    <input type="text" name="parcel_size" value={formik.values.parcel_size} className={`form-control p-2 ${formik.errors.parcel_size && formik.touched.parcel_size && "error"}`} id="parcel_size" placeholder="Insert Product Size" onChange={formik.handleChange} />
+                                    {formik.errors.parcel_size && formik.touched.parcel_size && (
+                                        <p className=" text-danger">{formik.errors.parcel_size}</p>
+                                    )}
+                                </div>
                             </div>
-                        </div>
+                        </>}
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label fs-16">Weight (kg)</label>
                             <div className="col-sm-7">
