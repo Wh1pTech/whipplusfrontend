@@ -65,6 +65,23 @@ const schema = yup.object().shape({
         is: 1,
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
     }),
+    items: yup.array().when('country', {
+        is: (value) => ['PH', 'SG'].includes(value),
+        then: (schema) => schema.of(
+            yup.object().shape({
+                item_name: yup.string().required('Item Name is required'),
+                quantity: yup.string().required('Quantity is required'),
+                value: yup.string().required('Value is required')
+            })
+        ),
+        otherwise: (schema) => schema.of(
+            yup.object().shape({
+                item_name: yup.string(), // Optional
+                quantity: yup.string(),
+                value: yup.string()
+            })
+        )
+    }),
 
 
 });
@@ -120,6 +137,11 @@ const SendersDetail = () => {
             item_price: senderAddress && senderAddress.item_price ? senderAddress.item_price : 0,
             item_image: '',
             authorzie_letter: '',
+            items: senderAddress && senderAddress.items ?
+                (typeof senderAddress.items === 'string' ?
+                    JSON.parse(senderAddress.items) :
+                    senderAddress.items) :
+                [{ item_name: '', quantity: '', value: '' }]
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -274,6 +296,18 @@ const SendersDetail = () => {
         formik.setFieldValue(fieldName, event.currentTarget.files[0]);
     };
 
+    const handleAddItem = () => {
+        formik.setFieldValue('items', [...formik.values.items, {
+            item_name: '',
+            quantity: '',
+            value: ''
+        }]);
+    };
+
+    const handleRemoveItem = (index) => {
+        const newItems = formik.values.items.filter((_, i) => i !== index);
+        formik.setFieldValue('items', newItems);
+    };
 
     return (
         <div className=''>
@@ -781,6 +815,112 @@ const SendersDetail = () => {
                                     </div>
                                 </div>
                             </>
+                        )}
+                        {['PH', 'SG'].includes(formik.values.country) && (
+                            <div className="mb-4">
+                                {formik.values.items.map((item, index) => (
+                                    <div key={index} className="mb-3">
+                                        <div className="mb-3 row">
+                                            <label htmlFor={`item_name_${index}`} className="col-sm-4 col-form-label fs-16">Item Name</label>
+                                            <div className="col-sm-7">
+                                                <input
+                                                    type="text"
+                                                    id={`item_name_${index}`}
+                                                    className={`form-control p-2 ${formik.touched.items?.[index]?.item_name &&
+                                                        formik.errors.items?.[index]?.item_name ? 'is-invalid' : ''
+                                                        }`}
+                                                    value={item.item_name}
+                                                    onChange={(e) => {
+                                                        formik.setFieldValue(`items.${index}.item_name`, e.target.value);
+                                                    }}
+                                                    placeholder="Enter item name"
+                                                />
+                                                {formik.touched.items?.[index]?.item_name &&
+                                                    formik.errors.items?.[index]?.item_name && (
+                                                        <div className="invalid-feedback">
+                                                            {formik.errors.items[index].item_name}
+                                                        </div>
+                                                    )}
+                                            </div>
+                                        </div>
+
+                                        <div className="mb-3 row">
+                                            <label htmlFor={`quantity_${index}`} className="col-sm-4 col-form-label fs-16">Quantity</label>
+                                            <div className="col-sm-7">
+                                                <input
+                                                    type="number"
+                                                    id={`quantity_${index}`}
+                                                    className={`form-control p-2 ${formik.touched.items?.[index]?.quantity &&
+                                                        formik.errors.items?.[index]?.quantity ? 'is-invalid' : ''
+                                                        }`}
+                                                    value={item.quantity || ''}
+                                                    onChange={(e) => {
+                                                        const value = e.target.value ? Math.round(Number(e.target.value)) : '';
+                                                        formik.setFieldValue(`items.${index}.quantity`, value);
+                                                    }}
+                                                    placeholder="Enter quantity"
+                                                    min="1"
+                                                    step="1"
+                                                />
+                                                {formik.touched.items?.[index]?.quantity &&
+                                                    formik.errors.items?.[index]?.quantity && (
+                                                        <div className="invalid-feedback">
+                                                            {formik.errors.items[index].quantity}
+                                                        </div>
+                                                    )}
+                                            </div>
+                                        </div>
+
+                                        <div className="mb-3 row">
+                                            <label htmlFor={`value_${index}`} className="col-sm-4 col-form-label fs-16">Value</label>
+                                            <div className="col-sm-7">
+                                                <input
+                                                    type="number"
+                                                    id={`value_${index}`}
+                                                    className={`form-control p-2 ${formik.touched.items?.[index]?.value &&
+                                                        formik.errors.items?.[index]?.value ? 'is-invalid' : ''
+                                                        }`}
+                                                    value={item.value || ''}
+                                                    onChange={(e) => {
+                                                        const value = e.target.value ? Math.round(Number(e.target.value)) : '';
+                                                        formik.setFieldValue(`items.${index}.value`, value);
+                                                    }}
+                                                    placeholder="Enter value"
+                                                    min="0"
+                                                    step="1"
+                                                />
+                                                {formik.touched.items?.[index]?.value &&
+                                                    formik.errors.items?.[index]?.value && (
+                                                        <div className="invalid-feedback">
+                                                            {formik.errors.items[index].value}
+                                                        </div>
+                                                    )}
+                                            </div>
+                                        </div>
+
+                                        <div className="d-flex justify-content-end gap-2 me-5">
+                                            {index !== 0 && (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-danger"
+                                                    onClick={() => handleRemoveItem(index)}
+                                                >
+                                                    <i className="bi bi-trash"></i>
+                                                </button>
+                                            )}
+                                            {index === (formik.values.items.length - 1) && (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-primary"
+                                                    onClick={handleAddItem}
+                                                >
+                                                    <i className="bi bi-plus"></i>
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         )}
                         <div className='text-end me-5'>
                             <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>

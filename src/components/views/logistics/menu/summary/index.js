@@ -109,6 +109,8 @@ const OrderSummary = () => {
         }
     });
 
+    const [showItemsTable, setShowItemsTable] = useState(false);
+    const [shippingItems, setShippingItems] = useState([]);
 
     useEffect(() => {
         if (formik.values && formik.values.country) {
@@ -158,6 +160,18 @@ const OrderSummary = () => {
             }
         });
     }, [token]);
+
+    useEffect(() => {
+        if (senderAddress?.items) {
+            try {
+                const parsedItems = JSON.parse(senderAddress.items);
+                setShippingItems(parsedItems);
+            } catch (err) {
+                console.error("Error parsing shipping items:", err);
+                setShippingItems([]);
+            }
+        }
+    }, [senderAddress]);
 
     return (
         <div className=''>
@@ -525,12 +539,57 @@ const OrderSummary = () => {
                             )}
                         </div>
                     </div>
+                    {showItemsTable && (
+                        <div className="mb-4">
+                            <h4 className="fs-20 fw-bold ">Shipping Items</h4>
+                            <div className="table-responsive text-center shadow-sm rounded">
+                                <table className="table table-hover mb-0">
+                                    <thead className="bg-light">
+                                        <tr>
+                                            <th className="border-0 text-uppercase small fw-bold px-4">Item Name</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Quantity</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Value (RM)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {shippingItems.map((item, index) => (
+                                            <tr key={index} className="align-middle">
+                                                <td className="px-4">{item.item_name}</td>
+                                                <td>{item.quantity}</td>
+                                                <td>{item.value.toFixed(2)}</td>
+                                            </tr>
+                                        ))}
+                                        <tr className="bg-light fw-bold">
+                                            <td className="px-4">Total</td>
+                                            <td>{shippingItems.reduce((sum, item) => sum + item.quantity, 0)}</td>
+                                            <td>{shippingItems.reduce((sum, item) => sum + (item.value * item.quantity), 0).toFixed(2)}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
 
                     <div className='text-end'>
-                        <button type="button" className='btn btn-primary px-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}>Confirm</button>
+                        <button
+                            type="button"
+                            className='btn btn-primary me-2'
+                            onClick={() => setShowItemsTable(!showItemsTable)}
+                        >
+                            {showItemsTable ? <><i className="bi bi-eye-slash"></i> Shipping Items </> : <><i className="bi bi-eye"></i> Shipping Items </>}
+                        </button>
+                        <button
+                            type="button"
+                            className='btn btn-primary px-4'
+                            onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}
+                        >
+                            Confirm
+                        </button>
                     </div>
                 </div>
             </div>}
+
+
 
         </div >
     )

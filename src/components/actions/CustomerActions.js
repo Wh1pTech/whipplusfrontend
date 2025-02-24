@@ -58,7 +58,11 @@ export const createCustomerAddressAction = (payload, cb) => {
     if (payload.address_type == "shipping") {
         let formData = new FormData();
         Object.keys(payload).forEach(key => {
-            formData.append(key, payload[key]);
+            if (key !== "items") {
+                formData.append(key, payload[key]);
+            } else {
+                formData.append(key, JSON.stringify(payload[key]));
+            }
         });
         axios.post('/customer-addresses', formData, {
             headers: {
