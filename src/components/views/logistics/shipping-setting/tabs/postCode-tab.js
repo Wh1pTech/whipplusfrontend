@@ -7,7 +7,7 @@ import { CreatePostCodesAction, deletePostCodeAction, updatePostCodesAction, vie
 import { confirmAlert } from 'react-confirm-alert';
 import ReactPaginate from 'react-paginate';
 import ZipCodeForm from "../zipcode-form";
-import { locationsOption } from "@/components/constants/AppConstant";
+import { CountryOptions, locationsOption } from "@/components/constants/AppConstant";
 import Select from "react-select";
 
 const customStyles = {
@@ -21,7 +21,8 @@ const customStyles = {
 
 const schema = yup.object().shape({
   region: yup.string().required('Name is a required field'),
-  zipcode: yup.string().required('PostCode is required')
+  zipcode: yup.string().required('PostCode is required'),
+  country: yup.string().required('Country is required')
 });
 
 function PostCodeTab() {
@@ -39,7 +40,7 @@ function PostCodeTab() {
     let payload = {
       page: pageSize,
       per_page: perPageSize,
-      region: region
+      region: region,
     };
     viewAvailablePincodesAction(payload, (response, err) => {
       if (response) {
@@ -70,7 +71,7 @@ function PostCodeTab() {
     initialValues: {
       zipcode: '',
       region: '',
-
+      country: ''
       // email: postCodeData && postCodeData.email ? postCodeData.email : "",
     },
     validationSchema: schema,
@@ -85,7 +86,9 @@ function PostCodeTab() {
           actions.setSubmitting(false);
           setShowInput(false);
           actions.resetForm({
-            zipcode: ''
+            zipcode: '',
+            region: '',
+            country: ''
           })
           getShippingCodes();
         } else {
@@ -136,12 +139,31 @@ function PostCodeTab() {
                 {formik_Pincode.errors.region && formik_Pincode.touched.region && (
                   <p className=" text-danger">{formik_Pincode.errors.region}</p>
                 )}
-                <div>
-                </div>
+              </div>
+              <div>
                 <label>Postcode</label>
                 <input type="text" name="zipcode" value={formik_Pincode.values.zipcode} id="zipcode" className='form-control p-2' onChange={formik_Pincode.handleChange} />
                 {formik_Pincode.errors.zipcode && formik_Pincode.touched.zipcode && (
                   <p className=" text-danger">{formik_Pincode.errors.zipcode}</p>
+                )}
+              </div>
+              <div>
+                <label>Country</label>
+                <Select
+                  type="text"
+                  styles={customStyles}
+                  name="country"
+                  className={`${formik_Pincode.errors.country && formik_Pincode.touched.country && "error"}`}
+                  id="country"
+                  placeholder="Select  name"
+                  value={CountryOptions.find(option => option.value === formik_Pincode.values.country)}
+                  onChange={(e) => {
+                    formik_Pincode.setFieldValue('country', e.value)
+                  }}
+                  options={CountryOptions}
+                />
+                {formik_Pincode.errors.country && formik_Pincode.touched.country && (
+                  <p className=" text-danger">{formik_Pincode.errors.country}</p>
                 )}
               </div>
               <div className="text-end mt-3">
@@ -172,10 +194,15 @@ function PostCodeTab() {
                     onClick={() => { setRegion(area.value); }}>
                     <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "east_malaysia" && "active"}`}>East Malaysia</div>
                   </li>
-                } else {
+                } else if (area.value === "singapore") {
                   return <li className="nav-item"
                     onClick={() => { setRegion(area.value); }}>
                     <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "singapore" && "active"}`}>Singapore</div>
+                  </li>
+                } else {
+                  return <li className="nav-item"
+                    onClick={() => { setRegion(area.value); }}>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "philippines" && "active"}`}>Philippines</div>
                   </li>
                 }
               })}

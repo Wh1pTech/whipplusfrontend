@@ -46,6 +46,7 @@ export const locationsOption = [
     { value: "west_malaysia", label: "WEST MALAYSIA" },
     { value: "east_malaysia", label: "EAST MALAYSIA" },
     { value: "singapore", label: "SINGAPORE" },
+    { value: "philippines", label: "PHILIPPINES" },
 ]
 export const shippingTypeOptions = [
     { value: "normal", label: "NORMAL" },
