@@ -173,7 +173,9 @@ const SendersDetail = () => {
         getCustomerAddressByPhoneAction(payload, (response, err) => {
             if (response) {
                 if (response.data) {
-                    setSenderAddress(response.data);
+                    let { items, ...rest } = response.data;
+                    setSenderAddress(rest);
+
                     if (response.data.item_image_url || response.data.authorzie_letter_url) {
                         setExistingFiles({
                             item_image_url: response.data.item_image || '',
