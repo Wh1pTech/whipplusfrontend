@@ -69,6 +69,6 @@ export const cardTypeOptions = [
 ]
 export const processorTypeOptions = [
     { value: "visa", label: "Visa" },
-    { value: "mastercard", label: "Mastercard" },
+    { value: "mastercard", label: "Master Card" },
     { value: "amex", label: "Amex" },
 ]

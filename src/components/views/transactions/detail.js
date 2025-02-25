@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { ViewTransactionAction } from '@/components/actions';
 import { ViewUserBillingAction } from '@/components/actions/AdminActions';
 import moment from 'moment';
-import { CountryOptions, paymentTypeOptions } from '@/components/constants/AppConstant';
+import { cardTypeOptions, CountryOptions, paymentTypeOptions, processorTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -193,7 +193,7 @@ const TransactionDetails = () => {
                                 />
                             </div>
                         </div>
-                        {transaction?.order?.payment_method === "card" && <div className="form-group col-md-8 row mb-3">
+                        {transaction?.order?.payment_method === "card" && <> <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Reference Number</label>
                             <div className="col-sm-9">
                                 <input
@@ -204,6 +204,29 @@ const TransactionDetails = () => {
                                 />
                             </div>
                         </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Card Type</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={cardTypeOptions.find((item) => item.value === transaction?.order?.card_type)?.label || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Processor Type</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={processorTypeOptions.find((item) => item.value === transaction?.order?.processor_type)?.label || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </>
                         }
 
                         <div className="form-group col-md-8 row mb-3">
