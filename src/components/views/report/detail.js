@@ -101,7 +101,7 @@ const ReportDetails = () => {
 
 
     return (
-        <div className=" mt-4">
+        <div className=" mx-3 mt-4">
             <div className='d-flex flex-row justify-content-between'>
                 <div className="d-flex align-items-center mb-4">
                     <button

@@ -392,7 +392,7 @@ function Report() {
     }, [selectedOptions]);
 
     return (
-        <div className="">
+        <div className="mx-4">
             <div>
                 <p className="fs-22 fw-bold">Report</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
