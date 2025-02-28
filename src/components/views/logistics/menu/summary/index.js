@@ -172,7 +172,7 @@ const OrderSummary = () => {
             }
         }
     }, [senderAddress]);
-
+    console.log("*****senderAddress", shippingItems);
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -548,15 +548,15 @@ const OrderSummary = () => {
                                         <tr>
                                             <th className="border-0 text-uppercase small fw-bold px-4">Item Name</th>
                                             <th className="border-0 text-uppercase small fw-bold">Quantity</th>
-                                            <th className="border-0 text-uppercase small fw-bold">Value {formik.values.sender_country === 'SG' ? '(SGD$)' : '(₱)'}</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Value {formik?.values?.sender_country === 'SG' ? '(SGD$)' : '(₱)'}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {shippingItems.map((item, index) => (
                                             <tr key={index} className="align-middle">
-                                                <td className="px-4">{item.item_name}</td>
-                                                <td>{item.quantity}</td>
-                                                <td>{item.value.toFixed(2)}</td>
+                                                <td className="px-4">{item?.item_name}</td>
+                                                <td>{item?.quantity}</td>
+                                                {item?.value && <td>{item?.value?.toFixed(2)}</td>}
                                             </tr>
                                         ))}
                                     </tbody>
@@ -565,22 +565,22 @@ const OrderSummary = () => {
                         </div>
                     )}
 
-                    <div className='text-end'>
-                        <button
-                            type="button"
-                            className='btn btn-primary me-2'
-                            onClick={() => setShowItemsTable(!showItemsTable)}
-                        >
-                            {showItemsTable ? <><i className="bi bi-eye-slash"></i> Shipping Items </> : <><i className="bi bi-eye"></i> Shipping Items </>}
-                        </button>
+                   <div className='text-end'>
+                            {['PH', 'SG'].includes(senderAddress?.country) && <button
+                                type="button"
+                                className='btn btn-primary me-2'
+                                onClick={() => setShowItemsTable(!showItemsTable)}
+                            >
+                                {showItemsTable ? <><i className="bi bi-eye-slash"></i> Shipping Items </> : <><i className="bi bi-eye"></i> Shipping Items </>}
+                            </button>}
                         <button
                             type="button"
                             className='btn btn-primary px-4'
                             onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}
-                        >
-                            Confirm
-                        </button>
-                    </div>
+                            >
+                                Confirm
+                            </button>
+                        </div>
                 </div>
             </div>}
 
