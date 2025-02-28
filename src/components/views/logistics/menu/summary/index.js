@@ -172,7 +172,6 @@ const OrderSummary = () => {
             }
         }
     }, [senderAddress]);
-    console.log("*****senderAddress", shippingItems);
     return (
         <div className=''>
             <div className='d-flex flex-row'>
