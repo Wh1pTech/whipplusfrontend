@@ -4,7 +4,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { CountryOptions } from '@/components/constants/AppConstant';
+import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
@@ -580,13 +580,13 @@ const SendersDetail = () => {
                                 <div className="mb-3 row gap-0 column-gap-2">
                                     <label className="col-sm-4 col-form-label fs-16">Bank Name</label>
                                     <div className="col-sm-7">
-                                        <input
-                                            type="text"
+                                        <Select
                                             name="bank_name"
-                                            className={`form-control p-2 ${formik.errors.bank_name && formik.touched.bank_name && "error"}`}
-                                            value={formik.values.bank_name}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter bank name"
+                                            className={`form-control- p-2- ${formik.errors.bank_name && formik.touched.bank_name && "error"}`}
+                                            value={bankNameOptions.find(option => option.value === formik.values.bank_name)}
+                                            onChange={(e) => formik.setFieldValue('bank_name', e.value)}
+                                            options={bankNameOptions}
+                                            placeholder="Select Bank Name"
                                         />
                                         {formik.errors.bank_name && formik.touched.bank_name && (
                                             <p className="text-danger">{formik.errors.bank_name}</p>

@@ -1,4 +1,3 @@
-
 export const ROLE = {
     "SUPERADMIN": "super-admin",
     "ADMIN": "Admin",
@@ -73,3 +72,22 @@ export const processorTypeOptions = [
     { value: "mastercard", label: "Master Card" },
     { value: "amex", label: "Amex" },
 ]
+
+export const bankNameOptions = [
+    { value: "Affin Bank", label: "Affin Bank" },
+    { value: "Alliance Bank", label: "Alliance Bank" },
+    { value: "Ambank", label: "Ambank" },
+    { value: "Agrobank", label: "Agrobank" },
+    { value: "Bank Islam", label: "Bank Islam" },
+    { value: "Bank Muamalat", label: "Bank Muamalat" },
+    { value: "Bank Rakyat", label: "Bank Rakyat" },
+    { value: "CIMB Bank (CIMB Clicks)", label: "CIMB Bank (CIMB Clicks)" },
+    { value: "Hong Leong Bank", label: "Hong Leong Bank" },
+    { value: "HSBC Bank", label: "HSBC Bank" },
+    { value: "Maybank (Maybank2u)", label: "Maybank (Maybank2u)" },
+    { value: "OCBC Bank", label: "OCBC Bank" },
+    { value: "Public Bank", label: "Public Bank" },
+    { value: "RHB Bank", label: "RHB Bank" },
+    { value: "Standard Chartered Bank", label: "Standard Chartered Bank" },
+    { value: "United Overseas Bank (UOB)", label: "United Overseas Bank (UOB)" },
+];
