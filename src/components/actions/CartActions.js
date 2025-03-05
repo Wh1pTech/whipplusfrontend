@@ -69,3 +69,17 @@ export const CardDetailsAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const SaveOrderAsDraftAction = (cb) => {
+
+    axios.post('/save-order-as-draft')
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message)
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};

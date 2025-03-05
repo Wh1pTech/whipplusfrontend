@@ -2,7 +2,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
@@ -87,6 +87,7 @@ const SendersDetail = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
+    const [isDraft, setIsDraft] = useState(false);
     const [loading, setLoading] = useState(true);
     const [receivingAddress, setReceivingAddress] = useState({});
     const [orderData, setOrderData] = useState({});
@@ -148,9 +149,20 @@ const SendersDetail = () => {
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
-                    Router.push(`/logistics/menu/${categorySlug}/summary`);
+                    if (isDraft) {
+                        SaveOrderAsDraftAction((response, err) => {
+                            if (response) {
+                                Router.push(`/logistics/menu`);
+                                setIsDraft(false);
+                            }
+                        });
+                    } else {
+                        Router.push(`/logistics/menu/${categorySlug}/summary`);
+                        setIsDraft(false);
+                    }
                 } else {
                     console.log(err);
+                    setIsDraft(false);
                     actions.setSubmitting(false);
                     if (err && err?.response?.data?.error == "invalid_weight") {
                         formik.setErrors({ parcel_weight: "Invalid weight!" })
@@ -924,6 +936,10 @@ const SendersDetail = () => {
                             </div>
                         )}
                         <div className='text-end me-5'>
+                            <button type="button" disabled={formik.isSubmitting} className='btn btn-primary px-4 me-2' onClick={() => {
+                                setIsDraft(true);
+                                formik.handleSubmit();
+                            }}>Save as Draft</button>
                             <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
                         </div>
                     </div>
