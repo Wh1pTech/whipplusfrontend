@@ -20,7 +20,6 @@ const customStyles = {
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
-    email: yup.string().email().required("Email is required"),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
@@ -89,7 +88,7 @@ const SendersDetail = () => {
     const pathName = router.asPath;
     const categorySlug = router.query.category;
     const [loading, setLoading] = useState(true);
-    const [senderAddress, setSenderAddress] = useState({});
+    const [receivingAddress, setReceivingAddress] = useState({});
     const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [stateOptions, setStateOptions] = useState([]);
@@ -103,42 +102,42 @@ const SendersDetail = () => {
     });
     const formik = useFormik({
         initialValues: {
-            address_type: "shipping",
-            mobile_number: senderAddress && senderAddress.mobile_number ? senderAddress.mobile_number : '',
-            name: senderAddress && senderAddress.name ? senderAddress.name : '',
-            email: senderAddress && senderAddress.email ? senderAddress.email : '',
-            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : nextThreeDays,
-            area: senderAddress && senderAddress.area ? senderAddress.area : '',
-            street_name: senderAddress && senderAddress.street_name ? senderAddress.street_name : '',
-            street_name_2: senderAddress && senderAddress.street_name_2 ? senderAddress.street_name_2 : '',
-            postcode: senderAddress && senderAddress.postcode ? senderAddress.postcode : '',
-            city: senderAddress && senderAddress.city ? senderAddress.city : '',
-            state: senderAddress && senderAddress.state ? senderAddress.state : '',
-            country: senderAddress && senderAddress.country ? senderAddress.country : 'MY',
-            parcel_type: senderAddress && senderAddress.parcel_type ? senderAddress.parcel_type : '',
-            parcel_size: senderAddress && senderAddress.parcel_size ? senderAddress.parcel_size : '',
+            address_type: "receiving",
+            mobile_number: receivingAddress && receivingAddress.mobile_number ? receivingAddress.mobile_number : '',
+            name: receivingAddress && receivingAddress.name ? receivingAddress.name : '',
+            email: receivingAddress && receivingAddress.email ? receivingAddress.email : '',
+            delivery_date: receivingAddress && receivingAddress.delivery_date ? receivingAddress.delivery_date : nextThreeDays,
+            area: receivingAddress && receivingAddress.area ? receivingAddress.area : '',
+            street_name: receivingAddress && receivingAddress.street_name ? receivingAddress.street_name : '',
+            street_name_2: receivingAddress && receivingAddress.street_name_2 ? receivingAddress.street_name_2 : '',
+            postcode: receivingAddress && receivingAddress.postcode ? receivingAddress.postcode : '',
+            city: receivingAddress && receivingAddress.city ? receivingAddress.city : '',
+            state: receivingAddress && receivingAddress.state ? receivingAddress.state : '',
+            country: receivingAddress && receivingAddress.country ? receivingAddress.country : 'MY',
+            parcel_type: receivingAddress && receivingAddress.parcel_type ? receivingAddress.parcel_type : '',
+            parcel_size: receivingAddress && receivingAddress.parcel_size ? receivingAddress.parcel_size : '',
             order_number: orderData && orderData.order_number ? orderData.order_number : '',
-            parcel_description: senderAddress && senderAddress.parcel_description ? senderAddress.parcel_description : '',
-            parcel_weight: senderAddress && senderAddress.parcel_weight ? senderAddress.parcel_weight : '',
-            delivery_type: senderAddress && senderAddress.delivery_type ? 1 : 0,
-            instructions: senderAddress && senderAddress.instructions ? senderAddress.instructions : '',
-            weekend_delivery: senderAddress && senderAddress.weekend_delivery ? 1 : 0,
-            is_dangerous: senderAddress && senderAddress.is_dangerous ? 1 : 0,
-            cod_price: senderAddress && senderAddress.cod_price ? senderAddress.cod_price : 0,
-            minimum_payable_amount: senderAddress && senderAddress.minimum_payable_amount ? senderAddress.minimum_payable_amount : 0,
-            bank_name: senderAddress && senderAddress.bank_name ? senderAddress.bank_name : '',
-            bank_account_number: senderAddress && senderAddress.bank_account_number ? senderAddress.bank_account_number : '',
-            bank_account_name: senderAddress && senderAddress.bank_account_name ? senderAddress.bank_account_name : '',
-            identification_number: senderAddress && senderAddress.identification_number ? senderAddress.identification_number : '',
-            item_description: senderAddress && senderAddress.item_description ? senderAddress.item_description : '',
-            item_quantity: senderAddress && senderAddress.item_quantity ? senderAddress.item_quantity : 0,
-            item_price: senderAddress && senderAddress.item_price ? senderAddress.item_price : 0,
+            parcel_description: receivingAddress && receivingAddress.parcel_description ? receivingAddress.parcel_description : '',
+            parcel_weight: receivingAddress && receivingAddress.parcel_weight ? receivingAddress.parcel_weight : '',
+            delivery_type: receivingAddress && receivingAddress.delivery_type ? 1 : 0,
+            instructions: receivingAddress && receivingAddress.instructions ? receivingAddress.instructions : '',
+            weekend_delivery: receivingAddress && receivingAddress.weekend_delivery ? 1 : 0,
+            is_dangerous: receivingAddress && receivingAddress.is_dangerous ? 1 : 0,
+            cod_price: receivingAddress && receivingAddress.cod_price ? receivingAddress.cod_price : 0,
+            minimum_payable_amount: receivingAddress && receivingAddress.minimum_payable_amount ? receivingAddress.minimum_payable_amount : 0,
+            bank_name: receivingAddress && receivingAddress.bank_name ? receivingAddress.bank_name : '',
+            bank_account_number: receivingAddress && receivingAddress.bank_account_number ? receivingAddress.bank_account_number : '',
+            bank_account_name: receivingAddress && receivingAddress.bank_account_name ? receivingAddress.bank_account_name : '',
+            identification_number: receivingAddress && receivingAddress.identification_number ? receivingAddress.identification_number : '',
+            item_description: receivingAddress && receivingAddress.item_description ? receivingAddress.item_description : '',
+            item_quantity: receivingAddress && receivingAddress.item_quantity ? receivingAddress.item_quantity : 0,
+            item_price: receivingAddress && receivingAddress.item_price ? receivingAddress.item_price : 0,
             item_image: '',
             authorzie_letter: '',
-            items: senderAddress && senderAddress.items ?
-                (typeof senderAddress.items === 'string' ?
-                    JSON.parse(senderAddress.items) :
-                    senderAddress.items) :
+            items: receivingAddress && receivingAddress.items ?
+                (typeof receivingAddress.items === 'string' ?
+                    JSON.parse(receivingAddress.items) :
+                    receivingAddress.items) :
                 [{ item_name: '', quantity: '', value: '' }]
         },
         enableReinitialize: true,
@@ -149,7 +148,7 @@ const SendersDetail = () => {
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
-                    Router.push(`/logistics/menu/${categorySlug}/receiver-detail`);
+                    Router.push(`/logistics/menu/${categorySlug}/summary`);
                 } else {
                     console.log(err);
                     actions.setSubmitting(false);
@@ -168,13 +167,13 @@ const SendersDetail = () => {
     const triggerApiCall = (pastedValue) => {
         let payload = {
             phone_number: pastedValue.replace(/\D/g, ''),
-            address_type: "shipping"
+            address_type: "receiving"
         }
         getCustomerAddressByPhoneAction(payload, (response, err) => {
             if (response) {
                 if (response.data) {
                     let { items, ...rest } = response.data;
-                    setSenderAddress(rest);
+                    setReceivingAddress(rest);
 
                     if (response.data.item_image_url || response.data.authorzie_letter_url) {
                         setExistingFiles({
@@ -195,12 +194,12 @@ const SendersDetail = () => {
         if (token) {
             customerAddressSummaryAction((response, err) => {
                 if (response) {
-                    if (response.data.shipping_address) {
-                        setSenderAddress(response.data.shipping_address);
-                        if (response.data.shipping_address.item_image_url || response.data.shipping_address.authorzie_letter_url) {
+                    if (response.data.receiving_address) {
+                        setReceivingAddress(response.data.receiving_address);
+                        if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
                             setExistingFiles({
-                                item_image_url: response.data.shipping_address.item_image_url || '',
-                                authorzie_letter_url: response.data.shipping_address.authorzie_letter_url || ''
+                                item_image_url: response.data.receiving_address.item_image_url || '',
+                                authorzie_letter_url: response.data.receiving_address.authorzie_letter_url || ''
                             });
                         }
                     }

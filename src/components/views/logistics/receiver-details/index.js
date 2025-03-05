@@ -33,23 +33,23 @@ const ReceicersDetail = () => {
     const pathName = router.asPath;
     const categorySlug = router.query.category;
     const [loading, setLoading] = useState(true);
-    const [receiverAddress, setReceiverAddress] = useState({});
+    const [shippingAddress, setShippingAddress] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [stateOptions, setStateOptions] = useState([]);
     const token = localStorage.getItem('auth_token');
     const formik = useFormik({
         initialValues: {
-            address_type: "receiving",
-            mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
-            name: receiverAddress ? receiverAddress.name : "",
-            email: receiverAddress ? receiverAddress.email : "",
-            area: receiverAddress ? receiverAddress.area : "",
-            street_name: receiverAddress ? receiverAddress.street_name : "",
-            street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
-            postcode: receiverAddress ? receiverAddress.postcode : "",
-            city: receiverAddress ? receiverAddress.city : "",
-            state: receiverAddress ? receiverAddress.state : "",
-            country: receiverAddress ? receiverAddress.country : "MY",
+            address_type: "shipping",
+            mobile_number: shippingAddress ? shippingAddress.mobile_number : "",
+            name: shippingAddress ? shippingAddress.name : "",
+            email: shippingAddress ? shippingAddress.email : "",
+            area: shippingAddress ? shippingAddress.area : "",
+            street_name: shippingAddress ? shippingAddress.street_name : "",
+            street_name_2: shippingAddress ? shippingAddress.street_name_2 : "",
+            postcode: shippingAddress ? shippingAddress.postcode : "",
+            city: shippingAddress ? shippingAddress.city : "",
+            state: shippingAddress ? shippingAddress.state : "",
+            country: shippingAddress ? shippingAddress.country : "MY",
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -59,7 +59,7 @@ const ReceicersDetail = () => {
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
-                    Router.push(`/logistics/menu/${categorySlug}/summary`);
+                    Router.push(`/logistics/menu/${categorySlug}/receiver-detail`);
                 } else {
                     actions.setSubmitting(false);
                     if (err && err?.response?.data?.error == "invalid_zip") {
@@ -83,7 +83,7 @@ const ReceicersDetail = () => {
         if (token) {
             customerAddressSummaryAction((response, err) => {
                 if (response) {
-                    setReceiverAddress(response.data.receiving_address);
+                    setShippingAddress(response.data.shipping_address);
                     setLoading(false);
                 } else {
                     console.log(err);
@@ -96,11 +96,11 @@ const ReceicersDetail = () => {
         setLoading(true);
         let payload = {
             phone_number: pastedValue.replace(/\D/g, ''),
-            address_type: "receiving"
+            address_type: "shipping"
         }
         getCustomerAddressByPhoneAction(payload, (response, err) => {
             if (response) {
-                setReceiverAddress(response.data);
+                setShippingAddress(response.data);
                 setLoading(false);
             } else {
                 console.log(err);
