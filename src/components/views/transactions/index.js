@@ -184,7 +184,8 @@ function Transaction() {
             formatter: (cellContent, row) => {
                 return (
                     <div>
-                        {(paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
+                        {console.log("*****row?.order?.payment_method", row)}
+                        {row?.status == 'draft' ? 'N/A' : (paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
                     </div>
                 );
             },
@@ -416,6 +417,11 @@ function Transaction() {
                         status: 'cancelled',
                         page: 1,
                     })}>Cancelled</button>
+                    <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => loadTransactions({
+                        ...tableState,
+                        status: 'draft',
+                        page: 1,
+                    })}>Draft</button>
                 </div>
                 <div className="mb-4 d-flex gap-3 align-items-center">
                     <div className="d-flex gap-2 justify-content-center align-items-center">
