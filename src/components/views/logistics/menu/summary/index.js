@@ -61,9 +61,9 @@ const OrderSummary = () => {
             sender_city: senderAddress ? senderAddress.city : "",
             sender_state: senderAddress ? stateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
             sender_country: senderAddress ? CountryOptions?.find(item => item.value === senderAddress?.country)?.label : "",
-            parcel_type: senderAddress ? senderAddress.parcel_type : "",
-            parcel_description: senderAddress ? senderAddress.parcel_description : "",
-            parcel_weight: senderAddress ? senderAddress.parcel_weight : "",
+            parcel_type: receiverAddress ? receiverAddress.parcel_type : "",
+            parcel_description: receiverAddress ? receiverAddress.parcel_description : "",
+            parcel_weight: receiverAddress ? receiverAddress.parcel_weight : "",
             name: receiverAddress ? receiverAddress.name : "",
             email: receiverAddress ? receiverAddress.email : "",
             receiver_mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
@@ -77,16 +77,16 @@ const OrderSummary = () => {
             tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
             price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
-            minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : 0,
-            bank_name: senderAddress ? senderAddress?.bank_name : "",
-            bank_account_name: senderAddress ? senderAddress?.bank_account_name : "",
-            bank_account_number: senderAddress ? senderAddress?.bank_account_number : "",
-            identification_number: senderAddress ? senderAddress?.identification_number : "",
-            item_description: senderAddress ? senderAddress?.item_description : "",
-            item_price: senderAddress ? senderAddress?.item_price : "",
-            item_quantity: senderAddress ? senderAddress?.item_quantity : "",
-            item_image_url: senderAddress ? senderAddress?.item_image_url : "",
-            authorzie_letter_url: senderAddress ? senderAddress?.authorzie_letter_url : "",
+            minimum_payable_amount: receiverAddress ? receiverAddress?.minimum_payable_amount : 0,
+            bank_name: receiverAddress ? receiverAddress?.bank_name : "",
+            bank_account_name: receiverAddress ? receiverAddress?.bank_account_name : "",
+            bank_account_number: receiverAddress ? receiverAddress?.bank_account_number : "",
+            identification_number: receiverAddress ? receiverAddress?.identification_number : "",
+            item_description: receiverAddress ? receiverAddress?.item_description : "",
+            item_price: receiverAddress ? receiverAddress?.item_price : "",
+            item_quantity: receiverAddress ? receiverAddress?.item_quantity : "",
+            item_image_url: receiverAddress ? receiverAddress?.item_image_url : "",
+            authorzie_letter_url: receiverAddress ? receiverAddress?.authorzie_letter_url : "",
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -564,22 +564,22 @@ const OrderSummary = () => {
                         </div>
                     )}
 
-                   <div className='text-end'>
-                            {['PH', 'SG'].includes(senderAddress?.country) && <button
-                                type="button"
-                                className='btn btn-primary me-2'
-                                onClick={() => setShowItemsTable(!showItemsTable)}
-                            >
-                                {showItemsTable ? <><i className="bi bi-eye-slash"></i> Shipping Items </> : <><i className="bi bi-eye"></i> Shipping Items </>}
-                            </button>}
+                    <div className='text-end'>
+                        {['PH', 'SG'].includes(senderAddress?.country) && <button
+                            type="button"
+                            className='btn btn-primary me-2'
+                            onClick={() => setShowItemsTable(!showItemsTable)}
+                        >
+                            {showItemsTable ? <><i className="bi bi-eye-slash"></i> Shipping Items </> : <><i className="bi bi-eye"></i> Shipping Items </>}
+                        </button>}
                         <button
                             type="button"
                             className='btn btn-primary px-4'
                             onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}
-                            >
-                                Confirm
-                            </button>
-                        </div>
+                        >
+                            Confirm
+                        </button>
+                    </div>
                 </div>
             </div>}
 

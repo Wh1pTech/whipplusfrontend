@@ -10,6 +10,7 @@ import Select from 'react-select';
 import { paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
+import { usePathname } from "next/navigation";
 
 const customStyles = {
     control: (styles) => ({
@@ -31,7 +32,7 @@ function Transaction() {
     const [dateFilter, setDateFilter] = useState(null);
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
-
+    const pathName = usePathname();
     const loadTransactions = async (params) => {
         setActiveFilter(params.status);
 
@@ -115,6 +116,15 @@ function Transaction() {
             />
         );
     };
+
+    const redirectUrl = (id) => {
+        if (pathName.match('/logistics')) {
+            Router.push(`/logistics/transaction/${id}`)
+        } else {
+            Router.push(`/transaction/${id}`)
+        }
+    };
+
     const columns = [
 
         {
@@ -226,7 +236,7 @@ function Transaction() {
                     <div className=' '>
                         <button
                             className="btn btn-primary"
-                            onClick={() => Router.push(`/logistics/transaction/${row.id}`)}
+                            onClick={() => redirectUrl(row.id)}
                         >
                             View
                         </button>
