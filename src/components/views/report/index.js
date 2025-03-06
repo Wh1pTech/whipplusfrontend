@@ -167,7 +167,7 @@ function Report() {
             formatter: (cellContent, row) => {
                 return (
                     <>
-                        {row?.order?.ninja_order_id}
+                        {row?.status == 'draft' ? 'Draft' : row?.order?.ninja_order_id}
                     </>
                 )
             }

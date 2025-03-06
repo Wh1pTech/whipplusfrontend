@@ -83,3 +83,17 @@ export const SaveOrderAsDraftAction = (cb) => {
             return cb(null, err);
         })
 };
+export const SyncDraftOrderAction = (payload, cb) => {
+
+    axios.post('/sync-order', payload)
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message)
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};

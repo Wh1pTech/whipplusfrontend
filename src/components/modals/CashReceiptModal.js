@@ -23,7 +23,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const cancel = () => {
         if (!loading) {
             dispatch(setActiveOrderData({}));
-            Router.push('/logistics/menu');
+            window.location.href = '/logistics/menu';
         }
     };
     function printInvoice(invoice) {

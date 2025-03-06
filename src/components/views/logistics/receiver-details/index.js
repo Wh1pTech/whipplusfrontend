@@ -63,7 +63,7 @@ const schema = yup.object().shape({
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
     }),
     items: yup.array().when('country', {
-        is: (value) => ['PH', 'SG'].includes(value),
+        is: (value) => { ['PH', 'SG'].includes(value); },
         then: (schema) => schema.of(
             yup.object().shape({
                 item_name: yup.string().required('Item Name is required'),
@@ -71,13 +71,13 @@ const schema = yup.object().shape({
                 value: yup.string().required('Value is required')
             })
         ),
-        otherwise: (schema) => schema.of(
-            yup.object().shape({
-                item_name: yup.string(), // Optional
-                quantity: yup.string(),
-                value: yup.string()
-            })
-        )
+        // otherwise: (schema) => schema.of(
+        //     yup.object().shape({
+        //         item_name: yup.string(), // Optional
+        //         quantity: yup.string(),
+        //         value: yup.string()
+        //     })
+        // )
     }),
 
 
@@ -223,7 +223,8 @@ const SendersDetail = () => {
             });
         }
     }, [token]);
-
+    console.log("*****formik", formik.values);
+    console.log("*****formik", formik.errors, isDraft);
     useEffect(() => {
         if (formik.values.delivery_type && token) {
             let paylaod = {
