@@ -7,6 +7,7 @@ import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import { partnerTypeOptions } from "@/components/constants/AppConstant";
+import { toast } from "react-toastify";
 
 const customStyles = {
   control: (styles) => ({
@@ -36,6 +37,7 @@ function ProductAdd() {
   const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
   const [selectedfiles, setSelectedfiles] = useState();
+  const [imageUrl, setImageUrl] = useState([]);
   const [productData, setProductData] = useState({});
   const token = localStorage.getItem('auth_token');
   const [listOfMerchant, setListOfMerchant] = useState([]);
@@ -165,9 +167,10 @@ function ProductAdd() {
     if (file) {
       setSelectedfiles(file);
       // setSelectedfiles([...selectedfiles, file])
-      if (file.size > 5000000) {
-        formik.setFieldError('photo', 'File size should not exceed 5MB');
-        return;
+      if (file.size > 2000000) {
+        formik.setFieldError('photo', 'File size should not exceed 2MB');
+        toast.error('File size should not exceed 2MB');
+        return false;
       }
       const reader = new FileReader();
       reader.onload = (e) => {
