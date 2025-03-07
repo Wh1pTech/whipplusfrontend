@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import overlayFactory from 'react-bootstrap-table2-overlay';
+import { confirmAlert } from "react-confirm-alert";
 const { ViewProductsAction, DeleteProductAction } = require("@/components/actions");
 
 
@@ -27,19 +28,35 @@ function Products() {
         });
 
     }
+
+    const deleteProduct = (id) => {
+        confirmAlert({
+            title: 'Product',
+            message: 'Are you sure. You want to delete this Product.',
+            buttons: [
+                {
+                    label: 'Yes',
+                    onClick: () =>
+                        DeleteProductAction(id, (response, err) => {
+                            if (response) {
+                                loadProducts({ page: page, per_page: perPage });
+                            }
+                        })
+                },
+                {
+                    label: 'No',
+                    onClick: () => { }
+                }
+            ]
+        });
+    }
+
     useEffect(() => {
         if (token) {
             loadProducts({ page: page, per_page: perPage });
         }
     }, [token]);
 
-    const deleteProductAction = (id) => {
-        DeleteProductAction(id, (response, err) => {
-            if (response) {
-                loadProducts({ page: page, per_page: perPage });
-            }
-        })
-    }
 
     const redirectUrl = (row) => {
         if (pathName.match('/logistics')) {
@@ -109,7 +126,7 @@ function Products() {
                         <span className="cursor-pointer text-primary" onClick={() => redirectUrl(row)}>Edit</span>
                     </div>
                     <div className=' '>
-                        <span className="cursor-pointer text-primary" onClick={() => deleteProductAction(row.id)}>Delete</span>
+                        <span className="cursor-pointer text-primary" onClick={() => deleteProduct(row.id)}>Delete</span>
                     </div>
                 </div>
                 );
