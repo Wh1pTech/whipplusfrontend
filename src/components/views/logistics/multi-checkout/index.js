@@ -73,6 +73,9 @@ const MultiCheckout = () => {
             }
         })
     }
+    const getCodSubtotal = (row) => {
+        return Number(row.shipping_price) + Number(row.payment_method_amount) + Number(row.insurance_amount)
+    }
     const columns = [
         {
             dataField: 'index',
@@ -93,19 +96,44 @@ const MultiCheckout = () => {
         {
             dataField: 'sub_total',
             text: 'Subtotal',
-            formatter: (cell) => `$${cell || '0.00'}`,
+            formatter: (cell, row) => {
+                if (row.payment_method == 'cod') {
+                    return `RM ${getCodSubtotal(row)}`;
+                } else {
+                    return `RM ${row.sub_total}`;
+                }
+            }
             // sort: true
+        },
+        {
+            dataField: 'discount_amount',
+            text: 'Discount',
+            formatter: (cell) => {
+                return `RM ${cell}`;
+            }
         },
         {
             dataField: 'tax_amount',
             text: 'Tax Amount',
-            formatter: (cell) => `$${cell || '0.00'}`,
+            formatter: (cell, row) => {
+                if (row.payment_method == 'cod') {
+                    return `RM ${row.cod_tax}`;
+                } else {
+                    return `RM ${cell}`;
+                }
+            }
             // sort: true
         },
         {
             dataField: 'total_amount_with_tax',
             text: 'Total Amount',
-            formatter: (cell) => `$${cell || '0.00'}`,
+            formatter: (cell, row) => {
+                if (row.payment_method == 'cod') {
+                    return `RM ${row.cod_total_amount}`;
+                } else {
+                    return `RM ${cell}`;
+                }
+            }
             // sort: true
         },
         {
@@ -225,11 +253,11 @@ const MultiCheckout = () => {
 
                         {orderData?.shipping_price > 0 && <div className="d-flex justify-content-between mt-2">
                             <span>Shipping Cost</span>
-                            <span>${orderData?.shipping_price}</span>
+                            <span>${parseFloat(orderData?.shipping_price || 0).toFixed(2)}</span>
                         </div>}
                         {orderData?.insurance_amount > 0 && <div className="d-flex justify-content-between mt-2">
                             <span>Insurance Amount</span>
-                            <span>${orderData?.insurance_amount}</span>
+                            <span>${parseFloat(orderData?.insurance_amount || 0).toFixed(2)}</span>
                         </div>}
                         {(orderData?.payment_method_amount > 0) && <div className='d-flex justify-content-between mt-2'>
                             <span>COD</span>

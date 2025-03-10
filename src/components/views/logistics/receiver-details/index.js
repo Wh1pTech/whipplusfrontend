@@ -162,6 +162,7 @@ const SendersDetail = () => {
                                 Router.push(`/logistics/menu`);
                             }
                         });
+                        return;
                     }
 
                     if (isDraft) {
@@ -357,7 +358,7 @@ const SendersDetail = () => {
     }
 
     return (
-        <div className=''>
+        <div className='overflow-y-auto h-100'>
             <div className='d-flex flex-row'>
                 <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
