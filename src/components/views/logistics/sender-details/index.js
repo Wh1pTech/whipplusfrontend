@@ -100,7 +100,9 @@ const ReceicersDetail = () => {
         }
         getCustomerAddressByPhoneAction(payload, (response, err) => {
             if (response) {
+
                 setShippingAddress(response.data);
+                formik.setFieldValue("mobile_number", pastedValue);
                 setLoading(false);
             } else {
                 console.log(err);
@@ -108,11 +110,18 @@ const ReceicersDetail = () => {
         });
     }
 
-    const handlePhoneNumberPaste = (event) => {
-        const pastedValue = event.clipboardData.getData("Text");
+    const handlePhoneNumberPaste = (event, type) => {
+        if (type == "blur") {
+            const pastedValue = event.target.value;
 
-        if (pastedValue.length >= 9) {
-            triggerApiCall(pastedValue);
+            if (pastedValue.length >= 9) {
+                triggerApiCall(pastedValue);
+            }
+        } else {
+            const pastedValue = event.clipboardData.getData("Text");
+            if (pastedValue.length >= 9) {
+                triggerApiCall(pastedValue);
+            }
         }
     };
 
@@ -152,7 +161,7 @@ const ReceicersDetail = () => {
                         <div className="mb-3 row">
                             <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                             <div className="col-sm-9">
-                                <input type="text" name="mobile_number" value={formik.values.mobile_number} onPaste={handlePhoneNumberPaste} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                                <input type="text" name="mobile_number" value={formik.values.mobile_number} onPaste={(e) => handlePhoneNumberPaste(e, "paste")} onBlur={(e) => handlePhoneNumberPaste(e, "blur")} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                                 {formik.errors.mobile_number && formik.touched.mobile_number && (
                                     <p className=" text-danger">{formik.errors.mobile_number}</p>
                                 )}

@@ -182,7 +182,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             <div className='pt-2'>
                 <div className='d-flex gap-1 align-items-center justify-content-between'>
                     <h5>Order {cartAmount?.order_number ?? ""}</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.name : "+ Customer"}</button>
+                    {/* <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.name : "+ Customer"}</button> */}
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
