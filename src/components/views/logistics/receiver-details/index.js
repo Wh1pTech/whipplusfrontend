@@ -279,7 +279,8 @@ const SendersDetail = () => {
 
     const handlePhoneNumberPaste = (event, type) => {
         if (type == "blur") {
-            const pastedValue = event.target.value;
+            const pastedValue = (event.target.value).replace(/\D/g, '');
+
             if (pastedValue.length >= 9) {
                 triggerApiCall(pastedValue);
             }
