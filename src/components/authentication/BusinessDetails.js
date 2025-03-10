@@ -20,7 +20,7 @@ const schema = yup.object().shape({
     post_code: yup.number().required("Post Code is required"),
     business_type: yup.string().required("Business Type is required"),
     number_of_staff: yup.number().required("Number of Staff is required"),
-    branch_sku: yup.string().required("Branch SKU is required"),
+    // branch_sku: yup.string().required("Branch SKU is required"),
     partner_type: yup.string().required("Partner Type is required"),
     store_id: yup.string().required("Store ID is required"),
 });

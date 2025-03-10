@@ -23,7 +23,7 @@ const schema = yup.object().shape({
     city: yup.string().required('City is a required field'),
     post_code: yup.string().required('Post Code is a required field'),
     state: yup.string().required('State is a required field'),
-    branch_sku: yup.string().required('Branch SKU is a required field'),
+    // branch_sku: yup.string().required('Branch SKU is a required field'),
     partner_type: yup.string().required('Partner Type is a required field'),
     store_id: yup.string().required('Store ID is a required field'),
     user_name: yup.string().required('User Name is a required field'),
