@@ -14,6 +14,7 @@ import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
 import CashReceiptModal from '@/components/modals/CashReceiptModal';
 import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
 import { saveOrderAction } from '@/components/actions/OrderActions';
+import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
 
 const MultiCheckout = () => {
     const [loadOrder, setLoadOrder] = useState(false);
@@ -198,13 +199,7 @@ const MultiCheckout = () => {
         <div className="container py-5">
             <h2 className="mb-4">Checkout</h2>
             {loadOrder ? (
-                <div className="d-flex flex-row flex-wrap gap-3">
-                    {[1, 2, 3, 4, 5, 6].map((item, index) => (
-                        <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
-                            <ScheltonProductCard />
-                        </div>
-                    ))}
-                </div>
+                <ScheltonPageLoading />
             ) : (
                 <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
                     <BootstrapTable
