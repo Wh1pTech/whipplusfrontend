@@ -21,11 +21,11 @@ const schema = yup.object().shape({
   sku: yup.string().required('SKU is a required field'),
   // platform_type: yup.string().required('Platform  type is a required field'),
   category: yup.array().min(1).required("Select atleast 1 category"),
-  length: yup.number().required('Length is a required field'),
-  width: yup.number().required('Width is a required field'),
-  height: yup.number().required('Height is a required field'),
-  photo: yup.array().min(1, "Please upload atleast one Image"),
-  summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
+  // length: yup.number().required('Length is a required field'),
+  // width: yup.number().required('Width is a required field'),
+  // height: yup.number().required('Height is a required field'),
+  // photo: yup.array().min(1, "Please upload atleast one Image"),
+  // summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
 });
 
 function ProductAdd() {

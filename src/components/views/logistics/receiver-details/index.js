@@ -152,6 +152,9 @@ const SendersDetail = () => {
                 if (response) {
                     actions.setSubmitting(false);
                     if (isAddOrder) {
+                        let payload = {
+                            order_id: orderData.id,
+                        }
                         addNewOrderAction(payload, (response, err) => {
                             if (response) {
                                 console.log(response);
