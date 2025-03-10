@@ -960,6 +960,7 @@ const SendersDetail = () => {
                                     formik.handleSubmit();
                                 }}
                             >Save as Draft</button>
+                            <button type="button" className='btn btn-primary px-4 me-2' onClick={() => router.push(`/logistics/menu/${categorySlug}/products/checkout`)}>Checkout</button>
                             <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
                         </div>
                     </div>
