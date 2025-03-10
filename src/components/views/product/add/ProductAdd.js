@@ -103,9 +103,9 @@ function ProductAdd() {
       summary: productData && productData.summary ? productData.summary : "",
       status: productData && productData.status ? productData.status : "active",
       price: productData && productData.price ? productData.price : 0,
-      length: productData && productData.length ? productData.length : "",
-      width: productData && productData.width ? productData.width : "",
-      height: productData && productData.height ? productData.height : "",
+      length: productData && productData.length ? productData.length : 0,
+      width: productData && productData.width ? productData.width : 0,
+      height: productData && productData.height ? productData.height : 0,
       partner_type: productData && productData.partner_type ? partnerTypeOptions.find(option => option?.value == productData.partner_type)?.value : 0,
       merchant: productData?.branches?.map(el => ({ value: el?.id, label: el?.business_name })) || [],
       condition_id: 1
