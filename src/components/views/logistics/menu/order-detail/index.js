@@ -223,7 +223,7 @@ const Product = () => {
                                                             onChange={(e) => setShowNote({ ...showNote, note: e.target.value })}
                                                             name="title"
                                                             onKeyDownCapture={(e) => {
-                                                                if (e.key=="Enter") {
+                                                                if (e.key == "Enter") {
                                                                     e.stopPropagation();
                                                                 }
                                                             }}

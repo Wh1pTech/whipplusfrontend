@@ -97,3 +97,17 @@ export const SyncDraftOrderAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const updateActiveOrderAction = (payload, cb) => {
+
+    axios.post('/active-order', payload)
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message)
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};

@@ -2,7 +2,7 @@ import Order from '@/components/commons/Order';
 import { setActiveOrderData } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useEffect, useState } from 'react';
-import { ViewAddedCartAction } from '@/components/actions';
+import { updateActiveOrderAction, ViewAddedCartAction } from '@/components/actions';
 import ScheltonProductCard from '@/components/loaders/ScheltonProductCard';
 import BootstrapTable from 'react-bootstrap-table-next';
 import filterFactory from 'react-bootstrap-table2-filter';
@@ -53,9 +53,24 @@ const MultiCheckout = () => {
     }, [token]);
     const handleDeleteOrder = (id) => {
         console.log("*****id", id);
+        let payload = {
+            order_id: id
+        }
+        // deleteOrderAction(payload, (response, err) => {
+        //     if (response) {
+        //         loadCartData();
+        //     }
+        // })
     }
     const handleEditOrder = (id) => {
-        console.log("*****id", id);
+        let payload = {
+            order_id: id
+        }
+        updateActiveOrderAction(payload, (response, err) => {
+            if (response) {
+                router.push(`/logistics/menu/${currentCategory}/checkout`);
+            }
+        })
     }
     const columns = [
         {
@@ -110,12 +125,12 @@ const MultiCheckout = () => {
             text: 'Actions',
             formatter: (cell, row) => (
                 <div>
-                    <button className="btn  btn-primary me-2">
+                    <button className="btn  btn-primary me-2" onClick={() => handleEditOrder(row.id)}>
                         Edit Order
                     </button>
-                    <button className="btn btn-outline-danger" onClick={() => handleDeleteOrder(row.id)}>
+                    {/* <button className="btn btn-outline-danger" onClick={() => handleDeleteOrder(row.id)}>
                         Delete Order
-                    </button>
+                    </button> */}
                 </div>
             )
         }
@@ -166,18 +181,18 @@ const MultiCheckout = () => {
             paymentModal.show();
         }
         setCartLoading(true);
-        // saveOrderAction(payload, (response, err) => {
-        //     if (response) {
-        //         dispatch(setActiveOrderData(response.data));
-        //         localStorage.setItem('order_number', response?.data?.order_number);
-        //         setCartLoading(false);
-        //         // redirectUrl();
+        saveOrderAction(payload, (response, err) => {
+            if (response) {
+                dispatch(setActiveOrderData(response.data));
+                localStorage.setItem('order_number', response?.data?.order_number);
+                setCartLoading(false);
+                // redirectUrl();
 
-        //     } else {
-        //         setCartLoading(false);
-        //         console.log(err);
-        //     }
-        // })
+            } else {
+                setCartLoading(false);
+                console.log(err);
+            }
+        })
     }
     return (
         <div className="container py-5">
