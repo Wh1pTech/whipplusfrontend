@@ -3,7 +3,7 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
@@ -11,6 +11,7 @@ import { paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
 
 const customStyles = {
     control: (styles) => ({
@@ -32,8 +33,8 @@ function Report() {
     const [salesData, setSalesData] = useState({});
     const [selectedOptions, setSelectedOptions] = useState([]);
     const pathName = usePathname();
-
-
+    const user = useSelector(state => state.data.user);
+    const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id }]);
 
     const loadTransactions = async (params) => {
         setActiveFilter(params.status);
@@ -216,8 +217,12 @@ function Report() {
         },
         {
             dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
-                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>);
-            }
+                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>)
+            },
+            filter: selectFilter({
+                options: stores,
+                placeholder: 'Select Store'
+            })
         },
         {
             dataField: 'created_at',
@@ -390,6 +395,21 @@ function Report() {
             })
         }
     }, [selectedOptions]);
+
+    useEffect(() => {
+        if (user?.branch_id) {
+            let payload = {
+                parentId: user?.branch_id
+            }
+            ViewStroesAction(payload, (response, err) => {
+                if (response) {
+                    console.log(response);
+                    let stores = response?.data?.map(item => ({ label: item?.business_name, value: item?.store_id }));
+                    setStores([{ label: user?.branch?.business_name, value: user?.branch?.store_id }, ...stores]);
+                }
+            })
+        }
+    }, [user]);
 
     return (
         <div className="mx-4">
