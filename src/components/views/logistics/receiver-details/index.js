@@ -160,9 +160,7 @@ const SendersDetail = () => {
                             }
                         });
                     }
-                    if (orderCount > 1) {
-                        router.push(`/logistics/menu/${categorySlug}/products/checkout`);
-                    }
+
                     if (isDraft) {
                         SaveOrderAsDraftAction((response, err) => {
                             if (response) {
@@ -170,7 +168,10 @@ const SendersDetail = () => {
                                 setIsDraft(false);
                             }
                         });
-                    } else {
+                    } else if (orderCount > 1) {
+                        router.push(`/logistics/menu/${categorySlug}/products/checkout`);
+                    }
+                    else {
                         Router.push(`/logistics/menu/${categorySlug}/summary`);
                         setIsDraft(false);
                     }
