@@ -1,31 +1,31 @@
-import React,{ useEffect,useRef,useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { getBillingAction,UpdateUserBillingAction } from "@/components/actions";
+import { getBillingAction, UpdateUserBillingAction } from "@/components/actions";
 import Select from "react-select";
 import parsePhoneNumber from 'libphonenumber-js'
 
-const countryInitials={
+const countryInitials = {
   us: 'US',
   in: 'IN',
 };
-const options=[
-  { value: 'sole_proprietorship',label: 'Sole Proprietorship' },
-  { value: 'partnership',label: 'Partnership' },
-  { value: 'corporation',label: 'Corporation' },
-  { value: 'limited_liability_company',label: 'Limited Liability Company' },
+const options = [
+  { value: 'sole_proprietorship', label: 'Sole Proprietorship' },
+  { value: 'partnership', label: 'Partnership' },
+  { value: 'corporation', label: 'Corporation' },
+  { value: 'limited_liability_company', label: 'Limited Liability Company' },
 ];
-const customStyles={
+const customStyles = {
   control: (styles) => ({
     ...styles,
     minHeight: '42px',  // You can modify the height here
 
   }),
 };
-const schema=yup.object().shape({
+const schema = yup.object().shape({
   business_name: yup.string().required('Business name is a required field'),
-  business_registration_number: yup.string().required('Registration number is a required field'),
+  // business_registration_number: yup.string().required('Registration number is a required field'),
   business_type: yup.string().required('Business  type is a required field'),
   business_address: yup.string().required('Address is a required field'),
   email: yup.string().email().required("Email is required"),
@@ -41,18 +41,18 @@ const schema=yup.object().shape({
 });
 
 function BillingTab() {
-  const [isReadonly,setIsReadonly]=useState(true);
-  const [billingData,setBillingData]=useState({});
-  const contactInputRef=useRef(null);
-  const mobileInputRef=useRef(null);
-  const whatsappInputRef=useRef(null);
-  const token=localStorage.getItem('auth_token');
-  const [countryCode,setCountryCode]=useState({
+  const [isReadonly, setIsReadonly] = useState(true);
+  const [billingData, setBillingData] = useState({});
+  const contactInputRef = useRef(null);
+  const mobileInputRef = useRef(null);
+  const whatsappInputRef = useRef(null);
+  const token = localStorage.getItem('auth_token');
+  const [countryCode, setCountryCode] = useState({
     whatsapp_number: 'us',
     contact_number: 'us',
     mobile_number: 'us'
   }); // Default country code
-  const [initials,setInitials]=useState({
+  const [initials, setInitials] = useState({
     whatsapp_number: 'US',
     contact_number: 'US',
     mobile_number: 'US'
@@ -61,7 +61,7 @@ function BillingTab() {
 
   useEffect(() => {
     if (token) {
-      getBillingAction((response,err) => {
+      getBillingAction((response, err) => {
         if (response) {
           setBillingData(response.data);
         } else {
@@ -69,31 +69,31 @@ function BillingTab() {
         }
       });
     }
-  },[token]);
+  }, [token]);
 
-  const formik=useFormik({
+  const formik = useFormik({
     initialValues: {
-      business_name: billingData&&billingData.business_name? billingData.business_name:"",
-      business_registration_number: billingData&&billingData.business_registration_number? billingData.business_registration_number:"",
-      business_type: billingData&&billingData.business_type? billingData.business_type:"",
-      business_address: billingData&&billingData.business_address? billingData.business_address:"",
-      email: billingData&&billingData.email? billingData.email:"",
-      contact_number: billingData&&billingData.contact_number? billingData.contact_number:"",
-      mobile_number: billingData&&billingData.mobile_number? billingData.mobile_number:"",
-      whatsapp_number: billingData&&billingData.whatsapp_number? billingData.whatsapp_number:"",
-      website: billingData&&billingData.website? billingData.website:"",
-      card_holder_name: billingData&&billingData.card_holder_name? billingData.card_holder_name:"",
-      card_bank_name: billingData&&billingData.card_bank_name? billingData.card_bank_name:"",
-      card_number: billingData&&billingData.card_number? billingData.card_number:"",
-      store_id: billingData&&billingData.store_id? billingData.store_id:"",
-      user_name: billingData&&billingData?.user?.user_name? billingData?.user?.user_name:"",
+      business_name: billingData && billingData.business_name ? billingData.business_name : "",
+      business_registration_number: billingData && billingData.business_registration_number ? billingData.business_registration_number : "",
+      business_type: billingData && billingData.business_type ? billingData.business_type : "",
+      business_address: billingData && billingData.business_address ? billingData.business_address : "",
+      email: billingData && billingData.email ? billingData.email : "",
+      contact_number: billingData && billingData.contact_number ? billingData.contact_number : "",
+      mobile_number: billingData && billingData.mobile_number ? billingData.mobile_number : "",
+      whatsapp_number: billingData && billingData.whatsapp_number ? billingData.whatsapp_number : "",
+      website: billingData && billingData.website ? billingData.website : "",
+      card_holder_name: billingData && billingData.card_holder_name ? billingData.card_holder_name : "",
+      card_bank_name: billingData && billingData.card_bank_name ? billingData.card_bank_name : "",
+      card_number: billingData && billingData.card_number ? billingData.card_number : "",
+      store_id: billingData && billingData.store_id ? billingData.store_id : "",
+      user_name: billingData && billingData?.user?.user_name ? billingData?.user?.user_name : "",
     },
     enableReinitialize: true,
     validationSchema: schema,
-    onSubmit: (values,actions) => {
-      let payload=values;
+    onSubmit: (values, actions) => {
+      let payload = values;
       actions.setSubmitting(true);
-      UpdateUserBillingAction({ ...payload,id: billingData.id },(response,err) => {
+      UpdateUserBillingAction({ ...payload, id: billingData.id }, (response, err) => {
         if (response) {
           actions.setSubmitting(false);
           setIsReadonly(!isReadonly);
@@ -105,32 +105,32 @@ function BillingTab() {
     }
   });
 
-  const handleOnChange=(value,country,field) => {
-    formik.setFieldValue(field,value)
+  const handleOnChange = (value, country, field) => {
+    formik.setFieldValue(field, value)
     setInitials((prevState) => ({
       ...prevState,
-      [field]: countryInitials[country.countryCode]||country.countryCode.toUpperCase(),
+      [field]: countryInitials[country.countryCode] || country.countryCode.toUpperCase(),
     }));
     setCountryCode((prevState) => ({
       ...prevState,
-      [field]: country.countryCode||country.countryCode.toUpperCase(),
+      [field]: country.countryCode || country.countryCode.toUpperCase(),
     }));
   };
-  const handleSpanClick=(data) => {
-    if (data==="contact") {
-      const dropdownButton=contactInputRef.current?.querySelector('.selected-flag');
+  const handleSpanClick = (data) => {
+    if (data === "contact") {
+      const dropdownButton = contactInputRef.current?.querySelector('.selected-flag');
       if (dropdownButton) {
         dropdownButton.click();
       }
     }
-    if (data==="whatsapp") {
-      const dropdownButton=whatsappInputRef.current?.querySelector('.selected-flag');
+    if (data === "whatsapp") {
+      const dropdownButton = whatsappInputRef.current?.querySelector('.selected-flag');
       if (dropdownButton) {
         dropdownButton.click();
       }
     }
-    if (data==="mobile") {
-      const dropdownButton=mobileInputRef.current?.querySelector('.selected-flag');
+    if (data === "mobile") {
+      const dropdownButton = mobileInputRef.current?.querySelector('.selected-flag');
       if (dropdownButton) {
         dropdownButton.click();
       }
@@ -146,15 +146,15 @@ function BillingTab() {
             <p className="fs-14 text-lightgray mb-0">Update business details here.</p>
           </div>
           <div className="ms-auto">
-            {isReadonly&&<button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setIsReadonly(!isReadonly)}><i className="bi bi-pencil me-2"></i>Edit</button>}
+            {isReadonly && <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setIsReadonly(!isReadonly)}><i className="bi bi-pencil me-2"></i>Edit</button>}
           </div>
         </div>
         <hr className="py-2" />
         <div className="mb-3 row">
           <label htmlFor="business_name" className="col-sm-4 col-form-label  fs-14">Business Name</label>
           <div className="col-sm-8">
-            <input type="text" name="business_name" readOnly={isReadonly} value={formik.values.business_name} className={`form-control p-2 ${formik.errors.business_name&&formik.touched.business_name&&"error"}`} id="business_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
-            {formik.errors.business_name&&formik.touched.business_name&&(
+            <input type="text" name="business_name" readOnly={isReadonly} value={formik.values.business_name} className={`form-control p-2 ${formik.errors.business_name && formik.touched.business_name && "error"}`} id="business_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
+            {formik.errors.business_name && formik.touched.business_name && (
               <p className=" text-danger">{formik.errors.business_name}</p>
             )}
           </div>
@@ -162,8 +162,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="user_name" className="col-sm-4 col-form-label  fs-14">User Name</label>
           <div className="col-sm-8">
-            <input type="text" name="user_name" readOnly={isReadonly} value={formik.values.user_name} className={`form-control p-2 ${formik.errors.user_name&&formik.touched.user_name&&"error"}`} id="user_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
-            {formik.errors.user_name&&formik.touched.user_name&&(
+            <input type="text" name="user_name" readOnly={isReadonly} value={formik.values.user_name} className={`form-control p-2 ${formik.errors.user_name && formik.touched.user_name && "error"}`} id="user_name" placeholder="ABC Enterprise" onChange={formik.handleChange} />
+            {formik.errors.user_name && formik.touched.user_name && (
               <p className=" text-danger">{formik.errors.user_name}</p>
             )}
           </div>
@@ -171,8 +171,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="business_registration_number" className="col-sm-4 col-form-label fs-14">Business Registration Number</label>
           <div className="col-sm-8">
-            <input type="text" name="business_registration_number" value={formik.values.business_registration_number} readOnly={isReadonly} className={`form-control p-2 ${formik.errors.business_registration_number&&formik.touched.business_registration_number&&"error"}`} id="business_registration_number" placeholder="Insert business registration number" onChange={formik.handleChange} />
-            {formik.errors.business_registration_number&&formik.touched.business_registration_number&&(
+            <input type="text" name="business_registration_number" value={formik.values.business_registration_number} readOnly={isReadonly} className={`form-control p-2 ${formik.errors.business_registration_number && formik.touched.business_registration_number && "error"}`} id="business_registration_number" placeholder="Insert business registration number" onChange={formik.handleChange} />
+            {formik.errors.business_registration_number && formik.touched.business_registration_number && (
               <p className=" text-danger">{formik.errors.business_registration_number}</p>
             )}
           </div>
@@ -186,11 +186,11 @@ function BillingTab() {
               readOnly={isReadonly}
               value={formik.values.store_id}
               onChange={formik.handleChange}
-              className={`form-control p-2 ${formik.errors.store_id&&formik.touched.store_id&&"error"}`}
+              className={`form-control p-2 ${formik.errors.store_id && formik.touched.store_id && "error"}`}
               id="store_id"
               placeholder="Enter store ID"
             />
-            {formik.errors.store_id&&formik.touched.store_id&&(
+            {formik.errors.store_id && formik.touched.store_id && (
               <p className="text-danger">{formik.errors.store_id}</p>
             )}
           </div>
@@ -203,17 +203,17 @@ function BillingTab() {
               styles={customStyles}
               name="business_type"
               isDisabled={isReadonly}
-              className={`form-control p-2 ${formik.errors.business_type&&formik.touched.business_type&&"error"}`}
+              className={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`}
               id="business_type"
               readOnly={isReadonly}
               placeholder="Business type"
-              defaultValue={options.filter((item => item.value===formik.values.business_type))}
-              value={options.filter((item => item.value===formik.values.business_type))}
-              onChange={(e) => formik.setFieldValue('business_type',e.value)}
+              defaultValue={options.filter((item => item.value === formik.values.business_type))}
+              value={options.filter((item => item.value === formik.values.business_type))}
+              onChange={(e) => formik.setFieldValue('business_type', e.value)}
               options={options}
             />
             {/* <input type="text" name="business_type" readOnly={isReadonly} value={formik.values.business_type} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.business_type && formik.touched.business_type && "error"}`} id="business_type" placeholder="Business type" /> */}
-            {formik.errors.business_type&&formik.touched.business_type&&(
+            {formik.errors.business_type && formik.touched.business_type && (
               <p className=" text-danger">{formik.errors.business_type}</p>
             )}
           </div>
@@ -221,8 +221,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="business_address" className="col-sm-4 col-form-label fs-14">Business Address</label>
           <div className="col-sm-8">
-            <textarea type="text" name="business_address" readOnly={isReadonly} value={formik.values.business_address} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.business_address&&formik.touched.business_address&&"error"}`} id="business_address" placeholder="Business address" />
-            {formik.errors.business_address&&formik.touched.business_address&&(
+            <textarea type="text" name="business_address" readOnly={isReadonly} value={formik.values.business_address} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.business_address && formik.touched.business_address && "error"}`} id="business_address" placeholder="Business address" />
+            {formik.errors.business_address && formik.touched.business_address && (
               <p className=" text-danger">{formik.errors.business_address}</p>
             )}
           </div>
@@ -231,8 +231,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="email" className="col-sm-4 col-form-label fs-14">Email</label>
           <div className="col-sm-8">
-            <input type="email" name="email" readOnly={isReadonly} value={formik.values.email} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.email&&formik.touched.email&&"error"}`} id="email" placeholder="abc@email.com" />
-            {formik.errors.email&&formik.touched.email&&(
+            <input type="email" name="email" readOnly={isReadonly} value={formik.values.email} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="abc@email.com" />
+            {formik.errors.email && formik.touched.email && (
               <p className=" text-danger">{formik.errors.email}</p>
             )}
           </div>
@@ -251,15 +251,15 @@ function BillingTab() {
               disableCountryCode={false}
               countryCodeEditable={false}
               value={formik.values.contact_number}
-              onChange={(value,country) => {
-                handleOnChange(value,country,"contact_number")
+              onChange={(value, country) => {
+                handleOnChange(value, country, "contact_number")
               }}
-              inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number&&formik.touched.contact_number&&"error"}`}
+              inputClass={` custom-phone-input form-control w-100 ${formik.errors.contact_number && formik.touched.contact_number && "error"}`}
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('contact')}>{parsePhoneNumber("+"+formik.values?.contact_number)?.country||initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
-            {formik.errors.contact_number&&formik.touched.contact_number&&(
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('contact')}>{parsePhoneNumber("+" + formik.values?.contact_number)?.country || initials['contact_number']} <i className="bi bi-chevron-down "></i></span>
+            {formik.errors.contact_number && formik.touched.contact_number && (
               <p className=" text-danger">{formik.errors.contact_number}</p>
             )}
           </div>
@@ -279,14 +279,14 @@ function BillingTab() {
               disableCountryCode={false}
               countryCodeEditable={false}
               value={formik.values.mobile_number}
-              onChange={(value,country) => handleOnChange(value,country,"mobile_number")}
-              inputClass={` custom-phone-input form-control w-100 ${formik.errors.mobile_number&&formik.touched.mobile_number&&"error"}`}
+              onChange={(value, country) => handleOnChange(value, country, "mobile_number")}
+              inputClass={` custom-phone-input form-control w-100 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`}
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('mobile')}>{parsePhoneNumber("+"+formik.values?.mobile_number)?.country||initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('mobile')}>{parsePhoneNumber("+" + formik.values?.mobile_number)?.country || initials['mobile_number']} <i className="bi bi-chevron-down "></i></span>
 
-            {formik.errors.mobile_number&&formik.touched.mobile_number&&(
+            {formik.errors.mobile_number && formik.touched.mobile_number && (
               <p className=" text-danger fs-6">{formik.errors.mobile_number}</p>
             )}
           </div>
@@ -305,14 +305,14 @@ function BillingTab() {
               disableCountryCode={false}
               countryCodeEditable={false}
               value={formik.values.whatsapp_number}
-              onChange={(value,country) => handleOnChange(value,country,"whatsapp_number")}
-              inputClass={` custom-phone-input form-control w-100 ${formik.errors.whatsapp_number&&formik.touched.whatsapp_number&&"error"}`}
+              onChange={(value, country) => handleOnChange(value, country, "whatsapp_number")}
+              inputClass={` custom-phone-input form-control w-100 ${formik.errors.whatsapp_number && formik.touched.whatsapp_number && "error"}`}
               dropdownclassName=" border border-end-0"
             >
             </PhoneInput>
-            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('whatsapp')}>{parsePhoneNumber("+"+formik.values?.whatsapp_number)?.country||initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
+            <span className="selected-flag  country cursor-pointer" onClick={() => handleSpanClick('whatsapp')}>{parsePhoneNumber("+" + formik.values?.whatsapp_number)?.country || initials['whatsapp_number']} <i className="bi bi-chevron-down "></i></span>
 
-            {formik.errors.whatsapp_number&&formik.touched.whatsapp_number&&(
+            {formik.errors.whatsapp_number && formik.touched.whatsapp_number && (
               <p className=" text-danger">{formik.errors.whatsapp_number}</p>
             )}
           </div>
@@ -320,8 +320,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="website" className="col-sm-4 col-form-label fs-14">Website (Optional)</label>
           <div className="col-sm-8">
-            <input type="text" readOnly={isReadonly} name="website" value={formik.values.website} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.website&&formik.touched.website&&"error"}`} id="website" placeholder="abc.com" />
-            {formik.errors.website&&formik.touched.website&&(
+            <input type="text" readOnly={isReadonly} name="website" value={formik.values.website} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.website && formik.touched.website && "error"}`} id="website" placeholder="abc.com" />
+            {formik.errors.website && formik.touched.website && (
               <p className=" text-danger">{formik.errors.website}</p>
             )}
           </div>
@@ -330,8 +330,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="card_holder_name" className="col-sm-4 col-form-label fs-14">Card Holder Name</label>
           <div className="col-sm-8">
-            <input type="text" name="card_holder_name" readOnly={isReadonly} value={formik.values.card_holder_name} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.card_holder_name&&formik.touched.card_holder_name&&"error"}`} id="card_holder_name" placeholder="abc@email.com" />
-            {formik.errors.card_holder_name&&formik.touched.card_holder_name&&(
+            <input type="text" name="card_holder_name" readOnly={isReadonly} value={formik.values.card_holder_name} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.card_holder_name && formik.touched.card_holder_name && "error"}`} id="card_holder_name" placeholder="abc@email.com" />
+            {formik.errors.card_holder_name && formik.touched.card_holder_name && (
               <p className=" text-danger">{formik.errors.card_holder_name}</p>
             )}
           </div>
@@ -339,8 +339,8 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="card_bank_name" className="col-sm-4 col-form-label fs-14">Card Bank Name</label>
           <div className="col-sm-8">
-            <input type="text" name="card_bank_name" onChange={formik.handleChange} value={formik.values.card_bank_name} className={`form-control p-2 ${formik.errors.card_bank_name&&formik.touched.card_bank_name&&"error"}`} id="card_bank_name" placeholder="+601 2345 6789" />
-            {formik.errors.card_bank_name&&formik.touched.card_bank_name&&(
+            <input type="text" name="card_bank_name" onChange={formik.handleChange} value={formik.values.card_bank_name} className={`form-control p-2 ${formik.errors.card_bank_name && formik.touched.card_bank_name && "error"}`} id="card_bank_name" placeholder="+601 2345 6789" />
+            {formik.errors.card_bank_name && formik.touched.card_bank_name && (
               <p className=" text-danger">{formik.errors.card_bank_name}</p>
             )}
           </div>
@@ -348,15 +348,15 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="card_number" className="col-sm-4 col-form-label fs-14">Card Number</label>
           <div className="col-sm-8">
-            <input type="text" name="card_number" readOnly={isReadonly} onChange={formik.handleChange} value={formik.values.card_number} className={`form-control p-2 ${formik.errors.card_number&&formik.touched.card_number&&"error"}`} id="card_number" placeholder="+601 2345 6789" />
-            {formik.errors.card_number&&formik.touched.card_number&&(
+            <input type="text" name="card_number" readOnly={isReadonly} onChange={formik.handleChange} value={formik.values.card_number} className={`form-control p-2 ${formik.errors.card_number && formik.touched.card_number && "error"}`} id="card_number" placeholder="+601 2345 6789" />
+            {formik.errors.card_number && formik.touched.card_number && (
               <p className=" text-danger">{formik.errors.card_number}</p>
             )}
           </div>
         </div>
         <div className="my-5 text-end">
           <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle" onClick={() => setIsReadonly(true)}>Cancel</button>
-          <button type="submit" disabled={formik.isSubmitting||isReadonly} className="btn btn-primary px-3 ms-3">Save</button>
+          <button type="submit" disabled={formik.isSubmitting || isReadonly} className="btn btn-primary px-3 ms-3">Save</button>
         </div>
       </form>
     </div>

@@ -13,7 +13,7 @@ const schema = yup.object().shape({
     business_location: yup.string().required("Business Location is required"),
     email: yup.string().email().required("Email is required"),
     contact_number: yup.string().required("Contact Number is required"),
-    business_registration_number: yup.string().required("Business Registration Number is required"),
+    // business_registration_number: yup.string().required("Business Registration Number is required"),
     business_address: yup.string().required("Business Address is required"),
     city: yup.string().required("City is required"),
     state: yup.string().required("State is required"),
