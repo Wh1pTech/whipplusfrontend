@@ -93,6 +93,7 @@ const SendersDetail = () => {
     const [orderData, setOrderData] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [stateOptions, setStateOptions] = useState([]);
+    const [orderCount, setOrderCount] = useState(0);
     const [codRate, setCodRate] = useState({});
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
@@ -149,6 +150,9 @@ const SendersDetail = () => {
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
+                    if (orderCount > 1) {
+                        router.push(`/logistics/menu/${categorySlug}/products/checkout`);
+                    }
                     if (isDraft) {
                         SaveOrderAsDraftAction((response, err) => {
                             if (response) {
@@ -215,6 +219,7 @@ const SendersDetail = () => {
                             });
                         }
                     }
+                    setOrderCount(response.data.orders_count);
                     setOrderData(response.data.order);
                     setLoading(false);
                 } else {
@@ -960,8 +965,8 @@ const SendersDetail = () => {
                                     formik.handleSubmit();
                                 }}
                             >Save as Draft</button>
-                            <button type="button" className='btn btn-primary px-4 me-2' onClick={() => router.push(`/logistics/menu/${categorySlug}/products/checkout`)}>Checkout</button>
-                            <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
+                            {orderCount > 1 ? <button type="button" className='btn btn-primary px-4 me-2' onClick={() => { formik.handleSubmit(); }}>Checkout</button> : null}
+                            {orderCount <= 1 ? <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button> : null}
                         </div>
                     </div>
                 </div>}

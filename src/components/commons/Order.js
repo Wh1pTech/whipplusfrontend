@@ -78,7 +78,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
         } else {
             let payload = {
                 payment_method: paymentType,
-                customer_id: customerData?.id || null
+                customer_id: customerData?.id || null,
+                order_id: cartItemsData?.order?.id || null
             }
 
             var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
