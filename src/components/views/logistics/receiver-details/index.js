@@ -94,6 +94,7 @@ const SendersDetail = () => {
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [stateOptions, setStateOptions] = useState([]);
     const [orderCount, setOrderCount] = useState(0);
+    const [isAddOrder, setIsAddOrder] = useState(false);
     const [codRate, setCodRate] = useState({});
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
@@ -150,6 +151,15 @@ const SendersDetail = () => {
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
                     actions.setSubmitting(false);
+                    if (isAddOrder) {
+                        addNewOrderAction(payload, (response, err) => {
+                            if (response) {
+                                console.log(response);
+                                setIsAddOrder(false);
+                                Router.push(`/logistics/menu`);
+                            }
+                        });
+                    }
                     if (orderCount > 1) {
                         router.push(`/logistics/menu/${categorySlug}/products/checkout`);
                     }
@@ -228,8 +238,7 @@ const SendersDetail = () => {
             });
         }
     }, [token]);
-    console.log("*****formik", formik.values);
-    console.log("*****formik", formik.errors, isDraft);
+
     useEffect(() => {
         if (formik.values.delivery_type && token) {
             let paylaod = {
@@ -334,16 +343,12 @@ const SendersDetail = () => {
     };
 
     const handleAddOrder = () => {
+        setIsAddOrder(true);
         let payload = {
             order_id: orderData.id,
         }
         formik.handleSubmit();
-        addNewOrderAction(payload, (response, err) => {
-            if (response) {
-                console.log(response);
-                Router.push(`/logistics/menu`);
-            }
-        });
+
     }
 
     return (
