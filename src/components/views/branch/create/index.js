@@ -279,15 +279,7 @@ const Create = ({
                                 )}
                             </div>
                         </div>
-                        <div className=' row col-7 mx-auto mt-3'>
-                            <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
-                            <div className='col-8'>
-                                <input type="text" name="state" className={`form-control p-2  col-1${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Enter state" onChange={formik.handleChange} value={formik.values.state} />
-                                {formik.errors.state && formik.touched.state && (
-                                    <p className="text-danger">{formik.errors.state}</p>
-                                )}
-                            </div>
-                        </div>
+
                         <div className="row col-7 mx-auto mt-3" >
                             <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
                             <div className="col-8 " >
