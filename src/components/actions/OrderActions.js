@@ -73,3 +73,17 @@ export const payemntMethodsSelectAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const addNewOrderAction = (payload, cb) => {
+
+    axios.post('/add-order', payload)
+        .then((response) => {
+            if (response) {
+                // toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};

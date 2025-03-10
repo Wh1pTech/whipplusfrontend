@@ -6,7 +6,7 @@ import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerA
 import { useSelector } from 'react-redux';
 import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
-import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
+import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
 import moment from 'moment';
 const customStyles = {
@@ -320,6 +320,18 @@ const SendersDetail = () => {
         const newItems = formik.values.items.filter((_, i) => i !== index);
         formik.setFieldValue('items', newItems);
     };
+
+    const handleAddOrder = () => {
+        let payload = {
+            order_id: orderData.id,
+        }
+        addNewOrderAction(payload, (response, err) => {
+            if (response) {
+                console.log(response);
+                Router.push(`/logistics/menu`);
+            }
+        });
+    }
 
     return (
         <div className=''>
@@ -937,17 +949,24 @@ const SendersDetail = () => {
                             </div>
                         )}
                         <div className='text-end me-5'>
-                            <button type="button" disabled={formik.isSubmitting} className='btn btn-primary px-4 me-2' onClick={() => {
-                                setIsDraft(true);
-                                formik.handleSubmit();
-                            }}>Save as Draft</button>
+                            <button type="button" disabled={formik.isSubmitting} className='btn btn-primary px-4 me-2'
+                                onClick={() =>
+                                    handleAddOrder()
+                                }
+                            >Add Order</button>
+                            <button type="button" disabled={formik.isSubmitting} className='btn btn-primary px-4 me-2'
+                                onClick={() => {
+                                    setIsDraft(true);
+                                    formik.handleSubmit();
+                                }}
+                            >Save as Draft</button>
                             <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
                         </div>
                     </div>
                 </div>}
-            </form>
+            </form >
 
-        </div>
+        </div >
     )
 }
 
