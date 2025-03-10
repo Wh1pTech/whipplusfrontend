@@ -347,7 +347,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
-            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
             <EmailReceiptModal />

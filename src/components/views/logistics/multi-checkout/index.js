@@ -258,7 +258,7 @@ const MultiCheckout = () => {
                     </div>
                 </div>
             )}
-            <PaymentModal type={paymentType} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentModal type={paymentType} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
             <EmailReceiptModal />

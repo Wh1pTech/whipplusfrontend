@@ -4,12 +4,12 @@ import { saveOrderAction } from "../actions/OrderActions";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 
-const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
+const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
     const [total, setTotal] = useState(0);
     const dispatch = useDispatch();
-
+    console.log("****orderId", orderId);
     useEffect(() => {
         if (type == 'cod') {
             setTotal(activeOrderData?.cod_total_amount || 0);
@@ -78,6 +78,9 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
             const payload = {
                 payment_method: type,
             }
+            if (orderId) {
+                payload.order_id = orderId;
+            }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
@@ -93,6 +96,9 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData }) => {
             const payload = {
                 payment_status: "paid",
                 payment_method: type,
+            }
+            if (orderId) {
+                payload.order_id = orderId;
             }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
