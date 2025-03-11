@@ -556,6 +556,7 @@ const SendersDetail = () => {
                                     <input
                                         type="checkbox"
                                         name="delivery_type"
+                                        disabled={(orderCount > 1)}
                                         className="form-check-input me-2"
                                         role="switch"
                                         checked={formik.values.delivery_type}
