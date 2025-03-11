@@ -1,14 +1,18 @@
 import Router from "next/router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
-import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction } from "../actions";
+import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, ViewAddedCartAction } from "../actions";
 
 const CashReceiptModal = ({ setEmailReceiptModal }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const token = localStorage.getItem('auth_token');
+    const [orderId, setOrderId] = useState(activeOrderData?.id);
+    const [ordersList, setOrdersList] = useState([]);
+
     const confirmCheckout = () => {
         setLoading(true);
         // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
@@ -19,8 +23,23 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
         setLoading(false);
 
     }
-    console.log("*****activeOrderData", activeOrderData);
 
+    const loadCartData = () => {
+        ViewAddedCartAction((response, err) => {
+            if (response) {
+                const orders = response.data.orders.map(order => ({ label: order.order_number, value: order.id }));
+                setOrdersList(orders);
+
+            } else {
+                console.log(err);
+            }
+        });
+    }
+    useEffect(() => {
+        if (token) {
+            loadCartData();
+        }
+    }, [token]);
     const cancel = () => {
         if (!loading) {
             dispatch(setActiveOrderData({}));
@@ -63,7 +82,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
     }
     const printOrderInvoice = () => {
         const payload = {
-            order_id: activeOrderData ? activeOrderData.id : '',
+            order_id: orderId || '',
         }
         printOrderInvoiceAction(payload, (response, error) => {
             if (response) {
@@ -83,7 +102,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
 
     const thermalPrintInvoice = () => {
         const payload = {
-            order_id: activeOrderData ? activeOrderData.id : '',
+            order_id: orderId || '',
         }
         printOrderThermalInvoiceAction(payload, (response, error) => {
             if (response) {
@@ -102,7 +121,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
     }
     const airwayInvoicePrintInvoice = () => {
         const payload = {
-            order_id: activeOrderData ? activeOrderData.id : '',
+            order_id: orderId || '',
         }
         printAirwayInvoiceAction(payload, (response, error) => {
             if (response) {
@@ -128,6 +147,21 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                         <i className="bi bi-check2-circle  check-icon"></i>
                         <p className="fs-2">Payment Done</p>
                     </div>
+                    {ordersList.length > 1 && <>
+                        <div className="d-flex flex-row flex-wrap justify-content-center align-items-center mb-4">
+                            <p className="fs-6 fw-bold mb-0 me-3">Select Order</p>
+                            <select className="form-select px-5 py-3" onChange={(e) => setOrderId(e.target.value)} style={{ maxWidth: '400px' }}>
+                                {ordersList.map((order) => (
+                                    <option value={order.value}>{order.label}</option>
+                                ))}
+                            </select>
+
+                        </div>
+                        <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
+                            <div className="flex-fill" style={{ maxWidth: '520px' }}><hr /></div>
+                        </div>
+                    </>
+                    }
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => printOrderInvoice()}>Print Receipt</button>
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoice()}>Thermal Print</button>
