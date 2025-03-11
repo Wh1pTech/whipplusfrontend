@@ -5,7 +5,7 @@ import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
 import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, ViewAddedCartAction } from "../actions";
 
-const CashReceiptModal = ({ setEmailReceiptModal }) => {
+const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
@@ -147,7 +147,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
                         <i className="bi bi-check2-circle  check-icon"></i>
                         <p className="fs-2">Payment Done</p>
                     </div>
-                    {ordersList.length > 1 && <>
+                    {!isSingleOrder && ordersList.length > 1 && <>
                         <div className="d-flex flex-row flex-wrap justify-content-center align-items-center mb-4">
                             <p className="fs-6 fw-bold mb-0 me-3">Select Order</p>
                             <select className="form-select px-5 py-3" defaultValue={orderId} onChange={(e) => setOrderId(e.target.value)} style={{ maxWidth: '400px' }}>

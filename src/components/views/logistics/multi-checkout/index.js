@@ -29,6 +29,7 @@ const MultiCheckout = () => {
     const router = useRouter();
     const pathName = router.asPath;
     let slug = router.query.category;
+    const [isSingleOrder, setIsSingleOrder] = useState(false);
     let currentCategory = localStorage.getItem('current_cat') || slug;
     const [orders, setOrders] = useState([]);
 
@@ -288,7 +289,7 @@ const MultiCheckout = () => {
             )}
             <PaymentModal type={paymentType} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
             <EmailReceiptModal />
         </div>
     );

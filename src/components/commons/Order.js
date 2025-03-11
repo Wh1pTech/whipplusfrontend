@@ -29,6 +29,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     let currentCategory = localStorage.getItem('current_cat') || slug;
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
+    const [isSingleOrder, setIsSingleOrder] = useState(false);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -342,14 +343,14 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                 <div>
                     {cartData && cartData?.length > 0 &&
                         customerData ?
-                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>
-                        : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>
+                        : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
             <EmailReceiptModal />
         </>
     )
