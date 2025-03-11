@@ -34,8 +34,8 @@ function Report() {
     const [selectedOptions, setSelectedOptions] = useState([]);
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
-    const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id }]);
-
+    const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
+    console.log("*****user", user);
     const loadTransactions = async (params) => {
         setActiveFilter(params.status);
 
@@ -216,7 +216,8 @@ function Report() {
             }
         },
         {
-            dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
+            dataField: 'store_id', text: 'Store Id',
+            formatter: (cellContent, row) => {
                 return (<>{row?.user?.branch?.store_id ?? "N/A"}</>)
             },
             filter: selectFilter({
@@ -405,7 +406,7 @@ function Report() {
                 if (response) {
                     console.log(response);
                     let stores = response?.data?.map(item => ({ label: item?.business_name, value: item?.store_id }));
-                    setStores([{ label: user?.branch?.business_name, value: user?.branch?.store_id }, ...stores]);
+                    setStores([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }, ...stores]);
                 }
             })
         }
