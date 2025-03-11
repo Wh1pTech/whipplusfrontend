@@ -19,6 +19,7 @@ const CashReceiptModal = ({ setEmailReceiptModal }) => {
         setLoading(false);
 
     }
+    console.log("*****activeOrderData", activeOrderData);
 
     const cancel = () => {
         if (!loading) {
