@@ -1,10 +1,11 @@
 
-const UserRolePermission = ({ user }) => {
-
-    if (user?.branch?.parent_id) {
+const UserRolePermission = (user) => {
+    if (!user?.parent_branch_id) {
+        return true;
+    } else {
         return false;
     }
-    return true;
+
 };
 
 export default UserRolePermission;
