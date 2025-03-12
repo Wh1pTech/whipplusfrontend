@@ -5,6 +5,8 @@ import { deletePostCodeAction, updatePostCodesAction } from "@/components/action
 import Select from "react-select";
 import { locationsOption } from "@/components/constants/AppConstant";
 import { confirmAlert } from "react-confirm-alert";
+import { useSelector } from "react-redux";
+import UserRolePermission from "@/components/commons/UserRolePermission";
 
 const customStyles = {
     control: (styles) => ({
@@ -22,7 +24,7 @@ const schema = yup.object().shape({
 
 
 const ZipCodeForm = ({ code, updatePostCode }) => {
-
+    const user = useSelector(state => state.data.user);
     const formik = useFormik({
         initialValues: {
             id: code.id,
@@ -38,15 +40,16 @@ const ZipCodeForm = ({ code, updatePostCode }) => {
             };
             let id = values.id;
             actions.setSubmitting(true);
-            updatePostCodesAction(id, payload, (response, err) => {
-                if (response) {
-                    actions.setSubmitting(false);
-                } else {
-                    console.log(err);
-                    actions.setSubmitting(false);
-                }
-            });
-
+            if (UserRolePermission(user)) {
+                updatePostCodesAction(id, payload, (response, err) => {
+                    if (response) {
+                        actions.setSubmitting(false);
+                    } else {
+                        console.log(err);
+                        actions.setSubmitting(false);
+                    }
+                });
+            }
         }
     });
 
@@ -94,9 +97,9 @@ const ZipCodeForm = ({ code, updatePostCode }) => {
                                 options={locationsOption}
                             />
                         </div> */}
-                    <input type="text" name="zipcode" value={formik.values.zipcode} id="zipcode" className='form-control p-2 ' onChange={formik.handleChange} />
-                    <i type="button" onClick={formik.handleSubmit} className="bi text-success  bi-check-square-fill fs-3 my-auto"></i>
-                    <i type="button" className="bi text-primary   bi-trash3-fill fs-3 me-2" onClick={() => deletePostCode(code.id)}></i>
+                    <input type="text" name="zipcode" value={formik.values.zipcode} id="zipcode" className='form-control p-2 me-2' onChange={formik.handleChange} />
+                    {UserRolePermission(user) && <><i type="button" onClick={formik.handleSubmit} className="bi text-success  bi-check-square-fill fs-3 my-auto"></i>
+                        <i type="button" className="bi text-primary   bi-trash3-fill fs-3 me-2" onClick={() => deletePostCode(code.id)}></i></>}
                 </div>
             </form >
 

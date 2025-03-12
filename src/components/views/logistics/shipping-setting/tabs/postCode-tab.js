@@ -9,6 +9,8 @@ import ReactPaginate from 'react-paginate';
 import ZipCodeForm from "../zipcode-form";
 import { CountryOptions, locationsOption } from "@/components/constants/AppConstant";
 import Select from "react-select";
+import UserRolePermission from "@/components/commons/UserRolePermission";
+import { useSelector } from "react-redux";
 
 const customStyles = {
   control: (styles) => ({
@@ -34,6 +36,7 @@ function PostCodeTab() {
   const [perPageSize, setPerPageSize] = useState(500);
   const [totalItems, setTotalItems] = useState(0);
   const [region, setRegion] = useState("west_malaysia");
+  const user = useSelector(state => state.data.user);
   const pageCount = Math.ceil(totalItems / perPageSize);
   const getShippingCodes = () => {
     setLoading(true);
@@ -110,14 +113,14 @@ function PostCodeTab() {
         <div>
           <h3 className="fs-18">Postcode</h3>
         </div>
-        <div className="ms-auto d-flex">
+        {UserRolePermission(user) && <div className="ms-auto d-flex">
           <div className=" fs-4 my-auto">
             <i className="bi bi-upload me-3 cursor-pointer" data-bs-toggle="modal" data-bs-target="#uploadCsvModal"></i>
           </div>
           <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setShowInput(!showInput)}><i className="bi bi-plus-lg me-2"></i>Add</button>
-        </div>
+        </div>}
       </div>
-      {showInput && <><hr className="py-2" />
+      {showInput && UserRolePermission(user) && <><hr className="py-2" />
         <form onSubmit={formik_Pincode.handleSubmit}>
           <div className="mb-3 row row-gap-2">
             <div className="col-sm-6 gap-2">

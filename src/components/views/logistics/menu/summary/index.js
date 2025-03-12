@@ -162,9 +162,9 @@ const OrderSummary = () => {
     }, [token]);
 
     useEffect(() => {
-        if (senderAddress?.items) {
+        if (receiverAddress?.items) {
             try {
-                const parsedItems = JSON.parse(senderAddress.items);
+                const parsedItems = JSON.parse(receiverAddress.items);
                 setShippingItems(parsedItems);
             } catch (err) {
                 console.error("Error parsing shipping items:", err);
@@ -547,7 +547,7 @@ const OrderSummary = () => {
                                         <tr>
                                             <th className="border-0 text-uppercase small fw-bold px-4">Item Name</th>
                                             <th className="border-0 text-uppercase small fw-bold">Quantity</th>
-                                            <th className="border-0 text-uppercase small fw-bold">Value {formik?.values?.sender_country === 'SG' ? '(SGD$)' : '(₱)'}</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Value {receiverAddress?.country === 'SG' ? '(SGD$)' : '(₱)'}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -565,7 +565,7 @@ const OrderSummary = () => {
                     )}
 
                     <div className='text-end'>
-                        {['PH', 'SG'].includes(senderAddress?.country) && <button
+                        {['PH', 'SG'].includes(receiverAddress?.country) && <button
                             type="button"
                             className='btn btn-primary me-2'
                             onClick={() => setShowItemsTable(!showItemsTable)}
