@@ -193,6 +193,62 @@ const TransactionDetails = () => {
                                 />
                             </div>
                         </div>}
+                        {transaction?.order?.payment_method === "cod" && <> <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Bank Name</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer_receiving_address?.bank_name || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Bank Account Name</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.bank_account_name || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Bank Account Number</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.bank_account_number || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Cod Price</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.cod_price || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Payable Amount</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.minimum_payable_amount || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </>}
                         {transaction?.order?.payment_method === "card" && <> <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Reference Number</label>
                             <div className="col-sm-9">
