@@ -32,10 +32,12 @@ function Report() {
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
     const [selectedOptions, setSelectedOptions] = useState([]);
+    const [timeFilter, setTimeFilter] = useState(null);
+    const [dateFilter, setDateFilter] = useState(null);
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
-    console.log("*****user", user);
+
     const loadTransactions = async (params) => {
         setActiveFilter(params.status);
 
@@ -63,10 +65,10 @@ function Report() {
             apiParams.sort_by = 'amount';
             apiParams.sort_order = params.sortOrder;
         }
-        apiParams.start_time = "07:00:00";
-        apiParams.end_time = "19:00:00";
-        apiParams.start_date = moment().startOf('day').format('YYYY-MM-DD');
-        apiParams.end_date = moment().endOf('day').format('YYYY-MM-DD');
+        apiParams.start_time = params.start_time || "07:00:00";
+        apiParams.end_time = params.end_time || "19:00:00";
+        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
 
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
@@ -105,6 +107,32 @@ function Report() {
             ]
         });
     }
+    useEffect(() => {
+        if (timeFilter || dateFilter) {
+            const newState = { ...tableState };
+
+            if (timeFilter) {
+                newState.start_time = timeFilter[0];
+                newState.end_time = timeFilter[1];
+            }
+
+            if (dateFilter) {
+                // Format dates to ISO string but only take the date part
+                newState.start_date = dateFilter[0].toISOString().split('T')[0];
+                newState.end_date = dateFilter[1].toISOString().split('T')[0];
+            }
+
+            // Reset to page 1 when filters change
+            newState.page = 1;
+
+            // Update table state first
+            setTableState(newState);
+            // Then load transactions with new state
+            loadTransactions(newState);
+            setPage(1);
+        }
+    }, [timeFilter, dateFilter]);
+
     const filterRenderer = (onFilter, column) => {
         const selectedValue = column.filterValue ? column.filterValue.value : '';
 
@@ -412,10 +440,87 @@ function Report() {
         }
     }, [user]);
 
+
+
     return (
         <div className="mx-4">
             <div>
-                <p className="fs-22 fw-bold">Report</p>
+                <div className="d-flex flex-row flex-wrap my-3 gap-3 justify-content-between align-items-center">
+                    <div className="d-flex flex-row flex-wrap gap-3">
+                        <p className="fs-22 fw-bold mb-0">Report</p>
+                        <p className="fs-16 fw-bold align-self-center mb-0">Sales:Summary</p>
+                    </div>
+                    <div className=" d-flex gap-3 align-items-center">
+                        <div className="d-flex gap-2 justify-content-center align-items-center align-self-center">
+                            <span>Time:</span>
+                            <DateRangePicker
+                                ranges={["Today"]}
+                                id="time-filter"
+                                format="HH:mm:ss"
+                                showMeridian
+                                defaultValue={[
+                                    new Date(new Date().setHours(7, 0, 0, 0)),  // ✅ 7:00 AM (Date object)
+                                    new Date(new Date().setHours(19, 0, 0, 0))  // ✅ 7:00 PM (Date object)
+                                ]}
+                                onChange={(e) => {
+                                    if (e === null) {
+                                        setTimeFilter(null);
+                                        const newState = { ...tableState };
+                                        delete newState.start_time;
+                                        delete newState.end_time;
+                                        setTableState(newState);
+                                        loadTransactions(newState);
+                                        return;
+                                    }
+
+                                    const formatTime = (date) => {
+                                        const hours = date.getHours().toString().padStart(2, '0');
+                                        const minutes = date.getMinutes().toString().padStart(2, '0');
+                                        const seconds = date.getSeconds().toString().padStart(2, '0');
+                                        return `${hours}:${minutes}:${seconds}`;
+                                    };
+
+                                    const start = formatTime(e[0]);
+                                    const end = formatTime(e[1]);
+                                    setTimeFilter([start, end]);
+                                }}
+                            />
+                        </div>
+                        <div className="d-flex gap-2 justify-content-center align-items-center">
+                            <span>Date:</span>
+                            <DateRangePicker
+                                defaultValue={[
+                                    new Date(new Date().setHours(0, 0, 0, 0)),  // ✅ Today at 12:00 AM
+                                    new Date(new Date().setHours(23, 59, 59, 999)) // ✅ Today at 11:59 PM
+                                ]}
+                                onChange={(e) => {
+                                    if (e === null) {
+                                        setDateFilter(null);
+                                        const newState = { ...tableState };
+                                        delete newState.start_date;
+                                        delete newState.end_date;
+                                        setTableState(newState);
+                                        loadTransactions(newState);
+                                        return;
+                                    }
+
+                                    // Create new Date objects to avoid mutating the original dates
+                                    const startDate = new Date(e[0]);
+                                    const endDate = new Date(e[1]);
+
+                                    // Set start date to beginning of day
+                                    startDate.setHours(0, 0, 0, 0);
+
+                                    // Set end date to end of day
+                                    endDate.setHours(23, 59, 59, 999);
+
+                                    setDateFilter([startDate, endDate]);
+                                }}
+                            />
+                        </div>
+                    </div>
+                </div>
+
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
                     <div className="d-flex flex-row flex-wrap  gap-3">
                         <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
