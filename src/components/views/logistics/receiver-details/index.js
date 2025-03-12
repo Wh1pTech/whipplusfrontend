@@ -2,7 +2,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
@@ -95,6 +95,7 @@ const SendersDetail = () => {
     const [stateOptions, setStateOptions] = useState([]);
     const [orderCount, setOrderCount] = useState(0);
     const [isAddOrder, setIsAddOrder] = useState(false);
+    const [ordersData, setOrdersData] = useState([]);
     const [codRate, setCodRate] = useState({});
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
@@ -219,7 +220,16 @@ const SendersDetail = () => {
             }
         });
     }
-
+    const handleEditOrder = (id) => {
+        let payload = {
+            order_id: id
+        }
+        updateActiveOrderAction(payload, (response, err) => {
+            if (response) {
+                router.push(`/logistics/menu/${categorySlug}/checkout`);
+            }
+        })
+    }
     useEffect(() => {
         setLoading(true);
         if (token) {
@@ -234,6 +244,7 @@ const SendersDetail = () => {
                             });
                         }
                     }
+                    setOrdersData(response.data.orders);
                     setOrderCount(response.data.orders_count);
                     setOrderData(response.data.order);
                     setLoading(false);
@@ -988,6 +999,23 @@ const SendersDetail = () => {
                             {orderCount > 1 ? <button type="button" className='btn btn-primary px-4 me-2' onClick={() => { formik.handleSubmit(); }}>Checkout</button> : null}
                             {orderCount <= 1 ? <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button> : null}
                         </div>
+                        {orderCount > 1 && <>
+                            <p className='fs-20 mt-4  fw-bold'>
+                                Order
+                            </p>
+                            {ordersData && ordersData.map((order, index) => {
+                                if (order.order_number !== formik.values.order_number) {
+                                    return <div className="mb-3 d-flex flex-row align-items-center">
+                                        <label htmlFor={`orders_${index}`} className="col-sm-4 col-form-label fs-16">{order.order_number}</label>
+                                        <div className='col-sm-7'>
+                                            <button type="button" className='btn btn-sm btn-primary' onClick={() => {
+                                                handleEditOrder(order.id);
+                                            }}>Edit Order</button>
+                                        </div>
+                                    </div>
+                                }
+                            })}
+                        </>}
                     </div>
                 </div>}
             </form >
