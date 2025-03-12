@@ -11,7 +11,7 @@ import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 
-const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
+const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
     const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [cartLoading, setCartLoading] = useState(false);
@@ -299,7 +299,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <button onClick={() => setShowDiscountModal(true)} className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column '>
-                            <span>Payment Method</span>
+                            <span className='mb-2'>Payment Method</span>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
                                     <div className={`border px-5  py-3 rounded cursor-pointer ${((paymentType == 'cash') || (paymentType == 'cod')) && "btn-primary"}`} onClick={() => handleSelectPaymentType('cash')}>
@@ -340,11 +340,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                     </div>
 
                 </div >
-                <div>
+                <div >
                     {cartData && cartData?.length > 0 &&
-                        customerData ?
-                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>
-                        : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>}
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}

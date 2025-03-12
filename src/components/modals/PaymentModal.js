@@ -9,7 +9,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
     const [cartLoading, setCartLoading] = useState(false);
     const [total, setTotal] = useState(0);
     const dispatch = useDispatch();
-    console.log("****orderId", orderId);
+
     useEffect(() => {
         if (type == 'cod') {
             setTotal(activeOrderData?.cod_total_amount || 0);

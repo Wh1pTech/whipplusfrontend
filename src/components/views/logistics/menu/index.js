@@ -6,7 +6,7 @@ import { getCategories, ViewAddedCartAction } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
-import { saveOrderTypeAction } from '@/components/actions/OrderActions';
+import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/OrderActions';
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 
@@ -24,6 +24,7 @@ const Menu = () => {
     const [currentCustomer, setCurrentCustomer] = useState(null);
     let token = localStorage.getItem('auth_token') || "";
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+    const [ordersData, setOrdersData] = useState([]);
     const user = useSelector(state => state.data.user);
 
     useEffect(() => {
@@ -48,10 +49,22 @@ const Menu = () => {
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
+                setOrdersData(response.data.orders);
             } else {
                 console.log(err);
             }
         });
+    }
+    const handleDeleteOrder = (id) => {
+        let payload = {
+            order_id: id ? id : ''
+        }
+
+        removeOrderAction(payload, (response, err) => {
+            if (response) {
+                loadCartData();
+            }
+        })
     }
     useEffect(() => {
         loadCartData();
@@ -69,7 +82,6 @@ const Menu = () => {
             }
         })
     }
-
     const redirectToProduct = (cat, order) => {
         localStorage.setItem('current_cat', cat.slug)
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
@@ -118,7 +130,21 @@ const Menu = () => {
                                 </div>
                             )
                         })
-                        }</>}
+                        }
+                            <div className='w-100'>
+                                {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'> <div
+                                    onClick={() => Router.push(`/logistics/menu/${categories[0]?.slug || "new-order"}/products/checkout`)}
+                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                    Checkout <br /> Previous Orders
+                                </div>
+                                    <div
+                                        onClick={() => handleDeleteOrder()}
+                                        className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                        Clear Orders
+                                    </div>
+                                </div>}
+                            </div>
+                        </>}
                 </div>
             </div>
 

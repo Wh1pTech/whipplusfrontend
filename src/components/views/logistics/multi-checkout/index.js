@@ -13,7 +13,7 @@ import PaymentModal from '@/components/modals/PaymentModal';
 import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
 import CashReceiptModal from '@/components/modals/CashReceiptModal';
 import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
-import { saveOrderAction } from '@/components/actions/OrderActions';
+import { removeOrderAction, saveOrderAction } from '@/components/actions/OrderActions';
 import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
 
 const MultiCheckout = () => {
@@ -54,15 +54,15 @@ const MultiCheckout = () => {
         }
     }, [token]);
     const handleDeleteOrder = (id) => {
-        console.log("*****id", id);
         let payload = {
-            order_id: id
+            order_id: id ? id : ''
         }
-        // deleteOrderAction(payload, (response, err) => {
-        //     if (response) {
-        //         loadCartData();
-        //     }
-        // })
+
+        removeOrderAction(payload, (response, err) => {
+            if (response) {
+                loadCartData();
+            }
+        })
     }
     const handleEditOrder = (id) => {
         let payload = {
@@ -155,12 +155,12 @@ const MultiCheckout = () => {
             text: 'Actions',
             formatter: (cell, row) => (
                 <div>
-                    <button className="btn  btn-primary me-2" onClick={() => handleEditOrder(row.id)}>
+                    <button className="btn  btn-outline-danger me-2" onClick={() => handleEditOrder(row.id)}>
                         Edit Order
                     </button>
-                    {/* <button className="btn btn-outline-danger" onClick={() => handleDeleteOrder(row.id)}>
+                    <button className="btn btn-primary" onClick={() => handleDeleteOrder(row.id)}>
                         Delete Order
-                    </button> */}
+                    </button>
                 </div>
             )
         }
@@ -226,72 +226,79 @@ const MultiCheckout = () => {
     }
     return (
         <div className="container py-5">
-            <h2 className="mb-4">Checkout</h2>
-            {loadOrder ? (
-                <ScheltonPageLoading />
-            ) : (
-                <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
-                    <BootstrapTable
-                        bootstrap4={true}
-                        keyField="id"
-                        data={orders || []}
-                        columns={columns}
-                        headerWrapperClasses="thead-light"
-                        // filter={filterFactory()}
-                        // filterPosition="top"
-                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
-                        defaultSorted={[{ dataField: 'id', order: 'desc' }]}
-                        overlay={overlayFactory()}
-                        loading={loadOrder}
-                    />
-                </div>
-            )}
-
-            {orders && orders.length > 0 && (
-                <div className="card mt-4">
-                    <div className="card-body">
-                        <h5 className="card-title">Order Summary</h5>
-
-                        {orderData?.shipping_price > 0 && <div className="d-flex justify-content-between mt-2">
-                            <span>Shipping Cost</span>
-                            <span>${parseFloat(orderData?.shipping_price || 0).toFixed(2)}</span>
-                        </div>}
-                        {orderData?.insurance_amount > 0 && <div className="d-flex justify-content-between mt-2">
-                            <span>Insurance Amount</span>
-                            <span>${parseFloat(orderData?.insurance_amount || 0).toFixed(2)}</span>
-                        </div>}
-                        {(orderData?.payment_method_amount > 0) && <div className='d-flex justify-content-between mt-2'>
-                            <span>COD</span>
-                            <span>RM {parseFloat(orderData?.payment_method_amount || 0).toFixed(2)}</span>
-                        </div>}
-                        {(orderData?.order?.payment_method !== 'cod') && <div className='d-flex justify-content-between mt-2'>
-                            <span>Subtotal</span>
-                            <span>RM {parseFloat(orderData?.sub_total || 0).toFixed(2)}</span>
-                        </div>}
-                        <div className='d-flex justify-content-between mt-2'>
-                            <span>Discount</span>
-                            <span>RM {parseFloat(orderData?.discount_amount || 0).toFixed(2)}</span>
-                        </div>
-                        <div className='d-flex justify-content-between mt-2'>
-                            <span>Tax {orderData?.branch_tax || 0}%</span>
-                            {(orderData?.order?.payment_method == 'cod') ? <span>RM {parseFloat(orderData?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(orderData?.tax_amount || 0).toFixed(2)}</span>}
-                        </div>
-                        <hr />
-                        <div className='d-flex justify-content-between fw-bold'>
-                            <span>Total</span>
-                            {(orderData?.order?.payment_method == 'cod') ? <span>RM {(orderData?.cod_total_amount || 0).toFixed(2)}</span> : <span>RM {(orderData?.total_amount_with_tax || 0).toFixed(2)}</span>}
-                        </div>
-                        <button className="btn btn-primary w-100 mt-3" disabled={cartLoading} onClick={() => handleProceedToPayment()} >
-                            Proceed to Payment
-                        </button>
+            <div className='d-flex justify-content-between align-items-center'  >
+                <h2 className="mb-4">Checkout</h2>
+                <button className="btn btn-primary" onClick={() => handleDeleteOrder()}>Clear All Orders</button>
+            </div>
+            {
+                loadOrder ? (
+                    <ScheltonPageLoading />
+                ) : (
+                    <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
+                        <BootstrapTable
+                            bootstrap4={true}
+                            keyField="id"
+                            data={orders || []}
+                            columns={columns}
+                            headerWrapperClasses="thead-light"
+                            // filter={filterFactory()}
+                            // filterPosition="top"
+                            noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                            defaultSorted={[{ dataField: 'id', order: 'desc' }]}
+                            overlay={overlayFactory()}
+                            loading={loadOrder}
+                        />
                     </div>
-                </div>
-            )}
+                )
+            }
+
+            {
+                orders && orders.length > 0 && (
+                    <div className="card mt-4">
+                        <div className="card-body">
+                            <h5 className="card-title">Order Summary</h5>
+
+                            {orderData?.shipping_price > 0 && <div className="d-flex justify-content-between mt-2">
+                                <span>Shipping Cost</span>
+                                <span>${parseFloat(orderData?.shipping_price || 0).toFixed(2)}</span>
+                            </div>}
+                            {orderData?.insurance_amount > 0 && <div className="d-flex justify-content-between mt-2">
+                                <span>Insurance Amount</span>
+                                <span>${parseFloat(orderData?.insurance_amount || 0).toFixed(2)}</span>
+                            </div>}
+                            {(orderData?.payment_method_amount > 0) && <div className='d-flex justify-content-between mt-2'>
+                                <span>COD</span>
+                                <span>RM {parseFloat(orderData?.payment_method_amount || 0).toFixed(2)}</span>
+                            </div>}
+                            {(orderData?.order?.payment_method !== 'cod') && <div className='d-flex justify-content-between mt-2'>
+                                <span>Subtotal</span>
+                                <span>RM {parseFloat(orderData?.sub_total || 0).toFixed(2)}</span>
+                            </div>}
+                            <div className='d-flex justify-content-between mt-2'>
+                                <span>Discount</span>
+                                <span>RM {parseFloat(orderData?.discount_amount || 0).toFixed(2)}</span>
+                            </div>
+                            <div className='d-flex justify-content-between mt-2'>
+                                <span>Tax {orderData?.branch_tax || 0}%</span>
+                                {(orderData?.order?.payment_method == 'cod') ? <span>RM {parseFloat(orderData?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(orderData?.tax_amount || 0).toFixed(2)}</span>}
+                            </div>
+                            <hr />
+                            <div className='d-flex justify-content-between fw-bold'>
+                                <span>Total</span>
+                                {(orderData?.order?.payment_method == 'cod') ? <span>RM {(orderData?.cod_total_amount || 0).toFixed(2)}</span> : <span>RM {(orderData?.total_amount_with_tax || 0).toFixed(2)}</span>}
+                            </div>
+                            <button className="btn btn-primary w-100 mt-3" disabled={cartLoading} onClick={() => handleProceedToPayment()} >
+                                Proceed to Payment
+                            </button>
+                        </div>
+                    </div>
+                )
+            }
             <PaymentModal type={paymentType} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
             <EmailReceiptModal />
-        </div>
+        </div >
     );
 };
 
