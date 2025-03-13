@@ -8,7 +8,7 @@ import BootstrapTable from 'react-bootstrap-table-next';
 import filterFactory from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
-import { useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
 import PaymentModal from '@/components/modals/PaymentModal';
 import PaymentReferenceModal from '@/components/modals/PaymentReferenceModal';
 import CashReceiptModal from '@/components/modals/CashReceiptModal';
@@ -60,7 +60,16 @@ const MultiCheckout = () => {
 
         removeOrderAction(payload, (response, err) => {
             if (response) {
-                loadCartData();
+
+                
+                if(id){
+                    loadCartData();
+                }else{
+                    router.push('/logistics/menu');
+                    loadCartData();
+                }
+
+
             }
         })
     }
