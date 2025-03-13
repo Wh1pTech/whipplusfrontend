@@ -118,8 +118,8 @@ function Report() {
 
             if (dateFilter) {
                 // Format dates to ISO string but only take the date part
-                newState.start_date = dateFilter[0].toISOString().split('T')[0];
-                newState.end_date = dateFilter[1].toISOString().split('T')[0];
+                newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
+                newState.end_date =moment(dateFilter[1]).format('YYYY-MM-DD')
             }
 
             // Reset to page 1 when filters change
@@ -489,6 +489,7 @@ function Report() {
                         <div className="d-flex gap-2 justify-content-center align-items-center">
                             <span>Date:</span>
                             <DateRangePicker
+                                placement="autoVerticalEnd"
                                 defaultValue={[
                                     new Date(new Date().setHours(0, 0, 0, 0)),  // ✅ Today at 12:00 AM
                                     new Date(new Date().setHours(23, 59, 59, 999)) // ✅ Today at 11:59 PM
@@ -507,13 +508,6 @@ function Report() {
                                     // Create new Date objects to avoid mutating the original dates
                                     const startDate = new Date(e[0]);
                                     const endDate = new Date(e[1]);
-
-                                    // Set start date to beginning of day
-                                    startDate.setHours(0, 0, 0, 0);
-
-                                    // Set end date to end of day
-                                    endDate.setHours(23, 59, 59, 999);
-
                                     setDateFilter([startDate, endDate]);
                                 }}
                             />
