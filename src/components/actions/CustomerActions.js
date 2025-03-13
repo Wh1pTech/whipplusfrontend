@@ -148,7 +148,6 @@ export const printAirwayInvoiceAction = (payload, cb) => {
         })
 };
 
-
 export const ViewLogisticsCustomersAction = (payload, cb) => {
     axios.get('/customers', { params: payload })
         .then((response) => {
@@ -171,5 +170,17 @@ export const ViewLogisticsCustomerAction = (id, cb) => {
         .catch(err => {
             console.log("err ", err);
             cb(null, err);
+        })
+}
+export const updateCustomerTransactionAddressAction = (id, payload, cb) => {
+    axios.put(`/customer-addresses/${id}`, payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
         })
 }
