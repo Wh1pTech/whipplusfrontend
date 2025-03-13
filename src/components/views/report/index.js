@@ -12,6 +12,7 @@ import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
+import ToolkitProvider, { CSVExport } from "react-bootstrap-table2-toolkit";
 
 const customStyles = {
     control: (styles) => ({
@@ -440,6 +441,61 @@ function Report() {
         }
     }, [user]);
 
+    // Custom CSV Export function
+// const customCSVExport = (data) => {
+//     // Convert data to single row format
+//     const singleRowData = data.map((item) => 
+//       `"${item.id}-${item?.order?.order_number}-${item?.order?.ninja_order_id}-${item.amount}-${item?.order?.payment_method}-${item.customeraddressshipping_name}-${moment(item.created_at).format("DD-MM-YYYY")}"`
+//     ).join(" | "); // Joining all items with " | "
+  
+//     // Define CSV Content
+//     const csvContent = `All Transations\n${singleRowData}`;
+  
+//     // Create a Blob and Download CSV
+//     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+//     const url = URL.createObjectURL(blob);
+//     const link = document.createElement("a");
+//     link.href = url;
+//     link.setAttribute("download", "full_transations_list.csv");
+//     document.body.appendChild(link);
+//     link.click();
+//     document.body.removeChild(link);
+//   };
+
+const customCSVExport = (data, columns) => {
+    // 1. Extract column headers
+    const headers = columns.map(col => `"${col.text}"`).join(",");
+  
+    // 2. Convert each row of data into a proper CSV row
+    const csvRows = data.map(item =>
+      [
+        item.id,
+        item?.order?.order_number || "",
+        item?.order?.ninja_order_id || "",
+        item.amount,
+        item?.order?.payment_method || "",
+        item.customeraddressshipping_name || "",
+        item?.user?.branch?.store_id || "",
+        moment(item.created_at).format("DD-MM-YYYY"),
+        ""
+      ]
+        .map(value => `"${value}"`) // Wrap each value in quotes
+        .join(",") // Join values with commas
+    );
+  
+    // 3. Define CSV Content (Headers in first row, followed by each row of data)
+    const csvContent = [headers, ...csvRows].join("\n"); // Each row is a new line
+  
+    // 4. Create a Blob and Download CSV
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "Reports.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
 
     return (
@@ -574,12 +630,23 @@ function Report() {
 
                 </div>
             </div>
+            <ToolkitProvider keyField="id" data={transactions} columns={columns} exportCSV>
+      {(props) => (
+        <div>
+            <div className="text-end">
+          <button className="btn btn-primary mb-3 ms-auto" onClick={() => customCSVExport(transactions, columns)}>
+            Export CSV
+          </button>
+          </div>
             <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
                 <BootstrapTable
                     bootstrap4={true}
                     loading={loading}
                     headerWrapperClasses="thead-light"
-                    keyField='id' data={transactions} columns={columns}
+                    // keyField='id' 
+                    // data={transactions}
+                    //  columns={columns}
+                    {...props.baseProps}
                     pagination={paginationFactory({
                         pageListRenderer,
                         hideSizePerPage: true,
@@ -601,7 +668,9 @@ function Report() {
                     }]}
                     onTableChange={onTableChange}
                 />
-            </div>
+            </div></div>
+             )}
+            </ToolkitProvider>
         </div >
     )
 
