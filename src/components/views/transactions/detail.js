@@ -163,7 +163,7 @@ const TransactionDetails = () => {
         setTimeout(() => {
             // Call the print method
             printWindow.print();
-        }, 100);
+        }, 500);
     }
     const airwayInvoicePrintInvoice = () => {
         setLoading(true)
