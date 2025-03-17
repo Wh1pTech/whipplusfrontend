@@ -159,7 +159,17 @@ const ReportDetails = () => {
                                 />
                             </div>
                         </div>
-
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Weight</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer_receiving_address?.parcel_weight || "0"}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Amount</label>
                             <div className="col-sm-9">
