@@ -12,7 +12,7 @@ import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
-import ToolkitProvider, { CSVExport } from "react-bootstrap-table2-toolkit";
+import { CSVDownload, CSVLink } from "react-csv";
 
 const customStyles = {
     control: (styles) => ({
@@ -120,7 +120,7 @@ function Report() {
             if (dateFilter) {
                 // Format dates to ISO string but only take the date part
                 newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
-                newState.end_date =moment(dateFilter[1]).format('YYYY-MM-DD')
+                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD')
             }
 
             // Reset to page 1 when filters change
@@ -441,62 +441,30 @@ function Report() {
         }
     }, [user]);
 
-    // Custom CSV Export function
-// const customCSVExport = (data) => {
-//     // Convert data to single row format
-//     const singleRowData = data.map((item) => 
-//       `"${item.id}-${item?.order?.order_number}-${item?.order?.ninja_order_id}-${item.amount}-${item?.order?.payment_method}-${item.customeraddressshipping_name}-${moment(item.created_at).format("DD-MM-YYYY")}"`
-//     ).join(" | "); // Joining all items with " | "
-  
-//     // Define CSV Content
-//     const csvContent = `All Transations\n${singleRowData}`;
-  
-//     // Create a Blob and Download CSV
-//     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-//     const url = URL.createObjectURL(blob);
-//     const link = document.createElement("a");
-//     link.href = url;
-//     link.setAttribute("download", "full_transations_list.csv");
-//     document.body.appendChild(link);
-//     link.click();
-//     document.body.removeChild(link);
-//   };
+    const csvHeaders = [
+        { label: "#", key: "id" },
+        { label: "Order Number", key: "order_number" },
+        { label: "Tracking Number", key: "tracking_number" },
+        { label: "Amount", key: "amount" },
+        { label: "Payment Method", key: "payment_method" },
+        { label: "Customer Name", key: "customer_name" },
+        { label: "Store ID", key: "store_id" },
+        { label: "Date", key: "created_at" },
+    ];
 
-const customCSVExport = (data, columns) => {
-    // 1. Extract column headers
-    const headers = columns.map(col => `"${col.text}"`).join(",");
-  
-    // 2. Convert each row of data into a proper CSV row
-    const csvRows = data.map(item =>
-      [
-        item.id,
-        item?.order?.order_number || "",
-        item?.order?.ninja_order_id || "",
-        item.amount,
-        item?.order?.payment_method || "",
-        item.customeraddressshipping_name || "",
-        item?.user?.branch?.store_id || "",
-        moment(item.created_at).format("DD-MM-YYYY"),
-        ""
-      ]
-        .map(value => `"${value}"`) // Wrap each value in quotes
-        .join(",") // Join values with commas
-    );
-  
-    // 3. Define CSV Content (Headers in first row, followed by each row of data)
-    const csvContent = [headers, ...csvRows].join("\n"); // Each row is a new line
-  
-    // 4. Create a Blob and Download CSV
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "Reports.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
+    const csvData = transactions.map((row, index) => ({
+        id: index + 1,
+        order_number: row?.order?.order_number || "N/A",
+        tracking_number: row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "N/A",
+        amount: `RM ${row?.amount || "0.00"}`,
+        payment_method:
+            row?.status === "draft"
+                ? "N/A"
+                : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "N/A",
+        customer_name: row?.customeraddressshipping_name || "N/A",
+        store_id: row?.user?.branch?.store_id || "N/A",
+        created_at: moment(row?.created_at).format("DD/MM/YYYY"),
+    }));
 
     return (
         <div className="mx-4">
@@ -522,8 +490,8 @@ const customCSVExport = (data, columns) => {
                                     if (e === null) {
                                         setTimeFilter(null);
                                         const newState = { ...tableState };
-                                        delete newState.start_time;
-                                        delete newState.end_time;
+                                        delete newState?.start_time;
+                                        delete newState?.end_time;
                                         setTableState(newState);
                                         loadTransactions(newState);
                                         return;
@@ -554,8 +522,8 @@ const customCSVExport = (data, columns) => {
                                     if (e === null) {
                                         setDateFilter(null);
                                         const newState = { ...tableState };
-                                        delete newState.start_date;
-                                        delete newState.end_date;
+                                        delete newState?.start_date;
+                                        delete newState?.end_date;
                                         setTableState(newState);
                                         loadTransactions(newState);
                                         return;
@@ -630,47 +598,48 @@ const customCSVExport = (data, columns) => {
 
                 </div>
             </div>
-            <ToolkitProvider keyField="id" data={transactions} columns={columns} exportCSV>
-      {(props) => (
-        <div>
-            <div className="text-end">
-          <button className="btn btn-primary mb-3 ms-auto" onClick={() => customCSVExport(transactions, columns)}>
-            Export CSV
-          </button>
-          </div>
-            <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
-                <BootstrapTable
-                    bootstrap4={true}
-                    loading={loading}
-                    headerWrapperClasses="thead-light"
-                    // keyField='id' 
-                    // data={transactions}
-                    //  columns={columns}
-                    {...props.baseProps}
-                    pagination={paginationFactory({
-                        pageListRenderer,
-                        hideSizePerPage: true,
-                        page: page,
-                        sizePerPage: perPage,
-                        totalSize: total,
-                    })}
-                    remote={{
-                        pagination: true,
-                        filter: true,
-                        sort: true
-                    }}
-                    filter={filterFactory()}
-                    filterPosition="top"
-                    noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
-                    defaultSorted={[{
-                        dataField: 'created_at',
-                        order: 'desc'
-                    }]}
-                    onTableChange={onTableChange}
-                />
-            </div></div>
-             )}
-            </ToolkitProvider>
+            <div>
+                <div className="text-end">
+                    {transactions && (transactions.length > 0) && <CSVLink
+                        data={csvData}
+                        headers={csvHeaders}
+                        filename="transactions.csv"
+                        className="btn btn-primary mb-2"
+                    >
+                        Download CSV
+                    </CSVLink>}
+                </div>
+                <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
+                    <BootstrapTable
+                        bootstrap4={true}
+                        loading={loading}
+                        headerWrapperClasses="thead-light"
+                        keyField='id'
+                        data={transactions}
+                        columns={columns}
+                        pagination={paginationFactory({
+                            pageListRenderer,
+                            hideSizePerPage: true,
+                            page: page,
+                            sizePerPage: perPage,
+                            totalSize: total,
+                        })}
+                        remote={{
+                            pagination: true,
+                            filter: true,
+                            sort: true
+                        }}
+                        filter={filterFactory()}
+                        filterPosition="top"
+                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                        defaultSorted={[{
+                            dataField: 'created_at',
+                            order: 'desc'
+                        }]}
+                        onTableChange={onTableChange}
+                    />
+                </div>
+            </div>
         </div >
     )
 
