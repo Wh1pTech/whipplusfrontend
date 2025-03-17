@@ -72,6 +72,27 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
         }
     };
 
+    const printReceipt = async () => {
+        try {
+            // Request access to the serial port
+            const port = await navigator.serial.requestPort();
+            await port.open({ baudRate: 9600 });
+
+            const writer = port.writable.getWriter();
+
+            // Send ESC/POS command to open the drawer (check your cash drawer's manual)
+            const openDrawerCommand = new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA]);
+            await writer.write(openDrawerCommand);
+
+            // Close the writer
+            writer.releaseLock();
+            await port.close();
+        } catch (error) {
+            console.error("Error:", error);
+        }
+
+    };
+
     const createPayment = () => {
         setCartLoading(true);
         if (type === 'card') {
@@ -100,6 +121,9 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
             if (orderId) {
                 payload.order_id = orderId;
             }
+            // if (type === 'cod') {
+            //     printReceipt();
+            // }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
