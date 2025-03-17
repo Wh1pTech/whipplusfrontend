@@ -201,7 +201,6 @@ const MultiCheckout = () => {
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
-            console.log('emailReceiptModal', emailReceiptModal);
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             if (referencemodal) {

@@ -19,7 +19,6 @@ function Login() {
     const dispatch = useDispatch();
     const [showPassword, setShowPassword] = useState(false);
     const user = useSelector(state => state.data.user);
-    console.log(user);
 
     useEffect(() => {
         if (user && user?.role === ROLE.SUPERADMIN) {

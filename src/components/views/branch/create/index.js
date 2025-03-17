@@ -333,7 +333,6 @@ const Create = ({
                                         partnerTypeOptions.find(option => option?.value === formik.values?.partner_type)
                                     }
                                     onChange={(e) => {
-                                        console.log(e)
                                         formik.setFieldValue('partner_type', e?.value)
                                     }}
                                     options={partnerTypeOptions}

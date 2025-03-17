@@ -158,7 +158,6 @@ const SendersDetail = () => {
                         }
                         addNewOrderAction(payload, (response, err) => {
                             if (response) {
-                                console.log(response);
                                 setIsAddOrder(false);
                                 Router.push(`/logistics/menu`);
                             }

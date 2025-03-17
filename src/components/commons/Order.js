@@ -46,7 +46,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     };
 
     useEffect(() => {
-        console.log('activeOrderData', activeOrderData);
         if (activeOrderData?.payment_method) {
             setPaymentType(activeOrderData?.payment_method)
         } else {

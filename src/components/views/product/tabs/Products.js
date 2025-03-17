@@ -80,7 +80,6 @@ function Products() {
 
         {
             dataField: 'sku', text: 'SKU', formatter: (cellContent, row) => {
-                console.log("*****row", row);
                 return (<span>{row.sku || row.slug || "N/A"}</span>
                 );
             }
