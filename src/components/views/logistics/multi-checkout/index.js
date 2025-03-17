@@ -61,10 +61,10 @@ const MultiCheckout = () => {
         removeOrderAction(payload, (response, err) => {
             if (response) {
 
-                
-                if(id){
+
+                if (id) {
                     loadCartData();
-                }else{
+                } else {
                     router.push('/logistics/menu');
                     loadCartData();
                 }
@@ -269,11 +269,11 @@ const MultiCheckout = () => {
 
                             {orderData?.shipping_price > 0 && <div className="d-flex justify-content-between mt-2">
                                 <span>Shipping Cost</span>
-                                <span>${parseFloat(orderData?.shipping_price || 0).toFixed(2)}</span>
+                                <span>RM{parseFloat(orderData?.shipping_price || 0).toFixed(2)}</span>
                             </div>}
                             {orderData?.insurance_amount > 0 && <div className="d-flex justify-content-between mt-2">
                                 <span>Insurance Amount</span>
-                                <span>${parseFloat(orderData?.insurance_amount || 0).toFixed(2)}</span>
+                                <span>RM{parseFloat(orderData?.insurance_amount || 0).toFixed(2)}</span>
                             </div>}
                             {(orderData?.payment_method_amount > 0) && <div className='d-flex justify-content-between mt-2'>
                                 <span>COD</span>
