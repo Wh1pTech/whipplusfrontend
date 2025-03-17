@@ -17,7 +17,7 @@ const Menu = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [addedItemsData, setAddedItems] = useState({})
-    const [updateCart, setUpdateCart] = useState(0);;
+    const [updateCart, setUpdateCart] = useState(0);
     const [loadOrder, setLoadOrder] = useState(true);
     const [confirmCustomer, setConfirmCustomer] = useState(false);
     const dispatch = useDispatch();
@@ -150,7 +150,7 @@ const Menu = () => {
 
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
+                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}
             </div>
         </div >
     )

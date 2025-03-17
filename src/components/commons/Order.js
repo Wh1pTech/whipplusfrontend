@@ -71,6 +71,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             });
             return false;
         };
+        if (ordersData && ordersData.length > 1) {
+            router.push(`/logistics/menu/${currentCategory || "new-order"}/products/checkout`);
+            return false;
+        }
         if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0) {
             toast.error('Address not found. Please provide your shipping address.', {
                 toastId: 'addressNotFound',
@@ -129,7 +133,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
-            console.log('emailReceiptModal', emailReceiptModal);
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             if (referencemodal) {
@@ -176,8 +179,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             }
         });
     };
-
-
     return (
         <>
             <div className='pt-2'>
@@ -341,7 +342,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
 
                 </div >
                 <div >
-                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>
+                    <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}

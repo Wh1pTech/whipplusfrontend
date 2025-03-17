@@ -23,6 +23,7 @@ const CheckoutPage = () => {
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const [saveNoteLoading, setSaveNoteLoading] = useState(false);
     const dispatch = useDispatch();
+    const [ordersData, setOrdersData] = useState([]);
     const token = localStorage.getItem('auth_token');
 
     const loadCartData = () => {
@@ -33,6 +34,7 @@ const CheckoutPage = () => {
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
+                setOrdersData(response.data.orders);
             } else {
                 console.log(err);
             }
@@ -133,7 +135,7 @@ const CheckoutPage = () => {
             {/* <DiscountPopup /> */}
 
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
+                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}
             </div>
         </div>
         <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
