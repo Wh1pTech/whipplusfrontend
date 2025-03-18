@@ -2,12 +2,12 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods } from '@/components/actions';
+import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
-import { payemntMethodsSelectAction } from '@/components/actions/OrderActions';
-import moment from 'moment';
+import { GetState } from 'react-country-state-city';
+
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -16,109 +16,39 @@ const customStyles = {
 
     }),
 };
+
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
-    email: yup.string().email().required("Email is required"),
-    parcel_size: yup.string().required('Size is  required'),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
     state: yup.string().required('State is  required '),
-    country: yup.string().required('Country is  required '),
-    parcel_type: yup.string().required('Parcel type is  required '),
-    parcel_weight: yup.number().required('Weight is  required '),
-    cod_price: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Price is required')
-    }),
-    minimum_payable_amount: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Minimum Payable Amount is required')
-    }),
-    bank_name: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Bank Name is required')
-    }),
-    bank_account_number: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Bank Account Number is required')
-    }),
-    bank_account_name: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Bank Account Name is required')
-    }),
-    identification_number: yup.string().when('is_dangerous', {
-        is: 1,
-        then: () => yup.string().required('Identification Number is required')
-    }),
-    item_description: yup.string().when('is_dangerous', {
-        is: 1,
-        then: () => yup.string().required('Item Description is required')
-    }),
-    item_quantity: yup.number().when('is_dangerous', {
-        is: 1,
-        then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1')
-    }),
-    item_price: yup.number().when('is_dangerous', {
-        is: 1,
-        then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
-    }),
-
-
+    country: yup.string().required('Country is  required ')
 });
 
-const SendersDetail = () => {
+const ReceicersDetail = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
     const [loading, setLoading] = useState(true);
-    const [senderAddress, setSenderAddress] = useState({});
-    const [orderData, setOrderData] = useState({});
+    const [shippingAddress, setShippingAddress] = useState({});
     const activeOrderData = useSelector(state => state.data.activeOrderData);
-    const [codRate, setCodRate] = useState({});
-    const today = moment().format('DD-MM-YYYY');
-    var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
+    const [stateOptions, setStateOptions] = useState([]);
     const token = localStorage.getItem('auth_token');
-    const [existingFiles, setExistingFiles] = useState({
-        item_image_url: '',
-        authorzie_letter_url: ''
-    });
-
     const formik = useFormik({
         initialValues: {
             address_type: "shipping",
-            mobile_number: senderAddress && senderAddress.mobile_number ? senderAddress.mobile_number : '',
-            name: senderAddress && senderAddress.name ? senderAddress.name : '',
-            email: senderAddress && senderAddress.email ? senderAddress.email : '',
-            delivery_date: senderAddress && senderAddress.delivery_date ? senderAddress.delivery_date : nextThreeDays,
-            area: senderAddress && senderAddress.area ? senderAddress.area : '',
-            street_name: senderAddress && senderAddress.street_name ? senderAddress.street_name : '',
-            street_name_2: senderAddress && senderAddress.street_name_2 ? senderAddress.street_name_2 : '',
-            postcode: senderAddress && senderAddress.postcode ? senderAddress.postcode : '',
-            city: senderAddress && senderAddress.city ? senderAddress.city : '',
-            state: senderAddress && senderAddress.state ? senderAddress.state : '',
-            country: senderAddress && senderAddress.country ? senderAddress.country : 'MY',
-            parcel_type: senderAddress && senderAddress.parcel_type ? senderAddress.parcel_type : '',
-            parcel_size: senderAddress && senderAddress.parcel_size ? senderAddress.parcel_size : '',
-            order_number: orderData && orderData.order_number ? orderData.order_number : '',
-            parcel_description: senderAddress && senderAddress.parcel_description ? senderAddress.parcel_description : '',
-            parcel_weight: senderAddress && senderAddress.parcel_weight ? senderAddress.parcel_weight : '',
-            delivery_type: senderAddress && senderAddress.delivery_type ? 1 : 0,
-            instructions: senderAddress && senderAddress.instructions ? senderAddress.instructions : '',
-            weekend_delivery: senderAddress && senderAddress.weekend_delivery ? 1 : 0,
-            is_dangerous: senderAddress && senderAddress.is_dangerous ? 1 : 0,
-            cod_price: senderAddress && senderAddress.cod_price ? senderAddress.cod_price : 0,
-            minimum_payable_amount: senderAddress && senderAddress.minimum_payable_amount ? senderAddress.minimum_payable_amount : 0,
-            bank_name: senderAddress && senderAddress.bank_name ? senderAddress.bank_name : '',
-            bank_account_number: senderAddress && senderAddress.bank_account_number ? senderAddress.bank_account_number : '',
-            bank_account_name: senderAddress && senderAddress.bank_account_name ? senderAddress.bank_account_name : '',
-            identification_number: senderAddress && senderAddress.identification_number ? senderAddress.identification_number : '',
-            item_description: senderAddress && senderAddress.item_description ? senderAddress.item_description : '',
-            item_quantity: senderAddress && senderAddress.item_quantity ? senderAddress.item_quantity : 0,
-            item_price: senderAddress && senderAddress.item_price ? senderAddress.item_price : 0,
-            item_image: '',
-            authorzie_letter: '',
+            mobile_number: shippingAddress ? shippingAddress.mobile_number : "",
+            name: shippingAddress ? shippingAddress.name : "",
+            email: shippingAddress ? shippingAddress.email : "",
+            area: shippingAddress ? shippingAddress.area : "",
+            street_name: shippingAddress ? shippingAddress.street_name : "",
+            street_name_2: shippingAddress ? shippingAddress.street_name_2 : "",
+            postcode: shippingAddress ? shippingAddress.postcode : "",
+            city: shippingAddress ? shippingAddress.city : "",
+            state: shippingAddress ? shippingAddress.state : "",
+            country: shippingAddress ? shippingAddress.country : "MY",
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -130,58 +60,29 @@ const SendersDetail = () => {
                     actions.setSubmitting(false);
                     Router.push(`/logistics/menu/${categorySlug}/receiver-detail`);
                 } else {
-                    console.log(err);
                     actions.setSubmitting(false);
-                    if (err && err?.response?.data?.error == "invalid_weight") {
-                        formik.setErrors({ parcel_weight: "Invalid weight!" })
-                    }
                     if (err && err?.response?.data?.error == "invalid_zip") {
                         formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
                     }
+                    if (err && err?.response?.data?.error == "invalid_weight") {
+                        formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
+                    }
+                    if (err && err?.response?.data?.error == "invalid_weight_and_invalid_weight") {
+                        formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
+                    }
+                    console.log(err);
                 }
             });
             actions.setSubmitting(false);
+
         }
     });
-
-    const triggerApiCall = (pastedValue) => {
-        let payload = {
-            phone_number: pastedValue.replace(/\D/g, ''),
-            address_type: "shipping"
-        }
-        getCustomerAddressByPhoneAction(payload, (response, err) => {
-            if (response) {
-                if (response.data) {
-                    setSenderAddress(response.data);
-                    if (response.data.item_image_url || response.data.authorzie_letter_url) {
-                        setExistingFiles({
-                            item_image_url: response.data.item_image || '',
-                            authorzie_letter_url: response.data.authorzie_letter || ''
-                        });
-                    }
-                }
-                setLoading(false);
-            } else {
-                console.log(err);
-            }
-        });
-    }
-
     useEffect(() => {
         setLoading(true);
         if (token) {
             customerAddressSummaryAction((response, err) => {
                 if (response) {
-                    if (response.data.shipping_address) {
-                        setSenderAddress(response.data.shipping_address);
-                        if (response.data.shipping_address.item_image_url || response.data.shipping_address.authorzie_letter_url) {
-                            setExistingFiles({
-                                item_image_url: response.data.shipping_address.item_image_url || '',
-                                authorzie_letter_url: response.data.shipping_address.authorzie_letter_url || ''
-                            });
-                        }
-                    }
-                    setOrderData(response.data.order);
+                    setShippingAddress(response.data.shipping_address);
                     setLoading(false);
                 } else {
                     console.log(err);
@@ -190,70 +91,62 @@ const SendersDetail = () => {
         }
     }, [token]);
 
-    useEffect(() => {
-        if (formik.values.delivery_type && token) {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (formik.values.delivery_type == 'cash') {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-
-            getPaymentMethods(paylaod, (response, err) => {
-                if (response) {
-                    setCodRate(response.data);
-                }
-            });
-        } else {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (formik.values.delivery_type == 'cash') {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
+    const triggerApiCall = (pastedValue) => {
+        setLoading(true);
+        let payload = {
+            phone_number: pastedValue.replace(/\D/g, ''),
+            address_type: "shipping"
         }
-    }, [formik.values.delivery_type, token]);
+        getCustomerAddressByPhoneAction(payload, (response, err) => {
+            if (response) {
 
-    const handlePhoneNumberPaste = (event) => {
-        const pastedValue = event.clipboardData.getData("Text");
-        if (pastedValue.length >= 9) {
-            triggerApiCall(pastedValue);
-        }
-    };
-
-
-    useEffect(() => {
-        if (formik?.values?.cod_price && token && codRate) {
-            let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
-            let fixedAmount = codRate.fixed;
-            if (amount <= fixedAmount) {
-                formik.setFieldValue('minimum_payable_amount', fixedAmount)
+                setShippingAddress(response.data);
+                formik.setFieldValue("mobile_number", pastedValue);
+                setLoading(false);
             } else {
-                formik.setFieldValue('minimum_payable_amount', amount)
+                console.log(err);
             }
+        });
+    }
 
+    const handlePhoneNumberPaste = (event, type) => {
+        if (type == "blur") {
+            const pastedValue = (event.target.value).replace(/\D/g, '');
+
+            if (pastedValue.length >= 9) {
+                triggerApiCall(pastedValue);
+            }
+        } else {
+            const pastedValue = event.clipboardData.getData("Text");
+            if (pastedValue.length >= 9) {
+                triggerApiCall(pastedValue);
+            }
         }
-    }, [formik?.values?.cod_price, codRate, token]);
-
-    const handleFileChange = (event, fieldName) => {
-        formik.setFieldValue(fieldName, event.currentTarget.files[0]);
     };
 
+
+    useEffect(() => {
+        if (formik.values && formik.values.country) {
+            let option = CountryOptions.find(item => item.value === formik.values.country);
+            if (option) {
+
+            }
+            GetState(parseInt(option.id)).then((result) => {
+                let states = result.map((item) => {
+                    return {
+                        value: item.name,
+                        label: item.name
+                    }
+                })
+                setStateOptions(states);
+            });
+        }
+    }, [formik.values.country]);
 
     return (
         <div className=''>
             <div className='d-flex flex-row'>
-                <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+                <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/sender-detail`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
             </div>
             <form onSubmit={formik.handleSubmit}>
@@ -262,12 +155,12 @@ const SendersDetail = () => {
                 </div></div> : <div className='row p-4 '>
                     <div className='col-sm-6'>
                         <p className='fs-20 fw-bold'>
-                            Sender's Detail
+                            Sender Details
                         </p>
                         <div className="mb-3 row">
                             <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                             <div className="col-sm-9">
-                                <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" onPaste={handlePhoneNumberPaste} placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                                <input type="text" name="mobile_number" value={formik.values.mobile_number} onPaste={(e) => handlePhoneNumberPaste(e, "paste")} onBlur={(e) => handlePhoneNumberPaste(e, "blur")} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" placeholder="Insert Mobile Number" onChange={formik.handleChange} />
                                 {formik.errors.mobile_number && formik.touched.mobile_number && (
                                     <p className=" text-danger">{formik.errors.mobile_number}</p>
                                 )}
@@ -347,11 +240,11 @@ const SendersDetail = () => {
                                     className={`form-control-  p-2-  ${formik.errors.state && formik.touched.state && "error"}`}
                                     id="state"
                                     placeholder="Select State"
-                                    value={StateOptions.filter(e => e.value == formik?.values?.state)}
+                                    value={stateOptions.filter(e => e.value == formik?.values?.state)}
                                     onChange={(e) => {
                                         formik.setFieldValue('state', e.value)
                                     }}
-                                    options={StateOptions}
+                                    options={stateOptions}
                                 />
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>
@@ -380,384 +273,7 @@ const SendersDetail = () => {
                             </div>
                         </div>
 
-
-                    </div>
-                    <div className='col-sm-5 ms-auto'>
-                        <p className='fs-20 fw-bold'>
-                            Parcel Details
-                        </p>
-                        {/* <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="delivery_date" className="col-sm-4 col-form-label fs-16">Delivery Date</label>
-                            <div className="col-sm-7">
-                                <input
-                                    type="date"
-                                    name="delivery_date"
-                                    value={formik.values.delivery_date}
-                                    className={`form-control p-2 ${formik.errors.delivery_date && formik.touched.delivery_date && "error"}`}
-                                    id="delivery_date"
-                                    min={new Date().toISOString().split('T')[0]}
-                                    onChange={formik.handleChange}
-                                />
-                                {formik.errors.delivery_date && formik.touched.delivery_date && (
-                                    <p className="text-danger">{formik.errors.delivery_date}</p>
-                                )}
-                            </div>
-                        </div> */}
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type</label>
-                            <div className="col-sm-7">
-                                <input type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
-                                {formik.errors.parcel_type && formik.touched.parcel_type && (
-                                    <p className=" text-danger">{formik.errors.parcel_type}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Size</label>
-                            <div className="col-sm-7">
-                                <input type="text" name="parcel_size" value={formik.values.parcel_size} className={`form-control p-2 ${formik.errors.parcel_size && formik.touched.parcel_size && "error"}`} id="parcel_size" placeholder="Insert Product Size" onChange={formik.handleChange} />
-                                {formik.errors.parcel_size && formik.touched.parcel_size && (
-                                    <p className=" text-danger">{formik.errors.parcel_size}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_weight" className="col-sm-4 col-form-label fs-16">Weight (kg)</label>
-                            <div className="col-sm-7">
-                                <input
-                                    type="number"
-                                    name="parcel_weight"
-                                    value={formik.values.parcel_weight}
-                                    className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
-                                    id="parcel_weight"
-                                    placeholder="Insert weight"
-                                    min="0"
-                                    step="1"
-                                    onChange={(e) => formik.setFieldValue('parcel_weight', Math.round(e.target.value))}
-                                />
-                                {formik.errors.parcel_weight && formik.touched.parcel_weight && (
-                                    <p className="text-danger">{formik.errors.parcel_weight}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Cod</label>
-                            <div className="col-sm-7">
-                                <div className="form-check form-switch d-flex align-items-center gap-2">
-                                    <input
-                                        type="checkbox"
-                                        name="delivery_type"
-                                        className="form-check-input me-2"
-                                        role="switch"
-                                        checked={formik.values.delivery_type}
-                                        onChange={(e) => formik.setFieldValue('delivery_type', e.target.checked ? 1 : 0)}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                        {formik.values.delivery_type === 1 && (
-                            <>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Price (RM)</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="number"
-                                            name="cod_price"
-                                            className={`form-control p-2 ${formik.errors.cod_price && formik.touched.cod_price && "error"}`}
-                                            value={formik.values.cod_price}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter price"
-                                            min="0"
-                                            step="1"
-                                        />
-                                        {formik.errors.cod_price && formik.touched.cod_price && (
-                                            <p className="text-danger">{formik.errors.cod_price}</p>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="text"
-                                            className="form-control p-2"
-                                            name='minimum_payable_amount'
-                                            value={formik?.values?.minimum_payable_amount || 0}
-                                            readOnly
-                                        />
-                                    </div>
-                                </div>
-                            </>
-                        )}
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="order_number" className="col-sm-4 col-form-label  fs-16">Order Number</label>
-                            <div className="col-sm-7">
-                                <input type="text" name="parcel_size" value={formik.values.order_number} className={`form-control p-2 ${formik.errors.order_number && formik.touched.order_number && "error"}`} id="order_number" placeholder="Insert Order number" onChange={formik.handleChange} />
-                                {formik.errors.order_number && formik.touched.order_number && (
-                                    <p className=" text-danger">{formik.errors.order_number}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="instructions" className="col-sm-4 col-form-label fs-16">Instructions</label>
-                            <div className="col-sm-7">
-                                <textarea
-                                    name="instructions"
-                                    value={formik.values.instructions}
-                                    className={`form-control p-2 ${formik.errors.instructions && formik.touched.instructions && "error"}`}
-                                    id="instructions"
-                                    placeholder="Add delivery instructions"
-                                    onChange={formik.handleChange}
-                                />
-                                {formik.errors.instructions && formik.touched.instructions && (
-                                    <p className="text-danger">{formik.errors.instructions}</p>
-                                )}
-                            </div>
-                        </div>
-                        {formik.values.delivery_type === 1 && (
-                            <>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Bank Name</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="text"
-                                            name="bank_name"
-                                            className={`form-control p-2 ${formik.errors.bank_name && formik.touched.bank_name && "error"}`}
-                                            value={formik.values.bank_name}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter bank name"
-                                        />
-                                        {formik.errors.bank_name && formik.touched.bank_name && (
-                                            <p className="text-danger">{formik.errors.bank_name}</p>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Bank Account Name</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="text"
-                                            name="bank_account_name"
-                                            className={`form-control p-2 ${formik.errors.bank_account_name && formik.touched.bank_account_name && "error"}`}
-                                            value={formik.values.bank_account_name}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter bank account name"
-                                        />
-                                        {formik.errors.bank_account_name && formik.touched.bank_account_name && (
-                                            <p className="text-danger">{formik.errors.bank_account_name}</p>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Bank Account Number</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="text"
-                                            name="bank_account_number"
-                                            className={`form-control p-2 ${formik.errors.bank_account_number && formik.touched.bank_account_number && "error"}`}
-                                            value={formik.values.bank_account_number}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter bank account number"
-                                        />
-                                        {formik.errors.bank_account_number && formik.touched.bank_account_number && (
-                                            <p className="text-danger">{formik.errors.bank_account_number}</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </>)}
-
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Weekend Delivery</label>
-                            <div className="col-sm-7">
-                                <div className="form-check form-switch">
-                                    <input
-                                        type="checkbox"
-                                        name="weekend_delivery"
-                                        className="form-check-input"
-                                        role="switch"
-                                        checked={formik.values.weekend_delivery}
-                                        onChange={(e) => formik.setFieldValue('weekend_delivery', e.target.checked ? 1 : 0)}
-                                    />
-                                </div>
-                                {formik.errors.weekend_delivery && formik.touched.weekend_delivery && (
-                                    <p className="text-danger">{formik.errors.weekend_delivery}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label htmlFor="parcel_description" className="col-sm-4 col-form-label fs-16">Parcel Description</label>
-                            <div className="col-sm-7">
-                                <textarea
-                                    type="text"
-                                    name="parcel_description"
-                                    value={formik.values.parcel_description}
-                                    className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`}
-                                    id="parcel_description"
-                                    placeholder="Insert short description"
-                                    onChange={formik.handleChange}
-                                />
-                                {formik.errors.parcel_description && formik.touched.parcel_description && (
-                                    <p className="text-danger">{formik.errors.parcel_description}</p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="mb-3 row gap-0 column-gap-2">
-                            <label className="col-sm-4 col-form-label fs-16">Dangerous Goods</label>
-                            <div className="col-sm-7">
-                                <div className="form-check form-switch">
-                                    <input
-                                        type="checkbox"
-                                        name="is_dangerous"
-                                        className="form-check-input"
-                                        role="switch"
-                                        checked={formik.values.is_dangerous}
-                                        onChange={(e) => formik.setFieldValue('is_dangerous', e.target.checked ? 1 : 0)}
-                                    />
-                                </div>
-                                {formik.errors.is_dangerous && formik.touched.is_dangerous && (
-                                    <p className="text-danger">{formik.errors.is_dangerous}</p>
-                                )}
-                            </div>
-                        </div>
-                        {formik.values.is_dangerous === 1 && (
-                            <>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Identification Number</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="text"
-                                            name="identification_number"
-                                            className={`form-control p-2 ${formik.errors.identification_number && formik.touched.identification_number && "error"}`}
-                                            value={formik.values.identification_number}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter identification number"
-                                        />
-                                        {formik.errors.identification_number && formik.touched.identification_number && (
-                                            <p className="text-danger">{formik.errors.identification_number}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Item Description</label>
-                                    <div className="col-sm-7">
-                                        <textarea
-                                            name="item_description"
-                                            className={`form-control p-2 ${formik.errors.item_description && formik.touched.item_description && "error"}`}
-                                            value={formik.values.item_description}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter item description"
-                                        />
-                                        {formik.errors.item_description && formik.touched.item_description && (
-                                            <p className="text-danger">{formik.errors.item_description}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Item Quantity</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="number"
-                                            name="item_quantity"
-                                            className={`form-control p-2 ${formik.errors.item_quantity && formik.touched.item_quantity && "error"}`}
-                                            value={formik.values.item_quantity}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter item quantity"
-                                            min="1"
-                                            step="1"
-                                        />
-                                        {formik.errors.item_quantity && formik.touched.item_quantity && (
-                                            <p className="text-danger">{formik.errors.item_quantity}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Item Price</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="number"
-                                            name="item_price"
-                                            className={`form-control p-2 ${formik.errors.item_price && formik.touched.item_price && "error"}`}
-                                            value={formik.values.item_price}
-                                            onChange={formik.handleChange}
-                                            placeholder="Enter item price"
-                                            min="0"
-                                            step="1"
-                                        />
-                                        {formik.errors.item_price && formik.touched.item_price && (
-                                            <p className="text-danger">{formik.errors.item_price}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Item Image</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="file"
-                                            name="item_image"
-                                            className={`form-control p-2 ${formik.errors.item_image && formik.touched.item_image && "error"}`}
-                                            onChange={(event) => {
-                                                handleFileChange(event, 'item_image');
-                                                setExistingFiles({
-                                                    ...existingFiles,
-                                                    item_image_url: URL.createObjectURL(event.target.files[0])
-                                                });
-                                            }}
-                                            accept="image/*"
-                                        />
-                                        {existingFiles.item_image_url && (
-                                            <div className="mt-2">
-                                                <img
-                                                    src={existingFiles.item_image_url}
-                                                    alt="Item Image"
-                                                    className="img-thumbnail mt-2"
-                                                    style={{ maxHeight: '100px' }}
-                                                />
-                                            </div>
-                                        )}
-                                        {formik.errors.item_image && formik.touched.item_image && (
-                                            <p className="text-danger">{formik.errors.item_image}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Authorization Letter</label>
-                                    <div className="col-sm-7">
-                                        <input
-                                            type="file"
-                                            name="authorzie_letter"
-                                            className={`form-control p-2 ${formik.errors.authorzie_letter && formik.touched.authorzie_letter && "error"}`}
-                                            onChange={(event) => {
-                                                handleFileChange(event, 'authorzie_letter');
-                                                setExistingFiles({
-                                                    ...existingFiles,
-                                                    authorzie_letter_url: URL.createObjectURL(event.target.files[0])
-                                                });
-                                            }}
-                                            accept="image/*,.pdf,.doc,.docx"
-                                        />
-                                        {existingFiles.authorzie_letter_url && (
-                                            <div className="mt-2">
-                                                <img
-                                                    src={existingFiles.authorzie_letter_url}
-                                                    alt="Authorization Letter"
-                                                    className="img-thumbnail mt-2"
-                                                    style={{ maxHeight: '100px' }}
-                                                />
-                                            </div>
-                                        )}
-                                        {formik.errors.authorzie_letter && formik.touched.authorzie_letter && (
-                                            <p className="text-danger">{formik.errors.authorzie_letter}</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </>
-                        )}
-                        <div className='text-end me-5'>
+                        <div className='text-end'>
                             <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Next"}</button>
                         </div>
                     </div>
@@ -768,4 +284,4 @@ const SendersDetail = () => {
     )
 }
 
-export default SendersDetail;
+export default ReceicersDetail;

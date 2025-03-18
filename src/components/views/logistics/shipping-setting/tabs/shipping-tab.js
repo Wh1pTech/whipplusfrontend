@@ -9,16 +9,18 @@ import { deleteShippingRatesAction, getShippingRatesAction } from "@/components/
 import Router from "next/router";
 import { confirmAlert } from "react-confirm-alert";
 import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
+import { useSelector } from "react-redux";
+import UserRolePermission from "@/components/commons/UserRolePermission";
 
 function ShippingTab() {
   const token = localStorage.getItem('auth_token');
   const [loading, setLoading] = useState(true);
   const [properties, setProperties] = useState([]);
+  const user = useSelector(state => state.data.user);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [sizePerPage, setSizePerPage] = useState(10);
   const [tableState, setTableState] = useState();
-
   useEffect(() => {
     if (token) {
       loadData({ page: 1, per_page: 10 });
@@ -70,8 +72,9 @@ function ShippingTab() {
       formatter: (cell, row) => {
         return <>
           <div className=" d-flex gap-2">
-            <button onClick={() => Router.push(`/logistics/settings/shipping-price/${row.id}`)} className="btn px-3 btn-white text-dark text-white bg-primary">Edit</button>
-            <button onClick={() => { deletePostCode(row.id); }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
+            {UserRolePermission(user) && <><button onClick={() => Router.push(`/logistics/settings/shipping-price/${row.id}`)} className="btn px-3 btn-white text-dark text-white bg-primary">Edit</button>
+              <button onClick={() => { deletePostCode(row.id); }} className="btn px-2 btn-white text-dark text-white bg-primary">Delete</button>
+            </>}
             <button onClick={() => {
               Router.push(`/logistics/settings/shipping-price/${row.id}/view`);
             }} className="btn px-2 btn-white text-dark text-white bg-primary">
@@ -221,9 +224,9 @@ function ShippingTab() {
         <div>
           <h3 className="fs-18">Rate of ranges </h3>
         </div>
-        <div className="ms-auto">
+        {UserRolePermission(user) && <div className="ms-auto">
           <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => Router.push('/logistics/settings/shipping-price')}><i className="bi bi-plus-lg me-2"></i>Add</button>
-        </div>
+        </div>}
       </div>
       <hr className="py-2" />
       <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>

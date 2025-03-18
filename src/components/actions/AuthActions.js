@@ -60,7 +60,6 @@ export const login = (payload, cb) => {
             }
         })
         .catch(err => {
-            console.log("err ", err?.response?.data);
             return cb(null, err);
         })
 }

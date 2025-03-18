@@ -3,13 +3,16 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { paymentTypeOptions } from "@/components/constants/AppConstant";
+import { paymentTypeOptions, ROLE } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
+import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
 
 const customStyles = {
     control: (styles) => ({
@@ -31,7 +34,8 @@ function Transaction() {
     const [dateFilter, setDateFilter] = useState(null);
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
-
+    const user = useSelector(state => state.data.user);
+    const pathName = usePathname();
     const loadTransactions = async (params) => {
         setActiveFilter(params.status);
 
@@ -115,6 +119,41 @@ function Transaction() {
             />
         );
     };
+
+    const redirectUrl = (id) => {
+        if (pathName.match('/logistics')) {
+            Router.push(`/logistics/transaction/${id}`)
+        } else {
+            Router.push(`/transaction/${id}`)
+        }
+    };
+    const redirectToMenuUrl = (id) => {
+        if (pathName.match('/logistics')) {
+            Router.push('/logistics/menu')
+        } else {
+            Router.push('/dashboard')
+        }
+    };
+
+    const handleDraftStatusChange = (row) => {
+        if (user?.role === ROLE.SUPERADMIN) {
+            toast.error("Superadmin cannot checkout draft order");
+            return;
+        } else {
+            const payload = {
+                order_id: row.order_id,
+            }
+            SyncDraftOrderAction(payload, (response, err) => {
+                if (response) {
+                    redirectToMenuUrl();
+
+                } else {
+                    console.log("*****err", err);
+                }
+            })
+        }
+    }
+
     const columns = [
 
         {
@@ -149,11 +188,13 @@ function Transaction() {
                 className: 'form-control form-control-sm'
             }),
             formatter: (cellContent, row) => {
-                return (
-                    <>
-                        {row?.order?.ninja_order_id}
-                    </>
-                )
+                if (row?.status == 'draft') {
+                    return 'Draft'
+                } else if (row?.status == 'unpaid') {
+                    return 'Unpaid'
+                } else {
+                    return row?.order?.ninja_order_id
+                }
             }
         },
         {
@@ -172,11 +213,13 @@ function Transaction() {
             dataField: 'payment_method',
             text: 'Payment Method',
             formatter: (cellContent, row) => {
-                return (
-                    <div>
-                        {(paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
-                    </div>
-                );
+                if (row?.status == 'draft') {
+                    return 'N/A'
+                } else if (row?.status == 'unpaid') {
+                    return 'Unpaid'
+                } else {
+                    return (paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'
+                }
             },
             width: '100px',
             filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
@@ -226,14 +269,19 @@ function Transaction() {
                     <div className=' '>
                         <button
                             className="btn btn-primary"
-                            onClick={() => Router.push(`/logistics/transaction/${row.id}`)}
+                            onClick={() => redirectUrl(row.id)}
                         >
                             View
                         </button>
-                        {(row?.status !== 'cancelled') && (
-                            <button className="btn btn-danger m-3" onClick={() => {
+                        {(row?.status !== 'cancelled') && ((row?.status !== 'draft') && (row?.status !== 'unpaid')) && (
+                            <button className="btn btn-danger ms-3" onClick={() => {
                                 handleCancelOrder(row);
                             }}>Return</button>
+                        )}
+                        {((row?.status == 'draft') || (row?.status == 'unpaid')) && (
+                            <button className="btn btn-primary ms-3" onClick={() => {
+                                handleDraftStatusChange(row);
+                            }}>Checkout</button>
                         )}
                     </div>
                 );
@@ -365,8 +413,8 @@ function Transaction() {
 
             if (dateFilter) {
                 // Format dates to ISO string but only take the date part
-                newState.start_date = dateFilter[0].toISOString().split('T')[0];
-                newState.end_date = dateFilter[1].toISOString().split('T')[0];
+                newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
+                newState.end_date =moment(dateFilter[1]).format('YYYY-MM-DD')
             }
 
             // Reset to page 1 when filters change
@@ -406,6 +454,11 @@ function Transaction() {
                         status: 'cancelled',
                         page: 1,
                     })}>Cancelled</button>
+                    <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => loadTransactions({
+                        ...tableState,
+                        status: 'draft',
+                        page: 1,
+                    })}>Draft</button>
                 </div>
                 <div className="mb-4 d-flex gap-3 align-items-center">
                     <div className="d-flex gap-2 justify-content-center align-items-center">
@@ -454,13 +507,6 @@ function Transaction() {
                                 // Create new Date objects to avoid mutating the original dates
                                 const startDate = new Date(e[0]);
                                 const endDate = new Date(e[1]);
-
-                                // Set start date to beginning of day
-                                startDate.setHours(0, 0, 0, 0);
-
-                                // Set end date to end of day
-                                endDate.setHours(23, 59, 59, 999);
-
                                 setDateFilter([startDate, endDate]);
                             }}
                         />

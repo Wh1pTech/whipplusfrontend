@@ -1,4 +1,3 @@
-
 export const ROLE = {
     "SUPERADMIN": "super-admin",
     "ADMIN": "Admin",
@@ -7,13 +6,13 @@ export const ROLE = {
     "LOGISTICS": "logistics"
 };
 export const CountryOptions = [
-    { label: "Indonesia", value: "ID" },
-    { label: "Malaysia", value: "MY" },
-    { label: "Philippines", value: "PH" },
-    { label: "Singapore", value: "SG" },
-    { label: "Thailand", value: "TH" },
-    { label: "Vietnam", value: "VN" },
-    { label: "China", value: "MM" },
+    { label: "Indonesia", value: "ID", id: '102' },
+    { label: "Malaysia", value: "MY", id: '132' },
+    { label: "Philippines", value: "PH", id: '174' },
+    { label: "Singapore", value: "SG", id: '199' },
+    { label: "Thailand", value: "TH", id: '219' },
+    { label: "Vietnam", value: "VN", id: '240' },
+    { label: "China", value: "MM", id: '45' },
 
 
 ];
@@ -46,6 +45,7 @@ export const locationsOption = [
     { value: "west_malaysia", label: "WEST MALAYSIA" },
     { value: "east_malaysia", label: "EAST MALAYSIA" },
     { value: "singapore", label: "SINGAPORE" },
+    { value: "philippines", label: "PHILIPPINES" },
 ]
 export const shippingTypeOptions = [
     { value: "normal", label: "NORMAL" },
@@ -62,3 +62,32 @@ export const partnerTypeOptions = [
     { value: "1", label: "NSOS" },
     { value: "2", label: "ASN" },
 ]
+export const cardTypeOptions = [
+    { value: "debit_card", label: "Debit Card" },
+    { value: "credit_card", label: "Credit Card" },
+    { value: "prepaid_card", label: "Prepaid Card" },
+]
+export const processorTypeOptions = [
+    { value: "visa", label: "Visa" },
+    { value: "mastercard", label: "Master Card" },
+    { value: "amex", label: "Amex" },
+]
+
+export const bankNameOptions = [
+    { value: "Affin Bank", label: "Affin Bank" },
+    { value: "Alliance Bank", label: "Alliance Bank" },
+    { value: "Ambank", label: "Ambank" },
+    { value: "Agrobank", label: "Agrobank" },
+    { value: "Bank Islam", label: "Bank Islam" },
+    { value: "Bank Muamalat", label: "Bank Muamalat" },
+    { value: "Bank Rakyat", label: "Bank Rakyat" },
+    { value: "CIMB Bank (CIMB Clicks)", label: "CIMB Bank (CIMB Clicks)" },
+    { value: "Hong Leong Bank", label: "Hong Leong Bank" },
+    { value: "HSBC Bank", label: "HSBC Bank" },
+    { value: "Maybank (Maybank2u)", label: "Maybank (Maybank2u)" },
+    { value: "OCBC Bank", label: "OCBC Bank" },
+    { value: "Public Bank", label: "Public Bank" },
+    { value: "RHB Bank", label: "RHB Bank" },
+    { value: "Standard Chartered Bank", label: "Standard Chartered Bank" },
+    { value: "United Overseas Bank (UOB)", label: "United Overseas Bank (UOB)" },
+];

@@ -58,7 +58,11 @@ export const createCustomerAddressAction = (payload, cb) => {
     if (payload.address_type == "shipping") {
         let formData = new FormData();
         Object.keys(payload).forEach(key => {
-            formData.append(key, payload[key]);
+            if (key !== "items") {
+                formData.append(key, payload[key]);
+            } else {
+                formData.append(key, JSON.stringify(payload[key]));
+            }
         });
         axios.post('/customer-addresses', formData, {
             headers: {
@@ -144,7 +148,6 @@ export const printAirwayInvoiceAction = (payload, cb) => {
         })
 };
 
-
 export const ViewLogisticsCustomersAction = (payload, cb) => {
     axios.get('/customers', { params: payload })
         .then((response) => {
@@ -167,5 +170,17 @@ export const ViewLogisticsCustomerAction = (id, cb) => {
         .catch(err => {
             console.log("err ", err);
             cb(null, err);
+        })
+}
+export const updateCustomerTransactionAddressAction = (id, payload, cb) => {
+    axios.put(`/customer-addresses/${id}`, payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
         })
 }

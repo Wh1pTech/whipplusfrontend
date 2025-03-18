@@ -9,12 +9,12 @@ import { partnerTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import { StateOptions } from '@/components/constants/AppConstant';
+import { GetState } from 'react-country-state-city';
 
 const schema = yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
     business_location: yup.string().required('Business Location is a required field'),
-    business_registration_number: yup.string().required('Business Registration Number is a required field'),
+    // business_registration_number: yup.string().required('Business Registration Number is a required field'),
     business_type: yup.string().required('Business Type is a required field'),
     number_of_staff: yup.number().min(1, 'must be greater than 0').required('No of Staff is a required field'),
     email: yup.string().email().required('Email is a required field'),
@@ -23,7 +23,7 @@ const schema = yup.object().shape({
     city: yup.string().required('City is a required field'),
     post_code: yup.string().required('Post Code is a required field'),
     state: yup.string().required('State is a required field'),
-    branch_sku: yup.string().required('Branch SKU is a required field'),
+    // branch_sku: yup.string().required('Branch SKU is a required field'),
     partner_type: yup.string().required('Partner Type is a required field'),
     store_id: yup.string().required('Store ID is a required field'),
     user_name: yup.string().required('User Name is a required field'),
@@ -48,6 +48,20 @@ const Create = ({
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
     const contentPrintRef = useRef(null);
+    const [stateOptions, setStateOptions] = useState([]);
+
+    useEffect(() => {
+
+        GetState(parseInt(132)).then((result) => {
+            let states = result.map((item) => {
+                return {
+                    value: item.name,
+                    label: item.name
+                }
+            })
+            setStateOptions(states);
+        });
+    }, []);
 
     const formik = useFormik({
         initialValues: {
@@ -62,7 +76,7 @@ const Create = ({
             city: currentBranch?.city || "",
             is_homeless: currentBranch?.is_homeless || 0,
             post_code: currentBranch?.post_code || "",
-            state: StateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
+            state: stateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
             branch_sku: currentBranch?.branch_sku || "",
             partner_type: currentBranch?.partner_type || "",
             store_id: currentBranch?.store_id || "",
@@ -265,12 +279,26 @@ const Create = ({
                                 )}
                             </div>
                         </div>
-                        <div className=' row col-7 mx-auto mt-3'>
+
+                        <div className="row col-7 mx-auto mt-3" >
                             <label htmlFor="state" className='col-4  d-flex justify-content-start align-items-center'></label>
-                            <div className='col-8'>
-                                <input type="text" name="state" className={`form-control p-2  col-1${formik.errors.state && formik.touched.state && "error"}`} id="state" placeholder="Enter state" onChange={formik.handleChange} value={formik.values.state} />
+                            <div className="col-8 " >
+                                <Select
+                                    type="text"
+                                    styles={customStyles}
+                                    name="state"
+                                    className={`${formik.errors.state && formik.touched.state && "error"}`}
+                                    id="state"
+                                    placeholder="select state"
+                                    value={stateOptions.find(option => option.value === formik.values.state)}
+                                    onChange={(e) => {
+                                        formik.setFieldValue('state', e.value)
+                                    }}
+                                    options={stateOptions}
+                                />
+
                                 {formik.errors.state && formik.touched.state && (
-                                    <p className="text-danger">{formik.errors.state}</p>
+                                    <p className=" text-danger">{formik.errors.state}</p>
                                 )}
                             </div>
                         </div>
@@ -305,7 +333,6 @@ const Create = ({
                                         partnerTypeOptions.find(option => option?.value === formik.values?.partner_type)
                                     }
                                     onChange={(e) => {
-                                        console.log(e)
                                         formik.setFieldValue('partner_type', e?.value)
                                     }}
                                     options={partnerTypeOptions}

@@ -3,11 +3,12 @@ import { useRouter } from 'next/router';
 import { ViewTransactionAction } from '@/components/actions';
 import { ViewUserBillingAction } from '@/components/actions/AdminActions';
 import moment from 'moment';
-import { CountryOptions, paymentTypeOptions, StateOptions } from '@/components/constants/AppConstant';
+import { cardTypeOptions, CountryOptions, paymentTypeOptions, processorTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
+import { GetState } from 'react-country-state-city';
 
 const ReportDetails = () => {
     const router = useRouter();
@@ -17,6 +18,8 @@ const ReportDetails = () => {
     const token = localStorage.getItem('auth_token');
     const [showAddress, setShowAddress] = useState(false);
     const [showEmailModal, setShowEmailModal] = useState(false);
+    const [stateOptions, setStateOptions] = useState([]);
+    const [stateOptions2, setStateOptions2] = useState([]);
     const contentRef = useRef(null);
 
     const loadTransactionDetails = (transactionId) => {
@@ -61,8 +64,44 @@ const ReportDetails = () => {
         setShowEmailModal(false);
     }
 
+    useEffect(() => {
+        if (transaction && transaction?.customer_receiving_address && transaction?.customer_receiving_address?.country) {
+            let option = CountryOptions.find(item => item.value === transaction?.customer_receiving_address?.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions2(states);
+                });
+            }
+
+        }
+    }, [transaction?.customer_receiving_address?.country]);
+    useEffect(() => {
+        if (transaction && transaction?.customer_shipping_address && transaction?.customer_shipping_address?.country) {
+            let option = CountryOptions.find(item => item.value === transaction?.customer_shipping_address?.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions(states);
+                });
+            }
+
+        }
+    }, [transaction?.customer_shipping_address?.country]);
+
+
     return (
-        <div className=" mt-4">
+        <div className=" mx-3 mt-4">
             <div className='d-flex flex-row justify-content-between'>
                 <div className="d-flex align-items-center mb-4">
                     <button
@@ -120,7 +159,17 @@ const ReportDetails = () => {
                                 />
                             </div>
                         </div>
-
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Weight</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer_receiving_address?.parcel_weight || "0"}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Amount</label>
                             <div className="col-sm-9">
@@ -144,7 +193,7 @@ const ReportDetails = () => {
                             </div>
                         </div>
 
-                        <div className="form-group col-md-8 row mb-3">
+                        {transaction?.status !== "draft" && <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Payment Method</label>
                             <div className="col-sm-9">
                                 <input
@@ -154,8 +203,98 @@ const ReportDetails = () => {
                                     readOnly
                                 />
                             </div>
+                        </div>}
+                        {transaction?.order?.payment_method === "cod" && <> <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Bank Name</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer_receiving_address?.bank_name || ''}
+                                    readOnly
+                                />
+                            </div>
                         </div>
-
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Bank Account Name</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.bank_account_name || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Bank Account Number</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.bank_account_number || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Cod Price</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.cod_price || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Payable Amount</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.minimum_payable_amount || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </>}
+                        {transaction?.order?.payment_method === "card" && <><div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Reference Number</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.transaction_reference_number || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Card Type</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={cardTypeOptions.find((item) => item.value === transaction?.order?.card_type)?.label || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Processor Type</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={processorTypeOptions.find((item) => item.value === transaction?.order?.processor_type)?.label || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </>
+                        }
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Customer Name</label>
                             <div className="col-sm-9">
@@ -301,7 +440,7 @@ const ReportDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={StateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
+                                        value={stateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
                                         readOnly
                                     />
                                 </div>
@@ -414,7 +553,7 @@ const ReportDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={StateOptions?.find(item => item.value === transaction?.customer_receiving_address?.state)?.label || 'N/A'}
+                                        value={stateOptions2?.find(item => item.value === transaction?.customer_receiving_address?.state)?.label || 'N/A'}
                                         readOnly
                                     />
                                 </div>

@@ -7,8 +7,10 @@ import { CreatePostCodesAction, deletePostCodeAction, updatePostCodesAction, vie
 import { confirmAlert } from 'react-confirm-alert';
 import ReactPaginate from 'react-paginate';
 import ZipCodeForm from "../zipcode-form";
-import { locationsOption } from "@/components/constants/AppConstant";
+import { CountryOptions, locationsOption } from "@/components/constants/AppConstant";
 import Select from "react-select";
+import UserRolePermission from "@/components/commons/UserRolePermission";
+import { useSelector } from "react-redux";
 
 const customStyles = {
   control: (styles) => ({
@@ -21,7 +23,8 @@ const customStyles = {
 
 const schema = yup.object().shape({
   region: yup.string().required('Name is a required field'),
-  zipcode: yup.string().required('PostCode is required')
+  zipcode: yup.string().required('PostCode is required'),
+  country: yup.string().required('Country is required')
 });
 
 function PostCodeTab() {
@@ -32,12 +35,15 @@ function PostCodeTab() {
   const [pageSize, setPageSize] = useState(1);
   const [perPageSize, setPerPageSize] = useState(500);
   const [totalItems, setTotalItems] = useState(0);
+  const [region, setRegion] = useState("west_malaysia");
+  const user = useSelector(state => state.data.user);
   const pageCount = Math.ceil(totalItems / perPageSize);
   const getShippingCodes = () => {
     setLoading(true);
     let payload = {
       page: pageSize,
       per_page: perPageSize,
+      region: region,
     };
     viewAvailablePincodesAction(payload, (response, err) => {
       if (response) {
@@ -53,7 +59,10 @@ function PostCodeTab() {
       }
     });
   }
-
+  useEffect(() => {
+    setPageSize(1);
+    getShippingCodes();
+  }, [region]);
   useEffect(() => {
     if (token) {
       getShippingCodes();
@@ -65,7 +74,7 @@ function PostCodeTab() {
     initialValues: {
       zipcode: '',
       region: '',
-
+      country: ''
       // email: postCodeData && postCodeData.email ? postCodeData.email : "",
     },
     validationSchema: schema,
@@ -80,7 +89,9 @@ function PostCodeTab() {
           actions.setSubmitting(false);
           setShowInput(false);
           actions.resetForm({
-            zipcode: ''
+            zipcode: '',
+            region: '',
+            country: ''
           })
           getShippingCodes();
         } else {
@@ -102,14 +113,14 @@ function PostCodeTab() {
         <div>
           <h3 className="fs-18">Postcode</h3>
         </div>
-        <div className="ms-auto d-flex">
+        {UserRolePermission(user) && <div className="ms-auto d-flex">
           <div className=" fs-4 my-auto">
             <i className="bi bi-upload me-3 cursor-pointer" data-bs-toggle="modal" data-bs-target="#uploadCsvModal"></i>
           </div>
           <button className="btn btn- border bg-white p-2 px-3 fs-14 fw-semibold" onClick={() => setShowInput(!showInput)}><i className="bi bi-plus-lg me-2"></i>Add</button>
-        </div>
+        </div>}
       </div>
-      {showInput && <><hr className="py-2" />
+      {showInput && UserRolePermission(user) && <><hr className="py-2" />
         <form onSubmit={formik_Pincode.handleSubmit}>
           <div className="mb-3 row row-gap-2">
             <div className="col-sm-6 gap-2">
@@ -131,12 +142,31 @@ function PostCodeTab() {
                 {formik_Pincode.errors.region && formik_Pincode.touched.region && (
                   <p className=" text-danger">{formik_Pincode.errors.region}</p>
                 )}
-                <div>
-                </div>
+              </div>
+              <div>
                 <label>Postcode</label>
                 <input type="text" name="zipcode" value={formik_Pincode.values.zipcode} id="zipcode" className='form-control p-2' onChange={formik_Pincode.handleChange} />
                 {formik_Pincode.errors.zipcode && formik_Pincode.touched.zipcode && (
                   <p className=" text-danger">{formik_Pincode.errors.zipcode}</p>
+                )}
+              </div>
+              <div>
+                <label>Country</label>
+                <Select
+                  type="text"
+                  styles={customStyles}
+                  name="country"
+                  className={`${formik_Pincode.errors.country && formik_Pincode.touched.country && "error"}`}
+                  id="country"
+                  placeholder="Select  name"
+                  value={CountryOptions.find(option => option.value === formik_Pincode.values.country)}
+                  onChange={(e) => {
+                    formik_Pincode.setFieldValue('country', e.value)
+                  }}
+                  options={CountryOptions}
+                />
+                {formik_Pincode.errors.country && formik_Pincode.touched.country && (
+                  <p className=" text-danger">{formik_Pincode.errors.country}</p>
                 )}
               </div>
               <div className="text-end mt-3">
@@ -154,46 +184,39 @@ function PostCodeTab() {
         {loading ?
           <div className="text-center p-5"><div className="spinner-border text-primary mx-auto" role="status">
             <span className="visually-hidden">Loading...</span>
-          </div></div> : <div className="d-flex flex-row row-gap-2 flex-wrap">
-            {locationsOption.map((area) => {
-              if (area.value === "west_malaysia") {
-                return <div className="d-flex flex-column row-gap-2 col-md-4  pe-2">
-                  <p className="fs-18 fw-semibold">West Malaysia</p>
-                  <div className="d-flex flex-row  flex-wrap row-gap-2">
-
-                    {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
-                      if (code.region === "west_malaysia") {
-                        return <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
-                      }
-                    })}
-                  </div>
+          </div></div> : <div className="">
+            <ul className="nav nav-pills  nav-fill mb-4">
+              {locationsOption.map((area) => {
+                if (area.value === "west_malaysia") {
+                  return <li className="nav-item"
+                    onClick={() => { setRegion(area.value); }}>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "west_malaysia" && "active"}`}>West Malaysia</div>
+                  </li>
+                } else if (area.value === "east_malaysia") {
+                  return <li className="nav-item"
+                    onClick={() => { setRegion(area.value); }}>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "east_malaysia" && "active"}`}>East Malaysia</div>
+                  </li>
+                } else if (area.value === "singapore") {
+                  return <li className="nav-item"
+                    onClick={() => { setRegion(area.value); }}>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "singapore" && "active"}`}>Singapore</div>
+                  </li>
+                } else {
+                  return <li className="nav-item"
+                    onClick={() => { setRegion(area.value); }}>
+                    <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${region === "philippines" && "active"}`}>Philippines</div>
+                  </li>
+                }
+              })}
+            </ul>
+            <div className="d-flex flex-row row-gap-2 flex-wrap">
+              {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
+                return <div className="flex-fill"> <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
                 </div>
-              } else if (area.value === "east_malaysia") {
-                return <div className="d-flex flex-column row-gap-2 col-md-4 pe-2">
-                  <p className="fs-18 fw-semibold">East Malaysia</p>
-                  <div className="d-flex flex-row  flex-wrap row-gap-2">
+              })}
+            </div>
 
-                    {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
-                      if (code.region === "east_malaysia") {
-                        return <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
-                      }
-                    })}
-                  </div>
-                </div>
-              } else {
-                return <div className="d-flex flex-column row-gap-2 col-md-4">
-                  <p className="fs-18 fw-semibold">Singapore</p>
-                  <div className="d-flex flex-row  flex-wrap row-gap-2">
-
-                    {postCodeData && postCodeData.length > 0 && postCodeData.map((code) => {
-                      if (code.region !== "east_malaysia" && code.region !== "west_malaysia") {
-                        return <ZipCodeForm updatePostCode={() => getShippingCodes()} code={code} />
-                      }
-                    })}
-                  </div>
-                </div>
-              }
-            })}
 
 
           </div>}

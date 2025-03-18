@@ -5,6 +5,8 @@ import { useFormik } from "formik";
 import * as     yup from "yup";
 import { payemntMethodsAction } from "@/components/actions/OrderActions";
 import { getPaymentMethods } from "@/components/actions";
+import UserRolePermission from "@/components/commons/UserRolePermission";
+import { useSelector } from "react-redux";
 
 const schema = yup.object().shape({
   payment_method: yup.string().required("Payment method is required"),
@@ -21,6 +23,7 @@ const schema = yup.object().shape({
 function PaymentTab() {
   const token = localStorage.getItem('auth_token');
   const [loading, setLoading] = useState(true);
+  const user = useSelector(state => state.data.user);
 
   const formik = useFormik({
     initialValues: {
@@ -102,9 +105,9 @@ function PaymentTab() {
               )}
             </div>
           </div>
-          <div className="w-100 text-end">
+          {UserRolePermission(user) && <div className="w-100 text-end">
             <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting ? "Loading..." : "Save"}</button>
-          </div>
+          </div>}
         </div>}
       </form>
     </div>

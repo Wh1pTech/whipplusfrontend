@@ -1,18 +1,18 @@
 
 import React from "react";
-import Router,{ useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import { resetPasswordEmail } from "../actions";
 
 
 function VerifyEmail() {
-    const router=useRouter();
-    const emailSlug=router.query.email;
+    const router = useRouter();
+    const emailSlug = router.query.email;
 
-    const resendVerificationEmail=() => {
-        const payload={
+    const resendVerificationEmail = () => {
+        const payload = {
             email: emailSlug
         }
-        resetPasswordEmail(payload,(response,err) => {
+        resetPasswordEmail(payload, (response, err) => {
             if (response) {
                 console.log(response);
             } else {
@@ -34,7 +34,8 @@ function VerifyEmail() {
                     <p className="lh-lg text-lightgray">We sent a password reset link to</p>
                     <div>
                         <p>{emailSlug}</p>
-                        <p className="text-body-tertiary ">Didn’t get an email?
+                        <p className="text-body-tertiary ">
+                            {/* Didn’t get an email? */}
                             <a className="text-primary ms-1 text-decoration-underline cursor-pointer" onClick={() => resendVerificationEmail()}> Click to resend</a>
                         </p>
 

@@ -9,7 +9,8 @@ import * as yup from "yup";
 import { customerAddressSummaryAction } from '@/components/actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData } from '@/redux/auth/user.slice';
-import { CountryOptions, StateOptions } from '@/components/constants/AppConstant';
+import { CountryOptions } from '@/components/constants/AppConstant';
+import { GetState } from 'react-country-state-city';
 
 const schema = yup.object().shape({
     // mobile_number: yup.string().required('Mobile Number is  required'),
@@ -38,6 +39,8 @@ const OrderSummary = () => {
     const router = useRouter();
     const pathName = router.asPath;
     const categorySlug = router.query.category;
+    const [stateOptions, setStateOptions] = useState([]);
+    const [stateOptions2, setStateOptions2] = useState([]);
 
     const [senderAddress, setSenderAddress] = useState({});
     const [receiverAddress, setReceiverAddress] = useState({});
@@ -56,11 +59,11 @@ const OrderSummary = () => {
             sender_street_name_2: senderAddress ? senderAddress.street_name_2 : "",
             sender_postcode: senderAddress ? senderAddress.postcode : "",
             sender_city: senderAddress ? senderAddress.city : "",
-            sender_state: senderAddress ? StateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
+            sender_state: senderAddress ? stateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
             sender_country: senderAddress ? CountryOptions?.find(item => item.value === senderAddress?.country)?.label : "",
-            parcel_type: senderAddress ? senderAddress.parcel_type : "",
-            parcel_description: senderAddress ? senderAddress.parcel_description : "",
-            parcel_weight: senderAddress ? senderAddress.parcel_weight : "",
+            parcel_type: receiverAddress ? receiverAddress.parcel_type : "",
+            parcel_description: receiverAddress ? receiverAddress.parcel_description : "",
+            parcel_weight: receiverAddress ? receiverAddress.parcel_weight : "",
             name: receiverAddress ? receiverAddress.name : "",
             email: receiverAddress ? receiverAddress.email : "",
             receiver_mobile_number: receiverAddress ? receiverAddress.mobile_number : "",
@@ -68,13 +71,22 @@ const OrderSummary = () => {
             street_name_2: receiverAddress ? receiverAddress.street_name_2 : "",
             postcode: receiverAddress ? receiverAddress.postcode : "",
             city: receiverAddress ? receiverAddress.city : "",
-            state: receiverAddress ? StateOptions?.find(item => item.value === receiverAddress?.state)?.label : "",
+            state: receiverAddress ? stateOptions2?.find(item => item.value === receiverAddress?.state)?.label : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
             tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
             price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
-            minimum_payable_amount: senderAddress ? senderAddress?.minimum_payable_amount : 0,
+            minimum_payable_amount: receiverAddress ? receiverAddress?.minimum_payable_amount : 0,
+            bank_name: receiverAddress ? receiverAddress?.bank_name : "",
+            bank_account_name: receiverAddress ? receiverAddress?.bank_account_name : "",
+            bank_account_number: receiverAddress ? receiverAddress?.bank_account_number : "",
+            identification_number: receiverAddress ? receiverAddress?.identification_number : "",
+            item_description: receiverAddress ? receiverAddress?.item_description : "",
+            item_price: receiverAddress ? receiverAddress?.item_price : "",
+            item_quantity: receiverAddress ? receiverAddress?.item_quantity : "",
+            item_image_url: receiverAddress ? receiverAddress?.item_image_url : "",
+            authorzie_letter_url: receiverAddress ? receiverAddress?.authorzie_letter_url : "",
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -97,8 +109,43 @@ const OrderSummary = () => {
         }
     });
 
+    const [showItemsTable, setShowItemsTable] = useState(false);
+    const [shippingItems, setShippingItems] = useState([]);
 
+    useEffect(() => {
+        if (formik.values && formik.values.country) {
+            let option = CountryOptions.find(item => item.label === formik.values.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions2(states);
+                });
+            }
 
+        }
+    }, [formik.values.country]);
+    useEffect(() => {
+        if (formik.values && formik.values.sender_country) {
+            let option = CountryOptions.find(item => item.label === formik.values.sender_country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions(states);
+                });
+            }
+
+        }
+    }, [formik.values.sender_country]);
 
     useEffect(() => {
         setLoading(true);
@@ -113,6 +160,18 @@ const OrderSummary = () => {
             }
         });
     }, [token]);
+
+    useEffect(() => {
+        if (receiverAddress?.items) {
+            try {
+                const parsedItems = JSON.parse(receiverAddress.items);
+                setShippingItems(parsedItems);
+            } catch (err) {
+                console.error("Error parsing shipping items:", err);
+                setShippingItems([]);
+            }
+        }
+    }, [senderAddress]);
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -347,8 +406,94 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Order Summary
                     </p>
+
+                    {activeOrderData?.payment_method == 'cod' && <>
+                        <p className='fs-16 fw-bold'>COD Details:</p>
+                        <div className="mb-3 row">
+                            <label htmlFor="minimum_payable_amount" className="col-sm-3 col-form-label  fs-16">Bank Name</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="bank_name" value={formik.values.bank_name} className={`form-control p-2 ${formik.errors.bank_name && formik.touched.bank_name && "error"}`} id="bank_name" placeholder="Insert Bank Name" onChange={formik.handleChange} />
+                                {formik.errors.bank_name && formik.touched.bank_name && (
+                                    <p className=" text-danger">{formik.errors.bank_name}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="bank_account_name" className="col-sm-3 col-form-label  fs-16">Bank Account Name</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="bank_account_name" value={formik.values.bank_account_name} className={`form-control p-2 ${formik.errors.bank_account_name && formik.touched.bank_account_name && "error"}`} id="bank_account_name" placeholder="Insert Bank Account Name" onChange={formik.handleChange} />
+                                {formik.errors.bank_account_name && formik.touched.bank_account_name && (
+                                    <p className=" text-danger">{formik.errors.bank_account_name}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="bank_account_number" className="col-sm-3 col-form-label  fs-16">Bank Account Number</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="bank_account_number" value={formik.values.bank_account_number} className={`form-control p-2 ${formik.errors.bank_account_number && formik.touched.bank_account_number && "error"}`} id="bank_account_number" placeholder="Insert Bank Account Number" onChange={formik.handleChange} />
+                            </div>
+                        </div>
+
+                    </>}
+                    {senderAddress?.is_dangerous == "1" && <>
+                        <p className='fs-16 fw-bold'>Dangerous Goods Details:</p>
+                        <div className="mb-3 row">
+                            <label htmlFor="identification_number" className="col-sm-3 col-form-label  fs-16">Identification Number</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="identification_number" value={formik.values.identification_number} className={`form-control p-2 ${formik.errors.identification_number && formik.touched.identification_number && "error"}`} id="identification_number" placeholder="Insert Identification Number" onChange={formik.handleChange} />
+                                {formik.errors.identification_number && formik.touched.identification_number && (
+                                    <p className=" text-danger">{formik.errors.identification_number}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_description" className="col-sm-3 col-form-label  fs-16">Item Description</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="item_description" value={formik.values.item_description} className={`form-control p-2 ${formik.errors.item_description && formik.touched.item_description && "error"}`} id="item_description" placeholder="Insert Item Description" onChange={formik.handleChange} />
+                                {formik.errors.item_description && formik.touched.item_description && (
+                                    <p className=" text-danger">{formik.errors.item_description}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_quantity" className="col-sm-3 col-form-label  fs-16">Item Quantity</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="item_quantity" value={formik.values.item_quantity} className={`form-control p-2 ${formik.errors.item_quantity && formik.touched.item_quantity && "error"}`} id="item_quantity" placeholder="Insert Item Quantity" onChange={formik.handleChange} />
+                                {formik.errors.item_quantity && formik.touched.item_quantity && (
+                                    <p className=" text-danger">{formik.errors.item_quantity}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_price" className="col-sm-3 col-form-label  fs-16">Item Price</label>
+                            <div className="col-sm-9">
+                                <input readOnly type="text" name="item_price" value={formik.values.item_price} className={`form-control p-2 ${formik.errors.item_price && formik.touched.item_price && "error"}`} id="item_price" placeholder="Insert Item Price" onChange={formik.handleChange} />
+                                {formik.errors.item_price && formik.touched.item_price && (
+                                    <p className=" text-danger">{formik.errors.item_price}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="item_image_url" className="col-sm-3 col-form-label  fs-16">Item Image URL</label>
+                            <div className="col-sm-9">
+                                <img src={formik.values.item_image_url} alt="Item Image" className="img-fluid rounded" style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
+                            </div>
+                            {formik.errors.item_image_url && formik.touched.item_image_url && (
+                                <p className=" text-danger">{formik.errors.item_image_url}</p>
+                            )}
+                        </div>
+                        <div className="mb-3 row">
+                            <label htmlFor="authorzie_letter_url" className="col-sm-3 col-form-label  fs-16">Authorize Letter URL</label>
+                            <div className="col-sm-9">
+                                <img src={formik.values.authorzie_letter_url} alt="Authorize Letter" className="img-fluid rounded" style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
+                                {formik.errors.authorzie_letter_url && formik.touched.authorzie_letter_url && (
+                                    <p className=" text-danger">{formik.errors.authorzie_letter_url}</p>
+                                )}
+                            </div>
+                        </div>
+                    </>}
                     <div className="mb-3 row">
-                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(senderAddress?.parcel_weight)}Kg</label>
+                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(receiverAddress?.parcel_weight)}Kg</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
@@ -393,12 +538,52 @@ const OrderSummary = () => {
                             )}
                         </div>
                     </div>
+                    {showItemsTable && (
+                        <div className="mb-4">
+                            <h4 className="fs-20 fw-bold ">Shipping Items</h4>
+                            <div className="table-responsive text-center shadow-sm rounded">
+                                <table className="table table-hover mb-0">
+                                    <thead className="bg-light">
+                                        <tr>
+                                            <th className="border-0 text-uppercase small fw-bold px-4">Item Name</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Quantity</th>
+                                            <th className="border-0 text-uppercase small fw-bold">Value {receiverAddress?.country === 'SG' ? '(SGD$)' : '(₱)'}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {shippingItems.map((item, index) => (
+                                            <tr key={index} className="align-middle">
+                                                <td className="px-4">{item?.item_name}</td>
+                                                <td>{item?.quantity}</td>
+                                                {item?.value && <td>{item?.value?.toFixed(2)}</td>}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
 
                     <div className='text-end'>
-                        <button type="button" className='btn btn-primary px-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}>Confirm</button>
+                        {['PH', 'SG'].includes(receiverAddress?.country) && <button
+                            type="button"
+                            className='btn btn-primary me-2'
+                            onClick={() => setShowItemsTable(!showItemsTable)}
+                        >
+                            {showItemsTable ? <><i className="bi bi-eye-slash"></i> Shipping Items </> : <><i className="bi bi-eye"></i> Shipping Items </>}
+                        </button>}
+                        <button
+                            type="button"
+                            className='btn btn-primary px-4'
+                            onClick={() => Router.push(`/logistics/menu/${categorySlug}/checkout`)}
+                        >
+                            Confirm
+                        </button>
                     </div>
                 </div>
             </div>}
+
+
 
         </div >
     )

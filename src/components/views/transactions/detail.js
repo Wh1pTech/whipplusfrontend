@@ -1,14 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import { ViewTransactionAction } from '@/components/actions';
+import { printAirwayInvoiceAction, updateCustomerTransactionAddressAction, ViewTransactionAction } from '@/components/actions';
 import { ViewUserBillingAction } from '@/components/actions/AdminActions';
 import moment from 'moment';
-import { CountryOptions, paymentTypeOptions, StateOptions } from '@/components/constants/AppConstant';
+import { cardTypeOptions, CountryOptions, paymentTypeOptions, processorTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
+import { GetState } from 'react-country-state-city';
+import { useFormik } from 'formik';
+import Select from "react-select";
+import * as yup from "yup";
 
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+
+    }),
+};
+const schema = yup.object().shape({
+    mobile_number: yup.string().required('Mobile Number is  required'),
+    name: yup.string().required('Name is  required '),
+    street_name: yup.string().required("Address 1 is required"),
+    postcode: yup.string().required("Post Code is required"),
+    city: yup.string().required('City is  required '),
+    state: yup.string().required('State is  required '),
+    country: yup.string().required('Country is  required '),
+});
 const TransactionDetails = () => {
     const router = useRouter();
     const { id } = router.query;
@@ -16,8 +37,11 @@ const TransactionDetails = () => {
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('auth_token');
     const [showAddress, setShowAddress] = useState(false);
+    const [editAddress, setEditAddress] = useState(false);
     const [showEmailModal, setShowEmailModal] = useState(false);
     const contentRef = useRef(null);
+    const [stateOptions, setStateOptions] = useState([]);
+    const [stateOptions2, setStateOptions2] = useState([]);
 
     const loadTransactionDetails = (transactionId) => {
         ViewTransactionAction(transactionId, (response, error) => {
@@ -44,6 +68,35 @@ const TransactionDetails = () => {
         }
     });
 
+    const formik = useFormik({
+        initialValues: {
+            mobile_number: transaction?.customer_receiving_address && transaction?.customer_receiving_address.mobile_number ? transaction?.customer_receiving_address.mobile_number : '',
+            name: transaction?.customer_receiving_address && transaction?.customer_receiving_address.name ? transaction?.customer_receiving_address.name : '',
+            email: transaction?.customer_receiving_address && transaction?.customer_receiving_address.email ? transaction?.customer_receiving_address.email : '',
+            area: transaction?.customer_receiving_address && transaction?.customer_receiving_address.area ? transaction?.customer_receiving_address.area : '',
+            street_name: transaction?.customer_receiving_address && transaction?.customer_receiving_address.street_name ? transaction?.customer_receiving_address.street_name : '',
+            street_name_2: transaction?.customer_receiving_address && transaction?.customer_receiving_address.street_name_2 ? transaction?.customer_receiving_address.street_name_2 : '',
+            postcode: transaction?.customer_receiving_address && transaction?.customer_receiving_address.postcode ? transaction?.customer_receiving_address.postcode : '',
+            city: transaction?.customer_receiving_address && transaction?.customer_receiving_address.city ? transaction?.customer_receiving_address.city : '',
+            state: transaction?.customer_receiving_address && transaction?.customer_receiving_address.state ? transaction?.customer_receiving_address.state : '',
+            country: transaction?.customer_receiving_address && transaction?.customer_receiving_address.country ? transaction?.customer_receiving_address.country : 'MY',
+        },
+        enableReinitialize: true,
+        // validationSchema: schema,
+        onSubmit: (values, actions) => {
+            let payload = values;
+            actions.setSubmitting(true);
+            let id = transaction?.customer_receiving_address.id || ""
+            updateCustomerTransactionAddressAction(id, payload, (response, err) => {
+                if (response) {
+                    actions.setSubmitting(false);
+                    setEditAddress(false);
+                }
+            });
+            actions.setSubmitting(false);
+        }
+    });
+
     const handleDownloadPDF = async () => {
         const content = contentRef.current;
         const canvas = await html2canvas(content, { scale: 2 });
@@ -61,6 +114,78 @@ const TransactionDetails = () => {
         setShowEmailModal(false);
     }
 
+    useEffect(() => {
+        if (transaction && transaction?.customer_receiving_address && transaction?.customer_receiving_address?.country) {
+            let option = CountryOptions.find(item => item.value === transaction?.customer_receiving_address?.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions2(states);
+                });
+            }
+
+        }
+    }, [transaction?.customer_receiving_address?.country]);
+    useEffect(() => {
+        if (transaction && transaction?.customer_shipping_address && transaction?.customer_shipping_address?.country) {
+            let option = CountryOptions.find(item => item.value === transaction?.customer_shipping_address?.country);
+            if (option) {
+                GetState(parseInt(option.id)).then((result) => {
+                    let states = result.map((item) => {
+                        return {
+                            value: item.name,
+                            label: item.name
+                        }
+                    })
+                    setStateOptions(states);
+                });
+            }
+
+        }
+    }, [transaction?.customer_shipping_address?.country]);
+    function printInvoice(invoice) {
+        // Define your invoice HTML as a string
+        var invoiceHtml = invoice;
+
+        // Open a new window
+        var printWindow = window.open('', '', 'width=1200,height=600');
+
+        // Write the HTML content to the new window
+        printWindow.document.write(invoiceHtml);
+
+        // // Close the document to render the content
+        printWindow.document.close();
+        setTimeout(() => {
+            // Call the print method
+            printWindow.print();
+        }, 500);
+    }
+    const airwayInvoicePrintInvoice = () => {
+        setLoading(true)
+        const payload = {
+            order_id: transaction?.order_id || '',
+        }
+        printAirwayInvoiceAction(payload, (response, error) => {
+            if (response) {
+                // dispatch(setActiveOrderData({}));
+                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                // if (button) {
+                //     button.click(); // Trigger the click event
+                // }
+                printInvoice(response.airway_bill_html);
+                setLoading(false);
+            } else {
+                setLoading(false);
+
+            }
+        })
+    }
+
     return (
         <div className=" mt-4">
             <div className='d-flex flex-row justify-content-between'>
@@ -73,6 +198,12 @@ const TransactionDetails = () => {
                     <h2 className="fs-22 fw-bold mb-0">Transaction Details</h2>
                 </div>
                 <div>
+                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => airwayInvoicePrintInvoice()}>
+                        <i className="bi bi-printer mx-1"></i>Airway Receipt
+                    </button>
+                    {showAddress && <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setEditAddress(!editAddress)} >
+                        {editAddress ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editAddress ? "Address" : "Address"}
+                    </button>}
                     <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
                         {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
                     </button>
@@ -120,7 +251,17 @@ const TransactionDetails = () => {
                                 />
                             </div>
                         </div>
-
+                        <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Weight</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer_receiving_address?.parcel_weight || "0"}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Amount</label>
                             <div className="col-sm-9">
@@ -144,7 +285,7 @@ const TransactionDetails = () => {
                             </div>
                         </div>
 
-                        <div className="form-group col-md-8 row mb-3">
+                        {transaction?.status !== "draft" && <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Payment Method</label>
                             <div className="col-sm-9">
                                 <input
@@ -154,7 +295,98 @@ const TransactionDetails = () => {
                                     readOnly
                                 />
                             </div>
+                        </div>}
+                        {transaction?.order?.payment_method === "cod" && <> <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Bank Name</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.customer_receiving_address?.bank_name || ''}
+                                    readOnly
+                                />
+                            </div>
                         </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Bank Account Name</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.bank_account_name || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Bank Account Number</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.bank_account_number || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Cod Price</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.cod_price || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Payable Amount</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={transaction?.customer_receiving_address?.minimum_payable_amount || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </>}
+                        {transaction?.order?.payment_method === "card" && <> <div className="form-group col-md-8 row mb-3">
+                            <label className="col-sm-3 col-form-label text-secondary">Reference Number</label>
+                            <div className="col-sm-9">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={transaction?.transaction_reference_number || ''}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Card Type</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={cardTypeOptions.find((item) => item.value === transaction?.order?.card_type)?.label || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group col-md-8 row mb-3">
+                                <label className="col-sm-3 col-form-label text-secondary">Processor Type</label>
+                                <div className="col-sm-9">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={processorTypeOptions.find((item) => item.value === transaction?.order?.processor_type)?.label || ''}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+                        </>
+                        }
 
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Customer Name</label>
@@ -179,6 +411,7 @@ const TransactionDetails = () => {
                                 />
                             </div>
                         </div>
+
 
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Date</label>
@@ -301,7 +534,7 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={StateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
+                                        value={stateOptions?.find(item => item.value === transaction?.customer_shipping_address?.state)?.label || 'N/A'}
                                         readOnly
                                     />
                                 </div>
@@ -320,116 +553,189 @@ const TransactionDetails = () => {
                         </div>
                         <div className='col-md-5'>
                             <h5 className='mb-3'> Receiver Address</h5>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Name</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.name || 'N/A'}
-                                        readOnly
-                                    />
+                            <form onSubmit={formik.handleSubmit}>
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Name</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            name='name'
+                                            id='name'
+                                            className="form-control"
+                                            value={formik.values.name}
+                                            onChange={formik.handleChange}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.name && formik.touched.name && (
+                                            <p className=" text-danger">{formik.errors.name}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Phone Number</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.mobile_number || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Phone Number</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            name="mobile_number"
+                                            id="mobile_number"
+                                            onChange={formik.handleChange}
+                                            className="form-control"
+                                            value={formik.values.mobile_number}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.mobile_number && formik.touched.mobile_number && (
+                                            <p className=" text-danger">{formik.errors.mobile_number}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Email</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.email || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Email</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="email"
+                                            id="email"
+                                            onChange={formik.handleChange}
+                                            value={formik.values?.email}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.email && formik.touched.email && (
+                                            <p className=" text-danger">{formik.errors.country}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Address 1</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.street_name || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Address 1</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="street_name"
+                                            id="street_name"
+                                            onChange={formik.handleChange}
+                                            value={formik.values?.street_name}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.street_name && formik.touched.street_name && (
+                                            <p className=" text-danger">{formik.errors.street_name}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Address 2</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.street_name_2 || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Address 2</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="street_name_2"
+                                            id="street_name_2"
+                                            onChange={formik.handleChange}
+                                            value={formik.values?.street_name_2}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.street_name_2 && formik.touched.street_name_2 && (
+                                            <p className=" text-danger">{formik.errors.street_name_2}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Area</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.area || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Area</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="area"
+                                            id="area"
+                                            onChange={formik.handleChange}
+                                            value={formik.values?.area}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.area && formik.touched.area && (
+                                            <p className=" text-danger">{formik.errors.area}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">City</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.city || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">City</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="city"
+                                            id="city"
+                                            onChange={formik.handleChange}
+                                            value={formik.values?.city}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.city && formik.touched.city && (
+                                            <p className=" text-danger">{formik.errors.city}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Postcode</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={transaction?.customer_receiving_address?.postcode || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Postcode</label>
+                                    <div className="col-sm-9">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="postcode"
+                                            id="postcode"
+                                            onChange={formik.handleChange}
+                                            value={formik.values?.postcode}
+                                            readOnly={!editAddress}
+                                        />
+                                        {formik.errors.postcode && formik.touched.postcode && (
+                                            <p className=" text-danger">{formik.errors.postcode}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">State</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={StateOptions?.find(item => item.value === transaction?.customer_receiving_address?.state)?.label || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">State</label>
+                                    <div className="col-sm-9">
+                                        <Select
+                                            type="text"
+                                            styles={customStyles}
+                                            readOnly={!editAddress}
+                                            name="state"
+                                            className={`form-control-  p-2-  ${formik.errors.state && formik.touched.state && "error"}`}
+                                            id="state"
+                                            placeholder="Select State"
+                                            value={stateOptions2.filter(e => e.value == formik?.values?.state)}
+                                            onChange={(e) => {
+                                                formik.setFieldValue('state', e.value)
+                                            }}
+                                            options={stateOptions2}
+                                        />
+                                        {formik.errors.state && formik.touched.state && (
+                                            <p className=" text-danger">{formik.errors.state}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label className="col-sm-3 col-form-label text-secondary">Country</label>
-                                <div className="col-sm-9">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={CountryOptions?.find(item => item.value === transaction?.customer_receiving_address?.country)?.label || 'N/A'}
-                                        readOnly
-                                    />
+                                <div className="form-group row mb-3">
+                                    <label className="col-sm-3 col-form-label text-secondary">Country</label>
+                                    <div className="col-sm-9">
+                                        <Select
+                                            type="text"
+                                            readOnly={!editAddress}
+                                            styles={customStyles}
+                                            name="country"
+                                            className={`form-control-  p-2-  ${formik.errors.country && formik.touched.country && "error"}`}
+                                            id="country"
+                                            placeholder="Select Country"
+                                            value={CountryOptions.filter(e => e.value == formik?.values?.country)}
+                                            onChange={(e) => {
+                                                formik.setFieldValue('country', e.value)
+                                            }}
+                                            options={CountryOptions}
+                                        />
+                                        {formik.errors.country && formik.touched.country && (
+                                            <p className=" text-danger">{formik.errors.country}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
+                                {editAddress && <div className='text-end'><button className='btn btn-primary' disabled={formik.isSubmitting}>{formik.isSubmitting ? "Loading..." : "Save"}</button></div>}
+                            </form>
                         </div>
                     </div> : null}
                 </div>

@@ -19,7 +19,6 @@ function Login() {
     const dispatch = useDispatch();
     const [showPassword, setShowPassword] = useState(false);
     const user = useSelector(state => state.data.user);
-    console.log(user);
 
     useEffect(() => {
         if (user && user?.role === ROLE.SUPERADMIN) {
@@ -94,7 +93,7 @@ function Login() {
                             className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
                             type={showPassword ? 'text' : 'password'}
                             name="password"
-                            placeholder="password"
+                            placeholder="Password"
                             id="password"
                             value={formik.values.password}
                             onChange={formik.handleChange}

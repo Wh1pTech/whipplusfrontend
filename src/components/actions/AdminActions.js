@@ -174,4 +174,16 @@ export const updateRequestStatus = (id, payload, cb) => {
             console.log("err ", err);
             cb(null, err);
         })
-}   
+}
+export const ViewStroesAction = (payload, cb) => {
+    axios.get(`/branch/store/${payload.parentId}`,)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}

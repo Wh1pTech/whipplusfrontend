@@ -11,7 +11,7 @@ import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 
-const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
+const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
     const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [cartLoading, setCartLoading] = useState(false);
@@ -29,6 +29,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     let currentCategory = localStorage.getItem('current_cat') || slug;
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
+    const [isSingleOrder, setIsSingleOrder] = useState(false);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -45,7 +46,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     };
 
     useEffect(() => {
-        console.log('activeOrderData', activeOrderData);
         if (activeOrderData?.payment_method) {
             setPaymentType(activeOrderData?.payment_method)
         } else {
@@ -70,6 +70,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             });
             return false;
         };
+        if (ordersData && ordersData.length > 1) {
+            router.push(`/logistics/menu/${currentCategory || "new-order"}/products/checkout`);
+            return false;
+        }
         if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0) {
             toast.error('Address not found. Please provide your shipping address.', {
                 toastId: 'addressNotFound',
@@ -78,7 +82,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
         } else {
             let payload = {
                 payment_method: paymentType,
-                customer_id: customerData?.id || null
+                customer_id: customerData?.id || null,
+                order_id: cartItemsData?.order?.id || null
             }
 
             var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
@@ -127,7 +132,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
-            console.log('emailReceiptModal', emailReceiptModal);
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             if (referencemodal) {
@@ -174,14 +178,12 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
             }
         });
     };
-
-
     return (
         <>
             <div className='pt-2'>
                 <div className='d-flex gap-1 align-items-center justify-content-between'>
                     <h5>Order {cartAmount?.order_number ?? ""}</h5>
-                    <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.name : "+ Customer"}</button>
+                    {/* <button className='btn btn-primary px-2' data-bs-toggle="modal" data-bs-target="#customerAddModal">{customerData ? customerData?.name : "+ Customer"}</button> */}
                 </div>
                 <div className='mt-3'>
                     <div className='d-flex gap-3 justify-content-between'>
@@ -297,7 +299,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                             <button onClick={() => setShowDiscountModal(true)} className='border-0 py-2 w-100 bg-light rounded'>+  Add Discount</button>
                         </div>
                         <div className='d-flex flex-column '>
-                            <span>Payment Method</span>
+                            <span className='mb-2'>Payment Method</span>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
                                     <div className={`border px-5  py-3 rounded cursor-pointer ${((paymentType == 'cash') || (paymentType == 'cod')) && "btn-primary"}`} onClick={() => handleSelectPaymentType('cash')}>
@@ -338,17 +340,14 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart }) => {
                     </div>
 
                 </div >
-                <div>
-                    {cartData && cartData?.length > 0 &&
-                        customerData ?
-                        <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>
-                        : <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => handleSaveOrder()}>{cartLoading ? "Loading..." : "Checkout"}</button>}
+                <div >
+                    <button disabled={cartLoading} type='button' className='btn btn-danger px-5 mt-3 rounded-pill w-100 py-2' onClick={() => { handleSaveOrder(); setIsSingleOrder(true) }}>{cartLoading ? "Loading..." : "Checkout"}</button>
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
-            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} />
+            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} />
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
             <EmailReceiptModal />
         </>
     )

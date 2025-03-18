@@ -29,6 +29,7 @@ const Product = () => {
     const [updateCart, setUpdateCart] = useState(0);
     const [addedItemsData, setAddedItems] = useState({});
     const [confirmCustomer, setConfirmCustomer] = useState(false);
+    const [ordersData, setOrdersData] = useState([]);
     const [loadOrder, setLoadOrder] = useState(true);
     const dispatch = useDispatch();
     let token = localStorage.getItem('auth_token');
@@ -95,6 +96,7 @@ const Product = () => {
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
+                setOrdersData(response.data.orders);
                 localStorage.setItem('order_number', response.data.order.order_number);
 
             } else {
@@ -222,6 +224,11 @@ const Product = () => {
                                                             value={showNote.note}
                                                             onChange={(e) => setShowNote({ ...showNote, note: e.target.value })}
                                                             name="title"
+                                                            onKeyDownCapture={(e) => {
+                                                                if (e.key == "Enter") {
+                                                                    e.stopPropagation();
+                                                                }
+                                                            }}
                                                             className="form-control note p-2"
                                                             id="title"
                                                         />
@@ -251,7 +258,7 @@ const Product = () => {
             {/* <DiscountPopup /> */}
             <AddCustomer currentCustomer={currentCustomer} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} setCurrentCustomer={(data) => setCurrentCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />}
+                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}
             </div>
         </div>
     )

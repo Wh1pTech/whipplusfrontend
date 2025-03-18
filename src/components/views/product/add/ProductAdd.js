@@ -7,6 +7,7 @@ import Router, { useRouter } from "next/router";
 import { ClassicEditor, Heading, Bold, FontSize, Essentials, Italic, Paragraph, Link, List } from 'ckeditor5';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import { partnerTypeOptions } from "@/components/constants/AppConstant";
+import { toast } from "react-toastify";
 
 const customStyles = {
   control: (styles) => ({
@@ -20,11 +21,11 @@ const schema = yup.object().shape({
   sku: yup.string().required('SKU is a required field'),
   // platform_type: yup.string().required('Platform  type is a required field'),
   category: yup.array().min(1).required("Select atleast 1 category"),
-  length: yup.number().required('Length is a required field'),
-  width: yup.number().required('Width is a required field'),
-  height: yup.number().required('Height is a required field'),
-  photo: yup.array().min(1, "Please upload atleast one Image"),
-  summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
+  // length: yup.number().required('Length is a required field'),
+  // width: yup.number().required('Width is a required field'),
+  // height: yup.number().required('Height is a required field'),
+  // photo: yup.array().min(1, "Please upload atleast one Image"),
+  // summary: yup.string().max(500, "Maximum 500 characters allowed").required('Description is a required field'),
 });
 
 function ProductAdd() {
@@ -36,6 +37,7 @@ function ProductAdd() {
   const [options, setOptions] = useState([]);
   const [preview, setPreview] = useState([]);
   const [selectedfiles, setSelectedfiles] = useState();
+  const [imageUrl, setImageUrl] = useState([]);
   const [productData, setProductData] = useState({});
   const token = localStorage.getItem('auth_token');
   const [listOfMerchant, setListOfMerchant] = useState([]);
@@ -101,9 +103,9 @@ function ProductAdd() {
       summary: productData && productData.summary ? productData.summary : "",
       status: productData && productData.status ? productData.status : "active",
       price: productData && productData.price ? productData.price : 0,
-      length: productData && productData.length ? productData.length : "",
-      width: productData && productData.width ? productData.width : "",
-      height: productData && productData.height ? productData.height : "",
+      length: productData && productData.length ? productData.length : 0,
+      width: productData && productData.width ? productData.width : 0,
+      height: productData && productData.height ? productData.height : 0,
       partner_type: productData && productData.partner_type ? partnerTypeOptions.find(option => option?.value == productData.partner_type)?.value : 0,
       merchant: productData?.branches?.map(el => ({ value: el?.id, label: el?.business_name })) || [],
       condition_id: 1
@@ -165,9 +167,10 @@ function ProductAdd() {
     if (file) {
       setSelectedfiles(file);
       // setSelectedfiles([...selectedfiles, file])
-      if (file.size > 5000000) {
-        formik.setFieldError('photo', 'File size should not exceed 5MB');
-        return;
+      if (file.size > 2000000) {
+        formik.setFieldError('photo', 'File size should not exceed 2MB');
+        toast.error('File size should not exceed 2MB');
+        return false;
       }
       const reader = new FileReader();
       reader.onload = (e) => {

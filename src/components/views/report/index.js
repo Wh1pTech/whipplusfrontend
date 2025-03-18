@@ -3,7 +3,7 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
@@ -11,6 +11,8 @@ import { paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
+import { CSVDownload, CSVLink } from "react-csv";
 
 const customStyles = {
     control: (styles) => ({
@@ -31,9 +33,11 @@ function Report() {
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
     const [selectedOptions, setSelectedOptions] = useState([]);
+    const [timeFilter, setTimeFilter] = useState(null);
+    const [dateFilter, setDateFilter] = useState(null);
     const pathName = usePathname();
-
-
+    const user = useSelector(state => state.data.user);
+    const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
 
     const loadTransactions = async (params) => {
         setActiveFilter(params.status);
@@ -62,10 +66,10 @@ function Report() {
             apiParams.sort_by = 'amount';
             apiParams.sort_order = params.sortOrder;
         }
-        apiParams.start_time = "07:00:00";
-        apiParams.end_time = "19:00:00";
-        apiParams.start_date = moment().startOf('day').format('YYYY-MM-DD');
-        apiParams.end_date = moment().endOf('day').format('YYYY-MM-DD');
+        apiParams.start_time = params.start_time || "07:00:00";
+        apiParams.end_time = params.end_time || "19:00:00";
+        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
 
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
@@ -104,6 +108,32 @@ function Report() {
             ]
         });
     }
+    useEffect(() => {
+        if (timeFilter || dateFilter) {
+            const newState = { ...tableState };
+
+            if (timeFilter) {
+                newState.start_time = timeFilter[0];
+                newState.end_time = timeFilter[1];
+            }
+
+            if (dateFilter) {
+                // Format dates to ISO string but only take the date part
+                newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
+                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD')
+            }
+
+            // Reset to page 1 when filters change
+            newState.page = 1;
+
+            // Update table state first
+            setTableState(newState);
+            // Then load transactions with new state
+            loadTransactions(newState);
+            setPage(1);
+        }
+    }, [timeFilter, dateFilter]);
+
     const filterRenderer = (onFilter, column) => {
         const selectedValue = column.filterValue ? column.filterValue.value : '';
 
@@ -167,7 +197,7 @@ function Report() {
             formatter: (cellContent, row) => {
                 return (
                     <>
-                        {row?.order?.ninja_order_id}
+                        {row?.status == 'draft' ? 'Draft' : row?.order?.ninja_order_id}
                     </>
                 )
             }
@@ -190,7 +220,7 @@ function Report() {
             formatter: (cellContent, row) => {
                 return (
                     <div>
-                        {(paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
+                        {row?.status == 'draft' ? 'N/A' : (paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
                     </div>
                 );
             },
@@ -215,9 +245,14 @@ function Report() {
             }
         },
         {
-            dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
-                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>);
-            }
+            dataField: 'store_id', text: 'Store Id',
+            formatter: (cellContent, row) => {
+                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>)
+            },
+            filter: selectFilter({
+                options: stores,
+                placeholder: 'Select Store'
+            })
         },
         {
             dataField: 'created_at',
@@ -391,10 +426,119 @@ function Report() {
         }
     }, [selectedOptions]);
 
+    useEffect(() => {
+        if (user?.branch_id) {
+            let payload = {
+                parentId: user?.branch_id
+            }
+            ViewStroesAction(payload, (response, err) => {
+                if (response) {
+                    console.log(response);
+                    let stores = response?.data?.map(item => ({ label: item?.business_name, value: item?.store_id }));
+                    setStores([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }, ...stores]);
+                }
+            })
+        }
+    }, [user]);
+
+    const csvHeaders = [
+        { label: "#", key: "id" },
+        { label: "Order Number", key: "order_number" },
+        { label: "Tracking Number", key: "tracking_number" },
+        { label: "Amount", key: "amount" },
+        { label: "Payment Method", key: "payment_method" },
+        { label: "Customer Name", key: "customer_name" },
+        { label: "Store ID", key: "store_id" },
+        { label: "Date", key: "created_at" },
+    ];
+
+    const csvData = transactions.map((row, index) => ({
+        id: index + 1,
+        order_number: row?.order?.order_number || "N/A",
+        tracking_number: row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "N/A",
+        amount: `RM ${row?.amount || "0.00"}`,
+        payment_method:
+            row?.status === "draft"
+                ? "N/A"
+                : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "N/A",
+        customer_name: row?.customeraddressshipping_name || "N/A",
+        store_id: row?.user?.branch?.store_id || "N/A",
+        created_at: moment(row?.created_at).format("DD/MM/YYYY"),
+    }));
+
     return (
-        <div className="">
+        <div className="mx-4">
             <div>
-                <p className="fs-22 fw-bold">Report</p>
+                <div className="d-flex flex-row flex-wrap my-3 gap-3 justify-content-between align-items-center">
+                    <div className="d-flex flex-row flex-wrap gap-3">
+                        <p className="fs-22 fw-bold mb-0">Report</p>
+                        <p className="fs-16 fw-bold align-self-center mb-0">Sales:Summary</p>
+                    </div>
+                    <div className=" d-flex gap-3 align-items-center">
+                        <div className="d-flex gap-2 justify-content-center align-items-center align-self-center">
+                            <span>Time:</span>
+                            <DateRangePicker
+                                ranges={["Today"]}
+                                id="time-filter"
+                                format="HH:mm:ss"
+                                showMeridian
+                                defaultValue={[
+                                    new Date(new Date().setHours(7, 0, 0, 0)),  // ✅ 7:00 AM (Date object)
+                                    new Date(new Date().setHours(19, 0, 0, 0))  // ✅ 7:00 PM (Date object)
+                                ]}
+                                onChange={(e) => {
+                                    if (e === null) {
+                                        setTimeFilter(null);
+                                        const newState = { ...tableState };
+                                        delete newState?.start_time;
+                                        delete newState?.end_time;
+                                        setTableState(newState);
+                                        loadTransactions(newState);
+                                        return;
+                                    }
+
+                                    const formatTime = (date) => {
+                                        const hours = date.getHours().toString().padStart(2, '0');
+                                        const minutes = date.getMinutes().toString().padStart(2, '0');
+                                        const seconds = date.getSeconds().toString().padStart(2, '0');
+                                        return `${hours}:${minutes}:${seconds}`;
+                                    };
+
+                                    const start = formatTime(e[0]);
+                                    const end = formatTime(e[1]);
+                                    setTimeFilter([start, end]);
+                                }}
+                            />
+                        </div>
+                        <div className="d-flex gap-2 justify-content-center align-items-center">
+                            <span>Date:</span>
+                            <DateRangePicker
+                                placement="autoVerticalEnd"
+                                defaultValue={[
+                                    new Date(new Date().setHours(0, 0, 0, 0)),  // ✅ Today at 12:00 AM
+                                    new Date(new Date().setHours(23, 59, 59, 999)) // ✅ Today at 11:59 PM
+                                ]}
+                                onChange={(e) => {
+                                    if (e === null) {
+                                        setDateFilter(null);
+                                        const newState = { ...tableState };
+                                        delete newState?.start_date;
+                                        delete newState?.end_date;
+                                        setTableState(newState);
+                                        loadTransactions(newState);
+                                        return;
+                                    }
+
+                                    // Create new Date objects to avoid mutating the original dates
+                                    const startDate = new Date(e[0]);
+                                    const endDate = new Date(e[1]);
+                                    setDateFilter([startDate, endDate]);
+                                }}
+                            />
+                        </div>
+                    </div>
+                </div>
+
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
                     <div className="d-flex flex-row flex-wrap  gap-3">
                         <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
@@ -417,6 +561,11 @@ function Report() {
                             status: 'cancelled',
                             page: 1,
                         })}>Cancelled</button>
+                        <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => loadTransactions({
+                            ...tableState,
+                            status: 'draft',
+                            page: 1,
+                        })}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">
                         {paymentTypeOptions.map((option) => (
@@ -449,33 +598,47 @@ function Report() {
 
                 </div>
             </div>
-            <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
-                <BootstrapTable
-                    bootstrap4={true}
-                    loading={loading}
-                    headerWrapperClasses="thead-light"
-                    keyField='id' data={transactions} columns={columns}
-                    pagination={paginationFactory({
-                        pageListRenderer,
-                        hideSizePerPage: true,
-                        page: page,
-                        sizePerPage: perPage,
-                        totalSize: total,
-                    })}
-                    remote={{
-                        pagination: true,
-                        filter: true,
-                        sort: true
-                    }}
-                    filter={filterFactory()}
-                    filterPosition="top"
-                    noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
-                    defaultSorted={[{
-                        dataField: 'created_at',
-                        order: 'desc'
-                    }]}
-                    onTableChange={onTableChange}
-                />
+            <div>
+                <div className="text-end">
+                    {transactions && (transactions.length > 0) && <CSVLink
+                        data={csvData}
+                        headers={csvHeaders}
+                        filename="transactions.csv"
+                        className="btn btn-primary mb-2"
+                    >
+                        Download CSV
+                    </CSVLink>}
+                </div>
+                <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
+                    <BootstrapTable
+                        bootstrap4={true}
+                        loading={loading}
+                        headerWrapperClasses="thead-light"
+                        keyField='id'
+                        data={transactions}
+                        columns={columns}
+                        pagination={paginationFactory({
+                            pageListRenderer,
+                            hideSizePerPage: true,
+                            page: page,
+                            sizePerPage: perPage,
+                            totalSize: total,
+                        })}
+                        remote={{
+                            pagination: true,
+                            filter: true,
+                            sort: true
+                        }}
+                        filter={filterFactory()}
+                        filterPosition="top"
+                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                        defaultSorted={[{
+                            dataField: 'created_at',
+                            order: 'desc'
+                        }]}
+                        onTableChange={onTableChange}
+                    />
+                </div>
             </div>
         </div >
     )
