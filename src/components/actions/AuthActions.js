@@ -166,8 +166,8 @@ export const changePassword=(payload,cb) => {
 }
 
 
-export const update2factorAuthState=(payload,cb) => {
-    axios.post('enable-2fa',payload)
+export const Show2factorAuth=(cb) => {
+    axios.get('/2fa/show')
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -180,7 +180,38 @@ export const update2factorAuthState=(payload,cb) => {
         })
 }
 export const valid2factorOTP=(payload,cb) => {
-    axios.post('verify-2fa',payload)
+    axios.post('/2fa/verify',payload,{
+        headers: {
+            'Content-Type': 'application/json',
+            "Authorization": `Bearer ${localStorage.getItem('two_factor_auth_token')}`,
+        }
+    })
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
+
+export const enable2factorAuth=(payload,cb) => {
+    axios.post('/2fa/enable')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
+export const disable2factorAuth=(payload,cb) => {
+    axios.post('/2fa/disable')
         .then((response) => {
             if (response) {
                 return cb(response.data);

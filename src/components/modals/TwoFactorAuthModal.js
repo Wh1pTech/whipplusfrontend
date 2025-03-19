@@ -1,36 +1,109 @@
-import React,{ useEffect,useState } from 'react'
+import React,{ useEffect,useState } from 'react';
+import OtpInput from 'react-otp-input';
+import { useFormik } from 'formik';
+import { valid2factorOTP } from '../actions';
+import * as yup from 'yup';
+import { useDispatch,useSelector } from 'react-redux';
+import { setUser } from '@/redux/auth/user.slice';
+import { ROLE } from '../constants/AppConstant';
+import Router from 'next/router';
 
-const TwoFactorAuthModal=({setShowTwoFactorAuth}) => {
+const schema=yup.object().shape({
+  otp: yup.string().required('OTP is required'),
+});
+
+const TwoFactorAuthModal=({ setShowTwoFactorAuth,code,qr }) => {
   const [loading,setLoading]=useState(false);
+  const dispatch=useDispatch();
+  const user=useSelector(state => state.data.user);
 
-  useEffect(() => {
-    document.getElementById("twoFactorModalPopup").click();
-  },[]);
+  const formik=useFormik({
+    initialValues: {
+      otp: '',
+    },
+    validationSchema: schema,
+    onSubmit: async (values) => {
+      setLoading(true); // Start loading
+      valid2factorOTP(values,(response,err) => {
+        setLoading(false); // Stop loading
+        if (response) {
+          const user=response.data.user;
+          dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch }));
+          localStorage.setItem('auth_profile',JSON.stringify(user));
+          document.getElementById("twoFactorModalPopup").click();
+          if (user.role===ROLE.SUPERADMIN) {
+            Router.push('/dashboard');
+          } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
+            Router.push('/logistics/menu');
+          } else {
+            Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`);
+          }
+        } else {
+          console.error(err);
+          // Optionally show an error message to the user
+        }
+      });
+    },
+  });
+
   return (
-    <div className="modal modal-lg fade " id="twoFactorModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="twoFactorModalLabel" >
-      <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content">
+    <>
+      <button
+        id="twoFactorModalPopup"
+        data-bs-toggle="modal"
+        data-bs-target="#twoFactorModal"
+        className="d-none"
+      >
+        Open Modal
+      </button>
 
-          <div className="modal-body">
-            <div className=' p-5  d-flex flex-column align-items-center  gap-5 overflow-auto'>
-              <div className=' col-sm-10 col-12 d-flex flex-column  justify-content-center align-items-center gap-5'>
-                <h2 className='text-center'>Enter Otp</h2>
-                <div className=' d-flex    gap-4 flex-wrap col-10   align-items-center justify-content-start' >
+      <div className="modal fade modal-lg" id='twoFactorModal' tabIndex="-1" aria-labelledby="twoFactorModalLabel" aria-hidden="true">
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-body">
+              <form onSubmit={formik.handleSubmit}>
+                <div className='p-5 d-flex flex-column align-items-center gap-5 overflow-auto'>
+                  <div className='col-sm-10 col-12 d-flex flex-column justify-content-center align-items-center gap-5'>
+                    <h2 className='text-center'>Enter Google Authenticator OTP</h2>
+                    {code&&qr&&(
+                      <div className="mt-4 p-3 border border-primary rounded d-flex flex-column align-items-center">
+                        <h6>Setup Key</h6>
+                        <p className="fs-20 fw-bold" style={{ letterSpacing: "1em" }}>{code}</p>
+                        <span>Or</span>
+                        <h6 className='mt-2'>Qr Code</h6>
+                        <img src={qr} alt="QR Code" />
+                      </div>
+                    )}
+                    <div className='d-flex gap-4 flex-wrap col-10 align-items-center justify-content-start'>
+                      <OtpInput
+                        containerStyle={{ margin: "auto" }}
+                        value={formik.values.otp}
+                        onChange={(otp) => formik.setFieldValue('otp',otp)}
+                        numInputs={6}
+                        renderSeparator={<span></span>}
+                        renderInput={(props) =>
+                          <input {...props} style={{ width: "57px",height: "70px",fontSize: "20px" }} className="mx-3 text-center border rounded border-danger" />
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className='d-flex gap-3 justify-content-between'>
+                    <button type="button" className="btn btn-light px-5" data-bs-dismiss="modal">
+                      Cancel
+                    </button>
+                    <button type="submit" className='btn btn-primary px-5' disabled={loading}>
+                      {loading? 'Verifying...':'Verify'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-
-              <div className=' d-flex gap-3 justify-content-between'>
-                <button id="twoFactorModalPopup" data-bs-toggle="modal" className='d-none' data-bs-target="#twoFactorModal">Noting</button>
-                <button id="closetwoFactorModal" type="button" className="btn btn-light px-5" data-bs-dismiss="modal" onClick={()=>setShowTwoFactorAuth(false)}>Cancel</button>
-                <button className='btn btn-light  px-5' disabled={loading} >Update</button>
-              </div>
-
+              </form>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  )
-}
+    </>
+  );
+};
 
-export default TwoFactorAuthModal
+export default TwoFactorAuthModal;

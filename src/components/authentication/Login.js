@@ -19,7 +19,6 @@ const schema=yup.object().shape({
 function Login() {
     const dispatch=useDispatch();
     const [showPassword,setShowPassword]=useState(false);
-    const [showTwoFactorAuth,setShowTwoFactorAuth]=useState(false);
     const user=useSelector(state => state.data.user);
 
     useEffect(() => {
@@ -30,6 +29,8 @@ function Login() {
         }
     },[user]);
 
+
+
     const formik=useFormik({
         initialValues: {
             email: "",
@@ -37,25 +38,30 @@ function Login() {
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            setShowTwoFactorAuth(true);
             let payload={
                 email: values.email,
                 password: values.password,
             }
             login(payload,(response,err) => {
-
                 if (response) {
                     const user=response.data.user;
-                    dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch }));
-                    localStorage.setItem('auth_profile',JSON.stringify(user));
-                    if (user.role===ROLE.SUPERADMIN) {
-                        Router.push('/dashboard');
-                    } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
-                        Router.push('/logistics/menu');
+                    if (true) {
+                        localStorage.setItem('two_factor_auth_token',response.data.token);
+                        // setShowTwoFactorAuth(true);
+                        document.getElementById("twoFactorModalPopup").click();
+                        formik.setSubmitting(false);
                     } else {
-                        Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`)
+                        dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch }));
+                        localStorage.setItem('auth_profile',JSON.stringify(user));
+                        if (user.role===ROLE.SUPERADMIN) {
+                            Router.push('/dashboard');
+                        } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
+                            Router.push('/logistics/menu');
+                        } else {
+                            Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`)
+                        }
+                        formik.setSubmitting(false);
                     }
-                    formik.setSubmitting(false);
                 } else {
                     formik.setSubmitting(false);
                     toast.error(err?.response?.data?.message);
@@ -128,7 +134,7 @@ function Login() {
                 </div>
 
             </div >
-            {showTwoFactorAuth&&<TwoFactorAuthModal setShowTwoFactorAuth={setShowTwoFactorAuth} />}
+            <TwoFactorAuthModal />
         </>
     );
 }
