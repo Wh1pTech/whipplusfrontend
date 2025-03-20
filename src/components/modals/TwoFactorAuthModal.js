@@ -72,7 +72,7 @@ const TwoFactorAuthModal=({ code,qr,enable }) => {
         Open Modal
       </button>
 
-      <div className="modal fade modal-lg" id='twoFactorModal' tabIndex="-1" aria-labelledby="twoFactorModalLabel" aria-hidden="true">
+      <div className="modal fade modal-lg" id='twoFactorModal' tabIndex="-1" aria-labelledby="twoFactorModalLabel" aria-hidden="false">
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-body">

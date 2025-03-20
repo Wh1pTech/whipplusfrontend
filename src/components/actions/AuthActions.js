@@ -55,7 +55,8 @@ export const login=(payload,cb) => {
         .then((response) => {
             if (response) {
                 localStorage.setItem('auth_token',response.data.data.token);
-                toast.success(response.data.message)
+                if (!response.data.data.google2fa_auth)
+                    toast.success(response.data.message)
                 return cb(response.data);
             }
         })
