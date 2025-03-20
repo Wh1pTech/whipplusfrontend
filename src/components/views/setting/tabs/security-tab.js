@@ -144,7 +144,7 @@ function SecurityTab() {
           )}
         </div>
         <div className="mb-3 row">
-          <label for="flexSwitchCheckChecked">{user?.google2fa_auth? "Enable":"Disable"} Google 2Factor Authentication</label>
+          <label for="flexSwitchCheckChecked">{!user?.google2fa_auth? "Enable":"Disable"} Google 2Factor Authentication</label>
           <div class="form-check form-switch d-flex align-items-center m-2">
             <input onClick={(e) => updateTwoFactor(e)} class="form-check-input" checked={user?.google2fa_auth} type="checkbox" role="switch" id="flexSwitchCheckChecked" />
           </div>
