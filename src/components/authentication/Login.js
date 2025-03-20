@@ -45,13 +45,13 @@ function Login() {
             login(payload,(response,err) => {
                 if (response) {
                     const user=response.data.user;
-                    if (true) {
+                    if (response?.data?.google2fa_auth) {
                         localStorage.setItem('two_factor_auth_token',response.data.token);
                         // setShowTwoFactorAuth(true);
                         document.getElementById("twoFactorModalPopup").click();
                         formik.setSubmitting(false);
                     } else {
-                        dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch }));
+                        dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
                         localStorage.setItem('auth_profile',JSON.stringify(user));
                         if (user.role===ROLE.SUPERADMIN) {
                             Router.push('/dashboard');

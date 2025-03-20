@@ -17,6 +17,7 @@ const schema=yup.object().shape({
 
 function SecurityTab() {
   const user=useSelector(state => state.data.user);
+  console.log(user);
   const [twoFactorData,setTwoFactorData]=useState({});
   const dispatch=useDispatch();
   const [showPassword,setShowPassword]=useState({
@@ -69,8 +70,9 @@ function SecurityTab() {
     } else {
       disable2factorAuth({},(response,err) => {
         if (response) {
-          // dispatch(setUser({ ...response?.user,token: response?.token,branch: response?.branch }));
-          // localStorage.setItem('auth_profile',JSON.stringify(response.user));
+          const user=response.data.user;
+          dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
+          localStorage.setItem('auth_profile',JSON.stringify(user));
           formik.setSubmitting(false);
         } else {
           formik.setSubmitting(false);
@@ -143,9 +145,9 @@ function SecurityTab() {
           )}
         </div>
         <div className="mb-3 row">
-          <label for="flexSwitchCheckChecked">{user?.factor_auth? "Enable":"Disable"} Google 2Factor Authentication</label>
+          <label for="flexSwitchCheckChecked">{user?.google2fa_auth? "Enable":"Disable"} Google 2Factor Authentication</label>
           <div class="form-check form-switch d-flex align-items-center m-2">
-            <input onClick={(e) => updateTwoFactor(e)} class="form-check-input" checked={user?.factor_auth} type="checkbox" role="switch" id="flexSwitchCheckChecked" />
+            <input onClick={(e) => updateTwoFactor(e)} class="form-check-input" checked={user?.google2fa_auth} type="checkbox" role="switch" id="flexSwitchCheckChecked" />
           </div>
         </div>
         {/* <div className="mb-3 row">
@@ -163,7 +165,7 @@ function SecurityTab() {
           </button>
         </div>
       </form >
-      <TwoFactorAuthModal qr={twoFactorData?.qr_code} code={twoFactorData?.secret_key} />
+      <TwoFactorAuthModal qr={twoFactorData?.qr_code} code={twoFactorData?.secret_key} enable={true} />
     </div >
   );
 }

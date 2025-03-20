@@ -199,7 +199,7 @@ export const valid2factorOTP=(payload,cb) => {
 }
 
 export const enable2factorAuth=(payload,cb) => {
-    axios.post('/2fa/enable')
+    axios.post('/2fa/enable',payload)
         .then((response) => {
             if (response) {
                 return cb(response.data);

@@ -1,7 +1,7 @@
 import React,{ useEffect,useState } from 'react';
 import OtpInput from 'react-otp-input';
 import { useFormik } from 'formik';
-import { valid2factorOTP } from '../actions';
+import { enable2factorAuth,valid2factorOTP } from '../actions';
 import * as yup from 'yup';
 import { useDispatch,useSelector } from 'react-redux';
 import { setUser } from '@/redux/auth/user.slice';
@@ -12,7 +12,7 @@ const schema=yup.object().shape({
   otp: yup.string().required('OTP is required'),
 });
 
-const TwoFactorAuthModal=({ setShowTwoFactorAuth,code,qr }) => {
+const TwoFactorAuthModal=({ code,qr,enable }) => {
   const [loading,setLoading]=useState(false);
   const dispatch=useDispatch();
   const user=useSelector(state => state.data.user);
@@ -24,25 +24,40 @@ const TwoFactorAuthModal=({ setShowTwoFactorAuth,code,qr }) => {
     validationSchema: schema,
     onSubmit: async (values) => {
       setLoading(true); // Start loading
-      valid2factorOTP(values,(response,err) => {
-        setLoading(false); // Stop loading
-        if (response) {
-          const user=response.data.user;
-          dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch }));
-          localStorage.setItem('auth_profile',JSON.stringify(user));
-          document.getElementById("twoFactorModalPopup").click();
-          if (user.role===ROLE.SUPERADMIN) {
-            Router.push('/dashboard');
-          } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
-            Router.push('/logistics/menu');
+      if (enable) {
+        enable2factorAuth(values,(response,err) => {
+          if (response) {
+            const user=response.data.user;
+            dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
+            localStorage.setItem('auth_profile',JSON.stringify(user));
+            document.getElementById("twoFactorModalPopup").click();
           } else {
-            Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`);
+            formik.setSubmitting(false);
+            setLoading(false);
           }
-        } else {
-          console.error(err);
-          // Optionally show an error message to the user
-        }
-      });
+        });
+      } else {
+        valid2factorOTP(values,(response,err) => {
+          if (response) {
+            const user=response.data.user;
+            dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
+            localStorage.setItem('auth_profile',JSON.stringify(user));
+            document.getElementById("twoFactorModalPopup").click();
+            if (user.role===ROLE.SUPERADMIN) {
+              Router.push('/dashboard');
+            } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
+              Router.push('/logistics/menu');
+            } else {
+              Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`);
+            }
+          } else {
+            console.error(err);
+            setLoading(false);
+            formik.setSubmitting(false);
+
+          }
+        });
+      }
     },
   });
 
