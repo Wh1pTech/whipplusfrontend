@@ -60,9 +60,7 @@ const MultiCheckout = () => {
 
         removeOrderAction(payload, (response, err) => {
             if (response) {
-
-
-                if (id) {
+                if (id && orders.length > 1) {
                     loadCartData();
                 } else {
                     router.push('/logistics/menu');
