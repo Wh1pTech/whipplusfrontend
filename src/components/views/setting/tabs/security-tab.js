@@ -17,7 +17,6 @@ const schema=yup.object().shape({
 
 function SecurityTab() {
   const user=useSelector(state => state.data.user);
-  console.log(user);
   const [twoFactorData,setTwoFactorData]=useState({});
   const dispatch=useDispatch();
   const [showPassword,setShowPassword]=useState({
