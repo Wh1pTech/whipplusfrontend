@@ -16,7 +16,7 @@ const Congratulation = () => {
         if (token) {
             profile((response, err) => {
                 if (response) {
-                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch }));
+                    dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch ,google2fa_auth: response?.google2fa_auth}));
                     localStorage.setItem('auth_profile', JSON.stringify(response.user));
                 }
             });

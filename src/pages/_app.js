@@ -40,7 +40,6 @@ function AppContent({ Component,pageProps }) {
   useEffect(() => {
     const pathname=router.pathname;
     if (!pathname) return;
-    // Don't do anything for auth-related pages
     if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')||pathname.includes('/reset-password')) {
       setLoading(false);
       return;
@@ -52,7 +51,7 @@ function AppContent({ Component,pageProps }) {
     if (authToken&&pathname) {
       profile((response,err) => {
         if (response) {
-          dispatch(setUser({ ...response?.user,token: response?.token,branch: response?.branch }));
+          dispatch(setUser({ ...response?.user,token: response?.token,branch: response?.branch,google2fa_auth: response?.google2fa_auth }));
           setUserData({ ...response?.user,token: response?.token,branch: response?.branch });
 
           localStorage.setItem('auth_profile',JSON.stringify(response.user));
