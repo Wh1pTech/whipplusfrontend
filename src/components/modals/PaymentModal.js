@@ -216,6 +216,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
                             }
                         }}>{cartLoading ? "Loading..." : "Paid"}</button>
                     </div>
+                    <button type="button" className="btn  bg-success-light px-5 py-3" onClick={() => printReceipt()}> test cash drawer</button>
                 </div>
             </div>
         </div >
