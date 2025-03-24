@@ -73,15 +73,21 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
     };
 
     const printReceipt = async () => {
+        if (typeof window === "undefined" || !("serial" in navigator)) {
+            console.error("Web Serial API is not supported on this device.");
+            return;
+        }
         try {
             // Request access to the serial port
             const port = await navigator.serial.requestPort();
+            console.log('***port', port)
             await port.open({ baudRate: 9600 });
 
             const writer = port.writable.getWriter();
-
+            console.log('***writer', writer)
             // Send ESC/POS command to open the drawer (check your cash drawer's manual)
             const openDrawerCommand = new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA]);
+            console.log('***openDrawerCommand', openDrawerCommand)
             await writer.write(openDrawerCommand);
 
             // Close the writer
@@ -121,9 +127,9 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
             if (orderId) {
                 payload.order_id = orderId;
             }
-            // if (type === 'cod') {
-            //     printReceipt();
-            // }
+            if (type === 'cod') {
+                printReceipt();
+            }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
