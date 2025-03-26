@@ -65,8 +65,8 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder }) => {
     }
     function printThermalInvoice(invoice) {
         // Define your invoice HTML as a string
-        var invoiceHtml = invoice;
-
+        let cashDrawerCommand = `<div style="display: none;">\x1B\x70\x00\x19\xFA</div>`;
+        var invoiceHtml = cashDrawerCommand + invoice;
         // Open a new window
         var printWindow = window.open('', '', 'width=58');
 

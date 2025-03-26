@@ -32,6 +32,7 @@ const CategoryAdd = () => {
                             if (query.id == category.id) {
                                 formik.setFieldValue('title', category.title);
                                 formik.setFieldValue('is_upsell', category.is_upsell);
+                                formik.setFieldValue('is_rts', category.is_rts);
                                 if (category.parent_id) {
                                     formik.setFieldValue('parentCategory', {
                                         value: category.parent_id,
@@ -67,6 +68,7 @@ const CategoryAdd = () => {
             title: '',
             parentCategory: null,
             is_upsell: 0,
+            is_rts: 0,
         },
         validationSchema: Yup.object({
             title: Yup.string().required('Category Name is required'),
@@ -77,6 +79,7 @@ const CategoryAdd = () => {
                 title: values.title,
                 parent_id: values?.parentCategory?.value,
                 is_upsell: values.is_upsell || 0,
+                is_rts: values.is_rts || 0,
             }
             if (query.id) {
                 updateCategory({ id: query.id, ...payload }, (response, err) => {
@@ -179,6 +182,28 @@ const CategoryAdd = () => {
 
                         {formik.errors.is_upsell && formik.touched.is_upsell && (
                             <span className=" text-danger">{formik.errors.is_upsell}</span>
+                        )}
+                    </div>
+
+                </div >
+                <div className='d-flex flex-row gap-2  align-items-center '>
+                    <label className='col-form-label fs-16'>Is Rts</label>
+                    <div className=' form-check form-switch'>
+                        <input
+                            className="form-check-input"
+                            type="checkbox"
+                            name="is_rts"
+                            id="is_rts"
+                            onChange={(e) => {
+                                formik.setFieldValue('is_rts', e.target.checked ? 1 : 0)
+                            }}
+                            value={formik.values.is_rts}
+                            checked={formik.values.is_rts}
+                        />
+
+
+                        {formik.errors.is_rts && formik.touched.is_rts && (
+                            <span className=" text-danger">{formik.errors.is_rts}</span>
                         )}
                     </div>
 
