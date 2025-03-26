@@ -138,6 +138,20 @@ export const CreateProductInsuranceAction = (payload, cb) => {
             cb(null, err);
         })
 };
+export const CreateProductRtsAction = (payload, cb) => {
+
+    axios.post('/rts-amount', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+};
 
 
 export const addProductNote = (productId, data, callback) => {
