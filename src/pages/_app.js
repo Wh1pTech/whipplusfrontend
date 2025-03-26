@@ -1,12 +1,12 @@
 import dynamic from 'next/dynamic';
-import { Fragment,useEffect,useState,useCallback } from 'react';
+import { Fragment, useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
 import LogisticsSidebar from '../../layout/LogisticsSidebar';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { store,persistor } from '../redux/store';
+import { store, persistor } from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
@@ -20,8 +20,9 @@ import { useRouter } from 'next/router';
 import { ROLE } from '@/components/constants/AppConstant';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../redux/auth/user.slice';
+import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
 
-const Header=dynamic(() => import('../../layout/Header'),{
+const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
 })
 
@@ -31,44 +32,44 @@ const Header=dynamic(() => import('../../layout/Header'),{
 
 
 // Separate component to use hooks inside Provider
-function AppContent({ Component,pageProps }) {
-  const dispatch=useDispatch();
-  const router=useRouter();
-  const [show,setShow]=useState(false);
-  const [loading,setLoading]=useState(true);
-  const [userData,setUserData]=useState(null);
+function AppContent({ Component, pageProps }) {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userData, setUserData] = useState(null);
 
   useEffect(() => {
     setLoading(true);
-    const pathname=router.pathname;
+    const pathname = router.pathname;
     if (!pathname) {
       setLoading(false);
       return;
     }
-    if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')||pathname.includes('/reset-password')) {
+    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password')) {
       setLoading(false);
       return;
     }
 
 
-    const authToken=localStorage.getItem('auth_token');
+    const authToken = localStorage.getItem('auth_token');
 
-    if (authToken&&pathname) {
-      profile(async (response,err) => {
+    if (authToken && pathname) {
+      profile(async (response, err) => {
         if (response) {
-          dispatch(setUser({ ...response?.user,token: response?.token,branch: response?.branch,google2fa_auth: response?.google2fa_auth }));
-          setUserData({ ...response?.user,token: response?.token,branch: response?.branch });
+          dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch, google2fa_auth: response?.google2fa_auth }));
+          setUserData({ ...response?.user, token: response?.token, branch: response?.branch });
 
-          localStorage.setItem('auth_profile',JSON.stringify(response.user));
+          localStorage.setItem('auth_profile', JSON.stringify(response.user));
 
-          if (response?.user?.steps<6) {
+          if (response?.user?.steps < 6) {
 
             await router.replace('/signup/verify');
             setLoading(false);
             return;
           }
           // For logistics users
-          if (response?.user?.role===ROLE.LOGISTICS&&!pathname.includes('/logistics')) {
+          if (response?.user?.role === ROLE.LOGISTICS && !pathname.includes('/logistics')) {
             // Only redirect if not already on a logistics page
 
             await router.replace('/logistics/menu');
@@ -77,7 +78,7 @@ function AppContent({ Component,pageProps }) {
           }
           else {
             // Only redirect if on root path
-            if (pathname==='/') {
+            if (pathname === '/') {
 
               await router.replace('/dashboard');
               setLoading(false);
@@ -96,22 +97,23 @@ function AppContent({ Component,pageProps }) {
 
     } else if (pathname) {
       // Only redirect to login if not already on an auth page
-      if (!pathname.includes('/login')&&!pathname.includes('/signup')&&!pathname.includes('/forgot-password')&&!pathname.includes('/reset-password')) {
+      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password')) {
         router.replace('/login');
         return;
       }
 
     }
-  },[]);
+  }, []);
 
 
-  const WithSideBar=useCallback(() => {
+  const WithSideBar = useCallback(() => {
     if (loading) {
       return (
-        <div className="container mt-5 d-flex justify-content-center align-items-center">
-          <div className="spinner-border text-danger" role="status">
+        <div className="container- mt-5 d-flex justify-content-center align-items-center">
+          {/* <div className="spinner-border text-danger" role="status">
             <span className="visually-hidden">Loading...</span>
-          </div>
+          </div> */}
+          <ScheltonPageLoading />
         </div>
       );
     }
@@ -146,15 +148,15 @@ function AppContent({ Component,pageProps }) {
         </div>
       </div>
     );
-  },[router.pathname,loading])
+  }, [router.pathname, loading])
 
-  if (router.pathname.includes('/login')||router.pathname.includes('/signup')||router.pathname.includes('/forgot-password')||router.pathname.includes('/reset-password')) {
+  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password')) {
     return <Component />;
   }
   return <WithSideBar />;
 }
 
-function RootLayout({ Component,pageProps }) {
+function RootLayout({ Component, pageProps }) {
 
   return (
     <Fragment>
