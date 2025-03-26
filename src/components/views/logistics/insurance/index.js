@@ -1,22 +1,22 @@
-import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react'
+import Router,{ useRouter } from 'next/router';
+import React,{ useEffect,useState } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { CreateProductInsuranceAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
 
-const schema = yup.object().shape({
-    price: yup.number().min(1, "Value must be greater than 1").required('Value is  required'),
+const schema=yup.object().shape({
+    price: yup.number().min(1,"Value must be greater than 1").required('Value is  required'),
     percentage: yup.number().positive("Enter valid amount").required('Percentage is  required '),
-    insurance_amount: yup.number().min(1, "Insured amount must be greater than 1").required('Total amount is  required '),
+    insurance_amount: yup.number().min(1,"Insured amount must be greater than 1").required('Total amount is  required '),
 });
 
-const InsuranceAmount = () => {
-    const router = useRouter();
-    const pathName = router.asPath;
-    let slug = router.query.category;
-    const activeOrderData = useSelector(state => state.data.activeOrderData);
-    const formik = useFormik({
+const InsuranceAmount=() => {
+    const router=useRouter();
+    const pathName=router.asPath;
+    let slug=router.query.category;
+    const activeOrderData=useSelector(state => state.data.activeOrderData);
+    const formik=useFormik({
         initialValues: {
             price: '0',
             percentage: '1.5',
@@ -24,14 +24,14 @@ const InsuranceAmount = () => {
         },
         enableReinitialize: true,
         validationSchema: schema,
-        onSubmit: (values, actions) => {
-            let payload = {
+        onSubmit: (values,actions) => {
+            let payload={
                 insurance_amount: values.insurance_amount,
                 order_id: activeOrderData.id
             }
 
             actions.setSubmitting(true);
-            CreateProductInsuranceAction(payload, (response, err) => {
+            CreateProductInsuranceAction(payload,(response,err) => {
                 if (response) {
                     actions.setSubmitting(false);
                     Router.push(`/logistics/menu/${slug}`);
@@ -58,13 +58,13 @@ const InsuranceAmount = () => {
                         <div className="mb-3 row">
                             <label htmlFor="price" className="col-sm-3 col-form-label  fs-16">Value</label>
                             <div className="col-sm-9">
-                                <input type="number" name="price" value={formik.values.price} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00"
+                                <input type="number" name="price" value={formik.values.price} className={`form-control p-2 ${formik.errors.price&&formik.touched.price&&"error"}`} id="price" placeholder="RM 0.00"
                                     onChange={(e) => {
-                                        formik.setFieldValue('price', e.target.value);
-                                        formik.setFieldValue('insurance_amount', (e.target.value * formik.values.percentage) / 100);
+                                        formik.setFieldValue('price',e.target.value);
+                                        formik.setFieldValue('insurance_amount',(e.target.value*formik.values.percentage)/100);
                                     }}
                                 />
-                                {formik.errors.price && formik.touched.price && (
+                                {formik.errors.price&&formik.touched.price&&(
                                     <p className=" text-danger">{formik.errors.price}</p>
                                 )}
                             </div>
@@ -72,13 +72,13 @@ const InsuranceAmount = () => {
                         <div className="mb-3 row">
                             <label htmlFor="percentage" className="col-sm-3 col-form-label  fs-16">Percentage</label>
                             <div className="col-sm-9">
-                                <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="1.5%"
+                                <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage&&formik.touched.percentage&&"error"}`} id="percentage" placeholder="1.5%"
                                     onChange={(e) => {
-                                        formik.setFieldValue('percentage', e.target.value);
-                                        formik.setFieldValue('insurance_amount', (e.target.value * formik.values.price) / 100);
+                                        formik.setFieldValue('percentage',e.target.value);
+                                        formik.setFieldValue('insurance_amount',(e.target.value*formik.values.price)/100);
                                     }}
                                 />
-                                {formik.errors.percentage && formik.touched.percentage && (
+                                {formik.errors.percentage&&formik.touched.percentage&&(
                                     <p className=" text-danger">{formik.errors.percentage}</p>
                                 )}
                             </div>
@@ -86,14 +86,14 @@ const InsuranceAmount = () => {
                         <div className="mb-3 row">
                             <label htmlFor="insurance_amount" className="col-sm-3 col-form-label  fs-16">Total Insured</label>
                             <div className="col-sm-9">
-                                <input type="number" readOnly name="insurance_amount" value={formik.values.insurance_amount} className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`} id="insurance_amount" placeholder="1.5% X Value Amount" onChange={formik.handleChange} />
-                                {formik.errors.insurance_amount && formik.touched.insurance_amount && (
+                                <input type="number" readOnly name="insurance_amount" value={formik.values.insurance_amount} className={`form-control p-2 ${formik.errors.insurance_amount&&formik.touched.insurance_amount&&"error"}`} id="insurance_amount" placeholder="1.5% X Value Amount" onChange={formik.handleChange} />
+                                {formik.errors.insurance_amount&&formik.touched.insurance_amount&&(
                                     <p className=" text-danger">{formik.errors.insurance_amount}</p>
                                 )}
                             </div>
                         </div>
                         <div className='text-end '>
-                            <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting ? "Loading..." : "Confirm"}</button>
+                            <button type="submit" disabled={formik.isSubmitting} className='btn btn-primary px-4'>{formik.isSubmitting? "Loading...":"Confirm"}</button>
                         </div>
                     </div>
                 </div>
