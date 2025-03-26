@@ -279,7 +279,7 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Parcel Details
                     </p>
-                    <div className="mb-3 row ">
+                    {/* <div className="mb-3 row ">
                         <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type & Size</label>
                         <div className="col-sm-8">
                             <input readOnly type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
@@ -296,7 +296,7 @@ const OrderSummary = () => {
                                 <p className=" text-danger">{formik.errors.parcel_description}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                         <div className="col-sm-8">
