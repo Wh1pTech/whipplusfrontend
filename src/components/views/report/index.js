@@ -67,7 +67,7 @@ function Report() {
             apiParams.sort_order = params.sortOrder;
         }
         apiParams.start_time = params.start_time || "07:00:00";
-        apiParams.end_time = params.end_time || "19:00:00";
+        apiParams.end_time = params.end_time || "22:00:00";
         apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
         apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
 
@@ -446,6 +446,9 @@ function Report() {
         { label: "Order Number", key: "order_number" },
         { label: "Tracking Number", key: "tracking_number" },
         { label: "Amount", key: "amount" },
+        { label: "Bank Name", key: "bank_name" },
+        { label: "Bank Account Name", key: "bank_account_name" },
+        { label: "Bank Account Number", key: "bank_account_number" },
         { label: "Payment Method", key: "payment_method" },
         { label: "Customer Name", key: "customer_name" },
         { label: "Store ID", key: "store_id" },
@@ -457,6 +460,9 @@ function Report() {
         order_number: row?.order?.order_number || "N/A",
         tracking_number: row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "N/A",
         amount: `RM ${row?.amount || "0.00"}`,
+        bank_name: row?.customeraddressshipping_bank_name || "N/A",
+        bank_account_name: row?.customeraddressshipping_bank_account_name || "N/A",
+        bank_account_number: row?.customeraddressshipping_bank_account_number || "N/A",
         payment_method:
             row?.status === "draft"
                 ? "N/A"
@@ -484,7 +490,7 @@ function Report() {
                                 showMeridian
                                 defaultValue={[
                                     new Date(new Date().setHours(7, 0, 0, 0)),  // ✅ 7:00 AM (Date object)
-                                    new Date(new Date().setHours(19, 0, 0, 0))  // ✅ 7:00 PM (Date object)
+                                    new Date(new Date().setHours(22, 0, 0, 0))  // ✅ 7:00 PM (Date object)
                                 ]}
                                 onChange={(e) => {
                                     if (e === null) {
