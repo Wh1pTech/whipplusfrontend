@@ -1,5 +1,5 @@
 import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
-import { addProductNote, getProductNote } from "@/components/actions/ProductsActions";
+import { addProductNote, CreateProductRtsAction, getProductNote } from "@/components/actions/ProductsActions";
 import ProductCard from "@/components/cards/ProductCard";
 import ScheltonOrderLoading from "@/components/loaders/ScheltonOrderLoading";
 import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
@@ -31,9 +31,12 @@ const Product = () => {
     const [confirmCustomer, setConfirmCustomer] = useState(false);
     const [ordersData, setOrdersData] = useState([]);
     const [loadOrder, setLoadOrder] = useState(true);
+    const [loadRtsAmount, setLoadRtsAmount] = useState(false);
     const dispatch = useDispatch();
     let token = localStorage.getItem('auth_token');
+    const [rtsAmount, setRtsAmount] = useState(addedItemsData?.rts_amount || 0);
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
 
     const loadData = (isOverite = false) => {
         let payload = {
@@ -98,6 +101,7 @@ const Product = () => {
                 dispatch(setActiveOrderData(response.data.order));
                 setOrdersData(response.data.orders);
                 localStorage.setItem('order_number', response.data.order.order_number);
+                setRtsAmount(response.data.rts_amount || 0);
 
             } else {
                 console.log(err);
@@ -139,12 +143,52 @@ const Product = () => {
             loadCartData();
         }
     }, [token, currentCustomer, updateCart]);
+
+    const handleSaveRtsAmount = () => {
+        if (rtsAmount > 0) {
+            setLoadRtsAmount(true);
+            let payload = {
+                order_id: activeOrderData?.id,
+                rts_amount: rtsAmount
+            }
+            CreateProductRtsAction(payload, (response, error) => {
+                if (response) {
+                    loadCartData();
+                    setLoadRtsAmount(false);
+                } else {
+                    console.log(error);
+                }
+            });
+        } else {
+            toast.error('Please enter amount');
+        }
+    }
+
+    useEffect(() => {
+        if (slug?.match('rts')) {
+            setLoading(false);
+        }
+    }, [slug]);
+
+
     return (
-        <div className=' d-flex flex-row flex-wrap '>
+        <div className=' d-flex flex-row flex-wrap h-auto'>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
+                {slug?.match('rts') && <div className="w-100 ">
+                    <div className=" col-md-6">
+                        <div className="d-flex flex-row gap-3 mb-4">
+                            <label className="col-form-label fs-16"> Amount</label>
+                            <input type="number" className="form-control" placeholder="Enter Amount" min={0} value={rtsAmount} onChange={(e) => setRtsAmount(e.target.value)} />
+                        </div>
+                    </div>
+                    <div className="text-end col-md-6">
+                        <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Next</button>
+                    </div>
+                </div>
+                }
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     <div id="scrollableDiv" className="" style={{
-                        height: "100vh",
+                        height: slug?.match('rts') ? "auto" : "100vh",
                         overflow: 'auto',
                         display: 'flex',
                         flexDirection: 'column',
@@ -204,6 +248,9 @@ const Product = () => {
                                 </div>}
                                 {/* insurance Product */}
 
+
+
+
                                 {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
                                     return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
                                         <ProductCard data={item} cartItemsData={addedItemsData} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
@@ -249,7 +296,7 @@ const Product = () => {
 
                                     </div>
                                 })}
-                                {productsListData.length === 0 && !loading && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
+                                {productsListData.length === 0 && !loading && !slug?.match('rts') && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
                             </div>
                         </InfiniteScroll>
                     </div >

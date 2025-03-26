@@ -273,6 +273,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                 <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
                         </div>}
+                        {cartAmount?.rts_amount > 0 && <div className='d-flex justify-content-between'>
+                            <span>RTS Amount</span>
+                            <span>RM {parseFloat(cartAmount?.rts_amount || 0).toFixed(2)}</span>
+                        </div>}
                         {(cartAmount?.payment_method !== 'cod') && <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>
                             <span>RM {parseFloat(cartAmount?.sub_total || 0).toFixed(2)}</span>
