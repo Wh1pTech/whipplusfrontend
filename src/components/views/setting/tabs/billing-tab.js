@@ -38,6 +38,7 @@ const schema = yup.object().shape({
   card_number: yup.number('enter numbers only').required('Card Number  is a required field'),
   store_id: yup.string().required('Store ID is required'),
   user_name: yup.string(),
+  ninja_branch_id: yup.string().required('Ninja branch ID is required')
 });
 
 function BillingTab() {
@@ -87,6 +88,7 @@ function BillingTab() {
       card_number: billingData && billingData.card_number ? billingData.card_number : "",
       store_id: billingData && billingData.store_id ? billingData.store_id : "",
       user_name: billingData && billingData?.user?.user_name ? billingData?.user?.user_name : "",
+      ninja_branch_id: billingData && billingData.ninja_branch_id ? billingData.ninja_branch_id : "",
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -168,6 +170,17 @@ function BillingTab() {
             )}
           </div>
         </div>
+        <div className="mb-3 row">
+          <label htmlFor="ninja_branch_id" className="col-sm-4 col-form-label  fs-14">Ninja Branch ID</label>
+          <div className="col-sm-8">
+            <input type="text" name="ninja_branch_id" readOnly={isReadonly} value={formik.values.ninja_branch_id} className={`form-control p-2 ${formik.errors.ninja_branch_id && formik.touched.ninja_branch_id && "error"}`} id="ninja_branch_id" placeholder="Ninja Branch Id" onChange={formik.handleChange} />
+            {formik.errors.ninja_branch_id && formik.touched.ninja_branch_id && (
+              <p className=" text-danger">{formik.errors.ninja_branch_id}</p>
+            )}
+          </div>
+        </div>
+
+        
         <div className="mb-3 row">
           <label htmlFor="business_registration_number" className="col-sm-4 col-form-label fs-14">Business Registration Number</label>
           <div className="col-sm-8">
