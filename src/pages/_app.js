@@ -20,6 +20,7 @@ import { useRouter } from 'next/router';
 import { ROLE } from '@/components/constants/AppConstant';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../redux/auth/user.slice';
+
 const Header=dynamic(() => import('../../layout/Header'),{
   ssr: false
 })
@@ -34,12 +35,16 @@ function AppContent({ Component,pageProps }) {
   const dispatch=useDispatch();
   const router=useRouter();
   const [show,setShow]=useState(false);
-  const [loading,setLoading]=useState(false);
+  const [loading,setLoading]=useState(true);
   const [userData,setUserData]=useState(null);
 
   useEffect(() => {
+    setLoading(true);
     const pathname=router.pathname;
-    if (!pathname) return;
+    if (!pathname) {
+      setLoading(false);
+      return;
+    }
     if (pathname.includes('/login')||pathname.includes('/signup')||pathname.includes('/forgot-password')||pathname.includes('/reset-password')) {
       setLoading(false);
       return;
@@ -49,7 +54,7 @@ function AppContent({ Component,pageProps }) {
     const authToken=localStorage.getItem('auth_token');
 
     if (authToken&&pathname) {
-      profile((response,err) => {
+      profile(async (response,err) => {
         if (response) {
           dispatch(setUser({ ...response?.user,token: response?.token,branch: response?.branch,google2fa_auth: response?.google2fa_auth }));
           setUserData({ ...response?.user,token: response?.token,branch: response?.branch });
@@ -57,41 +62,51 @@ function AppContent({ Component,pageProps }) {
           localStorage.setItem('auth_profile',JSON.stringify(response.user));
 
           if (response?.user?.steps<6) {
-            router.replace('/signup/verify');
+
+            await router.replace('/signup/verify');
+            setLoading(false);
             return;
           }
           // For logistics users
-          if (response?.user?.role===ROLE.LOGISTICS) {
+          if (response?.user?.role===ROLE.LOGISTICS&&!pathname.includes('/logistics')) {
             // Only redirect if not already on a logistics page
-            if (!pathname.includes('/logistics')) {
-              router.replace('/logistics/menu');
-            }
+
+            await router.replace('/logistics/menu');
+            setLoading(false);
+
           }
-          // For non-logistics users
           else {
             // Only redirect if on root path
             if (pathname==='/') {
-              router.replace('/dashboard');
+
+              await router.replace('/dashboard');
+              setLoading(false);
             }
           }
+          setLoading(false);
+
         } else {
           // Only redirect to login if auth check fails
-          router.replace('/login');
+
+          await router.replace('/login');
+          setLoading(false);
         }
         setLoading(false);
       });
+
     } else if (pathname) {
-      setLoading(false);
       // Only redirect to login if not already on an auth page
       if (!pathname.includes('/login')&&!pathname.includes('/signup')&&!pathname.includes('/forgot-password')&&!pathname.includes('/reset-password')) {
         router.replace('/login');
+        return;
       }
+
     }
   },[]);
 
 
   const WithSideBar=useCallback(() => {
-    if (loading||!router.pathname?.includes) {
+    if (loading) {
       return (
         <div className="container mt-5 d-flex justify-content-center align-items-center">
           <div className="spinner-border text-danger" role="status">
@@ -131,12 +146,11 @@ function AppContent({ Component,pageProps }) {
         </div>
       </div>
     );
-  },[router.pathname])
+  },[router.pathname,loading])
 
   if (router.pathname.includes('/login')||router.pathname.includes('/signup')||router.pathname.includes('/forgot-password')||router.pathname.includes('/reset-password')) {
     return <Component />;
   }
-
   return <WithSideBar />;
 }
 
