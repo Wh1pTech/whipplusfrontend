@@ -27,6 +27,7 @@ const schema = yup.object().shape({
     partner_type: yup.string().required('Partner Type is a required field'),
     store_id: yup.string().required('Store ID is a required field'),
     user_name: yup.string().required('User Name is a required field'),
+    ninja_branch_id: yup.string().required('Ninja Branch ID is a required field'),
 });
 const customStyles = {
     control: (styles) => ({
@@ -81,6 +82,7 @@ const Create = ({
             partner_type: currentBranch?.partner_type || "",
             store_id: currentBranch?.store_id || "",
             user_name: currentBranch?.user?.user_name || "",
+            ninja_branch_id: currentBranch?.ninja_branch_id
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -192,6 +194,16 @@ const Create = ({
                                 )}
                             </div>
                         </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="ninja_branch_id" className='col-4  d-flex justify-content-start align-items-center'>Ninja Branch ID</label>
+                            <div className='col-8'>
+                                <input type="text" name="ninja_branch_id" className={`form-control p-2  col-1${formik.errors.ninja_branch_id && formik.touched.ninja_branch_id && "error"}`} id="ninja_branch_id" placeholder="Enter  Ninja Branch Id" onChange={formik.handleChange} value={formik.values.ninja_branch_id} />
+                                {formik.errors.ninja_branch_id && formik.touched.ninja_branch_id && (
+                                    <p className="text-danger">{formik.errors.ninja_branch_id}</p>
+                                )}
+                            </div>
+                        </div>
+
                         <div className=' row col-7 mx-auto mt-3'>
                             <label htmlFor="business_location" className='col-4  d-flex justify-content-start align-items-center'>Business Location</label>
                             <div className='col-8'>
