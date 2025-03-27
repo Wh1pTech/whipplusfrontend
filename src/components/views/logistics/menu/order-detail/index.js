@@ -110,7 +110,7 @@ const Product = () => {
     }
 
     const handleAddNote = (noteText, productId) => {
-        if (addedItemsData.cart.length > 0 && addedItemsData.cart.some(item => item.product.id === productId)) {
+        if (addedItemsData?.cart.length > 0 && addedItemsData?.cart.some(item => item?.product?.id === productId)) {
             setSaveNoteLoading(true);
             addProductNote(productId, { note: noteText }, (response, error) => {
                 if (response) {
