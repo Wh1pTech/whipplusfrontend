@@ -150,6 +150,19 @@ export const printOrderThermalInvoiceAction=(payload,cb) => {
             return cb(null,err);
         })
 };
+export const printOrderThermalInvoiceMultiAction=(payload,cb) => {
+
+    axios.post('/thermal-invoice-multi',payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+};
 export const printAirwayInvoiceAction=(payload,cb) => {
 
     axios.post('/airway-bill-html',payload)
