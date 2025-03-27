@@ -3,9 +3,9 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
-import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, ViewAddedCartAction } from "../actions";
+import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
-const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder }) => {
+const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
@@ -119,6 +119,25 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder }) => {
             }
         })
     }
+    const thermalPrintInvoicemulti = () => {
+        const payload = {
+            order_ids: orders || [],
+        }
+        printOrderThermalInvoiceMultiAction(payload, (response, error) => {
+            if (response) {
+                // dispatch(setActiveOrderData({}));
+                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                // if (button) {
+                //     button.click(); // Trigger the click event
+                // }
+                printThermalInvoice(response.invoice_html);
+                setLoading(false);
+            } else {
+                setLoading(false);
+
+            }
+        })
+    }
     const airwayInvoicePrintInvoice = () => {
         const payload = {
             order_id: orderId || '',
@@ -164,6 +183,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder }) => {
                     }
                     <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => printOrderInvoice()}>Print Receipt</button>
+                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoicemulti()}>All order Thermal Print</button>}
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoice()}>Thermal Print</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
