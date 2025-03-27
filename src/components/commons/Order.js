@@ -205,7 +205,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                     setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
                                 }}>
 
-                                {showDetail && (showDetail.productId === item.product.id) && showDetail.show ? <div>
+                                {showDetail && (showDetail.productId === item?.product?.id) && showDetail.show ? <div>
                                     <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                         <div className='d-flex flex-row '>
                                             <div className='flex-grow-1'>{item?.product?.title}</div>
@@ -218,10 +218,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                             <div type="button" className="btn-add" onClick={(e) => {
                                                 e.stopPropagation();
                                                 if (quantity.quantity > 0 && item.quantity > 1) {
-                                                    handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
+                                                    handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
                                                 } else {
                                                     setQuantity({ quantity: 0, product_slug: '' })
-                                                    deleteCartItem(item?.product.slug);
+                                                    deleteCartItem(item?.product?.slug);
                                                 }
 
                                             }}
