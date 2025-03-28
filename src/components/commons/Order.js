@@ -218,10 +218,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                             <div type="button" className="btn-add" onClick={(e) => {
                                                 e.stopPropagation();
                                                 if (quantity.quantity > 0 && item.quantity > 1) {
-                                                    handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product.slug })
+                                                    handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
                                                 } else {
                                                     setQuantity({ quantity: 0, product_slug: '' })
-                                                    deleteCartItem(item?.product.slug);
+                                                    deleteCartItem(item?.product?.slug);
                                                 }
 
                                             }}
