@@ -16,6 +16,7 @@ import 'rsuite/DatePicker/styles/index.css';
 import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import { profile } from '@/components/actions';
+import { GoogleOAuthProvider } from '@react-oauth/google'
 import { useRouter } from 'next/router';
 import { ROLE } from '@/components/constants/AppConstant';
 import { useDispatch } from 'react-redux';
@@ -165,11 +166,13 @@ function RootLayout({ Component, pageProps }) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
       </Head>
       <ToastContainer />
-      <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <AppContent Component={Component} pageProps={pageProps} />
-        </PersistGate>
-      </Provider>
+      <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""}>
+        <Provider store={store}>
+          <PersistGate loading={null} persistor={persistor}>
+            <AppContent Component={Component} pageProps={pageProps} />
+          </PersistGate>
+        </Provider>
+      </GoogleOAuthProvider>
     </Fragment>
   );
 }

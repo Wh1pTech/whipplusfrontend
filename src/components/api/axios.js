@@ -42,7 +42,7 @@ axios.interceptors.response.use((response) => {
         notificationParam.message = error?.response?.data?.message, error || 'Not Found'
     }
     if (error?.response?.status === 422) {
-        notificationParam.message = error?.response?.data?.message
+        notificationParam.message = error?.response?.data?.message, error || 'Not Found'
     }
     if (error?.response?.status === 500) {
         notificationParam.message = error?.response?.data?.message, error || 'Internal Server Error'
