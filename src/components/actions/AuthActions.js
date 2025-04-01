@@ -227,6 +227,9 @@ export const createGoogleLoginAction = (payload, cb) => {
     axios.post('/google-login', payload)
         .then((response) => {
             if (response) {
+                localStorage.setItem('auth_token', response.data.data.token);
+                if (!response.data.data.google2fa_auth)
+                    toast.success(response.data.message)
                 return cb(response.data);
             }
         })
