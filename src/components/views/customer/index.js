@@ -8,6 +8,7 @@ import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
 import CustomerRequest from "./edit";
+import AccessPermissionModal from "@/components/modals/AccessPermissionModal";
 
 function Customer() {
     const [loading, setLoading] = useState(true);
@@ -21,6 +22,7 @@ function Customer() {
     const [dateFilter, setDateFilter] = useState(null);
     const [showEdit, setShowEdit] = useState(false);
     const [currentUser, setCurrentUser] = useState(null);
+    const [showAccessPermission, setShowAccessPermission] = useState(false);
     const query = useRouter().query;
 
     useEffect(() => {
@@ -41,6 +43,15 @@ function Customer() {
         setPage(1);
     }, [timeFilter, dateFilter]);
 
+    useEffect(() => {
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+
+        // Cleanup function to destroy tooltips when component unmounts
+        return () => {
+            tooltipList.forEach(tooltip => tooltip.dispose())
+        }
+    }, [properties]); // Add properties as dependency to reinitialize tooltips when data changes
 
     const columns = [
         {
@@ -76,13 +87,25 @@ function Customer() {
         },
         {
             dataField: 'view',
-            text: 'View',
+            text: 'Action',
             isDummyField: true,
             csvExport: false,
             formatter: (cell, row) => {
                 return <>
-                    <div className="">
+                    <div className="d-flex flex-row gap-1">
                         <button onClick={() => { setShowEdit(true); setCurrentUser(row) }} className="btn px-2 btn-white text-dark">View</button>
+                        <button
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Access Permission"
+                            className="btn px-2 btn-primary"
+                            onClick={() => {
+                                setCurrentUser(row);
+                                setShowAccessPermission(true);
+                            }}
+                        >
+                            Access Permission
+                        </button>
                     </div>
                 </>
             },
@@ -305,6 +328,12 @@ function Customer() {
             {
                 showEdit && <CustomerRequest currentUser={currentUser} setShowEdit={setShowEdit} updateTable={updateTable} />
             }
+
+            {showAccessPermission && <AccessPermissionModal
+                show={showAccessPermission}
+                onClose={() => setShowAccessPermission(false)}
+                currentUser={currentUser}
+            />}
         </>
 
     )

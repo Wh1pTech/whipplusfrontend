@@ -12,36 +12,44 @@ const LoginAsModal = ({ show, onClose }) => {
 
 
     // Dummy branch data - will be replaced with API data later
-    const branches = [
-        { id: 1, name: "Main Branch" },
-        { id: 2, name: "Downtown Branch" },
-        { id: 3, name: "Westside Branch" },
-        { id: 4, name: "Eastside Branch" },
-        { id: 5, name: "North Branch" }
-    ];
     useEffect(() => {
         let payload = {
-            user_id: user.id,
+            user_id: user?.id,
             is_active: true,
             invite_accepted: true,
             per_page: 1000,
         }
         ViewAccessibleBranchAction(payload, (response, err) => {
             if (response) {
-                setBranchList(response.data);
+                setBranchList(response.data.data);
             } else {
                 console.log(err);
             }
         });
     }, [user]);
     const handleLoginAs = (branchId) => {
-        setLoading(true);
-        // API integration will be added here later
-        toast.success("Redirecting to the selected branch...");
-        onClose();
-        setTimeout(() => {
-            setLoading(false);
-        }, 1000);
+        if (branchId) {
+            localStorage.setItem("active_user_id", branchId);
+            setLoading(true);
+            // API integration will be added here later
+            toast.success("Redirecting to the selected branch...");
+            window.location.href = "/logistics/menu";
+            onClose();
+            setTimeout(() => {
+                setLoading(false);
+            }, 1000);
+        }
+        else {
+            localStorage.removeItem("active_user_id");
+            setLoading(true);
+            // API integration will be added here later
+            toast.success("Redirecting to the main branch...");
+            window.location.href = "/logistics/menu";
+            onClose();
+            setTimeout(() => {
+                setLoading(false);
+            }, 1000);
+        }
     };
 
     return (
@@ -50,16 +58,26 @@ const LoginAsModal = ({ show, onClose }) => {
                 <div className="modal-content">
                     <div className="modal-body p-4">
                         <div className="d-flex flex-column align-items-center gap-3">
-                            <h5 className="text-center mb-0">Login as Branch</h5>
+                            <h5 className="text-center mb-0">Switch Branch</h5>
                             <div className="w-100">
-                                <div className="p-5 list-group">
-                                    {branches.map((branch) => (
-                                        <div className="d-flex flex-row list-group-item justify-content-between align-items-center " key={branch.id}>
-                                            <span>{branch.name}</span>
+                                <div className="px-5 py-3 list-group">
+                                    <div className="d-flex flex-row list-group-item justify-content-between align-items-center">
+                                        <span>Main Branch</span>
+                                        <button
+                                            className="btn text-success border-0 p-2 py-0"
+                                            onClick={() => handleLoginAs()}
+                                            disabled={loading}
+                                        >
+                                            <i className="fs-4 bi bi-key me-2"></i>
+                                        </button>
+                                    </div>
+                                    {branchList.map((item) => (
+                                        <div className="d-flex flex-row list-group-item justify-content-between align-items-center " key={item.id}>
+                                            <span>{item.branch.business_name}</span>
                                             <button
-                                                key={branch.id}
+                                                key={item.id}
                                                 className="btn text-success border-0 p-2 py-0"
-                                                onClick={() => handleLoginAs(branch.id)}
+                                                onClick={() => handleLoginAs(item.branch_id)}
                                                 disabled={loading}
                                             >
                                                 <i className="fs-4 bi bi-key me-2"></i>

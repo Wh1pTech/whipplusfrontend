@@ -47,11 +47,24 @@ const LogisticsSidebar = ({ userData }) => {
     const handleShowLoginAsModal = () => {
         setShowLoginAsModal(true);
     };
+
     useEffect(() => {
         if (showLoginAsModal) {
             const modalElement = document.getElementById('loginAsModal');
             const modal = new bootstrap.Modal(modalElement);
             modal.show();
+
+            // Add event listener for modal hidden event
+            modalElement.addEventListener('hidden.bs.modal', () => {
+                setShowLoginAsModal(false);
+            });
+
+            // Cleanup event listener when component unmounts
+            return () => {
+                modalElement.removeEventListener('hidden.bs.modal', () => {
+                    setShowLoginAsModal(false);
+                });
+            };
         }
     }, [showLoginAsModal]);
 
@@ -60,7 +73,7 @@ const LogisticsSidebar = ({ userData }) => {
             <div className=" position-fixed w-100 bg-white z-3" >
                 <div className="d-flex flex-row gap-3 align-items-center ">
                     <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
-                    <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData?.name}</div>
+                    <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData ? usersData?.branch?.business_name : usersData?.name}</div>
 
                     {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
                 </div>
@@ -131,7 +144,7 @@ const LogisticsSidebar = ({ userData }) => {
                             {showMenuOptions() && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => { Router.push(`${router?.pathname}?loginAs=true`); handleShowLoginAsModal() }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.loginAs === "true") && "active"}`}>
                                     <div> <i className="fs-4 bi bi-key me-2"></i></div>
-                                    <div className="ms-1 my-auto d-sm-inline">Login as</div></span>
+                                    <div className="ms-1 my-auto d-sm-inline">Switch Branch</div></span>
                             </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings') && "active"}`}>
