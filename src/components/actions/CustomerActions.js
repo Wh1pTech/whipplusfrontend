@@ -74,6 +74,7 @@ export const customerAddressSummaryAction=(cb) => {
 export const createCustomerAddressAction=(payload,cb) => {
     if (payload.address_type=="shipping") {
         let formData=new FormData();
+        const activeUserId = localStorage.getItem('active_user_id') || "";
         Object.keys(payload).forEach(key => {
             if (key!=="items") {
                 formData.append(key,payload[key]);
@@ -83,7 +84,8 @@ export const createCustomerAddressAction=(payload,cb) => {
         });
         axios.post('/customer-addresses',formData,{
             headers: {
-                'Content-Type': 'multipart/form-data'
+                'Content-Type': 'multipart/form-data',
+                'X-Branch-Id': activeUserId
             }
         })
             .then((response) => {
