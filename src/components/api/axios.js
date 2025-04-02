@@ -14,7 +14,7 @@ axios.interceptors.request.use(function (config) {
         config.headers['Accept'] = 'application/json';
         const activeUserId = localStorage.getItem('active_user_id') || "";
         if (activeUserId) {
-            config.headers['branch_id'] = activeUserId;
+            config.headers['X-Branch-Id'] = activeUserId;
         }
     }
     if (localStorage.getItem('auth_token')) {
