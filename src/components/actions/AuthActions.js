@@ -238,3 +238,15 @@ export const createGoogleLoginAction = (payload, cb) => {
             return cb(null, err);
         })
 }
+export const ViewAccessibleBranchAction = (payload, cb) => {
+    axios.get('/user_branch', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
