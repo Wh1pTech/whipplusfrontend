@@ -47,11 +47,10 @@ function AppContent({ Component, pageProps }) {
       setLoading(false);
       return;
     }
-    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password')) {
+    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')) {
       setLoading(false);
       return;
     }
-
 
     const authToken = localStorage.getItem('auth_token');
 
@@ -151,7 +150,7 @@ function AppContent({ Component, pageProps }) {
     );
   }, [router.pathname, loading])
 
-  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password')) {
+  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')) {
     return <Component />;
   }
   return <WithSideBar />;
