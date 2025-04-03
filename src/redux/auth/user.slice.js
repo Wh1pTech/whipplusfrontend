@@ -25,6 +25,7 @@ const userSlice = createSlice({
             localStorage.removeItem('auth_token');
             state.user = null;
             Router.replace('/login');
+            localStorage.removeItem('active_user_id');
             return initialState; // ✅ Reset Redux state completely
         },
     },
