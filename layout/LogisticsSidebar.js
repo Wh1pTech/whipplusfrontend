@@ -13,6 +13,7 @@ const LogisticsSidebar = ({ userData }) => {
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
+    const notAccessibleMenu = localStorage.getItem('active_user_id');
 
     const [usersData, setUsersData] = useState(userData || user);
 
@@ -89,7 +90,7 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1  my-auto d-sm-inline">Menu</div>
                                 </span>
                             </li>}
-                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {!notAccessibleMenu && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => {
                                     Router.push('/logistics/customers?usersData=all');
                                     setShowMenu(!showMenu)
@@ -109,14 +110,14 @@ const LogisticsSidebar = ({ userData }) => {
                                         </span>
                                     </li>}
                                 </ul>}
-                            </li>
+                            </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/transaction')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/transaction') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
                             </li>
-                            {showMenuOptions() && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {showMenuOptions() && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
@@ -131,11 +132,11 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
                             </li>
-                                <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                {!notAccessibleMenu && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                     <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price') && "active"}`}>
                                         <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
                                         <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
-                                </li></>}
+                                </li>}</>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-bell me-2"></i></div>

@@ -9,6 +9,7 @@ const LoginAsModal = ({ show, onClose }) => {
     const [loading, setLoading] = useState(false);
     const [branchList, setBranchList] = useState([]);
     const user = useSelector(state => state.data.user);
+    const notAccessibleMenu = localStorage.getItem('active_user_id');
 
 
     // Dummy branch data - will be replaced with API data later
@@ -19,11 +20,14 @@ const LoginAsModal = ({ show, onClose }) => {
             invite_accepted: true,
             per_page: 1000,
         }
+        setLoading(true);
         ViewAccessibleBranchAction(payload, (response, err) => {
             if (response) {
                 setBranchList(response.data.data);
+                setLoading(false);
             } else {
                 console.log(err);
+                setLoading(false);
             }
         });
     }, [user]);
@@ -60,8 +64,14 @@ const LoginAsModal = ({ show, onClose }) => {
                         <div className="d-flex flex-column align-items-center gap-3">
                             <h5 className="text-center mb-0">Switch Branch</h5>
                             <div className="w-100">
-                                <div className="px-5 py-3 list-group">
-                                    <div className="d-flex flex-row list-group-item justify-content-between align-items-center">
+                                {loading ? <div className="d-flex justify-content-center align-items-center">
+                                    <div className="spinner-border text-primary" role="status">
+                                        <span className="visually-hidden">Loading...</span>
+                                    </div>
+                                </div> : <div className="px-5 py-3 list-group">
+                                    {notAccessibleMenu && <div className="d-flex flex-row list-group-item justify-content-between align-items-center cursor-pointer"
+                                        onClick={() => handleLoginAs()}
+                                    >
                                         <span>Main Branch</span>
                                         <button
                                             className="btn text-success border-0 p-2 py-0"
@@ -70,9 +80,11 @@ const LoginAsModal = ({ show, onClose }) => {
                                         >
                                             <i className="fs-4 bi bi-key me-2"></i>
                                         </button>
-                                    </div>
+                                    </div>}
                                     {branchList.map((item) => (
-                                        <div className="d-flex flex-row list-group-item justify-content-between align-items-center " key={item.id}>
+                                        <div className="d-flex flex-row list-group-item justify-content-between align-items-center cursor-pointer" key={item.id}
+                                            onClick={() => handleLoginAs(item.branch_id)}
+                                        >
                                             <span>{item.branch.business_name}</span>
                                             <button
                                                 key={item.id}
@@ -85,7 +97,7 @@ const LoginAsModal = ({ show, onClose }) => {
                                         </div>
 
                                     ))}
-                                </div>
+                                </div>}
                             </div>
                         </div>
                     </div>
