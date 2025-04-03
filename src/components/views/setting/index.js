@@ -11,6 +11,7 @@ import ShippingSettings from "../logistics/shipping-setting";
 
 const UserSettings = () => {
     const user = useSelector(state => state.data.user);
+    const notAccessibleMenu = localStorage.getItem('active_user_id');
 
     const router = useRouter();
     const pathName = router.asPath;
@@ -63,10 +64,10 @@ const UserSettings = () => {
                 onClick={() => { setActiveTab("billing"); redirectUrl('billing'); }}>
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
             </li>}
-            <li className="nav-item"
+            {!notAccessibleMenu && <li className="nav-item"
                 onClick={() => { setActiveTab("security"); redirectUrl('security'); }}>
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
-            </li>
+            </li>}
             {user?.role !== 'super-admin' && <li className="nav-item"
                 onClick={() => { setActiveTab("user"); redirectUrl('user'); }}>
                 <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>

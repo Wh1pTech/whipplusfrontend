@@ -12,6 +12,10 @@ axios.interceptors.request.use(function (config) {
     if (!config.headers['Content-Type']) {
         config.headers['Content-Type'] = 'application/json';
         config.headers['Accept'] = 'application/json';
+        const activeUserId = localStorage.getItem('active_user_id') || "";
+        if (activeUserId) {
+            config.headers['X-Branch-Id'] = activeUserId;
+        }
     }
     if (localStorage.getItem('auth_token')) {
         config.headers.Authorization = "Bearer " + localStorage.getItem('auth_token');

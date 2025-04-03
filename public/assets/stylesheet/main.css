@@ -894,3 +894,13 @@
     min-width: 150px;
     /* Adjust based on your needs */
 }
+
+.tooltip-inner {
+    background-color: #000000;
+    /* Red tooltip background */
+    color: white;
+}
+
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: #000000;
+}
