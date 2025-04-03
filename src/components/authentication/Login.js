@@ -1,64 +1,65 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { login } from "../actions";
-import { useDispatch,useSelector } from "react-redux";
+import { createGoogleLoginAction, login } from "../actions";
+import { useDispatch, useSelector } from "react-redux";
 import Router from "next/router";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
 import { ROLE } from "../constants/AppConstant";
 import React from "react";
 import { toast } from "react-toastify";
 import TwoFactorAuthModal from "../modals/TwoFactorAuthModal";
-const schema=yup.object().shape({
+import { useGoogleLogin } from '@react-oauth/google';
+const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
 });
 
 
 function Login() {
-    const dispatch=useDispatch();
-    const [showPassword,setShowPassword]=useState(false);
-    const user=useSelector(state => state.data.user);
+    const dispatch = useDispatch();
+    const [showPassword, setShowPassword] = useState(false);
+    const user = useSelector(state => state.data.user);
 
     useEffect(() => {
-        if (user&&user?.role===ROLE.SUPERADMIN) {
+        if (user && user?.role === ROLE.SUPERADMIN) {
             Router.push('/dashboard');
-        } else if (user&&user?.role!==ROLE.SUPERADMIN) {
+        } else if (user && user?.role !== ROLE.SUPERADMIN) {
             Router.push('/logistics/menu');
         }
-    },[user]);
+    }, [user]);
 
 
 
-    const formik=useFormik({
+    const formik = useFormik({
         initialValues: {
             email: "",
             password: "",
         },
         validationSchema: schema,
         onSubmit: (values) => {
-            let payload={
+            let payload = {
                 email: values.email,
                 password: values.password,
             }
-            login(payload,(response,err) => {
+            login(payload, (response, err) => {
                 if (response) {
-                    const user=response.data.user;
+                    const user = response.data.user;
                     if (response?.data?.google2fa_auth) {
-                        localStorage.setItem('two_factor_auth_token',response.data.token);
+                        localStorage.setItem('two_factor_auth_token', response.data.token);
                         // setShowTwoFactorAuth(true);
                         document.getElementById("twoFactorModalPopup").click();
                         formik.setSubmitting(false);
                     } else {
-                        dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
-                        localStorage.setItem('auth_profile',JSON.stringify(user));
-                        if (user.role===ROLE.SUPERADMIN) {
+                        dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
+                        localStorage.setItem('auth_profile', JSON.stringify(user));
+                        if (user.role === ROLE.SUPERADMIN) {
                             Router.push('/dashboard');
-                        } else if (user.steps>=6&&user.role!==ROLE.SUPERADMIN) {
+                        } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
                             Router.push('/logistics/menu');
                         } else {
-                            Router.push(`/signup/verify?step=${Number(user.steps)+Number(1)}`)
+                            Router.push(`/signup/verify?step=${Number(user.steps) + Number(1)}`)
                         }
                         formik.setSubmitting(false);
                     }
@@ -70,9 +71,47 @@ function Login() {
             });
         }
     });
-    const togglePasswordVisibility=() => {
+    const togglePasswordVisibility = () => {
         setShowPassword(!showPassword);
     };
+
+    const googleLogin = useGoogleLogin({
+        onSuccess: async (codeResponse) => {
+            try {
+                createGoogleLoginAction({ token: codeResponse.access_token }, (response, err) => {
+                    if (response) {
+                        const user = response.data.user;
+                        if (response?.data?.google2fa_auth) {
+                            localStorage.setItem('two_factor_auth_token', response.data.token);
+                            // setShowTwoFactorAuth(true);
+                            document.getElementById("twoFactorModalPopup").click();
+                            formik.setSubmitting(false);
+                        } else {
+                            dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
+                            localStorage.setItem('auth_profile', JSON.stringify(user));
+                            if (user.role === ROLE.SUPERADMIN) {
+                                Router.push('/dashboard');
+                            } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
+                                Router.push('/logistics/menu');
+                            } else {
+                                Router.push(`/signup/verify?step=${Number(user.steps) + Number(1)}`)
+                            }
+                            formik.setSubmitting(false);
+                        }
+                    } else {
+                        formik.setSubmitting(false);
+                        console.log(err);
+                    }
+                });
+                // const response = await AuthService.login({ token: codeResponse.access_token });
+            } catch (error) {
+                console.log("***Login Failed:", error);
+            }
+        },
+        onError: (error) => {
+            console.log("***Login Failed:", error);
+        },
+    });
 
 
 
@@ -87,7 +126,7 @@ function Login() {
                     <form className="d-flex  flex-column gap-4 container-sm" style={{ maxWidth: "475px" }} onSubmit={formik.handleSubmit}>
                         <div className="d-flex  flex-column">
                             <input
-                                className={`border rounded   p-2  ${formik.errors.email&&formik.touched.email&&"error"}`}
+                                className={`border rounded   p-2  ${formik.errors.email && formik.touched.email && "error"}`}
                                 type="text"
                                 name="email"
                                 placeholder="Username"
@@ -96,15 +135,15 @@ function Login() {
                                 onChange={formik.handleChange}
                             />
 
-                            {formik.errors.email&&formik.touched.email&&(
+                            {formik.errors.email && formik.touched.email && (
                                 <p className=" text-danger">{formik.errors.email}</p>
                             )}
                         </div>
 
                         <div className="d-flex  flex-column password-section">
                             <input
-                                className={`border rounded  p-2 ${formik.errors.password&&formik.touched.password&&"error"}`}
-                                type={showPassword? 'text':'password'}
+                                className={`border rounded  p-2 ${formik.errors.password && formik.touched.password && "error"}`}
+                                type={showPassword ? 'text' : 'password'}
                                 name="password"
                                 placeholder="Password"
                                 id="password"
@@ -112,16 +151,32 @@ function Login() {
                                 onChange={formik.handleChange}
                             />
                             <span
-                                className={`bi ${showPassword? 'bi-eye-slash':'bi-eye'}`}
+                                className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
                                 onClick={() => togglePasswordVisibility()}
                             ></span>
-                        </div>{formik.errors.password&&formik.touched.password&&(
+                        </div>{formik.errors.password && formik.touched.password && (
                             <p className=" text-danger">{formik.errors.password}</p>
                         )}
                         <button disabled={formik.isSubmitting} type="submit" className="p-2 btn btn-danger" >
-                            <span>{formik.isSubmitting? 'loading...':'Next'}</span>
+                            <span>{formik.isSubmitting ? 'loading...' : 'Next'}</span>
                         </button>
                     </form>
+                    <div className="d-flex  flex-column container-sm" style={{ maxWidth: "475px" }}>
+                        <div className="my-2 text-center">Or</div>
+                        <button
+                            type="button"
+                            className="w-100 py-2 px-4 flex text-sm bg-white font-medium items-center justify-center border border-gray-200 rounded"
+                            onClick={() => googleLogin()}
+                        >
+                            <img
+                                src="https://www.google.com/favicon.ico"
+                                alt="Google"
+                                className="me-2"
+                                style={{ width: "25px", height: "25px" }}
+                            />
+                            Continue with Google
+                        </button>
+                    </div>
                     <div className="d-flex flex-column justify-content-center align-items-center">
                         <span className="m-2"> <a href="/forgot-password">Forgot your password?</a></span>
                         {/* <span className="text-center"> <a href="/signup" >Don't have an account?<br />Create account</a></span> */}
@@ -130,7 +185,7 @@ function Login() {
                 </div>
 
                 <div style={{ width: "60%" }} className="h-100 d-lg-flex d-none">
-                    <img style={{ height: "100vh",width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
+                    <img style={{ height: "100vh", width: "97%" }} src="/assets/images/iStock-942520110.png" alt="login" />
                 </div>
 
             </div >

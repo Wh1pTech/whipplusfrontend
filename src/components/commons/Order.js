@@ -205,7 +205,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                     setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
                                 }}>
 
-                                {showDetail && (showDetail.productId === item?.product?.id) && showDetail.show ? <div>
+                                {showDetail && (showDetail?.productId === item?.product?.id) && showDetail?.show ? <div>
                                     <div className='p-2 d-flex flex-column  quantity-add rounded'>
                                         <div className='d-flex flex-row '>
                                             <div className='flex-grow-1'>{item?.product?.title}</div>
@@ -272,6 +272,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span>Insurance Amount
                                 <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
+                        </div>}
+                        {cartAmount?.rts_amount > 0 && <div className='d-flex justify-content-between'>
+                            <span>RTS Amount</span>
+                            <span>RM {parseFloat(cartAmount?.rts_amount || 0).toFixed(2)}</span>
                         </div>}
                         {(cartAmount?.payment_method !== 'cod') && <div className='d-flex justify-content-between'>
                             <span>Subtotal</span>

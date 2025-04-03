@@ -74,9 +74,9 @@ const OrderSummary = () => {
             state: receiverAddress ? stateOptions2?.find(item => item.value === receiverAddress?.state)?.label : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
-            tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_tax : activeOrderData.tax_amount || 0,
+            tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData?.cod_tax : activeOrderData?.tax_amount || 0,
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
-            price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
+            price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData?.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
             minimum_payable_amount: receiverAddress ? receiverAddress?.minimum_payable_amount : 0,
             bank_name: receiverAddress ? receiverAddress?.bank_name : "",
             bank_account_name: receiverAddress ? receiverAddress?.bank_account_name : "",
@@ -279,7 +279,7 @@ const OrderSummary = () => {
                     <p className='fs-20 fw-bold'>
                         Parcel Details
                     </p>
-                    <div className="mb-3 row ">
+                    {/* <div className="mb-3 row ">
                         <label htmlFor="parcel_type" className="col-sm-4 col-form-label  fs-16">Parcel Type & Size</label>
                         <div className="col-sm-8">
                             <input readOnly type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" onChange={formik.handleChange} />
@@ -296,7 +296,7 @@ const OrderSummary = () => {
                                 <p className=" text-danger">{formik.errors.parcel_description}</p>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="mb-3 row">
                         <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                         <div className="col-sm-8">

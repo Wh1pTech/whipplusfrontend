@@ -12,7 +12,7 @@ const CustomerRequest = () => {
     const [loading, setLoading] = useState(false);
     const [currentUser, setCurrentUser] = useState([]);
     const [stateOptions, setStateOptions] = useState([]);
-    const id = router.query.id;
+    const id = router?.query?.id;
 
     const loadData = (id) => {
         setLoading(true);
@@ -36,10 +36,7 @@ const CustomerRequest = () => {
     useEffect(() => {
         if (currentUser && currentUser?.sender_address && currentUser?.sender_address?.country) {
             let option = CountryOptions.find(item => item.value === currentUser?.sender_address?.country);
-            if (option) {
-
-            }
-            GetState(parseInt(option.id)).then((result) => {
+            GetState(parseInt(option?.id)).then((result) => {
                 let states = result.map((item) => {
                     return {
                         value: item.name,

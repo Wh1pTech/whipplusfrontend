@@ -131,8 +131,16 @@ const Menu = () => {
                             )
                         })
                         }
+                         <div className='d-flex flex-row flex-wrap gap-3'> 
+                                <div
+                                    onClick={() => Router.push('/logistics/menu/rts')}
+                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                    RTS
+                                </div>
+                         </div>
                             <div className='w-100'>
-                                {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'> <div
+                                {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'>
+                                     <div
                                     onClick={() => Router.push(`/logistics/menu/${categories[0]?.slug || "new-order"}/products/checkout`)}
                                     className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
                                     Checkout <br /> Previous Orders
@@ -142,7 +150,8 @@ const Menu = () => {
                                         className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
                                         Clear Orders
                                     </div>
-                                </div>}
+                                </div>
+                                }
                             </div>
                         </>}
                 </div>

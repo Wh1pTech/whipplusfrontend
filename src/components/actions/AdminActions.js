@@ -187,3 +187,16 @@ export const ViewStroesAction = (payload, cb) => {
             cb(null, err);
         })
 }
+export const SetAccessPermissionAction = (payload, cb) => {
+    axios.post('/user_branch', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}

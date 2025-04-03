@@ -1,4 +1,4 @@
-import React, { use, useEffect, useState } from "react";
+import React, {  useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { saveOrderAction } from "../actions/OrderActions";
 import { setActiveOrderData } from "@/redux/auth/user.slice";
@@ -72,26 +72,53 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
         }
     };
 
-    const printReceipt = async () => {
-        try {
-            // Request access to the serial port
-            const port = await navigator.serial.requestPort();
-            await port.open({ baudRate: 9600 });
 
-            const writer = port.writable.getWriter();
+    // const printReceipt = async () => {
+    //     // if (typeof window === "undefined" || !("serial" in navigator)) {
+    //     //     console.error("Web Serial API is not supported on this device.");
+    //     //     return;
+    //     // }
+    //     // try {
+    //     //     // Request access to the serial port
+    //     //     const port = await navigator.serial.requestPort();
+    //     //     console.log('***port', port);
+    //     //     await port.open({ baudRate: 9600 });
 
-            // Send ESC/POS command to open the drawer (check your cash drawer's manual)
-            const openDrawerCommand = new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA]);
-            await writer.write(openDrawerCommand);
+    //     //     const writer = port.writable.getWriter();
+    //     //     console.log('***writer', writer)
+    //     //     // Send ESC/POS command to open the drawer (check your cash drawer's manual)
+    //     //     const openDrawerCommand = new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA]);
+    //     //     console.log('***openDrawerCommand', openDrawerCommand)
+    //     //     await writer.write(openDrawerCommand);
 
-            // Close the writer
-            writer.releaseLock();
-            await port.close();
-        } catch (error) {
-            console.error("Error:", error);
-        }
+    //     //     // Close the writer
+    //     //     writer.releaseLock();
+    //     //     await port.close();
+    //     // } catch (error) {
+    //     //     console.error("Error:", error);
+    //     // }
+    //     if (!window.qz) {
+    //         alert("QZ Tray is not installed or running.");
+    //         return;
+    //     }
 
-    };
+    //     try {
+    //         // QZ Tray uses ESC/POS commands to open the cash drawer
+    //         const drawerCommand = [
+    //             { type: "raw", format: "hex", data: "1B700019FA" }, // ESC/POS command
+    //         ];
+
+    //         await window.qz.websocket.connect();
+    //         const printers = await window.qz.printers.find(); // Get printers
+    //         console.log('***printers', printers)
+    //         await window.qz.print(printers[1], drawerCommand);
+    //         alert("Cash Drawer Opened!");
+    //     } catch (err) {
+    //         console.error("Error opening drawer:", err);
+    //         alert("Failed to open cash drawer.");
+    //     }
+    // };
+   
 
     const createPayment = () => {
         setCartLoading(true);
@@ -210,6 +237,7 @@ const PaymentModal = ({ type, setHidePaymentModal, activeOrderData, orderId }) =
                             }
                         }}>{cartLoading ? "Loading..." : "Paid"}</button>
                     </div>
+                    {/* <button type="button" className="btn  bg-success-light px-5 py-3" onClick={() => printReceipt()}> test cash drawer</button> */}
                 </div>
             </div>
         </div >
