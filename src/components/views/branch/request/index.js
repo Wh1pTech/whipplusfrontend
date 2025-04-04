@@ -26,12 +26,11 @@ const BranchRequest = () => {
 
     const handleClose = () => {
         setShow(false);
-        router.push('/');
+        router.push('/logistics/menu'); 
     };
 
     return (
         <div className="min-vh-100 bg-light d-flex align-items-center justify-content-center p-4">
-            {/* Bootstrap Modal */}
             <div className={`modal fade ${show ? 'show' : ''}`}
                 style={{ display: show ? 'block' : 'none' }}
                 tabIndex="-1"

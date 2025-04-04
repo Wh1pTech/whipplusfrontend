@@ -17,7 +17,7 @@ const LoginAsModal = ({ show, onClose }) => {
         let payload = {
             user_id: user?.id,
             is_active: true,
-            invite_accepted: true,
+            invite_accepted: 1,
             per_page: 1000,
         }
         setLoading(true);
