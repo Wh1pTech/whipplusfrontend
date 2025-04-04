@@ -1,21 +1,26 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, {  useEffect, useState } from 'react'
 import BootstrapTable from 'react-bootstrap-table-next'
 import paginationFactory from 'react-bootstrap-table2-paginator'
 import Create from './create';
-import { ViewBillingAction } from '@/components/actions';
+import {  ViewBillingAction } from '@/components/actions';
 import overlayFactory from 'react-bootstrap-table2-overlay'
 import { partnerTypeOptions } from '@/components/constants/AppConstant';
+import AccessPermissionModal from '@/components/modals/AccessPermissionModal';
+import { useSelector } from 'react-redux';
 
 const Branch = () => {
     const [page, setPage] = useState(1);
     const [sizePerPage, setSizePerPage] = useState(10);
     const [total, setTotal] = useState(0);
+    const [showAccessPermission, setShowAccessPermission] = useState(false);
     const [branch, setBranch] = useState([]);
     const [showEdit, setShowEdit] = useState(false);
     const [currentBranch, setCurrentBranch] = useState(null);
     const [loading, setLoading] = useState(false);
     const token = localStorage.getItem('auth_token');
     const [searchTimeout, setSearchTimeout] = useState(null);
+    const user = useSelector(state => state.data.user);
+    console.log(user)
     async function loadData(data) {
         setLoading(true);
         ViewBillingAction(data, (response, err) => {
@@ -231,6 +236,10 @@ const Branch = () => {
                     </div>
                     <button className="btn btn-primary  h-50 py-2" onClick={() => {
                         setCurrentBranch(null);
+                        setShowAccessPermission(true)
+                    }}>Invite  User</button>
+                    <button className="btn btn-primary  h-50 py-2" onClick={() => {
+                        setCurrentBranch(null);
                         setShowEdit(true)
                     }}>Create Branch</button>
                 </div>
@@ -259,7 +268,13 @@ const Branch = () => {
                     />
                 </div>
             </div>}
-
+            {showAccessPermission && <AccessPermissionModal
+                show={showAccessPermission}
+                onClose={() => setShowAccessPermission(false)}
+                currentUser={{
+                    branch_id: user?.branch_id || "",
+                }}
+            />}
             {showEdit && <Create updateTable={updateTable} setShowEdit={setShowEdit} currentBranch={currentBranch} />}
         </>
     )

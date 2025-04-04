@@ -9,7 +9,7 @@ const schema = yup.object().shape({
 
 const AccessPermissionModal = ({ show, onClose, currentUser }) => {
     const [loading, setLoading] = useState(false);
-
+console.log(currentUser);
 
     const formik = useFormik({
         initialValues: {
