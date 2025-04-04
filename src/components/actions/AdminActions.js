@@ -58,6 +58,35 @@ export const ViewBillingAction = (payload, cb) => {
             cb(null, err);
         })
 }
+
+
+export const ViewUserBranchAction = (payload, cb) => {
+    axios.get('/user_branch', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+
+
+export const updateInviteBranchStatus = (id, payload, cb) => {
+    axios.put(`user_branch/${id}`, payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
 export const ViewUserBillingAction = (id, cb) => {
     // toast.success(`Email sent Successfully to ${payload.email}`);
     axios.get('/branch/' + id)
@@ -189,6 +218,20 @@ export const ViewStroesAction = (payload, cb) => {
 }
 export const SetAccessPermissionAction = (payload, cb) => {
     axios.post('/user_branch', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+
+export const DeleteAccessPermissionAction = (payload, cb) => {
+    axios.delete('/user_branch/'+payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
