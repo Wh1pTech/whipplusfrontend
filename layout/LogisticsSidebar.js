@@ -122,6 +122,11 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
                             </li>}
+                            {showMenuOptions() && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => Router.push('/logistics/user_branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/user_branch') && "active"}`}>
+                                    <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
+                                    <div className="ms-1 my-auto  d-sm-inline">Invite User</div></span>
+                            </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/report')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/report') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
