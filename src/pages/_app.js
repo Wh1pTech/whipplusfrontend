@@ -4,7 +4,7 @@ import Head from 'next/head';
 import { ToastContainer } from 'react-toastify';
 import Sidebar from '../../layout/Sidebar';
 import LogisticsSidebar from '../../layout/LogisticsSidebar';
-import { Provider } from 'react-redux';
+import { Provider, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from '../redux/store';
 import 'react-phone-input-2/lib/style.css'
@@ -39,6 +39,7 @@ function AppContent({ Component, pageProps }) {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
+  const user = useSelector(state => state.data.user);
 
   useEffect(() => {
     setLoading(true);
@@ -54,7 +55,7 @@ function AppContent({ Component, pageProps }) {
 
     const authToken = localStorage.getItem('auth_token');
 
-    if (authToken && pathname) {
+    if (authToken && pathname && user?.id) {
       profile(async (response, err) => {
         if (response) {
           dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch, google2fa_auth: response?.google2fa_auth }));
@@ -103,7 +104,7 @@ function AppContent({ Component, pageProps }) {
       }
 
     }
-  }, []);
+  }, [router.pathname]);
 
 
   const WithSideBar = useCallback(() => {
@@ -120,7 +121,6 @@ function AppContent({ Component, pageProps }) {
 
 
     if (router.pathname.match('/logistics')) {
-
       return (
         <div className="container-fluid">
           <div className="">

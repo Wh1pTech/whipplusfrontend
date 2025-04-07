@@ -148,6 +148,20 @@ const SendersDetail = () => {
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = values;
+
+//round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
+//and for the values above 1 make them as ceil
+let weight=payload.parcel_weight
+
+if(weight>0 && weight<.5){
+    weight=.5
+}else if(weight>=.5 && weight<1){
+    weight=1
+}else{
+    weight=Math.ceil(weight)
+}
+payload.parcel_weight=weight
+
             actions.setSubmitting(true);
             createCustomerAddressAction(payload, (response, err) => {
                 if (response) {
@@ -370,7 +384,7 @@ const SendersDetail = () => {
     return (
         <div className='overflow-y-auto h-100'>
             <div className='d-flex flex-row'>
-                <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
+                <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/sender-detail`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
             </div>
             <form onSubmit={formik.handleSubmit}>
