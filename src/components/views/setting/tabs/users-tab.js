@@ -8,6 +8,7 @@ import moment from "moment";
 import Router from "next/router";
 import UpdateUser from "./users/Update";
 import CreateUser from "./users/Create";
+import { DeleteAdminUserAction } from "@/components/actions";
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
@@ -19,6 +20,15 @@ const UsersTab = () => {
     const [sizePerPage, setSizePerPage] = useState(10);
     const [tableState, setTableState] = useState(null);
 
+    const handleDeleteUserAction = (id) => {
+        DeleteAdminUserAction(id, (response, err) => {
+            if (response) {
+                updateTable();
+            } else {
+                console.log(err);
+            }
+        });
+    }
     const columns = [
         {
             dataField: 'id',
@@ -63,9 +73,11 @@ const UsersTab = () => {
             csvExport: false,
             formatter: (cell, row) => {
                 return <>
-                    <div className="">
-                        <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-2 btn-white text-dark">Edit</button>
+                    <div className="d-flex gap-2">
+                        <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-3 btn-outline-secondary text-dark">Edit</button>
+                        <button onClick={() => { handleDeleteUserAction(row.id) }} className="btn px-2 btn-primary">Delete</button>
                     </div>
+
                 </>
             },
         },
