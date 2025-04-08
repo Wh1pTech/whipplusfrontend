@@ -1,7 +1,7 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createGoogleLoginAction, createPosBalanceAction, login, ViewPosCashAmountsAction } from "../actions";
+import { createGoogleLoginAction, login } from "../actions";
 import { useDispatch, useSelector } from "react-redux";
 import Router from "next/router";
 import { useEffect, useState } from "react";
@@ -11,16 +11,9 @@ import React from "react";
 import { toast } from "react-toastify";
 import TwoFactorAuthModal from "../modals/TwoFactorAuthModal";
 import { useGoogleLogin } from '@react-oauth/google';
-
 const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
-});
-const schema2 = yup.object().shape({
-    opening_amount: yup.number()
-        .required('Opening balance is required')
-        .min(0, 'Opening balance cannot be negative')
-        .integer('Opening balance must be a whole number'),
 });
 
 
@@ -28,13 +21,6 @@ function Login() {
     const dispatch = useDispatch();
     const [showPassword, setShowPassword] = useState(false);
     const user = useSelector(state => state.data.user);
-    const [showCashDrawer, setShowCashDrawer] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [userData, setUserData] = useState({});
-
-    console.log("*****user", user);
-
-
 
     useEffect(() => {
         if (user && user?.role === ROLE.SUPERADMIN) {
@@ -44,15 +30,7 @@ function Login() {
         }
     }, [user]);
 
-    const handleRedirectToDashboard = (userDetail) => {
 
-
-    }
-    console.log("*****userdata", userData);
-    const handleSkipStep = () => {
-        dispatch(setUser(userData));
-        handleRedirectToDashboard(userData);
-    }
 
     const formik = useFormik({
         initialValues: {
@@ -74,8 +52,15 @@ function Login() {
                         document.getElementById("twoFactorModalPopup").click();
                         formik.setSubmitting(false);
                     } else {
-                        dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }))
+                        dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
                         localStorage.setItem('auth_profile', JSON.stringify(user));
+                        if (user.role === ROLE.SUPERADMIN) {
+                            Router.push('/dashboard');
+                        } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
+                            Router.push('/logistics/menu');
+                        } else {
+                            Router.push(`/signup/verify?step=${Number(user.steps) + Number(1)}`)
+                        }
                         formik.setSubmitting(false);
                     }
                 } else {
@@ -86,7 +71,6 @@ function Login() {
             });
         }
     });
-
     const togglePasswordVisibility = () => {
         setShowPassword(!showPassword);
     };
@@ -103,9 +87,15 @@ function Login() {
                             document.getElementById("twoFactorModalPopup").click();
                             formik.setSubmitting(false);
                         } else {
-                            // dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
-                            setShowCashDrawer(true);
-                            dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }))
+                            dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
+                            localStorage.setItem('auth_profile', JSON.stringify(user));
+                            if (user.role === ROLE.SUPERADMIN) {
+                                Router.push('/dashboard');
+                            } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
+                                Router.push('/logistics/menu');
+                            } else {
+                                Router.push(`/signup/verify?step=${Number(user.steps) + Number(1)}`)
+                            }
                             formik.setSubmitting(false);
                         }
                     } else {
@@ -123,34 +113,7 @@ function Login() {
         },
     });
 
-    function testPrint() {
-        let printWindow = window.open('', '', 'width=800,height=300');
-        printWindow.document.write(`
-        <html>
-        <head>
-            <title>Wastage Receipt</title>
-            <style>
-                @media print {
-                    body { font-size: 10px; width: 58mm;height:10mm; text-align: center; margin: 0; padding: 5px; }
-                    hr { border: none; border-top: 1px dashed black; }
-                }
-            </style>
-        </head>
-        <body>
-            <p><strong>Cash Drawer</strong></p>
-            <hr>
-            <p>Date: ${new Date().toLocaleDateString()}</p>
-            <hr>
-            <p>** Opening Cash Drawer **</p>
-        </body>
-        </html>
-    `);
-        printWindow.document.close();
-        setTimeout(() => {
-            printWindow.print();
-            printWindow.close();
-        }, 500);
-    }
+
 
     return (
         <>
@@ -194,7 +157,7 @@ function Login() {
                         </div>{formik.errors.password && formik.touched.password && (
                             <p className=" text-danger">{formik.errors.password}</p>
                         )}
-                        <button disabled={formik.isSubmitting} type="button" onClick={() => formik.handleSubmit()} className="p-2 btn btn-danger" >
+                        <button disabled={formik.isSubmitting} type="submit" className="p-2 btn btn-danger" >
                             <span>{formik.isSubmitting ? 'loading...' : 'Next'}</span>
                         </button>
                     </form>
