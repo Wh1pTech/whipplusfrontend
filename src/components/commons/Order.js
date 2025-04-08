@@ -10,6 +10,7 @@ import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 import DiscountPopup from '@/components/commons/DiscountPopup';
+import CashBalanceModal from '../modals/CashBalanceModal';
 
 const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
@@ -19,6 +20,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
     const [selectedProduct, setSelectedProduct] = useState({});
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [paymentType, setPaymentType] = useState('cash');
@@ -30,6 +32,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
     const [isSingleOrder, setIsSingleOrder] = useState(false);
+    const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
+    const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -80,40 +84,46 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             });
             Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
+            // If payment type is cash, show cash balance modal first
+            if (paymentType === 'cash' && !cashBalanceConfirmed) {
+                setShowCashBalanceModal(true);
+                setCashBalanceConfirmed(true);
+                return false;
+            }
+            // Proceed with normal checkout process
+            setIsSingleOrder(true);
+            setShowCashBalanceModal(false);
             let payload = {
                 payment_method: paymentType,
                 customer_id: customerData?.id || null,
                 order_id: cartItemsData?.order?.id || null
             }
 
-            var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
-            if (paymentModal) {
-                paymentModal.show();
-            }
+
+            setShowPaymentModal(true);
+            setCashBalanceConfirmed(false);
+
             setCartLoading(true);
+            setShowCashBalanceModal(false);
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
                     localStorage.setItem('order_number', response?.data?.order_number);
                     setCartLoading(false);
-                    // redirectUrl();
-
                 } else {
                     setCartLoading(false);
                     console.log(err);
                 }
             })
+
         }
     };
     useEffect(() => {
         if (hidePaymentModal) {
             // Get the modal instance
-            const modalElement = document.getElementById('paymentModal');
-            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
-            if (modal) {
-                modal.hide(); // Hide the modal
-            }
-            setHidePaymentModal(false);
+
+            setShowPaymentModal(false);
+
             if (paymentType === "card") {
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
                 const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
@@ -179,6 +189,19 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
         });
     };
 
+
+    const handleCashBalanceSkip = async () => {
+        setCashBalanceConfirmed(false);
+        await handleSaveOrder();
+    };
+    const handleCashBalanceConfirm = async () => {
+        setCashBalanceConfirmed(true);
+        await handleSaveOrder();
+    };
+    const handleSkipStep = async () => {
+        setShowCashBalanceModal(false);
+        await handleSaveOrder();
+    };
     const deleteRtsAmountAction = () => {
         const payload = {
             rts_amount: 0,
@@ -192,6 +215,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             }
         });
     }
+
+
 
     return (
         <>
@@ -364,10 +389,16 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
-            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />
+            {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
             <EmailReceiptModal />
+            <CashBalanceModal
+                show={showCashBalanceModal}
+                onClose={handleCashBalanceSkip}
+                handleSkipStep={handleSkipStep}
+                onConfirm={handleCashBalanceConfirm}
+            />
         </>
     )
 }
