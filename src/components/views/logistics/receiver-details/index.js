@@ -149,18 +149,8 @@ const SendersDetail = () => {
         onSubmit: (values, actions) => {
             let payload = values;
 
-//round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
-//and for the values above 1 make them as ceil
-let weight=payload.parcel_weight
-
-if(weight>0 && weight<.5){
-    weight=.5
-}else if(weight>=.5 && weight<1){
-    weight=1
-}else{
-    weight=Math.ceil(weight)
-}
-payload.parcel_weight=weight
+            //round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
+            //and for the values above 1 make them as ceil
 
             actions.setSubmitting(true);
             createCustomerAddressAction(payload, (response, err) => {
@@ -566,7 +556,15 @@ payload.parcel_weight=weight
                                     placeholder="Insert weight"
                                     min="0"
                                     step="1"
-                                    onChange={(e) => formik.setFieldValue('parcel_weight', Math.round(e.target.value))}
+                                    onChange={(e) => {
+                                        if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
+                                            formik.setFieldValue('parcel_weight', 0.5)
+                                        } else if (e.target.value > 0.5 && e.target.value <= 1 && e.target.value != "") {
+                                            formik.setFieldValue('parcel_weight', 1)
+                                        } else {
+                                            formik.setFieldValue('parcel_weight', Math.ceil(e.target.value))
+                                        }
+                                    }}
                                 />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className="text-danger">{formik.errors.parcel_weight}</p>
