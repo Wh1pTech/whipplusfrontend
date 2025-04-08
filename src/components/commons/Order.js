@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { AddToCartAction, CreateProductInsuranceAction, } from '../actions';
+import { AddToCartAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
@@ -178,6 +178,21 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             }
         });
     };
+
+    const deleteRtsAmountAction = () => {
+        const payload = {
+            rts_amount: 0,
+            order_id: activeOrderData.id
+        }
+        CreateProductRtsAction(payload, (response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
     return (
         <>
             <div className='pt-2'>
@@ -274,7 +289,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.rts_amount > 0 && <div className='d-flex justify-content-between'>
-                            <span>RTS Amount</span>
+                            <span>RTS Amount  <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteRtsAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.rts_amount || 0).toFixed(2)}</span>
                         </div>}
                         {(cartAmount?.payment_method !== 'cod') && <div className='d-flex justify-content-between'>
