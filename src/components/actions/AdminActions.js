@@ -164,6 +164,19 @@ export const UpdateAdminUserAction = (id, payload, cb) => {
             cb(null, err);
         })
 }
+export const DeleteAdminUserAction = (id, cb) => {
+    axios.delete(`/admin/users/${id}`)
+        .then((response) => {
+            if (response) {
+                toast.success(response?.data?.message || "User Deleted Successfully");
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
 export const ViewUserDetailAction = (id, cb) => {
     axios.get(`/admin/user/${id}`)
         .then((response) => {
@@ -231,7 +244,7 @@ export const SetAccessPermissionAction = (payload, cb) => {
 }
 
 export const DeleteAccessPermissionAction = (payload, cb) => {
-    axios.delete('/user_branch/'+payload)
+    axios.delete('/user_branch/' + payload)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
