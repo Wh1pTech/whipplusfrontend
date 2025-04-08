@@ -63,7 +63,10 @@ const DeletePermissionModal = ({ show, onClose, currentUser }) => {
                     <div className="modal-content">
                         <div className="modal-body p-4">
                             <div className="d-flex flex-column align-items-center gap-3">
-                                <h5 className="text-center mb-3">Delete Permission</h5>
+                                <div className="">
+                                    <h5 className="text-center mb-2">Delete Permission</h5>
+                                    <p className="text-center">Are you sure you want to delete this permission?</p>
+                                </div>
                                 <form onSubmit={formik.handleSubmit} className="w-100">
                                     <div className="d-flex gap-2 justify-content-center">
                                         <button
@@ -71,7 +74,7 @@ const DeletePermissionModal = ({ show, onClose, currentUser }) => {
                                             className="btn btn-primary px-5"
                                             disabled={loading || !formik.isValid}
                                         >
-                                            {loading ? "Sending..." : "Delete"}
+                                            {loading ? "Sending..." : "Yes"}
                                         </button>
                                         <button
                                             type="button"
@@ -79,7 +82,7 @@ const DeletePermissionModal = ({ show, onClose, currentUser }) => {
                                             onClick={onClose}
                                             disabled={loading}
                                         >
-                                            Cancel
+                                            No
                                         </button>
 
                                     </div>
