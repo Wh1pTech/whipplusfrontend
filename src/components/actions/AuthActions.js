@@ -85,6 +85,7 @@ export const LogoutAction = (dispatch = null) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     localStorage.removeItem('active_user_id');
+    localStorage.removeItem('isPosAmountSet');
     toast.success("You have been logged out successfully. See you soon again! 😊", {
         toastId: 'logout',
     });
