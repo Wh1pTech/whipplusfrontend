@@ -63,24 +63,25 @@ const DeletePermissionModal = ({ show, onClose, currentUser }) => {
                     <div className="modal-content">
                         <div className="modal-body p-4">
                             <div className="d-flex flex-column align-items-center gap-3">
-                                <h5 className="text-center mb-0">Delete Permission</h5>
+                                <h5 className="text-center mb-3">Delete Permission</h5>
                                 <form onSubmit={formik.handleSubmit} className="w-100">
-                                    <div className="d-flex gap-2 justify-content-end">
+                                    <div className="d-flex gap-2 justify-content-center">
+                                        <button
+                                            type="submit"
+                                            className="btn btn-primary px-5"
+                                            disabled={loading || !formik.isValid}
+                                        >
+                                            {loading ? "Sending..." : "Delete"}
+                                        </button>
                                         <button
                                             type="button"
-                                            className="btn btn-light"
+                                            className="btn btn-outline-secondary px-5"
                                             onClick={onClose}
                                             disabled={loading}
                                         >
                                             Cancel
                                         </button>
-                                        <button
-                                            type="submit"
-                                            className="btn btn-primary"
-                                            disabled={loading || !formik.isValid}
-                                        >
-                                            {loading ? "Sending..." : "Delete"}
-                                        </button>
+
                                     </div>
                                 </form>
                             </div>
