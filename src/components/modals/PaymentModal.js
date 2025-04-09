@@ -42,9 +42,6 @@ const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaym
             window.removeEventListener("keydown", handleNumberClick);
         }
     }, [display]);
-    console.log("***activeOrderData", display);
-
-
 
     const handleKeyPress = (value) => {
 
