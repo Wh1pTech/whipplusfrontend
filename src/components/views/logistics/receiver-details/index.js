@@ -329,20 +329,24 @@ const SendersDetail = () => {
     useEffect(() => {
         if (formik?.values?.delivery_type == 1) {
             if (formik?.values?.cod_price && token && codRate) {
-                let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
+                let amount = ((formik?.values?.cod_price * codRate?.percentage) / 100);
                 let fixedAmount = codRate.fixed;
+                if (formik?.values?.country == 'SG') {
+                    amount = ((formik?.values?.cod_price * codRate?.percentage) / 100);
+                    fixedAmount = codRate.fixed * codRate?.sgd_currency_rate;
+                }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
                 } else {
                     formik.setFieldValue('minimum_payable_amount', amount)
                 }
-
+                console.log(formik?.values?.cod_price, codRate, amount, fixedAmount,  formik?.values?.country, 'codRate')
             }
         } else {
             formik.setFieldValue('cod_price', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type]);
+    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type, formik?.values?.country]);
 
 
     const handleFileChange = (event, fieldName) => {

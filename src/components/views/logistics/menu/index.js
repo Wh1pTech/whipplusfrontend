@@ -151,6 +151,13 @@ const Menu = () => {
                                     RTS
                                 </div>
                             </div>
+                            {user?.branch.is_cold_chain == 1 &&<div className='d-flex flex-row flex-wrap gap-3'>
+                                <div
+                                    onClick={() => Router.push('/logistics/menu/cold_chain')}
+                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                    Cold Chain
+                                </div>
+                            </div>}
                             <div className='w-100'>
                                 {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'>
                                     <div

@@ -10,6 +10,7 @@ import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { GetState } from 'react-country-state-city';
+import Switch from "react-switch";
 
 const schema = yup.object().shape({
     business_name: yup.string().required('Business Name is a required field'),
@@ -28,6 +29,7 @@ const schema = yup.object().shape({
     store_id: yup.string().required('Store ID is a required field'),
     user_name: yup.string().required('User Name is a required field'),
     ninja_branch_id: yup.string().required('Ninja Branch ID is a required field'),
+    is_cold_chain: yup.boolean().required('Cold Chain is a required field'),
 });
 const customStyles = {
     control: (styles) => ({
@@ -82,11 +84,17 @@ const Create = ({
             partner_type: currentBranch?.partner_type || "",
             store_id: currentBranch?.store_id || "",
             user_name: currentBranch?.user?.user_name || "",
-            ninja_branch_id: currentBranch?.ninja_branch_id
+            ninja_branch_id: currentBranch?.ninja_branch_id,
+            is_cold_chain: currentBranch?.is_cold_chain || 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values) => {
+            if (values?.is_cold_chain) {
+                values.is_cold_chain = 1;
+            } else {
+                values.is_cold_chain = 0;
+            }
             if (currentBranch?.id) {
                 AddBillingAction({ ...values, id: currentBranch?.id }, async (response, err) => {
                     if (response) {
@@ -351,6 +359,25 @@ const Create = ({
                                 />
                                 {formik.errors.partner_type && formik.touched.partner_type && (
                                     <span className=" text-danger">{formik.errors.partner_type}</span>
+                                )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="is_cold_chain" className='col-4  d-flex justify-content-start align-items-center'>Is Cold Chain?</label>
+                            <div className='col-8 px-1'>
+                                <Switch
+                                    checked={formik.values.is_cold_chain}
+                                    onChange={(checked) => {
+                                        formik.setFieldValue('is_cold_chain', checked);
+                                    }}
+                                    name="is_cold_chain"
+                                    onColor="#86d3ff"
+                                    offColor="#ccc"
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
+                                />
+                                {formik.errors.is_cold_chain && formik.touched.is_cold_chain && (
+                                    <span className="text-danger">{formik.errors.is_cold_chain}</span>
                                 )}
                             </div>
                         </div>

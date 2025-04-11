@@ -153,6 +153,20 @@ export const CreateProductRtsAction = (payload, cb) => {
         })
 };
 
+export const CreateProductColdChainAction = (payload, cb) => {
+    axios.post('/cold-chain-amount', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+
 
 export const addProductNote = (productId, data, callback) => {
     axios.post(`/products/note/${productId}`, data)

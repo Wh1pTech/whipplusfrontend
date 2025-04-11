@@ -30,6 +30,7 @@ function PaymentTab() {
       payment_method: "cash",
       percentage: 0,
       fixed: 0,
+      sgd_currency_rate: 0,
     },
     validationSchema: schema,
     onSubmit: (values) => {
@@ -55,7 +56,8 @@ function PaymentTab() {
           formik.setValues({
             ...formik.values,
             percentage: response?.data?.percentage,
-            fixed: response?.data?.fixed
+            fixed: response?.data?.fixed,
+            sgd_currency_rate: response?.data?.sgd_currency_rate,
           });
         }
       })
@@ -102,6 +104,15 @@ function PaymentTab() {
               <input type="number" name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="fixed" placeholder="Insert amount" onChange={formik.handleChange} />
               {formik.errors.fixed && formik.touched.fixed && (
                 <p className=" text-danger">{formik.errors.fixed}</p>
+              )}
+            </div>
+          </div>
+          <div className="mb-3 row ">
+            <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">SGD Currency Rate</label>
+            <div className="col-sm-8">
+              <input type="number" name="sgd_currency_rate" value={Math.ceil(formik.values.sgd_currency_rate)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="fixed" placeholder="Insert amount" onChange={formik.handleChange} />
+              {formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && (
+                <p className=" text-danger">{formik.errors.sgd_currency_rate}</p>
               )}
             </div>
           </div>

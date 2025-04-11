@@ -1,5 +1,5 @@
 import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
-import { addProductNote, CreateProductRtsAction, getProductNote } from "@/components/actions/ProductsActions";
+import { addProductNote, CreateProductColdChainAction, CreateProductRtsAction, getProductNote } from "@/components/actions/ProductsActions";
 import ProductCard from "@/components/cards/ProductCard";
 import ScheltonOrderLoading from "@/components/loaders/ScheltonOrderLoading";
 import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
@@ -32,9 +32,11 @@ const Product = () => {
     const [ordersData, setOrdersData] = useState([]);
     const [loadOrder, setLoadOrder] = useState(true);
     const [loadRtsAmount, setLoadRtsAmount] = useState(false);
+    const [loadColdChainAmount, setLoadColdChainAmount] = useState(false);
     const dispatch = useDispatch();
     let token = localStorage.getItem('auth_token');
     const [rtsAmount, setRtsAmount] = useState(addedItemsData?.rts_amount || 0);
+    const [coldChainAmount, setColdChainAmount] = useState(addedItemsData?.cold_chain_amount || 0);
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
 
@@ -102,6 +104,7 @@ const Product = () => {
                 setOrdersData(response.data.orders);
                 localStorage.setItem('order_number', response.data.order.order_number);
                 setRtsAmount(response.data.rts_amount || 0);
+                setColdChainAmount(response.data.cold_chain_amount || 0);
 
             } else {
                 console.log(err);
@@ -163,6 +166,25 @@ const Product = () => {
             toast.error('Please enter amount');
         }
     }
+    const handleSaveColdChainAmount = () => {
+        if (coldChainAmount > 0) {
+            setLoadColdChainAmount(true);
+            let payload = {
+                order_id: activeOrderData?.id,
+                cold_chain_amount: coldChainAmount
+            }
+            CreateProductColdChainAction(payload, (response, error) => {
+                if (response) {
+                    loadCartData();
+                    setLoadColdChainAmount(false);
+                } else {
+                    console.log(error);
+                }
+            });
+        } else {
+            toast.error('Please enter amount');
+        }
+    }
 
     useEffect(() => {
         if (slug?.match('rts')) {
@@ -174,7 +196,7 @@ const Product = () => {
     return (
         <div className=' d-flex flex-row flex-wrap h-auto'>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
-                {slug?.match('rts') && <div className="w-100 ">
+            {slug?.match('rts') && <div className="w-100 ">
                     <div className=" col-md-6">
                         <div className="d-flex flex-row gap-3 mb-4">
                             <label className="col-form-label fs-16"> Amount</label>
@@ -186,9 +208,21 @@ const Product = () => {
                     </div>
                 </div>
                 }
+                {slug?.match('cold_chain') && <div className="w-100 ">
+                    <div className=" col-md-6">
+                        <div className="d-flex flex-row gap-3 mb-4">
+                            <label className="col-form-label fs-16"> Amount</label>
+                            <input type="number" className="form-control" placeholder="Enter Amount" min={0} value={coldChainAmount} onChange={(e) => setColdChainAmount(e.target.value)} />
+                        </div>
+                    </div>
+                    <div className="text-end col-md-6">
+                        <button className="btn btn-primary px-5" disabled={loadColdChainAmount} onClick={() => handleSaveColdChainAmount()}>Next</button>
+                    </div>
+                </div>
+                }
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     <div id="scrollableDiv" className="" style={{
-                        height: slug?.match('rts') ? "auto" : "100vh",
+                        height: (slug?.match('rts') || slug?.match('cold_chain')) ? "auto" : "100vh",
                         overflow: 'auto',
                         display: 'flex',
                         flexDirection: 'column',
@@ -296,7 +330,7 @@ const Product = () => {
 
                                     </div>
                                 })}
-                                {productsListData.length === 0 && !loading && !slug?.match('rts') && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
+                                {productsListData.length === 0 && !loading && !slug?.match('rts')&& !slug?.match('cold_chain') && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
                             </div>
                         </InfiniteScroll>
                     </div >

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { AddToCartAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
+import { AddToCartAction, CreateProductColdChainAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
@@ -219,6 +219,20 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
         });
     }
 
+    const deleteColdChainAmountAction = () => {
+        const payload = {
+            cold_chain_amount: 0,
+            order_id: activeOrderData.id
+        }
+        CreateProductColdChainAction(payload, (response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
 
     return (
         <>
@@ -313,6 +327,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span>Insurance Amount
                                 <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
+                        </div>}
+                        {cartAmount?.cold_chain_amount > 0 && <div className='d-flex justify-content-between'>
+                            <span>Cold Chain Amount  <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteColdChainAmountAction()}></i></span>
+                            <span>RM {parseFloat(cartAmount?.cold_chain_amount || 0).toFixed(2)}</span>
                         </div>}
                         {cartAmount?.rts_amount > 0 && <div className='d-flex justify-content-between'>
                             <span>RTS Amount  <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteRtsAmountAction()}></i></span>
