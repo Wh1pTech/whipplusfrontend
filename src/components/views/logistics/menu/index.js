@@ -2,7 +2,7 @@ import Order from '@/components/commons/Order';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories, ViewAddedCartAction } from '@/components/actions';
+import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
@@ -29,7 +29,7 @@ const Menu = () => {
     const user = useSelector(state => state.data.user);
     const [showPosModal, setShowPosModal] = useState(false);
     let posState = localStorage.getItem('isPosAmountSet');
-
+    const [cashDrawerData, setCashDrawerData] = useState({});
 
     useEffect(() => {
         if (token) {
@@ -41,6 +41,20 @@ const Menu = () => {
                     console.log(err);
                 }
             });
+            ViewPosCashAmountsAction((response, err) => {
+                if (response) {
+                    localStorage.setItem('pos_balance', JSON.stringify(response?.data));
+                    const date = localStorage.getItem('pos_date');
+                    if (!date && date !== response.data.date + '-' + response.data.user_id) {
+                        setShowPosModal(true);
+                        setCashDrawerData(response.data);
+                    } else {
+                        setShowPosModal(false);
+                    }
+                } else {
+                    console.log("****err", err);
+                }
+            })
         }
     }, [token]);
 
@@ -151,7 +165,7 @@ const Menu = () => {
                                     RTS
                                 </div>
                             </div>
-                            {user?.branch.is_cold_chain == 1 &&<div className='d-flex flex-row flex-wrap gap-3'>
+                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
                                 <div
                                     onClick={() => Router.push('/logistics/menu/cold_chain')}
                                     className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
@@ -176,7 +190,7 @@ const Menu = () => {
                         </>}
                 </div>
             </div>
-            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} />}
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}

@@ -12,22 +12,12 @@ const schema = yup.object().shape({
 
 });
 
-const PosCashModal = ({ show, onclose }) => {
-    let authToken = localStorage.getItem('auth_token');
+const PosCashModal = ({ show, onclose, data }) => {
     const [cashDrawerData, setCashDrawerData] = useState({});
     const [loading, setLoading] = useState(false);
     useEffect(() => {
-        if (authToken) {
-            ViewPosCashAmountsAction((response, err) => {
-                if (response) {
-                    setCashDrawerData(response.data);
-                } else {
-                    console.log("****err", err);
-                }
-            })
-        }
-
-    }, [authToken]);
+        setCashDrawerData(data);
+    }, [data]);
 
     const formik = useFormik({
         initialValues: {
@@ -43,6 +33,9 @@ const PosCashModal = ({ show, onclose }) => {
             }
             createPosBalanceAction(payload, (response, err) => {
                 if (response) {
+                    localStorage.setItem('isPosAmountSet', false);
+                    localStorage.setItem('pos_date', response?.data?.date + '-' + response?.data?.user_id);
+                    localStorage.setItem('pos_balance', JSON.stringify(response?.data));
                     onclose();
 
                     setLoading(false);
