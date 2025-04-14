@@ -45,7 +45,7 @@ const Menu = () => {
                 if (response) {
                     localStorage.setItem('pos_balance', JSON.stringify(response?.data));
                     const date = localStorage.getItem('pos_date');
-                    if (!date && (date !== response.data.date + '-' + response.data.user_id)) {
+                    if (!date || (date !== response.data.date + '-' + response.data.user_id)) {
                         setShowPosModal(true);
                         setCashDrawerData(response.data);
                     } else {
@@ -58,6 +58,11 @@ const Menu = () => {
         }
     }, [token]);
 
+    useEffect(() => {
+        if (slug?.match('cold_chain')) {
+            setLoading(false);
+        }
+    }, [slug]);
 
     const loadCartData = () => {
         setLoadOrder(true);
