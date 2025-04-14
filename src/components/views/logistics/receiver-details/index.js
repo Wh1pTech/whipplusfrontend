@@ -332,8 +332,8 @@ const SendersDetail = () => {
                 let amount = ((formik?.values?.cod_price * codRate?.percentage) / 100);
                 let fixedAmount = codRate.fixed;
                 if (formik?.values?.country == 'SG') {
-                    amount = ((formik?.values?.cod_price * codRate?.percentage) / 100);
-                    fixedAmount = codRate.fixed * codRate?.sgd_currency_rate;
+                    amount = amount * codRate?.sgd_currency_rate;
+                    fixedAmount = fixedAmount * codRate?.sgd_currency_rate;
                 }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
@@ -612,7 +612,7 @@ const SendersDetail = () => {
                                     </div>
                                 </div>
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount ({formik?.values?.country == 'SG' ? 'SGD' : 'RM'})</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"

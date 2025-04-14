@@ -80,7 +80,7 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Amount</label>
                     <div className="col-sm-8">
-                        <input type="number" name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="fixed" placeholder="Insert amount" onChange={formik.handleChange} />
+                        <input type="number" name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="parcel_weight" placeholder="Insert amount" onChange={formik.handleChange} />
                         {formik.errors.fixed && formik.touched.fixed && (
                             <p className=" text-danger">{formik.errors.fixed}</p>
                         )}
@@ -89,7 +89,7 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">SGD Currency Rate</label>
                     <div className="col-sm-8">
-                        <input type="number" name="sgd_currency_rate" value={Math.ceil(formik.values.sgd_currency_rate)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="fixed" placeholder="Insert amount" onChange={formik.handleChange} />
+                        <input type="number" name="sgd_currency_rate" value={formik.values.sgd_currency_rate} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="sgd_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
                         {formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && (
                             <p className=" text-danger">{formik.errors.sgd_currency_rate}</p>
                         )}
