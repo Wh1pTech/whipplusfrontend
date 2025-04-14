@@ -45,7 +45,7 @@ const Menu = () => {
                 if (response) {
                     localStorage.setItem('pos_balance', JSON.stringify(response?.data));
                     const date = localStorage.getItem('pos_date');
-                    if (!date && date !== response.data.date + '-' + response.data.user_id) {
+                    if (!date && (date !== response.data.date + '-' + response.data.user_id)) {
                         setShowPosModal(true);
                         setCashDrawerData(response.data);
                     } else {
@@ -190,7 +190,7 @@ const Menu = () => {
                         </>}
                 </div>
             </div>
-            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}

@@ -230,7 +230,7 @@ const Product = () => {
                         <InfiniteScroll
                             // height={'95vh'}
                             // className="my-scroll"
-                            loader={loading ? <div className="d-flex flex-row flex-wrap gap-3">
+                            loader={loading &&( !slug?.match('cold_chain')) ? <div className="d-flex flex-row flex-wrap gap-3">
 
                                 {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <ScheltonProductCard />
