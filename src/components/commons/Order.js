@@ -87,11 +87,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
             // If payment type is cash, show cash balance modal first
-            if (paymentType === 'cash' && !cashBalanceConfirmed) {
-                setShowCashBalanceModal(true);
-                setCashBalanceConfirmed(true);
-                return false;
-            }
+            // if (paymentType === 'cash' && !cashBalanceConfirmed) {
+            //     setShowCashBalanceModal(true);
+            //     setCashBalanceConfirmed(true);
+            //     return false;
+            // }
             // Proceed with normal checkout process
             setIsSingleOrder(true);
             setShowCashBalanceModal(false);
