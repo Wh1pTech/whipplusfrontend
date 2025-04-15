@@ -4,11 +4,13 @@ import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import LoginAsModal from "@/components/modals/LoginAsModal";
+import PosClosingCashModal from "@/components/modals/PosClosingCashModal";
 
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
     const [showMenu, setShowMenu] = useState(false);
     const [showLoginAsModal, setShowLoginAsModal] = useState(false);
+    const [showClosingModal, setShowClosingModal] = useState(false);
     const pathName = router.asPath;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
@@ -49,6 +51,10 @@ const LogisticsSidebar = ({ userData }) => {
         setShowLoginAsModal(true);
     };
 
+    const handleShowPosCashClosingModal = () => {
+        setShowClosingModal(true);
+    };
+
     useEffect(() => {
         if (showLoginAsModal) {
             const modalElement = document.getElementById('loginAsModal');
@@ -68,7 +74,6 @@ const LogisticsSidebar = ({ userData }) => {
             };
         }
     }, [showLoginAsModal]);
-
     return (
         <div>
             <div className=" position-fixed w-100 bg-white z-3" >
@@ -158,6 +163,11 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                             </li>
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => handleShowPosCashClosingModal()} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
+                                    <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>
+                                    <div className="ms-1 my-auto  d-sm-inline">Close your day</div></span>
+                            </li>
+                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => LogoutAction(dispatch)} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
                                     <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Sign Out</div></span>
@@ -168,6 +178,7 @@ const LogisticsSidebar = ({ userData }) => {
 
             </div >
             {showLoginAsModal && <LoginAsModal show={showLoginAsModal} onClose={() => setShowLoginAsModal(false)} />}
+            {showClosingModal && <PosClosingCashModal show={showClosingModal} onClose={() => setShowClosingModal(false)} data={localStorage.getItem('pos_balance') ? JSON.parse(localStorage.getItem('pos_balance')) : {}} />}
         </div>
 
     )

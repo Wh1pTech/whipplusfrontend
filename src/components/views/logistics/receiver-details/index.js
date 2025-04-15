@@ -149,18 +149,8 @@ const SendersDetail = () => {
         onSubmit: (values, actions) => {
             let payload = values;
 
-//round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
-//and for the values above 1 make them as ceil
-let weight=payload.parcel_weight
-
-if(weight>0 && weight<.5){
-    weight=.5
-}else if(weight>=.5 && weight<1){
-    weight=1
-}else{
-    weight=Math.ceil(weight)
-}
-payload.parcel_weight=weight
+            //round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
+            //and for the values above 1 make them as ceil
 
             actions.setSubmitting(true);
             createCustomerAddressAction(payload, (response, err) => {
@@ -339,20 +329,24 @@ payload.parcel_weight=weight
     useEffect(() => {
         if (formik?.values?.delivery_type == 1) {
             if (formik?.values?.cod_price && token && codRate) {
-                let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
+                let amount = ((formik?.values?.cod_price * codRate?.percentage) / 100);
                 let fixedAmount = codRate.fixed;
+                if (formik?.values?.country == 'SG') {
+                    amount = amount * codRate?.sgd_currency_rate;
+                    fixedAmount = fixedAmount * codRate?.sgd_currency_rate;
+                }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
                 } else {
                     formik.setFieldValue('minimum_payable_amount', amount)
                 }
-
+                console.log(formik?.values?.cod_price, codRate, amount, fixedAmount,  formik?.values?.country, 'codRate')
             }
         } else {
             formik.setFieldValue('cod_price', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type]);
+    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type, formik?.values?.country]);
 
 
     const handleFileChange = (event, fieldName) => {
@@ -566,7 +560,15 @@ payload.parcel_weight=weight
                                     placeholder="Insert weight"
                                     min="0"
                                     step="1"
-                                    onChange={(e) => formik.setFieldValue('parcel_weight', Math.round(e.target.value))}
+                                    onChange={(e) => {
+                                        if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
+                                            formik.setFieldValue('parcel_weight', 0.5)
+                                        } else if (e.target.value > 0.5 && e.target.value <= 1 && e.target.value != "") {
+                                            formik.setFieldValue('parcel_weight', 1)
+                                        } else {
+                                            formik.setFieldValue('parcel_weight', Math.ceil(e.target.value))
+                                        }
+                                    }}
                                 />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className="text-danger">{formik.errors.parcel_weight}</p>
@@ -610,7 +612,7 @@ payload.parcel_weight=weight
                                     </div>
                                 </div>
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount ({formik?.values?.country == 'SG' ? 'SGD' : 'RM'})</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"

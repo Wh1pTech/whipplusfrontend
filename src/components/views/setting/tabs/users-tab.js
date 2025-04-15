@@ -9,6 +9,7 @@ import Router from "next/router";
 import UpdateUser from "./users/Update";
 import CreateUser from "./users/Create";
 import { DeleteAdminUserAction } from "@/components/actions";
+import { confirmAlert } from 'react-confirm-alert';
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
@@ -21,13 +22,34 @@ const UsersTab = () => {
     const [tableState, setTableState] = useState(null);
 
     const handleDeleteUserAction = (id) => {
-        DeleteAdminUserAction(id, (response, err) => {
-            if (response) {
-                updateTable();
-            } else {
-                console.log(err);
-            }
+        confirmAlert({
+            title: <p className='fs-4'>Are you sure you want to delete this user?</p>,
+            closeOnEscape: true,
+            closeOnClickOutside: true,
+            buttons: [
+                {
+                    label: 'Yes',
+                    className: 'btn btn-primary fs-6 px-5 ms-auto',
+                    onClick: () => {
+                        DeleteAdminUserAction(id, (response, err) => {
+                            if (response) {
+                                updateTable();
+                            } else {
+                                console.log(err);
+                            }
+                        });
+                    }
+                },
+                {
+                    label: 'No',
+                    className: `btn btn-outline-secondary fs-6 px-5 me-auto`,
+                    onClick: () => {
+                        return;
+                    }
+                }
+            ]
         });
+
     }
     const columns = [
         {

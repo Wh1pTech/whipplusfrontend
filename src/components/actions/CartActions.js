@@ -43,6 +43,7 @@ export const ViewAddedCartAction = (cb) => {
         })
 }
 
+
 export const getPaymentMethods = (type, cb) => {
     axios.get(`/payment-method`, { params: type })
         .then((response) => {
@@ -111,3 +112,29 @@ export const updateActiveOrderAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+export const createPosBalanceAction = (payload, cb) => {
+
+    axios.post('/cash-drawer', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message)
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+};
+export const ViewPosCashAmountsAction = (cb) => {
+    axios.get('/cash-drawer')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}

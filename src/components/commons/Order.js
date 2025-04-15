@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { AddToCartAction, CreateProductInsuranceAction, } from '../actions';
+import { AddToCartAction, CreateProductColdChainAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
@@ -10,6 +10,8 @@ import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 import DiscountPopup from '@/components/commons/DiscountPopup';
+import CashBalanceModal from '../modals/CashBalanceModal';
+import EwalletModal from '../modals/EwalletModal';
 
 const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
@@ -17,10 +19,12 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [cartLoading, setCartLoading] = useState(false);
     const [cartAmount, setCartAmount] = useState(cartItemsData && cartItemsData.order ? cartItemsData.order : {});
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
-    const [selectedProduct, setSelectedProduct] = useState({});
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const [showEwalletModal, setShowEwalletModal] = useState(false);
+    const [selectedEwallet, setSelectedEwallet] = useState(cartItemsData?.order?.e_wallet_label || '');
     const [paymentType, setPaymentType] = useState('cash');
     const dispatch = useDispatch();
     const router = useRouter();
@@ -30,6 +34,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
     const [isSingleOrder, setIsSingleOrder] = useState(false);
+    const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
+    const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -80,40 +86,47 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             });
             Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
+            // If payment type is cash, show cash balance modal first
+            if (paymentType === 'cash' && !cashBalanceConfirmed) {
+                setShowCashBalanceModal(true);
+                setCashBalanceConfirmed(true);
+                return false;
+            }
+            // Proceed with normal checkout process
+            setIsSingleOrder(true);
+            setShowCashBalanceModal(false);
             let payload = {
                 payment_method: paymentType,
                 customer_id: customerData?.id || null,
-                order_id: cartItemsData?.order?.id || null
+                order_id: cartItemsData?.order?.id || null,
+                e_wallet_label: selectedEwallet
             }
 
-            var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
-            if (paymentModal) {
-                paymentModal.show();
-            }
+
+            setShowPaymentModal(true);
+            setCashBalanceConfirmed(false);
+
             setCartLoading(true);
+            setShowCashBalanceModal(false);
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
                     localStorage.setItem('order_number', response?.data?.order_number);
                     setCartLoading(false);
-                    // redirectUrl();
-
                 } else {
                     setCartLoading(false);
                     console.log(err);
                 }
             })
+
         }
     };
     useEffect(() => {
         if (hidePaymentModal) {
             // Get the modal instance
-            const modalElement = document.getElementById('paymentModal');
-            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
-            if (modal) {
-                modal.hide(); // Hide the modal
-            }
-            setHidePaymentModal(false);
+
+            setShowPaymentModal(false);
+
             if (paymentType === "card") {
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
                 const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
@@ -178,6 +191,49 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             }
         });
     };
+
+
+    const handleCashBalanceSkip = async () => {
+        setCashBalanceConfirmed(false);
+        await handleSaveOrder();
+    };
+    const handleCashBalanceConfirm = async () => {
+        setCashBalanceConfirmed(true);
+        await handleSaveOrder();
+    };
+    const handleSkipStep = async () => {
+        setShowCashBalanceModal(false);
+        await handleSaveOrder();
+    };
+    const deleteRtsAmountAction = () => {
+        const payload = {
+            rts_amount: 0,
+            order_id: activeOrderData.id
+        }
+        CreateProductRtsAction(payload, (response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
+    const deleteColdChainAmountAction = () => {
+        const payload = {
+            cold_chain_amount: 0,
+            order_id: activeOrderData.id
+        }
+        CreateProductColdChainAction(payload, (response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        });
+    }
+
+
     return (
         <>
             <div className='pt-2'>
@@ -200,7 +256,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                         if (item.price > 0) {
                             return <div key={index} className='  cursor-pointer   mt-3 '
                                 onClick={() => {
-                                    setSelectedProduct(item);
                                     setShowDetail({ show: true, productId: item?.product?.id })
                                     setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
                                 }}>
@@ -273,8 +328,12 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                 <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteInsuranceAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.insurance_amount || 0).toFixed(2)}</span>
                         </div>}
+                        {cartAmount?.cold_chain_amount > 0 && <div className='d-flex justify-content-between'>
+                            <span>Cold Chain Amount  <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteColdChainAmountAction()}></i></span>
+                            <span>RM {parseFloat(cartAmount?.cold_chain_amount || 0).toFixed(2)}</span>
+                        </div>}
                         {cartAmount?.rts_amount > 0 && <div className='d-flex justify-content-between'>
-                            <span>RTS Amount</span>
+                            <span>RTS Amount  <i type="button" className="bi text-primary   bi-trash3-fill ms-2" onClick={() => deleteRtsAmountAction()}></i></span>
                             <span>RM {parseFloat(cartAmount?.rts_amount || 0).toFixed(2)}</span>
                         </div>}
                         {(cartAmount?.payment_method !== 'cod') && <div className='d-flex justify-content-between'>
@@ -306,26 +365,26 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span className='mb-2'>Payment Method</span>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${((paymentType == 'cash') || (paymentType == 'cod')) && "btn-primary"}`} onClick={() => handleSelectPaymentType('cash')}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${((paymentType == 'cash') || (paymentType == 'cod')) && "btn-primary"}`} onClick={() => { handleSelectPaymentType('cash'); setSelectedEwallet("") }}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={((paymentType == 'cash') || (paymentType == "cod")) ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
                                     </div>
-                                    <span className='cursor-pointer' onClick={() => handleSelectPaymentType('cash')}>Cash</span>
+                                    <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('cash'); setSelectedEwallet("") }}>Cash</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center flex-fill' >
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'card' && "btn-primary"}`} onClick={() => handleSelectPaymentType('card')}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'card' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType == 'card' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                         </svg>
 
 
                                     </div>
-                                    <span className='cursor-pointer' onClick={() => handleSelectPaymentType('card')}>Card</span>
+                                    <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}>Card</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center'>
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'wallet' && "btn-primary"}`} onClick={() => handleSelectPaymentType('wallet')}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'wallet' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('wallet'); setShowEwalletModal(true) }}>
                                         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path fillRule="evenodd" clipRule="evenodd" d="M6 0C7.10457 0 8 0.895431 8 2V6C8 7.10457 7.10457 8 6 8H2C0.895431 8 0 7.10457 0 6V2C0 0.89543 0.895431 0 2 0H6ZM6 2H2V6H6V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
                                             <path fillRule="evenodd" clipRule="evenodd" d="M16 0C17.1046 0 18 0.895431 18 2V6C18 7.10457 17.1046 8 16 8H12C10.8954 8 10 7.10457 10 6V2C10 0.89543 10.8954 0 12 0H16ZM16 2H12V6H16V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
@@ -336,7 +395,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                             <path fillRule="evenodd" clipRule="evenodd" d="M6 10C7.10457 10 8 10.8954 8 12V16C8 17.1046 7.10457 18 6 18H2C0.895431 18 0 17.1046 0 16V12C0 10.8954 0.895431 10 2 10H6ZM6 12H2V16H6V12Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
                                         </svg>
                                     </div>
-                                    <span onClick={() => handleSelectPaymentType('wallet')}>E-Wallet</span>
+                                    <span onClick={() => { handleSelectPaymentType('wallet'); setShowEwalletModal(true) }}>E-Wallet</span>
                                 </div>
 
                             </div>
@@ -349,10 +408,24 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
-            <PaymentModal type={paymentType} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />
+            {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
             <EmailReceiptModal />
+            <CashBalanceModal
+                show={showCashBalanceModal}
+                onClose={handleCashBalanceSkip}
+                handleSkipStep={handleSkipStep}
+                onConfirm={handleCashBalanceConfirm}
+            />
+            {showEwalletModal && <EwalletModal
+                show={showEwalletModal}
+                onclose={() => setShowEwalletModal(false)}
+                activeOrderData={cartItemsData.order}
+                orderId={cartItemsData?.order?.id}
+                selectedEwallet={selectedEwallet}
+                onSelectEwallet={(data) => setSelectedEwallet(data)}
+            />}
         </>
     )
 }

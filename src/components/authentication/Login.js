@@ -46,6 +46,7 @@ function Login() {
             login(payload, (response, err) => {
                 if (response) {
                     const user = response.data.user;
+                    // localStorage.setItem('isPosAmountSet', true);
                     if (response?.data?.google2fa_auth) {
                         localStorage.setItem('two_factor_auth_token', response.data.token);
                         // setShowTwoFactorAuth(true);
@@ -81,6 +82,7 @@ function Login() {
                 createGoogleLoginAction({ token: codeResponse.access_token }, (response, err) => {
                     if (response) {
                         const user = response.data.user;
+                        // localStorage.setItem('isPosAmountSet', true);
                         if (response?.data?.google2fa_auth) {
                             localStorage.setItem('two_factor_auth_token', response.data.token);
                             // setShowTwoFactorAuth(true);
