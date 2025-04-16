@@ -410,14 +410,14 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
+            {/* <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} /> */}
             <EmailReceiptModal />
-            <CashBalanceModal
+            {/* <CashBalanceModal
                 show={showCashBalanceModal}
                 onClose={handleCashBalanceSkip}
                 handleSkipStep={handleSkipStep}
                 onConfirm={handleCashBalanceConfirm}
-            />
+            /> */}
             {showEwalletModal && <EwalletModal
                 show={showEwalletModal}
                 onclose={() => setShowEwalletModal(false)}

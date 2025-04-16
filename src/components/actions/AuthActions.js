@@ -252,3 +252,15 @@ export const ViewAccessibleBranchAction = (payload, cb) => {
             cb(null, err);
         })
 }
+export const SSOLoginAction = (cb) => {
+    axios.get('/saml/login')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
