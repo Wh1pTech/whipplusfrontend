@@ -319,12 +319,12 @@ const MultiCheckout = () => {
 
             <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />
             <EmailReceiptModal />
-            <CashBalanceModal
+            {/* <CashBalanceModal
                 show={showCashBalanceModal}
                 onClose={handleCashBalanceSkip}
                 handleSkipStep={handleSkipStep}
                 onConfirm={handleCashBalanceConfirm}
-            />
+            /> */}
         </div >
     );
 };
