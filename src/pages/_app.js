@@ -48,7 +48,7 @@ function AppContent({ Component, pageProps }) {
       setLoading(false);
       return;
     }
-    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')) {
+    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')||pathname.includes('/auto-login')) {
       setLoading(false);
       return;
     }
@@ -98,13 +98,15 @@ function AppContent({ Component, pageProps }) {
 
     } else if (pathname) {
       // Only redirect to login if not already on an auth page
-      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password')) {
+      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password') && !pathname.includes('/auto-login')) {
         router.replace('/login');
+        setLoading(false);
         return;
       }
 
     }
-  }, [router.pathname]);
+    setLoading(false);
+  }, []);
 
 
   const WithSideBar = useCallback(() => {
@@ -150,7 +152,7 @@ function AppContent({ Component, pageProps }) {
     );
   }, [router.pathname, loading])
 
-  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')) {
+  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')||router.pathname.includes('/auto-login')) {
     return <Component />;
   }
   return <WithSideBar />;

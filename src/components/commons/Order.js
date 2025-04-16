@@ -87,11 +87,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
             // If payment type is cash, show cash balance modal first
-            if (paymentType === 'cash' && !cashBalanceConfirmed) {
-                setShowCashBalanceModal(true);
-                setCashBalanceConfirmed(true);
-                return false;
-            }
+            // if (paymentType === 'cash' && !cashBalanceConfirmed) {
+            //     setShowCashBalanceModal(true);
+            //     setCashBalanceConfirmed(true);
+            //     return false;
+            // }
             // Proceed with normal checkout process
             setIsSingleOrder(true);
             setShowCashBalanceModal(false);
@@ -410,14 +410,14 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
+            {/* <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} /> */}
             <EmailReceiptModal />
-            <CashBalanceModal
+            {/* <CashBalanceModal
                 show={showCashBalanceModal}
                 onClose={handleCashBalanceSkip}
                 handleSkipStep={handleSkipStep}
                 onConfirm={handleCashBalanceConfirm}
-            />
+            /> */}
             {showEwalletModal && <EwalletModal
                 show={showEwalletModal}
                 onclose={() => setShowEwalletModal(false)}

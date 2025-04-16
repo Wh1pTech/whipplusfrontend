@@ -1,7 +1,7 @@
 
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createGoogleLoginAction, login } from "../actions";
+import { createGoogleLoginAction, login, SSOLoginAction } from "../actions";
 import { useDispatch, useSelector } from "react-redux";
 import Router from "next/router";
 import { useEffect, useState } from "react";
@@ -21,6 +21,7 @@ function Login() {
     const dispatch = useDispatch();
     const [showPassword, setShowPassword] = useState(false);
     const user = useSelector(state => state.data.user);
+    const [isSSOLoading, setIsSSOLoading] = useState(false);
 
     useEffect(() => {
         if (user && user?.role === ROLE.SUPERADMIN) {
@@ -115,6 +116,20 @@ function Login() {
         },
     });
 
+    const handleSSOLogin = () => {
+        setIsSSOLoading(true);
+        SSOLoginAction((response, err) => {
+            if (response) {
+                console.log(response);
+                window.location.href = response.redirectUrl;
+                setIsSSOLoading(false);
+            }else{
+                setIsSSOLoading(false);
+                toast.error(err?.response?.message);
+                console.log(err);
+            }
+        });
+    }
 
 
     return (
@@ -159,15 +174,16 @@ function Login() {
                         </div>{formik.errors.password && formik.touched.password && (
                             <p className=" text-danger">{formik.errors.password}</p>
                         )}
-                        <button disabled={formik.isSubmitting} type="submit" className="p-2 btn btn-danger" >
+                        <button disabled={formik.isSubmitting||isSSOLoading} type="submit" className="p-2 btn btn-danger" >
                             <span>{formik.isSubmitting ? 'loading...' : 'Next'}</span>
                         </button>
                     </form>
                     <div className="d-flex  flex-column container-sm" style={{ maxWidth: "475px" }}>
                         <div className="my-2 text-center">Or</div>
                         <button
+                            disabled={isSSOLoading}
                             type="button"
-                            className="w-100 py-2 px-4 flex text-sm bg-white font-medium items-center justify-center border border-gray-200 rounded"
+                            className="w-100 py-2 px-4 flex text-sm btn btn-outline-light text-black font-medium items-center justify-center border border-gray-200 rounded"
                             onClick={() => googleLogin()}
                         >
                             <img
@@ -177,6 +193,12 @@ function Login() {
                                 style={{ width: "25px", height: "25px" }}
                             />
                             Continue with Google
+                        </button>
+                    </div>
+                    <div className="d-flex  flex-column container-sm" style={{ maxWidth: "475px" }}>
+                        <div className="my-2 text-center">Or</div>
+                        <button disabled={formik.isSubmitting||isSSOLoading} type="button" onClick={()=>handleSSOLogin()} className="btn btn-outline-light w-100 py-2 px-4 flex text-sm text-black font-medium items-center justify-center border border-gray-200 rounded" >
+                        <i class="bi bi-key"></i><span className="ms-2">SSO Login</span>
                         </button>
                     </div>
                     <div className="d-flex flex-column justify-content-center align-items-center">
