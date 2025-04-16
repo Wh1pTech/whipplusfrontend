@@ -100,11 +100,13 @@ function AppContent({ Component, pageProps }) {
       // Only redirect to login if not already on an auth page
       if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password') && !pathname.includes('/auto-login')) {
         router.replace('/login');
+        setLoading(false);
         return;
       }
 
     }
-  }, [router.pathname]);
+    setLoading(false);
+  }, []);
 
 
   const WithSideBar = useCallback(() => {
