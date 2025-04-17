@@ -101,8 +101,16 @@ const MultiCheckout = () => {
             formatter: (cell) => cell || 'N/A',
         },
         {
+            dataField: 'customer_name',
+            text: 'Customer Name',
+            formatter: (cell, row) => {
+                return <span>{row?.receiving_address?.name || 'N/A'}</span>
+            },
+            // sort: true
+        },
+        {
             dataField: 'payment_method',
-            text: 'Payment Method',
+            text: 'PM',
             formatter: (cell) => <span className="text-uppercase">{cell || 'N/A'}</span>,
             // sort: true
         },
