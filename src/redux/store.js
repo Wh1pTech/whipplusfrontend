@@ -6,7 +6,7 @@ import storage from 'redux-persist/lib/storage';
 const persistConfig = {
     key: 'whip',
     storage, // Using localStorage by default
-    whitelist: ['activeOrderData', 'user', 'activeOrderItems'],
+    whitelist: ['activeOrderData', 'user', 'activeOrderItems', 'orders'], // Only persist these slices of state
 };
 
 const persistedReducer = persistReducer(persistConfig, userReducer);

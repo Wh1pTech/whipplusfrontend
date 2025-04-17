@@ -1,7 +1,7 @@
 import Router from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveOrderData } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
 import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
@@ -9,6 +9,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const allOrders = useSelector(state => state.data.orders);
     const token = localStorage.getItem('auth_token');
     const [orderId, setOrderId] = useState(activeOrderData?.id);
     const [ordersList, setOrdersList] = useState([]);
@@ -27,8 +28,8 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
     const loadCartData = () => {
         ViewAddedCartAction((response, err) => {
             if (response) {
-                const orders = response.data.orders.map(order => ({ label: order.order_number, value: order.id }));
-                setOrdersList(orders);
+                const orderResponse = response.data.orders.map(order => ({ label: order.order_number, value: order.id }));
+                setOrdersList(orderResponse);
 
             } else {
                 console.log(err);
@@ -43,6 +44,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
     const cancel = () => {
         if (!loading) {
             dispatch(setActiveOrderData({}));
+            dispatch(setOrders([]));
             window.location.href = '/logistics/menu';
         }
     };
@@ -188,7 +190,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className="btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>
-                        <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway Invoice</button>
+                        {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway Invoice</button>}
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
 

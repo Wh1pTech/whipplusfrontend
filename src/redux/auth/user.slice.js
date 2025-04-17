@@ -5,6 +5,7 @@ const initialState = {
     user: null,
     activeOrderItems: 0,
     activeOrderData: {},
+    orders: [],
     loading: true,
 };
 const userSlice = createSlice({
@@ -21,6 +22,10 @@ const userSlice = createSlice({
         setActiveOrderData: (state, action) => {
             state.activeOrderData = action.payload;
         },
+        setOrders: (state, action) => {
+            state.orders = action.payload;
+        },
+
         logout: (state) => {
             localStorage.removeItem('auth_token');
             state.user = null;
@@ -31,5 +36,5 @@ const userSlice = createSlice({
     },
 });
 
-export const { setUser, logout, setActiveOrderItems, setActiveOrderData } = userSlice.actions;
+export const { setUser, logout, setActiveOrderItems, setActiveOrderData, setOrders } = userSlice.actions;
 export const userReducer = userSlice.reducer; 

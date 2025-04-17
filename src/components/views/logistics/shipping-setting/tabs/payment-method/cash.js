@@ -87,9 +87,9 @@ function Cash() {
                         )}
                     </div>
                 </div>
-                {UserRolePermission(user) && <div className="w-100 text-end">
+                <div className="w-100 text-end">
                     <button type="submit" className="btn btn-primary" disabled={formik?.isSubmitting}>{formik?.isSubmitting ? "Loading..." : "Save"}</button>
-                </div>}
+                </div>
             </div>
         </form>
     );
