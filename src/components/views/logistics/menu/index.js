@@ -3,7 +3,7 @@ import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import AddCustomer from '@/components/commons/AddCustomer';
 import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction } from '@/components/actions';
-import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
 import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/OrderActions';
@@ -72,6 +72,7 @@ const Menu = () => {
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
+                dispatch(setOrders(response.data.orders));
                 setOrdersData(response.data.orders);
             } else {
                 console.log(err);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AddToCartAction, CreateProductColdChainAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
 import { payemntMethodsSelectAction, removeShippingCostAction, saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
@@ -70,7 +70,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     };
 
     const handleSaveOrder = () => {
-        if (cartData && cartData.length === 0) {
+        console.log("activeOrderData", activeOrderData?.rts_amount);
+        if (cartData && cartData.length === 0 && !activeOrderData?.rts_amount) {
             toast.error('Your Cart is Empty!', {
                 toastId: 'cartEmpty',
             });
@@ -80,7 +81,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             router.push(`/logistics/menu/${currentCategory || "new-order"}/products/checkout`);
             return false;
         }
-        if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0) {
+        if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && cartData.length > 0 && !activeOrderData?.rts_amount) {
             toast.error('Address not found. Please provide your shipping address.', {
                 toastId: 'addressNotFound',
             });
@@ -111,6 +112,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
+                    if (response.orders) {
+                        dispatch(setOrders(response.orders));
+                    }
                     localStorage.setItem('order_number', response?.data?.order_number);
                     setCartLoading(false);
                 } else {
@@ -410,7 +414,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} />
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} />
             <EmailReceiptModal />
             {/* <CashBalanceModal
                 show={showCashBalanceModal}

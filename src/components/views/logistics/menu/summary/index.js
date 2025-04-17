@@ -8,7 +8,7 @@ import * as yup from "yup";
 // import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
 import { customerAddressSummaryAction } from '@/components/actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderData } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setOrders } from '@/redux/auth/user.slice';
 import { CountryOptions } from '@/components/constants/AppConstant';
 import { GetState } from 'react-country-state-city';
 
@@ -154,6 +154,7 @@ const OrderSummary = () => {
                 setSenderAddress(response.data.shipping_address);
                 setReceiverAddress(response.data.receiving_address);
                 dispatch(setActiveOrderData(response.data.order));
+                dispatch(setOrders(response.data.orders));
                 setLoading(false);
             } else {
                 console.log(err);
