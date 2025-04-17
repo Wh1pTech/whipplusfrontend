@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { saveOrderAction } from "../actions/OrderActions";
-import { setActiveOrderData } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Modal from 'react-bootstrap/Modal';
 
@@ -83,6 +83,9 @@ const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaym
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
+                    if (response.orders) {
+                        dispatch(setOrders(response.orders));
+                    }
                     setHidePaymentModal(true)
                     setCartLoading(false);
                 } else {
@@ -105,6 +108,9 @@ const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaym
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
+                    if (response.orders) {
+                        dispatch(setOrders(response.orders));
+                    }
                     setHidePaymentModal(true)
                     setCartLoading(false);
                 } else {

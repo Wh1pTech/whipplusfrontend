@@ -1,5 +1,5 @@
 import Order from '@/components/commons/Order';
-import { setActiveOrderData } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useEffect, useState } from 'react';
 import { updateActiveOrderAction, ViewAddedCartAction } from '@/components/actions';
@@ -35,7 +35,7 @@ const MultiCheckout = () => {
     let slug = router.query.category;
     const [isSingleOrder, setIsSingleOrder] = useState(false);
     let currentCategory = localStorage.getItem('current_cat') || slug;
-    const [orders, setOrders] = useState([]);
+    const [orders, setOrdersState] = useState([]);
 
 
     const loadCartData = () => {
@@ -44,8 +44,9 @@ const MultiCheckout = () => {
             if (response) {
                 setLoadOrder(false);
                 setOrderData(response.data);
-                setOrders(response.data.orders);
+                setOrdersState(response.data.orders);
                 dispatch(setActiveOrderData(response.data.order));
+                dispatch(setOrders(response.data.orders));
             } else {
                 console.log(err);
             }
@@ -100,8 +101,16 @@ const MultiCheckout = () => {
             formatter: (cell) => cell || 'N/A',
         },
         {
+            dataField: 'customer_name',
+            text: 'Customer Name',
+            formatter: (cell, row) => {
+                return <span>{row?.receiving_address?.name || 'N/A'}</span>
+            },
+            // sort: true
+        },
+        {
             dataField: 'payment_method',
-            text: 'Payment Method',
+            text: 'PM',
             formatter: (cell) => <span className="text-uppercase">{cell || 'N/A'}</span>,
             // sort: true
         },
@@ -221,6 +230,9 @@ const MultiCheckout = () => {
         saveOrderAction(payload, (response, err) => {
             if (response) {
                 dispatch(setActiveOrderData(response.data));
+                if (response.orders) {
+                    dispatch(setOrders(response.orders));
+                }
                 localStorage.setItem('order_number', response?.data?.order_number);
                 setCartLoading(false);
                 // redirectUrl();

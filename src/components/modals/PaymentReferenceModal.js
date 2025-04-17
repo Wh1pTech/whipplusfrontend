@@ -7,6 +7,7 @@ import * as yup from "yup";
 import { saveOrderAction } from "../actions/OrderActions";
 import { cardTypeOptions, processorTypeOptions } from "../constants/AppConstant";
 import Select from "react-select";
+import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 
 const customStyles = {
     control: (styles) => ({
@@ -48,6 +49,10 @@ const PaymentReferenceModal = () => {
 
             saveOrderAction(payload, (response) => {
                 if (response) {
+                    dispatch(setActiveOrderData(response.data));
+                    if (response.orders) {
+                        dispatch(setOrders(response.orders));
+                    }
                     const button = document.getElementById('cancelPaymentRef');
                     if (button) {
                         button.click();
