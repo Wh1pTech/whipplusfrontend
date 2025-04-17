@@ -77,9 +77,9 @@ const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaym
             const payload = {
                 payment_method: type,
             }
-            if (orderId) {
-                payload.order_id = orderId;
-            }
+            // if (orderId) {
+            //     payload.order_id = orderId;
+            // }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
@@ -96,9 +96,9 @@ const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaym
                 payment_status: "paid",
                 payment_method: type,
             }
-            if (orderId) {
-                payload.order_id = orderId;
-            }
+            // if (orderId) {
+            //     payload.order_id = orderId;
+            // }
             // if (type === 'cod') {
             //     printReceipt();
             // }
