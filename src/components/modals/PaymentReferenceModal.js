@@ -39,7 +39,7 @@ const PaymentReferenceModal = () => {
             setLoading(true);
             const payload = {
                 transaction_reference_number: values.reference_number,
-                order_id: activeOrderData.id,
+                // order_id: activeOrderData.id,
                 payment_status: "paid",
                 payment_method: "card",
                 card_type: values.card_type,
