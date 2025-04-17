@@ -261,11 +261,11 @@ const SendersDetail = () => {
     useEffect(() => {
         if (formik.values.delivery_type && token) {
             let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
+                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type == 'cash') {
+                    if (formik.values.delivery_type != 'cod') {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -279,11 +279,11 @@ const SendersDetail = () => {
             });
         } else {
             let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
+                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash'
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type == 'cash') {
+                    if (formik.values.delivery_type != 'cod') {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -329,11 +329,11 @@ const SendersDetail = () => {
     useEffect(() => {
         if (formik?.values?.delivery_type == 1) {
             if (formik?.values?.cod_price && token && codRate) {
-                let amount = ((formik?.values?.cod_price * codRate?.percentage) / 100);
-                let fixedAmount = codRate.fixed;
+                let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
+                let fixedAmount = parseFloat(codRate.fixed);
                 if (formik?.values?.country == 'SG') {
-                    amount = amount * codRate?.sgd_currency_rate;
-                    fixedAmount = fixedAmount * codRate?.sgd_currency_rate;
+                    amount = amount * parseFloat(codRate?.sgd_currency_rate);
+                    fixedAmount = fixedAmount * parseFloat(codRate?.sgd_currency_rate);
                 }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
