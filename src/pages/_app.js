@@ -111,7 +111,7 @@ function AppContent({ Component, pageProps }) {
 
 
   const WithSideBar = useCallback(() => {
-    if (loading || !userData) {
+    if (loading || !user) {
       return (
         <div className="container- mt-5 d-flex justify-content-center align-items-center">
           {/* <div className="spinner-border text-danger" role="status">
@@ -123,7 +123,7 @@ function AppContent({ Component, pageProps }) {
     }
 
 
-    if (userData.role === ROLE.LOGISTICS) {
+    if (user.role === ROLE.LOGISTICS) {
       return (
         <div className="container-fluid">
           <div className="">
@@ -151,7 +151,7 @@ function AppContent({ Component, pageProps }) {
         </div>
       </div>
     );
-  }, [router.pathname, userData, loading])
+  }, [router.pathname, user, loading])
 
   if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')||router.pathname.includes('/auto-login')) {
     return <Component />;
