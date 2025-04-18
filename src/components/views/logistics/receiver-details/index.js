@@ -964,7 +964,6 @@ const SendersDetail = () => {
                                                     }}
                                                     placeholder="Enter value"
                                                     min="0"
-                                                    step="1"
                                                 />
                                                 {formik.touched.items?.[index]?.value &&
                                                     formik.errors.items?.[index]?.value && (
