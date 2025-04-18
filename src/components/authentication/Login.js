@@ -21,15 +21,16 @@ function Login() {
     const dispatch = useDispatch();
     const [showPassword, setShowPassword] = useState(false);
     const user = useSelector(state => state.data.user);
+    const token = localStorage.getItem('auth_token');
     const [isSSOLoading, setIsSSOLoading] = useState(false);
 
     useEffect(() => {
-        if (user && user?.role === ROLE.SUPERADMIN) {
+        if (token && user && user?.role === ROLE.SUPERADMIN) {
             Router.push('/dashboard');
-        } else if (user && user?.role !== ROLE.SUPERADMIN) {
+        } else if (token && user && user?.role !== ROLE.SUPERADMIN) {
             Router.push('/logistics/menu');
         }
-    }, [user]);
+    }, [user,token]);
 
 
 

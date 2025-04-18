@@ -40,6 +40,7 @@ function AppContent({ Component, pageProps }) {
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
   const user = useSelector(state => state.data.user);
+  const authToken = localStorage.getItem('auth_token');
 
   useEffect(() => {
     setLoading(true);
@@ -53,7 +54,7 @@ function AppContent({ Component, pageProps }) {
       return;
     }
 
-    const authToken = localStorage.getItem('auth_token');
+    
 
     if (authToken && pathname && user?.id) {
       profile(async (response, err) => {
@@ -106,7 +107,7 @@ function AppContent({ Component, pageProps }) {
 
     }
     setLoading(false);
-  }, []);
+  }, [authToken]);
 
 
   const WithSideBar = useCallback(() => {
