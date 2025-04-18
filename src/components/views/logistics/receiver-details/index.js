@@ -110,7 +110,6 @@ const SendersDetail = () => {
             mobile_number: receivingAddress && receivingAddress.mobile_number ? receivingAddress.mobile_number : '',
             name: receivingAddress && receivingAddress.name ? receivingAddress.name : '',
             email: receivingAddress && receivingAddress.email ? receivingAddress.email : '',
-            delivery_date: receivingAddress && receivingAddress.delivery_date ? receivingAddress.delivery_date : nextThreeDays,
             area: receivingAddress && receivingAddress.area ? receivingAddress.area : '',
             street_name: receivingAddress && receivingAddress.street_name ? receivingAddress.street_name : '',
             street_name_2: receivingAddress && receivingAddress.street_name_2 ? receivingAddress.street_name_2 : '',
@@ -118,6 +117,7 @@ const SendersDetail = () => {
             city: receivingAddress && receivingAddress.city ? receivingAddress.city : '',
             state: receivingAddress && receivingAddress.state ? receivingAddress.state : '',
             country: receivingAddress && receivingAddress.country ? receivingAddress.country : 'MY',
+            delivery_date: receivingAddress && receivingAddress.delivery_date ? receivingAddress.delivery_date : nextThreeDays,
             parcel_type: receivingAddress && receivingAddress.parcel_type ? receivingAddress.parcel_type : '',
             parcel_size: receivingAddress && receivingAddress.parcel_size ? receivingAddress.parcel_size : '',
             order_number: orderData && orderData.order_number ? orderData.order_number : '',
@@ -208,14 +208,26 @@ const SendersDetail = () => {
             if (response) {
                 if (response.data) {
                     let { items, ...rest } = response.data;
-                    setReceivingAddress(rest);
-
-                    if (response.data.item_image_url || response.data.authorzie_letter_url) {
-                        setExistingFiles({
-                            item_image_url: response.data.item_image || '',
-                            authorzie_letter_url: response.data.authorzie_letter || ''
-                        });
+                    let requiredfield = {
+                        mobile_number: rest.mobile_number,          
+                        name: rest.name,
+                        email: rest.email,
+                        area: rest.area,
+                        street_name: rest.street_name,
+                        street_name_2: rest.street_name_2,
+                        postcode: rest.postcode,
+                        city: rest.city,
+                        state: rest.state,
+                        country: rest.country,
                     }
+                    setReceivingAddress(requiredfield);
+
+                    // if (response.data.item_image_url || response.data.authorzie_letter_url) {
+                    //     setExistingFiles({
+                    //         item_image_url: response.data.item_image || '',
+                    //         authorzie_letter_url: response.data.authorzie_letter || ''
+                    //     });
+                    // }
                 }
                 setLoading(false);
             } else {
