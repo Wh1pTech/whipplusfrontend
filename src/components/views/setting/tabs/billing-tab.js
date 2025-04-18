@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { getBillingAction, UpdateUserBillingAction } from "@/components/actions";
+import { getBillingAction, profile, UpdateUserBillingAction } from "@/components/actions";
 import Select from "react-select";
 import parsePhoneNumber from 'libphonenumber-js'
 import Switch from "react-switch";
+import { setUser } from "@/redux/auth/user.slice";
+import { useDispatch } from "react-redux";
 
 const countryInitials = {
   us: 'US',
@@ -44,6 +46,7 @@ const schema = yup.object().shape({
 });
 
 function BillingTab() {
+  const dispatch = useDispatch();
   const [isReadonly, setIsReadonly] = useState(true);
   const [billingData, setBillingData] = useState({});
   const contactInputRef = useRef(null);
@@ -107,6 +110,14 @@ function BillingTab() {
         if (response) {
           actions.setSubmitting(false);
           setIsReadonly(!isReadonly);
+          profile((response, err) => {
+            if (response) {
+              dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch, google2fa_auth: response?.google2fa_auth }));
+            }
+            if (err) {
+              console.log(err);
+            }
+          });
         } else {
           console.log(err);
         }

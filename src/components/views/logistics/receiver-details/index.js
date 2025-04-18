@@ -959,7 +959,7 @@ const SendersDetail = () => {
                                                         }`}
                                                     value={item.value || ''}
                                                     onChange={(e) => {
-                                                        const value = e.target.value ? Math.round(Number(e.target.value)) : '';
+                                                        const value = e.target.value ? (Number(e.target.value)) : '';
                                                         formik.setFieldValue(`items.${index}.value`, value);
                                                     }}
                                                     placeholder="Enter value"
