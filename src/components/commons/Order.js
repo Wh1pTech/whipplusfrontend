@@ -94,9 +94,15 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             //     return false;
             // }
             // Proceed with normal checkout process
-            setIsSingleOrder(true);
-            setShowCashBalanceModal(false);
-            let payload = {
+            if (paymentType == 'wallet' && !selectedEwallet) { 
+                toast.error('Please select a wallet', {
+                    toastId: 'walletNotSelected',
+                });
+                return false;   
+            }
+                setIsSingleOrder(true);
+                setShowCashBalanceModal(false);
+                let payload = {
                 payment_method: paymentType,
                 customer_id: customerData?.id || null,
                 order_id: cartItemsData?.order?.id || null,

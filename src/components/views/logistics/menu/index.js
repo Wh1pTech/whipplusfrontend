@@ -91,7 +91,9 @@ const Menu = () => {
         })
     }
     useEffect(() => {
-        loadCartData();
+        if (token) {
+            loadCartData();
+        }
     }, [currentCustomer, updateCart, token]);
 
     const handleSaveOrder = (cat, order, type) => {

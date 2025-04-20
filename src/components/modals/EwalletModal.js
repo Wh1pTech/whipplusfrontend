@@ -45,10 +45,12 @@ const EwalletModal = ({ show, onclose, selectedEwallet, onSelectEwallet }) => {
             onHide={() => onclose()}
             backdrop="static"
             size="lg"
-            keyboard={false}
             centered
+
         >
-            <div className="container-fluid p-5 h-100 d-flex justify-content-start align-items-center flex-column">
+            <Modal.Header className="border-0" closeButton>
+        </Modal.Header>
+            <div className="container-fluid px-5 h-100 d-flex justify-content-start align-items-center flex-column">
                 <div className="container-sm d-flex flex-wrap justify-content-between">
                     <div className="p-3 text-center w-100">
                         <div className="modal-body mb-3 px-5">
