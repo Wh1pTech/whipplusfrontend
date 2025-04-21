@@ -571,7 +571,6 @@ const SendersDetail = () => {
                                     id="parcel_weight"
                                     placeholder="Insert weight"
                                     min="0"
-                                    step="1"
                                     onChange={(e) => {
                                         if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
                                             formik.setFieldValue('parcel_weight', 0.5)
