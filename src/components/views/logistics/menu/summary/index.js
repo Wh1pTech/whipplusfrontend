@@ -173,6 +173,16 @@ const OrderSummary = () => {
             }
         }
     }, [senderAddress]);
+
+    const getProductsWeight = () => {
+        let weight = receiverAddress?.parcel_weight;
+        if (weight <= 1) {
+            return weight
+        } else {
+            return Math.ceil(receiverAddress?.parcel_weight);
+        }
+    };
+
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -494,7 +504,7 @@ const OrderSummary = () => {
                         </div>
                     </>}
                     <div className="mb-3 row">
-                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(receiverAddress?.parcel_weight)}Kg</label>
+                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {getProductsWeight()}Kg</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
