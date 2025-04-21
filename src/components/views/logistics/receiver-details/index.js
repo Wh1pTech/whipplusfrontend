@@ -386,7 +386,7 @@ const SendersDetail = () => {
         formik.handleSubmit();
 
     }
-    console.log("******parcel_weight", formik.values.parcel_weight, formik.errors);
+
     return (
         <div className='overflow-y-auto h-100'>
             <div className='d-flex flex-row'>
