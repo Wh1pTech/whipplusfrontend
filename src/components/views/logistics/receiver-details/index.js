@@ -386,7 +386,7 @@ const SendersDetail = () => {
         formik.handleSubmit();
 
     }
-
+    console.log("******parcel_weight", formik.values.parcel_weight, formik.errors);
     return (
         <div className='overflow-y-auto h-100'>
             <div className='d-flex flex-row'>
@@ -570,13 +570,15 @@ const SendersDetail = () => {
                                     className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
                                     id="parcel_weight"
                                     placeholder="Insert weight"
-                                    min="0"
-                                    step="1"
+                                        min="0"
+                                        step="any"
                                     onChange={(e) => {
                                         if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
                                             formik.setFieldValue('parcel_weight', 0.5)
+                                            return;
                                         } else if (e.target.value > 0.5 && e.target.value <= 1 && e.target.value != "") {
                                             formik.setFieldValue('parcel_weight', 1)
+                                            return;
                                         } else {
                                             formik.setFieldValue('parcel_weight', Math.ceil(e.target.value))
                                         }
