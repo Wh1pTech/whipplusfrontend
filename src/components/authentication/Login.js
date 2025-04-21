@@ -179,7 +179,7 @@ function Login() {
                             <span>{formik.isSubmitting ? 'loading...' : 'Next'}</span>
                         </button>
                     </form>
-                    <div className="d-flex  flex-column container-sm" style={{ maxWidth: "475px" }}>
+                    {/* <div className="d-flex  flex-column container-sm" style={{ maxWidth: "475px" }}>
                         <div className="my-2 text-center">Or</div>
                         <button
                             disabled={isSSOLoading}
@@ -195,7 +195,7 @@ function Login() {
                             />
                             Continue with Google
                         </button>
-                    </div>
+                    </div> */}
                     <div className="d-flex  flex-column container-sm" style={{ maxWidth: "475px" }}>
                         <div className="my-2 text-center">Or</div>
                         <button disabled={formik.isSubmitting||isSSOLoading} type="button" onClick={()=>handleSSOLogin()} className="btn btn-outline-light w-100 py-2 px-4 flex text-sm text-black font-medium items-center justify-center border border-gray-200 rounded" >
