@@ -22,7 +22,7 @@ const Product = () => {
     const [saveNoteLoading, setSaveNoteLoading] = useState(false);
     const [pageSize, setPageSize] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [perPageSize, setPerPageSize] = useState(10);
+    const [perPageSize, setPerPageSize] = useState(1000);
     const [showNote, setShowNote] = useState({ show: false, productId: '' });
     const [selectedProduct, setSelectedProduct] = useState({});
     const [currentCustomer, setCurrentCustomer] = useState(0);
