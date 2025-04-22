@@ -1,5 +1,5 @@
 import Order from '@/components/commons/Order';
-import { setActiveOrderData, setOrders } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useEffect, useState } from 'react';
 import { updateActiveOrderAction, ViewAddedCartAction } from '@/components/actions';
@@ -198,11 +198,7 @@ const MultiCheckout = () => {
                     referencemodal.show();
                 }
             } else {
-                const modalReferenceElement = document.getElementById('cashReceiptModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                if (referencemodal) {
-                    referencemodal.show();
-                }
+                dispatch(setIsCashModalOpen(true));
             }
         }
     }, [hidePaymentModal]);

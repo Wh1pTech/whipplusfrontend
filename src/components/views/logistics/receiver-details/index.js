@@ -129,6 +129,7 @@ const SendersDetail = () => {
             is_dangerous: receivingAddress && receivingAddress.is_dangerous ? 1 : 0,
             cod_price: receivingAddress && receivingAddress.cod_price ? receivingAddress.cod_price : 0,
             minimum_payable_amount: receivingAddress && receivingAddress.minimum_payable_amount ? receivingAddress.minimum_payable_amount : 0,
+            cod_collection_value: receivingAddress && receivingAddress.cod_collection_value ? receivingAddress.cod_collection_value : 0,
             bank_name: receivingAddress && receivingAddress.bank_name ? receivingAddress.bank_name : '',
             bank_account_number: receivingAddress && receivingAddress.bank_account_number ? receivingAddress.bank_account_number : '',
             bank_account_name: receivingAddress && receivingAddress.bank_account_name ? receivingAddress.bank_account_name : '',
@@ -343,9 +344,16 @@ const SendersDetail = () => {
             if (formik?.values?.cod_price && token && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
+               
                 if (formik?.values?.country == 'SG') {
-                    amount = amount * parseFloat(codRate?.sgd_currency_rate);
-                    fixedAmount = fixedAmount * parseFloat(codRate?.sgd_currency_rate);
+                    let codCollectionValue = amount * parseFloat(codRate?.sgd_currency_rate);
+                    let codCollectionValueFixed = fixedAmount * parseFloat(codRate?.sgd_currency_rate);
+                    if (codCollectionValue < codCollectionValueFixed) {
+                        formik.setFieldValue('cod_collection_value', codCollectionValueFixed);
+                    } else {
+                        formik.setFieldValue('cod_collection_value', codCollectionValue);
+                    }
+                   
                 }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
@@ -625,8 +633,20 @@ const SendersDetail = () => {
                                         )}
                                     </div>
                                 </div>
+                                {formik?.values?.country == 'SG' && <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Cod Collection Value</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                                type="text"
+                                                className="form-control p-2"
+                                                name='cod_collection_value'
+                                                value={formik?.values?.cod_collection_value}
+                                                readOnly
+                                            />
+                                        </div>
+                                    </div>}
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount ({formik?.values?.country == 'SG' ? 'SGD' : 'RM'})</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"
