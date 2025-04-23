@@ -297,7 +297,7 @@ const SendersDetail = () => {
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type != 'cod') {
+                    if (!formik.values.delivery_type) {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
