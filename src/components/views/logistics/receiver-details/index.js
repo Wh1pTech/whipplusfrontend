@@ -163,8 +163,11 @@ const SendersDetail = () => {
                         }
                         addNewOrderAction(payload, (response, err) => {
                             if (response) {
-                                setIsAddOrder(false);
+                              
                                 Router.push(`/logistics/menu`);
+                                setTimeout(() => {
+                                    setIsAddOrder(false);
+                                }, 2000);
                             }
                         });
                         return;
@@ -197,7 +200,9 @@ const SendersDetail = () => {
                 }
             });
             actions.setSubmitting(false);
-            setIsAddOrder(false);
+            setTimeout(() => {
+                setIsAddOrder(false);
+            }, 1000);
         }
     });
 
@@ -1033,7 +1038,7 @@ const SendersDetail = () => {
                             </div>
                         )}
                         <div className='text-end me-5'>
-                            <button type="button" disabled={formik.isSubmitting||isAddOrder} className='btn btn-primary px-4 me-2'
+                            <button type="button" disabled={isAddOrder || formik.isSubmitting  } className='btn btn-primary px-4 me-2'
                                 onClick={() =>
                                     handleAddOrder()
                                 }
