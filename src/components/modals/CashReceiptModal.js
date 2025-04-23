@@ -15,6 +15,8 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
     const [orderId, setOrderId] = useState(activeOrderData?.id);
     const [ordersList, setOrdersList] = useState([]);
 
+    console.log("****allOrders", isSingleOrder, orders);
+
     const confirmCheckout = () => {
         setLoading(true);
         // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
@@ -26,23 +28,12 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
 
     }
 
-    const loadCartData = () => {
-        ViewAddedCartAction((response, err) => {
-            if (response) {
-                const orderResponse = response.data.orders.map(order => ({ label: order.order_number, value: order.id }));
-                setOrdersList(orderResponse);
-
-
-            } else {
-                console.log(err);
-            }
-        });
-    }
     useEffect(() => {
-        if (token) {
-            loadCartData();
+        if (token && allOrders.length > 0) {
+            const orderResponse = allOrders.map(order => ({ label: order.order_number, value: order.id }));
+            setOrdersList(orderResponse);
         }
-    }, [token]);
+    }, [token, allOrders]);
     const cancel = () => {
         if (!loading) {
             dispatch(setIsCashModalOpen(false));

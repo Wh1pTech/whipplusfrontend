@@ -397,7 +397,12 @@ const SendersDetail = () => {
         formik.handleSubmit();
 
     }
-
+    
+    useEffect(() => {
+        if (formik.errors) {
+            setIsAddOrder(false);
+        }
+    }, [formik.errors]);
     return (
         <div className='overflow-y-auto h-100'>
             <div className='d-flex flex-row'>
