@@ -346,15 +346,9 @@ const SendersDetail = () => {
                 let fixedAmount = parseFloat(codRate.fixed);
                
                 if (formik?.values?.country == 'SG') {
-                    let codCollectionValue = amount * parseFloat(codRate?.sgd_currency_rate);
-                    let codCollectionValueFixed = fixedAmount * parseFloat(codRate?.sgd_currency_rate);
-                    if (codCollectionValue < codCollectionValueFixed) {
-                        formik.setFieldValue('cod_collection_value', codCollectionValueFixed);
-                    } else {
-                        formik.setFieldValue('cod_collection_value', codCollectionValue);
-                    }
-                   
-                }
+                    let codCollectionValue = formik?.values?.cod_price / parseFloat(codRate?.sgd_currency_rate);;
+                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                    } 
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
                 } else {
