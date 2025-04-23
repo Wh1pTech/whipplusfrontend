@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AddToCartAction, CreateProductColdChainAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setActiveOrderItems, setIsCashModalOpen, setOrders } from '@/redux/auth/user.slice';
 import Router, { useRouter } from 'next/router';
 import { payemntMethodsSelectAction, removeShippingCostAction, saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
@@ -36,7 +36,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [isSingleOrder, setIsSingleOrder] = useState(false);
     const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
     const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
-
+    const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
     }
@@ -153,17 +153,14 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                     referencemodal.show();
                 }
             } else {
-                const modalReferenceElement = document.getElementById('cashReceiptModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                if (referencemodal) {
-                    referencemodal.show();
-                }
+                dispatch(setIsCashModalOpen(true));
             }
         }
     }, [hidePaymentModal]);
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
+            dispatch(setIsCashModalOpen(false));
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             if (referencemodal) {
@@ -429,7 +426,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} />
+            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} />}
             <EmailReceiptModal />
             {/* <CashBalanceModal
                 show={showCashBalanceModal}

@@ -1,5 +1,5 @@
 import Order from '@/components/commons/Order';
-import { setActiveOrderData, setOrders } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useEffect, useState } from 'react';
 import { updateActiveOrderAction, ViewAddedCartAction } from '@/components/actions';
@@ -29,6 +29,7 @@ const MultiCheckout = () => {
     const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
     const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
     const [paymentType, setPaymentType] = useState(activeOrderData?.payment_method || 'cash');
+    const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
     const dispatch = useDispatch();
     const router = useRouter();
     const pathName = router.asPath;
@@ -198,17 +199,14 @@ const MultiCheckout = () => {
                     referencemodal.show();
                 }
             } else {
-                const modalReferenceElement = document.getElementById('cashReceiptModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                if (referencemodal) {
-                    referencemodal.show();
-                }
+                dispatch(setIsCashModalOpen(true));
             }
         }
     }, [hidePaymentModal]);
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
+            dispatch(setIsCashModalOpen(false));
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             if (referencemodal) {
@@ -329,7 +327,7 @@ const MultiCheckout = () => {
             {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
             <PaymentReferenceModal />
 
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />
+            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />}
             <EmailReceiptModal />
             {/* <CashBalanceModal
                 show={showCashBalanceModal}

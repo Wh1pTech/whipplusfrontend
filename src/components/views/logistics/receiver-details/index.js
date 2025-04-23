@@ -67,8 +67,8 @@ const schema = yup.object().shape({
         then: (schema) => schema.of(
             yup.object().shape({
                 item_name: yup.string().required('Item Name is required'),
-                quantity: yup.string().required('Quantity is required'),
-                value: yup.string().required('Value is required')
+                quantity: yup.number().required('Quantity is required'),
+                value: yup.number().required('Value is required')
             })
         ),
         // otherwise: (schema) => schema.of(
@@ -129,6 +129,7 @@ const SendersDetail = () => {
             is_dangerous: receivingAddress && receivingAddress.is_dangerous ? 1 : 0,
             cod_price: receivingAddress && receivingAddress.cod_price ? receivingAddress.cod_price : 0,
             minimum_payable_amount: receivingAddress && receivingAddress.minimum_payable_amount ? receivingAddress.minimum_payable_amount : 0,
+            cod_collection_value: receivingAddress && receivingAddress.cod_collection_value ? receivingAddress.cod_collection_value : 0,
             bank_name: receivingAddress && receivingAddress.bank_name ? receivingAddress.bank_name : '',
             bank_account_number: receivingAddress && receivingAddress.bank_account_number ? receivingAddress.bank_account_number : '',
             bank_account_name: receivingAddress && receivingAddress.bank_account_name ? receivingAddress.bank_account_name : '',
@@ -162,8 +163,11 @@ const SendersDetail = () => {
                         }
                         addNewOrderAction(payload, (response, err) => {
                             if (response) {
-                                setIsAddOrder(false);
+                              
                                 Router.push(`/logistics/menu`);
+                                setTimeout(() => {
+                                    setIsAddOrder(false);
+                                }, 2000);
                             }
                         });
                         return;
@@ -196,6 +200,9 @@ const SendersDetail = () => {
                 }
             });
             actions.setSubmitting(false);
+            setTimeout(() => {
+                setIsAddOrder(false);
+            }, 1000);
         }
     });
 
@@ -277,7 +284,7 @@ const SendersDetail = () => {
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type != 'cod') {
+                    if (!formik.values.delivery_type) {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -295,7 +302,7 @@ const SendersDetail = () => {
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type != 'cod') {
+                    if (!formik.values.delivery_type) {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -343,16 +350,20 @@ const SendersDetail = () => {
             if (formik?.values?.cod_price && token && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
-                if (formik?.values?.country == 'SG') {
-                    amount = amount * parseFloat(codRate?.sgd_currency_rate);
-                    fixedAmount = fixedAmount * parseFloat(codRate?.sgd_currency_rate);
-                }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
                 } else {
                     formik.setFieldValue('minimum_payable_amount', amount)
                 }
-                console.log(formik?.values?.cod_price, codRate, amount, fixedAmount,  formik?.values?.country, 'codRate')
+                if (formik?.values?.country == 'SG' || formik?.values?.country == 'PH') {
+                    if (formik?.values?.country == 'SG') {
+                        let codCollectionValue = formik?.values?.cod_price / codRate?.sgd_currency_rate;
+                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                    } else {
+                        let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
+                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                    }
+                } 
             }
         } else {
             formik.setFieldValue('cod_price', 0);
@@ -507,7 +518,8 @@ const SendersDetail = () => {
                                     placeholder="Select Country"
                                     value={CountryOptions.filter(e => e.value == formik?.values?.country)}
                                     onChange={(e) => {
-                                        formik.setFieldValue('country', e.value)
+                                        formik.setFieldValue('country', e.value);
+                                        formik.setFieldValue('cod_collection_value', 0);
                                     }}
                                     options={CountryOptions}
                                 />
@@ -625,14 +637,26 @@ const SendersDetail = () => {
                                         )}
                                     </div>
                                 </div>
+                                {((formik?.values?.country == 'SG') ||( formik?.values?.country == 'PH' ))&& <div className="mb-3 row gap-0 column-gap-2">
+                                    <label className="col-sm-4 col-form-label fs-16">Cod Collection Value</label>
+                                    <div className="col-sm-7">
+                                        <input
+                                                type="text"
+                                                className="form-control p-2"
+                                                name='cod_collection_value'
+                                                value={formik?.values?.cod_collection_value}
+                                                readOnly
+                                            />
+                                        </div>
+                                    </div>}
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount ({formik?.values?.country == 'SG' ? 'SGD' : 'RM'})</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"
                                             className="form-control p-2"
                                             name='minimum_payable_amount'
-                                            value={formik?.values?.minimum_payable_amount}
+                                            value={formik?.values?.minimum_payable_amount||0}
                                             readOnly
                                         />
                                     </div>
@@ -972,6 +996,7 @@ const SendersDetail = () => {
                                                         formik.errors.items?.[index]?.value ? 'is-invalid' : ''
                                                         }`}
                                                     value={item.value || ''}
+                                                    step="any"
                                                     onChange={(e) => {
                                                         const value = e.target.value ? (Number(e.target.value)) : '';
                                                         formik.setFieldValue(`items.${index}.value`, value);
@@ -1013,7 +1038,7 @@ const SendersDetail = () => {
                             </div>
                         )}
                         <div className='text-end me-5'>
-                            <button type="button" disabled={formik.isSubmitting||isAddOrder} className='btn btn-primary px-4 me-2'
+                            <button type="button" disabled={isAddOrder || formik.isSubmitting  } className='btn btn-primary px-4 me-2'
                                 onClick={() =>
                                     handleAddOrder()
                                 }

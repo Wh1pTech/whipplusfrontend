@@ -7,6 +7,7 @@ const initialState = {
     activeOrderData: {},
     orders: [],
     loading: true,
+    isCashModalOpen: false,
 };
 const userSlice = createSlice({
     name: 'user',
@@ -25,6 +26,9 @@ const userSlice = createSlice({
         setOrders: (state, action) => {
             state.orders = action.payload;
         },
+        setIsCashModalOpen: (state, action) => {
+            state.isCashModalOpen = action.payload;
+        },
 
         logout: (state) => {
             localStorage.removeItem('auth_token');
@@ -36,5 +40,5 @@ const userSlice = createSlice({
     },
 });
 
-export const { setUser, logout, setActiveOrderItems, setActiveOrderData, setOrders } = userSlice.actions;
+export const { setUser, logout, setActiveOrderItems, setActiveOrderData, setOrders, setIsCashModalOpen } = userSlice.actions;
 export const userReducer = userSlice.reducer; 
