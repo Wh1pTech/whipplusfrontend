@@ -29,6 +29,7 @@ const MultiCheckout = () => {
     const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
     const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
     const [paymentType, setPaymentType] = useState(activeOrderData?.payment_method || 'cash');
+    const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
     const dispatch = useDispatch();
     const router = useRouter();
     const pathName = router.asPath;
@@ -205,6 +206,7 @@ const MultiCheckout = () => {
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
+            dispatch(setIsCashModalOpen(false));
             const modalReferenceElement = document.getElementById('emailReceiptModal');
             const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
             if (referencemodal) {
@@ -325,7 +327,7 @@ const MultiCheckout = () => {
             {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
             <PaymentReferenceModal />
 
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />
+            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />}
             <EmailReceiptModal />
             {/* <CashBalanceModal
                 show={showCashBalanceModal}
