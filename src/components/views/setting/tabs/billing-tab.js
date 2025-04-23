@@ -2,9 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { getBillingAction, UpdateUserBillingAction } from "@/components/actions";
+import { getBillingAction, profile, UpdateUserBillingAction } from "@/components/actions";
 import Select from "react-select";
 import parsePhoneNumber from 'libphonenumber-js'
+import Switch from "react-switch";
+import { setUser } from "@/redux/auth/user.slice";
+import { useDispatch } from "react-redux";
 
 const countryInitials = {
   us: 'US',
@@ -38,10 +41,12 @@ const schema = yup.object().shape({
   card_number: yup.number('enter numbers only').required('Card Number  is a required field'),
   store_id: yup.string().required('Store ID is required'),
   user_name: yup.string(),
-  ninja_branch_id: yup.string().required('Ninja branch ID is required')
+  ninja_branch_id: yup.string().required('Ninja branch ID is required'),
+  is_cold_chain: yup.boolean(),
 });
 
 function BillingTab() {
+  const dispatch = useDispatch();
   const [isReadonly, setIsReadonly] = useState(true);
   const [billingData, setBillingData] = useState({});
   const contactInputRef = useRef(null);
@@ -89,16 +94,30 @@ function BillingTab() {
       store_id: billingData && billingData.store_id ? billingData.store_id : "",
       user_name: billingData && billingData?.user?.user_name ? billingData?.user?.user_name : "",
       ninja_branch_id: billingData && billingData.ninja_branch_id ? billingData.ninja_branch_id : "",
+      is_cold_chain: billingData && billingData.is_cold_chain ? billingData.is_cold_chain : false,
     },
     enableReinitialize: true,
     validationSchema: schema,
     onSubmit: (values, actions) => {
       let payload = values;
+      if (values.is_cold_chain) {
+        payload.is_cold_chain = 1;
+      } else {
+        payload.is_cold_chain = 0;
+      }
       actions.setSubmitting(true);
       UpdateUserBillingAction({ ...payload, id: billingData.id }, (response, err) => {
         if (response) {
           actions.setSubmitting(false);
           setIsReadonly(!isReadonly);
+          profile((response, err) => {
+            if (response) {
+              dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch, google2fa_auth: response?.google2fa_auth }));
+            }
+            if (err) {
+              console.log(err);
+            }
+          });
         } else {
           console.log(err);
         }
@@ -180,7 +199,7 @@ function BillingTab() {
           </div>
         </div>
 
-        
+
         <div className="mb-3 row">
           <label htmlFor="business_registration_number" className="col-sm-4 col-form-label fs-14">Business Registration Number</label>
           <div className="col-sm-8">
@@ -352,7 +371,7 @@ function BillingTab() {
         <div className="mb-3 row">
           <label htmlFor="card_bank_name" className="col-sm-4 col-form-label fs-14">Card Bank Name</label>
           <div className="col-sm-8">
-            <input type="text" name="card_bank_name" onChange={formik.handleChange} value={formik.values.card_bank_name} className={`form-control p-2 ${formik.errors.card_bank_name && formik.touched.card_bank_name && "error"}`} id="card_bank_name" placeholder="+601 2345 6789" />
+            <input type="text" name="card_bank_name" readOnly={isReadonly} onChange={formik.handleChange} value={formik.values.card_bank_name} className={`form-control p-2 ${formik.errors.card_bank_name && formik.touched.card_bank_name && "error"}`} id="card_bank_name" placeholder="+601 2345 6789" />
             {formik.errors.card_bank_name && formik.touched.card_bank_name && (
               <p className=" text-danger">{formik.errors.card_bank_name}</p>
             )}
@@ -364,6 +383,26 @@ function BillingTab() {
             <input type="text" name="card_number" readOnly={isReadonly} onChange={formik.handleChange} value={formik.values.card_number} className={`form-control p-2 ${formik.errors.card_number && formik.touched.card_number && "error"}`} id="card_number" placeholder="+601 2345 6789" />
             {formik.errors.card_number && formik.touched.card_number && (
               <p className=" text-danger">{formik.errors.card_number}</p>
+            )}
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="is_cold_chain" className="col-sm-4 col-form-label fs-14">Is Cold Chain</label>
+          <div className="col-sm-8">
+            <Switch
+              checked={formik.values.is_cold_chain}
+              onChange={(checked) => {
+                formik.setFieldValue('is_cold_chain', checked);
+              }}
+              name="is_cold_chain"
+              onColor="#86d3ff"
+              offColor="#ccc"
+              disabled={isReadonly}
+              uncheckedIcon={false}
+              checkedIcon={false}
+            />
+            {formik.errors.is_cold_chain && formik.touched.is_cold_chain && (
+              <p className=" text-danger">{formik.errors.is_cold_chain}</p>
             )}
           </div>
         </div>

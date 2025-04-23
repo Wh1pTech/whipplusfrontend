@@ -1,5 +1,5 @@
 import Order from '@/components/commons/Order';
-import { setActiveOrderData } from '@/redux/auth/user.slice';
+import { setActiveOrderData, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useEffect, useState } from 'react';
 import { updateActiveOrderAction, ViewAddedCartAction } from '@/components/actions';
@@ -15,15 +15,19 @@ import CashReceiptModal from '@/components/modals/CashReceiptModal';
 import EmailReceiptModal from '@/components/modals/EmailReceiptModal';
 import { removeOrderAction, saveOrderAction } from '@/components/actions/OrderActions';
 import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
+import CashBalanceModal from '@/components/modals/CashBalanceModal';
 
 const MultiCheckout = () => {
     const [loadOrder, setLoadOrder] = useState(false);
     const [orderData, setOrderData] = useState([]);
     const token = localStorage.getItem('auth_token');
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [cartLoading, setCartLoading] = useState(false);
+    const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
+    const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
     const [paymentType, setPaymentType] = useState(activeOrderData?.payment_method || 'cash');
     const dispatch = useDispatch();
     const router = useRouter();
@@ -31,7 +35,7 @@ const MultiCheckout = () => {
     let slug = router.query.category;
     const [isSingleOrder, setIsSingleOrder] = useState(false);
     let currentCategory = localStorage.getItem('current_cat') || slug;
-    const [orders, setOrders] = useState([]);
+    const [orders, setOrdersState] = useState([]);
 
 
     const loadCartData = () => {
@@ -40,8 +44,9 @@ const MultiCheckout = () => {
             if (response) {
                 setLoadOrder(false);
                 setOrderData(response.data);
-                setOrders(response.data.orders);
+                setOrdersState(response.data.orders);
                 dispatch(setActiveOrderData(response.data.order));
+                dispatch(setOrders(response.data.orders));
             } else {
                 console.log(err);
             }
@@ -96,8 +101,16 @@ const MultiCheckout = () => {
             formatter: (cell) => cell || 'N/A',
         },
         {
+            dataField: 'customer_name',
+            text: 'Customer Name',
+            formatter: (cell, row) => {
+                return <span>{row?.receiving_address?.name || 'N/A'}</span>
+            },
+            // sort: true
+        },
+        {
             dataField: 'payment_method',
-            text: 'Payment Method',
+            text: 'PM',
             formatter: (cell) => <span className="text-uppercase">{cell || 'N/A'}</span>,
             // sort: true
         },
@@ -175,11 +188,8 @@ const MultiCheckout = () => {
     useEffect(() => {
         if (hidePaymentModal) {
             // Get the modal instance
-            const modalElement = document.getElementById('paymentModal');
-            const modal = bootstrap.Modal.getInstance(modalElement); // Retrieve the modal instance
-            if (modal) {
-                modal.hide(); // Hide the modal
-            }
+
+            setShowPaymentModal(false);
             setHidePaymentModal(false);
             if (paymentType === "card") {
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
@@ -212,14 +222,17 @@ const MultiCheckout = () => {
             customer_id: activeOrderData?.order?.customer_id || null
         }
 
-        var paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
-        if (paymentModal) {
-            paymentModal.show();
-        }
+        setShowPaymentModal(true);
+        setCashBalanceConfirmed(false);
+
         setCartLoading(true);
+        setShowCashBalanceModal(false);
         saveOrderAction(payload, (response, err) => {
             if (response) {
                 dispatch(setActiveOrderData(response.data));
+                if (response.orders) {
+                    dispatch(setOrders(response.orders));
+                }
                 localStorage.setItem('order_number', response?.data?.order_number);
                 setCartLoading(false);
                 // redirectUrl();
@@ -230,6 +243,19 @@ const MultiCheckout = () => {
             }
         })
     }
+    const handleCashBalanceSkip = async () => {
+        setCashBalanceConfirmed(false);
+        await handleProceedToPayment();
+    };
+    const handleCashBalanceConfirm = async () => {
+        setCashBalanceConfirmed(true);
+        await handleProceedToPayment();
+    };
+    const handleSkipStep = async () => {
+        setShowCashBalanceModal(false);
+        await handleProceedToPayment();
+    }
+
     return (
         <div className="container py-5">
             <div className='d-flex justify-content-between align-items-center'  >
@@ -300,11 +326,17 @@ const MultiCheckout = () => {
                     </div>
                 )
             }
-            <PaymentModal type={paymentType} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />
+            {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
             <PaymentReferenceModal />
 
-            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el=>el.id))}/>
+            <CashReceiptModal setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />
             <EmailReceiptModal />
+            {/* <CashBalanceModal
+                show={showCashBalanceModal}
+                onClose={handleCashBalanceSkip}
+                handleSkipStep={handleSkipStep}
+                onConfirm={handleCashBalanceConfirm}
+            /> */}
         </div >
     );
 };

@@ -4,7 +4,7 @@ import ScheltonOrderLoading from "@/components/loaders/ScheltonOrderLoading";
 import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
 import AddCustomer from "@/components/commons/AddCustomer";
 import Order from "@/components/commons/Order";
-import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setActiveOrderItems, setOrders } from "@/redux/auth/user.slice";
 import { useRouter } from "next/router";
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -34,6 +34,7 @@ const CheckoutPage = () => {
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
+                dispatch(setOrders(response.data.orders));
                 setOrdersData(response.data.orders);
             } else {
                 console.log(err);

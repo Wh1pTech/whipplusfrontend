@@ -2,13 +2,14 @@ import Order from '@/components/commons/Order';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories, ViewAddedCartAction } from '@/components/actions';
-import { setActiveOrderData, setActiveOrderItems } from '@/redux/auth/user.slice';
+import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction } from '@/components/actions';
+import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
 import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/OrderActions';
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
+import PosCashModal from '@/components/modals/PosCashModal';
 
 
 const Menu = () => {
@@ -26,6 +27,9 @@ const Menu = () => {
     const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const [ordersData, setOrdersData] = useState([]);
     const user = useSelector(state => state.data.user);
+    const [showPosModal, setShowPosModal] = useState(false);
+    let posState = localStorage.getItem('isPosAmountSet');
+    const [cashDrawerData, setCashDrawerData] = useState({});
 
     useEffect(() => {
         if (token) {
@@ -37,9 +41,28 @@ const Menu = () => {
                     console.log(err);
                 }
             });
+            ViewPosCashAmountsAction((response, err) => {
+                if (response) {
+                    localStorage.setItem('pos_balance', JSON.stringify(response?.data));
+                    const date = localStorage.getItem('pos_date');
+                    if (!date || (date !== response.data.date + '-' + response.data.user_id)) {
+                        setShowPosModal(true);
+                        setCashDrawerData(response.data);
+                    } else {
+                        setShowPosModal(false);
+                    }
+                } else {
+                    console.log("****err", err);
+                }
+            })
         }
     }, [token]);
 
+    useEffect(() => {
+        if (slug?.match('cold_chain')) {
+            setLoading(false);
+        }
+    }, [slug]);
 
     const loadCartData = () => {
         setLoadOrder(true);
@@ -49,6 +72,7 @@ const Menu = () => {
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
+                dispatch(setOrders(response.data.orders));
                 setOrdersData(response.data.orders);
             } else {
                 console.log(err);
@@ -67,7 +91,9 @@ const Menu = () => {
         })
     }
     useEffect(() => {
-        loadCartData();
+        if (token) {
+            loadCartData();
+        }
     }, [currentCustomer, updateCart, token]);
 
     const handleSaveOrder = (cat, order, type) => {
@@ -111,6 +137,15 @@ const Menu = () => {
             Router.replace(`/logistics/menu/${cat.slug}`);
         }
     }
+
+    useEffect(() => {
+        if (posState === "true") {
+            setShowPosModal(true);
+        } else {
+            setShowPosModal(false);
+        }
+    }, [posState]);
+
     return (
         <div className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
@@ -131,20 +166,27 @@ const Menu = () => {
                             )
                         })
                         }
-                         <div className='d-flex flex-row flex-wrap gap-3'> 
+                            <div className='d-flex flex-row flex-wrap gap-3'>
                                 <div
                                     onClick={() => Router.push('/logistics/menu/rts')}
                                     className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
                                     RTS
                                 </div>
-                         </div>
+                            </div>
+                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
+                                <div
+                                    onClick={() => Router.push('/logistics/menu/cold_chain')}
+                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                    Cold Chain
+                                </div>
+                            </div>}
                             <div className='w-100'>
                                 {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'>
-                                     <div
-                                    onClick={() => Router.push(`/logistics/menu/${categories[0]?.slug || "new-order"}/products/checkout`)}
-                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
-                                    Checkout <br /> Previous Orders
-                                </div>
+                                    <div
+                                        onClick={() => Router.push(`/logistics/menu/${categories[0]?.slug || "new-order"}/products/checkout`)}
+                                        className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                        Checkout <br /> Previous Orders
+                                    </div>
                                     <div
                                         onClick={() => handleDeleteOrder()}
                                         className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
@@ -156,11 +198,12 @@ const Menu = () => {
                         </>}
                 </div>
             </div>
-
-            <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} />
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
+            {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
                 {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}
             </div>
+
         </div >
     )
 }

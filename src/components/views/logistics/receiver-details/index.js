@@ -110,7 +110,6 @@ const SendersDetail = () => {
             mobile_number: receivingAddress && receivingAddress.mobile_number ? receivingAddress.mobile_number : '',
             name: receivingAddress && receivingAddress.name ? receivingAddress.name : '',
             email: receivingAddress && receivingAddress.email ? receivingAddress.email : '',
-            delivery_date: receivingAddress && receivingAddress.delivery_date ? receivingAddress.delivery_date : nextThreeDays,
             area: receivingAddress && receivingAddress.area ? receivingAddress.area : '',
             street_name: receivingAddress && receivingAddress.street_name ? receivingAddress.street_name : '',
             street_name_2: receivingAddress && receivingAddress.street_name_2 ? receivingAddress.street_name_2 : '',
@@ -118,6 +117,7 @@ const SendersDetail = () => {
             city: receivingAddress && receivingAddress.city ? receivingAddress.city : '',
             state: receivingAddress && receivingAddress.state ? receivingAddress.state : '',
             country: receivingAddress && receivingAddress.country ? receivingAddress.country : 'MY',
+            delivery_date: receivingAddress && receivingAddress.delivery_date ? receivingAddress.delivery_date : nextThreeDays,
             parcel_type: receivingAddress && receivingAddress.parcel_type ? receivingAddress.parcel_type : '',
             parcel_size: receivingAddress && receivingAddress.parcel_size ? receivingAddress.parcel_size : '',
             order_number: orderData && orderData.order_number ? orderData.order_number : '',
@@ -149,18 +149,8 @@ const SendersDetail = () => {
         onSubmit: (values, actions) => {
             let payload = values;
 
-//round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
-//and for the values above 1 make them as ceil
-let weight=payload.parcel_weight
-
-if(weight>0 && weight<.5){
-    weight=.5
-}else if(weight>=.5 && weight<1){
-    weight=1
-}else{
-    weight=Math.ceil(weight)
-}
-payload.parcel_weight=weight
+            //round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
+            //and for the values above 1 make them as ceil
 
             actions.setSubmitting(true);
             createCustomerAddressAction(payload, (response, err) => {
@@ -218,14 +208,26 @@ payload.parcel_weight=weight
             if (response) {
                 if (response.data) {
                     let { items, ...rest } = response.data;
-                    setReceivingAddress(rest);
-
-                    if (response.data.item_image_url || response.data.authorzie_letter_url) {
-                        setExistingFiles({
-                            item_image_url: response.data.item_image || '',
-                            authorzie_letter_url: response.data.authorzie_letter || ''
-                        });
+                    let requiredfield = {
+                        mobile_number: rest.mobile_number,          
+                        name: rest.name,
+                        email: rest.email,
+                        area: rest.area,
+                        street_name: rest.street_name,
+                        street_name_2: rest.street_name_2,
+                        postcode: rest.postcode,
+                        city: rest.city,
+                        state: rest.state,
+                        country: rest.country,
                     }
+                    setReceivingAddress(requiredfield);
+
+                    // if (response.data.item_image_url || response.data.authorzie_letter_url) {
+                    //     setExistingFiles({
+                    //         item_image_url: response.data.item_image || '',
+                    //         authorzie_letter_url: response.data.authorzie_letter || ''
+                    //     });
+                    // }
                 }
                 setLoading(false);
             } else {
@@ -271,11 +273,11 @@ payload.parcel_weight=weight
     useEffect(() => {
         if (formik.values.delivery_type && token) {
             let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
+                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type == 'cash') {
+                    if (formik.values.delivery_type != 'cod') {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -289,11 +291,11 @@ payload.parcel_weight=weight
             });
         } else {
             let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : 'cash'
+                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash'
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type == 'cash') {
+                    if (formik.values.delivery_type != 'cod') {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -339,20 +341,24 @@ payload.parcel_weight=weight
     useEffect(() => {
         if (formik?.values?.delivery_type == 1) {
             if (formik?.values?.cod_price && token && codRate) {
-                let amount = (formik?.values?.cod_price * codRate?.percentage) / 100;
-                let fixedAmount = codRate.fixed;
+                let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
+                let fixedAmount = parseFloat(codRate.fixed);
+                if (formik?.values?.country == 'SG') {
+                    amount = amount * parseFloat(codRate?.sgd_currency_rate);
+                    fixedAmount = fixedAmount * parseFloat(codRate?.sgd_currency_rate);
+                }
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
                 } else {
                     formik.setFieldValue('minimum_payable_amount', amount)
                 }
-
+                console.log(formik?.values?.cod_price, codRate, amount, fixedAmount,  formik?.values?.country, 'codRate')
             }
         } else {
             formik.setFieldValue('cod_price', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type]);
+    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type, formik?.values?.country]);
 
 
     const handleFileChange = (event, fieldName) => {
@@ -564,9 +570,19 @@ payload.parcel_weight=weight
                                     className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
                                     id="parcel_weight"
                                     placeholder="Insert weight"
-                                    min="0"
-                                    step="1"
-                                    onChange={(e) => formik.setFieldValue('parcel_weight', Math.round(e.target.value))}
+                                        min="0"
+                                        step="any"
+                                    onChange={(e) => {
+                                        if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
+                                            formik.setFieldValue('parcel_weight', 0.5)
+                                            return;
+                                        } else if (e.target.value > 0.5 && e.target.value <= 1 && e.target.value != "") {
+                                            formik.setFieldValue('parcel_weight', 1)
+                                            return;
+                                        } else {
+                                            formik.setFieldValue('parcel_weight', Math.ceil(e.target.value))
+                                        }
+                                    }}
                                 />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className="text-danger">{formik.errors.parcel_weight}</p>
@@ -610,7 +626,7 @@ payload.parcel_weight=weight
                                     </div>
                                 </div>
                                 <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
+                                    <label className="col-sm-4 col-form-label fs-16">Payable Amount ({formik?.values?.country == 'SG' ? 'SGD' : 'RM'})</label>
                                     <div className="col-sm-7">
                                         <input
                                             type="text"
@@ -957,12 +973,11 @@ payload.parcel_weight=weight
                                                         }`}
                                                     value={item.value || ''}
                                                     onChange={(e) => {
-                                                        const value = e.target.value ? Math.round(Number(e.target.value)) : '';
+                                                        const value = e.target.value ? (Number(e.target.value)) : '';
                                                         formik.setFieldValue(`items.${index}.value`, value);
                                                     }}
                                                     placeholder="Enter value"
                                                     min="0"
-                                                    step="1"
                                                 />
                                                 {formik.touched.items?.[index]?.value &&
                                                     formik.errors.items?.[index]?.value && (

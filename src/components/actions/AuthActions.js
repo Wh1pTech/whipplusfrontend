@@ -85,6 +85,7 @@ export const LogoutAction = (dispatch = null) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     localStorage.removeItem('active_user_id');
+    localStorage.removeItem('isPosAmountSet');
     toast.success("You have been logged out successfully. See you soon again! 😊", {
         toastId: 'logout',
     });
@@ -241,6 +242,18 @@ export const createGoogleLoginAction = (payload, cb) => {
 }
 export const ViewAccessibleBranchAction = (payload, cb) => {
     axios.get('/user_branch', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const SSOLoginAction = (cb) => {
+    axios.get('/saml/login')
         .then((response) => {
             if (response) {
                 return cb(response.data);

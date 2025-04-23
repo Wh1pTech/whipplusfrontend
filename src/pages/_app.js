@@ -40,6 +40,7 @@ function AppContent({ Component, pageProps }) {
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
   const user = useSelector(state => state.data.user);
+  const authToken = localStorage.getItem('auth_token');
 
   useEffect(() => {
     setLoading(true);
@@ -48,12 +49,12 @@ function AppContent({ Component, pageProps }) {
       setLoading(false);
       return;
     }
-    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')) {
+    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')||pathname.includes('/auto-login')) {
       setLoading(false);
       return;
     }
 
-    const authToken = localStorage.getItem('auth_token');
+    
 
     if (authToken && pathname && user?.id) {
       profile(async (response, err) => {
@@ -98,17 +99,19 @@ function AppContent({ Component, pageProps }) {
 
     } else if (pathname) {
       // Only redirect to login if not already on an auth page
-      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password')) {
+      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password') && !pathname.includes('/auto-login')) {
         router.replace('/login');
+        setLoading(false);
         return;
       }
 
     }
-  }, [router.pathname]);
+    setLoading(false);
+  }, [authToken]);
 
 
   const WithSideBar = useCallback(() => {
-    if (loading) {
+    if (loading || !user) {
       return (
         <div className="container- mt-5 d-flex justify-content-center align-items-center">
           {/* <div className="spinner-border text-danger" role="status">
@@ -120,7 +123,7 @@ function AppContent({ Component, pageProps }) {
     }
 
 
-    if (router.pathname.match('/logistics')) {
+    if (user.role === ROLE.LOGISTICS) {
       return (
         <div className="container-fluid">
           <div className="">
@@ -148,9 +151,9 @@ function AppContent({ Component, pageProps }) {
         </div>
       </div>
     );
-  }, [router.pathname, loading])
+  }, [router.pathname, user, loading])
 
-  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')) {
+  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')||router.pathname.includes('/auto-login')) {
     return <Component />;
   }
   return <WithSideBar />;
