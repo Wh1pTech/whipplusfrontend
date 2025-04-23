@@ -197,6 +197,7 @@ const SendersDetail = () => {
                 }
             });
             actions.setSubmitting(false);
+            setIsAddOrder(false);
         }
     });
 
@@ -278,7 +279,7 @@ const SendersDetail = () => {
             }
             payemntMethodsSelectAction(paylaod, (response, err) => {
                 if (response) {
-                    if (formik.values.delivery_type != 'cod') {
+                    if (!formik.values.delivery_type) {
                         formik.setFieldValue('cod_price', 0);
                         formik.setFieldValue('minimum_payable_amount', 0);
                     }
@@ -344,7 +345,11 @@ const SendersDetail = () => {
             if (formik?.values?.cod_price && token && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
-               
+                if (amount <= fixedAmount) {
+                    formik.setFieldValue('minimum_payable_amount', fixedAmount)
+                } else {
+                    formik.setFieldValue('minimum_payable_amount', amount)
+                }
                 if (formik?.values?.country == 'SG' || formik?.values?.country == 'PH') {
                     if (formik?.values?.country == 'SG') {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.sgd_currency_rate;
@@ -354,12 +359,6 @@ const SendersDetail = () => {
                         formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
                     }
                 } 
-                if (amount <= fixedAmount) {
-                    formik.setFieldValue('minimum_payable_amount', fixedAmount)
-                } else {
-                    formik.setFieldValue('minimum_payable_amount', amount)
-                }
-                console.log(formik?.values?.cod_price, codRate, amount, fixedAmount,  formik?.values?.country, 'codRate')
             }
         } else {
             formik.setFieldValue('cod_price', 0);
@@ -652,7 +651,7 @@ const SendersDetail = () => {
                                             type="text"
                                             className="form-control p-2"
                                             name='minimum_payable_amount'
-                                            value={formik?.values?.minimum_payable_amount}
+                                            value={formik?.values?.minimum_payable_amount||0}
                                             readOnly
                                         />
                                     </div>
