@@ -67,8 +67,8 @@ const schema = yup.object().shape({
         then: (schema) => schema.of(
             yup.object().shape({
                 item_name: yup.string().required('Item Name is required'),
-                quantity: yup.string().required('Quantity is required'),
-                value: yup.string().required('Value is required')
+                quantity: yup.number().required('Quantity is required'),
+                value: yup.number().required('Value is required')
             })
         ),
         // otherwise: (schema) => schema.of(
@@ -345,10 +345,15 @@ const SendersDetail = () => {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
                
-                if (formik?.values?.country == 'SG') {
-                    let codCollectionValue = formik?.values?.cod_price / parseFloat(codRate?.sgd_currency_rate);;
+                if (formik?.values?.country == 'SG' || formik?.values?.country == 'PH') {
+                    if (formik?.values?.country == 'SG') {
+                        let codCollectionValue = formik?.values?.cod_price / codRate?.sgd_currency_rate;
                         formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
-                    } 
+                    } else {
+                        let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
+                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                    }
+                } 
                 if (amount <= fixedAmount) {
                     formik.setFieldValue('minimum_payable_amount', fixedAmount)
                 } else {
@@ -509,7 +514,8 @@ const SendersDetail = () => {
                                     placeholder="Select Country"
                                     value={CountryOptions.filter(e => e.value == formik?.values?.country)}
                                     onChange={(e) => {
-                                        formik.setFieldValue('country', e.value)
+                                        formik.setFieldValue('country', e.value);
+                                        formik.setFieldValue('cod_collection_value', 0);
                                     }}
                                     options={CountryOptions}
                                 />
@@ -627,7 +633,7 @@ const SendersDetail = () => {
                                         )}
                                     </div>
                                 </div>
-                                {formik?.values?.country == 'SG' && <div className="mb-3 row gap-0 column-gap-2">
+                                {((formik?.values?.country == 'SG') ||( formik?.values?.country == 'PH' ))&& <div className="mb-3 row gap-0 column-gap-2">
                                     <label className="col-sm-4 col-form-label fs-16">Cod Collection Value</label>
                                     <div className="col-sm-7">
                                         <input
@@ -986,6 +992,7 @@ const SendersDetail = () => {
                                                         formik.errors.items?.[index]?.value ? 'is-invalid' : ''
                                                         }`}
                                                     value={item.value || ''}
+                                                    step="any"
                                                     onChange={(e) => {
                                                         const value = e.target.value ? (Number(e.target.value)) : '';
                                                         formik.setFieldValue(`items.${index}.value`, value);
