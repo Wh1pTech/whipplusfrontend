@@ -1013,7 +1013,7 @@ const SendersDetail = () => {
                             </div>
                         )}
                         <div className='text-end me-5'>
-                            <button type="button" disabled={formik.isSubmitting} className='btn btn-primary px-4 me-2'
+                            <button type="button" disabled={formik.isSubmitting||isAddOrder} className='btn btn-primary px-4 me-2'
                                 onClick={() =>
                                     handleAddOrder()
                                 }
