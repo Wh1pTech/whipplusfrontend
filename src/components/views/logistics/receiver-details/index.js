@@ -96,6 +96,7 @@ const SendersDetail = () => {
     const [orderCount, setOrderCount] = useState(0);
     const [isAddOrder, setIsAddOrder] = useState(false);
     const [ordersData, setOrdersData] = useState([]);
+    const [codRate, setCodRate] = useState(null);
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
     const token = localStorage.getItem('auth_token');
@@ -234,6 +235,20 @@ const SendersDetail = () => {
                     //         authorzie_letter_url: response.data.authorzie_letter || ''
                     //     });
                     // }
+                } else {
+                    
+                    formik.setFieldValue('mobile_number', '');
+                    formik.setFieldValue('name', '');
+                    formik.setFieldValue('email', '');
+                    formik.setFieldValue('area', '');
+                    formik.setFieldValue('street_name', '');
+                    formik.setFieldValue('street_name_2', '');
+                    formik.setFieldValue('postcode', '');
+                    formik.setFieldValue('city', '');
+                    formik.setFieldValue('state', '');
+                    formik.setFieldValue('country', '');
+                    formik.setFieldValue('delivery_type', 0);
+                    formik.setFieldValue('parcel_weight', 0);
                 }
                 setLoading(false);
             } else {
@@ -329,19 +344,25 @@ const SendersDetail = () => {
         }
     }, [formik.values.delivery_type]);
    
+
+
     useEffect(() => {
-        if (!!formik?.values?.delivery_type) {
-            let codRate;
+        if(!!formik?.values?.delivery_type){
             let paylaod = {
                 payment_method: 'cod' 
             }
             getPaymentMethods(paylaod, (response, err) => {
                 if (response) {
-                    codRate = response.data;
+                    setCodRate(response.data);
                 }
             });
+        }
+    }, [formik?.values?.delivery_type]);
 
-            if (formik?.values?.cod_price  && codRate) {
+    useEffect(() => {
+        if (!!formik?.values?.delivery_type) {
+         
+            if (formik?.values?.cod_price && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
                 if (amount <= fixedAmount) {
@@ -357,14 +378,15 @@ const SendersDetail = () => {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
                         formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
                     }
-                } 
+                }
             }
+        
         } else {
             formik.setFieldValue('cod_price', 0);
             formik.setFieldValue('cod_collection_value', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, formik?.values?.delivery_type, formik?.values?.country]);
+    }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
 
 
     const handleFileChange = (event, fieldName) => {
@@ -644,7 +666,7 @@ const SendersDetail = () => {
                                     <label className="col-sm-4 col-form-label fs-16">Cod Collection Value</label>
                                     <div className="col-sm-7">
                                         <input
-                                                type="text"
+                                                type="number"
                                                 className="form-control p-2"
                                                 name='cod_collection_value'
                                                 value={formik?.values?.cod_collection_value}
@@ -656,7 +678,7 @@ const SendersDetail = () => {
                                     <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
-                                            type="text"
+                                            type="number"
                                             className="form-control p-2"
                                             name='minimum_payable_amount'
                                             value={formik?.values?.minimum_payable_amount}
