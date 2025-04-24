@@ -9,6 +9,7 @@ import Select from "react-select";
 import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
 import moment from 'moment';
+import { Code } from 'react-bootstrap-icons';
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -317,10 +318,10 @@ const SendersDetail = () => {
             });
         }
     }, [formik.values.country]);
-
-    const handlePaymentMethodSelection = () => {
+    
+    const handlePaymentMethodSelection = (type) => {
         let paylaod = {
-            payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
+            payment_method: type == "cod" ? 'cod' : 'cash',
         }
         payemntMethodsSelectAction(paylaod, (response, err) => {
         });
@@ -328,10 +329,10 @@ const SendersDetail = () => {
 
     useEffect(() => {
         if (formik.values.delivery_type ) {
-           handlePaymentMethodSelection();
+           handlePaymentMethodSelection("cod");
            
         } else {
-            handlePaymentMethodSelection();
+            handlePaymentMethodSelection("cash");
         }
     }, [formik.values.delivery_type]);
    
