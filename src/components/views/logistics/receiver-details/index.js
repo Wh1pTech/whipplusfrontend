@@ -239,8 +239,7 @@ const SendersDetail = () => {
                     formik.setFieldValue('city', '');
                     formik.setFieldValue('state', '');
                     formik.setFieldValue('country', '');
-                    formik.setFieldValue('delivery_type', 0);
-                    formik.setFieldValue('parcel_weight', 0);
+                
                 }
                 setLoading(false);
             } else {
