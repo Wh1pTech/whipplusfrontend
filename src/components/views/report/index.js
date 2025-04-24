@@ -36,9 +36,9 @@ function Report() {
     const [selectedOptions, setSelectedOptions] = useState([]);
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
+    const [paymentStatus, setPaymentStatus] = useState("");
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
-    const [csvData, setCsvData] = useState([]);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
 
     const loadTransactions = async (params) => {
@@ -466,9 +466,12 @@ function Report() {
 
   
     const downloadTransactions = async (params) => {
-        if (params.status == 'All') {
-            params.status = '';
+
+        if (selectedOptions.length > 0) {
+            params.payment_method = selectedOptions;
         }
+
+            params.status = paymentStatus;
 
         // Add filter parameters
         const apiParams = { ...params };
@@ -606,31 +609,46 @@ function Report() {
 
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
                     <div className="d-flex flex-row flex-wrap  gap-3">
-                        <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
-                            ...tableState,
-                            status: 'All',
-                            page: 1,
-                        })}>All</div>
-                        <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => loadTransactions({
-                            ...tableState,
-                            status: 'paid',
-                            page: 1,
-                        })}>Succeeded</button>
-                        <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => loadTransactions({
-                            ...tableState,
-                            status: 'unpaid',
-                            page: 1,
-                        })} >Unpaid</button>
-                        <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => loadTransactions({
-                            ...tableState,
-                            status: 'cancelled',
-                            page: 1,
-                        })}>Cancelled</button>
-                        <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => loadTransactions({
-                            ...tableState,
-                            status: 'draft',
-                            page: 1,
-                        })}>Draft</button>
+                        <div className={`filter-pill ${(paymentStatus === 'All' || !paymentStatus) ? 'active' : ''}`} onClick={() => {
+                            setPaymentStatus('');
+                            loadTransactions({
+                                ...tableState,
+                                status: 'All',
+                                page: 1,
+                            })
+                        }}>All</div>
+                        <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => {
+                            setPaymentStatus('paid');
+                            loadTransactions({
+                                ...tableState,
+                                status: 'paid',
+                                page: 1,
+                            })
+                        }}>Succeeded</button>
+                        <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => {
+                            setPaymentStatus('unpaid');
+                            loadTransactions({
+                                ...tableState,
+                                status: 'unpaid',
+                                page: 1,
+                            })
+                        }} >Unpaid</button>
+                        <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => {
+                            setPaymentStatus('cancelled');
+                            loadTransactions({
+                                ...tableState,
+                                status: 'cancelled',
+                                page: 1,
+                            })
+                        }}>Cancelled</button>
+                        <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => {
+                            setPaymentStatus('draft');
+                            loadTransactions({
+                                ...tableState,
+                                status: 'draft',
+                                page: 1,
+                            })
+                        }}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">
                         {paymentTypeOptions.map((option) => (
