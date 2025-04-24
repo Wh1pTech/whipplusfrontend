@@ -106,10 +106,24 @@ const ReceicersDetail=() => {
         }
         getCustomerAddressByPhoneAction(payload,(response,err) => {
             if (response) {
+                if (response.data) {
+                    setShippingAddress(response.data);
+                    formik.setFieldValue("mobile_number",pastedValue);
+                    setLoading(false);
+                } else {
+                    formik.setFieldValue("mobile_number", pastedValue);
+                    formik.setFieldValue("name", "");
+                    formik.setFieldValue("email", "");
+                    formik.setFieldValue("area", "");
+                    formik.setFieldValue("street_name", "");
+                    formik.setFieldValue("street_name_2", "");
+                    formik.setFieldValue("postcode", "");
+                    formik.setFieldValue("city", "");   
+                    formik.setFieldValue("state", "");
+                    formik.setFieldValue("country", "");
+                    setLoading(false);
 
-                setShippingAddress(response.data);
-                formik.setFieldValue("mobile_number",pastedValue);
-                setLoading(false);
+                }
             } else {
                 console.log(err);
             }
