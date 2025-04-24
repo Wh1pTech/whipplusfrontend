@@ -230,7 +230,6 @@ const SendersDetail = () => {
                     // }
                 } else {
                     
-                    formik.setFieldValue('mobile_number', '');
                     formik.setFieldValue('name', '');
                     formik.setFieldValue('email', '');
                     formik.setFieldValue('area', '');
