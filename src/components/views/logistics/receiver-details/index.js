@@ -96,7 +96,6 @@ const SendersDetail = () => {
     const [orderCount, setOrderCount] = useState(0);
     const [isAddOrder, setIsAddOrder] = useState(false);
     const [ordersData, setOrdersData] = useState([]);
-    const [codRate, setCodRate] = useState({});
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
     const token = localStorage.getItem('auth_token');
@@ -313,9 +312,36 @@ const SendersDetail = () => {
         }
     }, [formik.values.country]);
 
+    const handlePaymentMethodSelection = () => {
+        let paylaod = {
+            payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
+        }
+        payemntMethodsSelectAction(paylaod, (response, err) => {
+        });
+    }
+
     useEffect(() => {
-        if (formik?.values?.delivery_type == 1) {
-            if (formik?.values?.cod_price && token && codRate) {
+        if (formik.values.delivery_type ) {
+           handlePaymentMethodSelection();
+           
+        } else {
+            handlePaymentMethodSelection();
+        }
+    }, [formik.values.delivery_type]);
+   
+    useEffect(() => {
+        if (!!formik?.values?.delivery_type) {
+            let codRate;
+            let paylaod = {
+                payment_method: 'cod' 
+            }
+            getPaymentMethods(paylaod, (response, err) => {
+                if (response) {
+                    codRate = response.data;
+                }
+            });
+
+            if (formik?.values?.cod_price  && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
                 if (amount <= fixedAmount) {
@@ -335,9 +361,10 @@ const SendersDetail = () => {
             }
         } else {
             formik.setFieldValue('cod_price', 0);
+            formik.setFieldValue('cod_collection_value', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type, formik?.values?.country]);
+    }, [formik?.values?.cod_price, formik?.values?.delivery_type, formik?.values?.country]);
 
 
     const handleFileChange = (event, fieldName) => {
@@ -372,38 +399,7 @@ const SendersDetail = () => {
         }
     }, [formik.errors]);
 
-    useEffect(() => {
-        if (!!formik.values.delivery_type ) {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (!formik.values.delivery_type) {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-            getPaymentMethods(paylaod, (response, err) => {
-                if (response) {
-                    setCodRate(response.data);
-                }
-            });
-        } else {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash'
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (!formik.values.delivery_type) {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-        }
-    }, [formik.values.delivery_type]);
+   
 
     return (
         <div className='overflow-y-auto h-100'>
@@ -663,7 +659,7 @@ const SendersDetail = () => {
                                             type="text"
                                             className="form-control p-2"
                                             name='minimum_payable_amount'
-                                            value={formik?.values?.minimum_payable_amount||0}
+                                            value={formik?.values?.minimum_payable_amount}
                                             readOnly
                                         />
                                     </div>
