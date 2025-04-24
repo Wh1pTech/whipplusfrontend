@@ -426,6 +426,13 @@ function Report() {
                 payment_method: selectedOptions,
             })
         }
+        if (selectedOptions.length == 0) {
+            loadTransactions({
+                ...tableState,
+                status: 'All',
+                page: 1,
+            })
+        }
     }, [selectedOptions]);
 
     useEffect(() => {
