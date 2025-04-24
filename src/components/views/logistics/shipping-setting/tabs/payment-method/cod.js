@@ -58,6 +58,7 @@ function Cod() {
                     percentage: response?.data?.percentage,
                     fixed: response?.data?.fixed,
                     sgd_currency_rate: response?.data?.sgd_currency_rate,
+                    php_currency_rate: response?.data?.php_currency_rate,
                 });
             }
         })
