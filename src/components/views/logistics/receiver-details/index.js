@@ -321,7 +321,7 @@ const SendersDetail = () => {
     
     const handlePaymentMethodSelection = (type) => {
         let paylaod = {
-            payment_method: type == "cod" ? 'cod' : 'cash',
+            payment_method: type == "cod" ? 'cod' : activeOrderData.payment_method == "cod" ? 'cash' : activeOrderData.payment_method ,
         }
         payemntMethodsSelectAction(paylaod, (response, err) => {
         });
