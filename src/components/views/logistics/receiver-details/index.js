@@ -9,6 +9,7 @@ import Select from "react-select";
 import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
 import moment from 'moment';
+import { Code } from 'react-bootstrap-icons';
 const customStyles = {
     control: (styles) => ({
         ...styles,
@@ -63,7 +64,7 @@ const schema = yup.object().shape({
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
     }),
     items: yup.array().when('country', {
-        is: (value) => { ['PH', 'SG'].includes(value); },
+        is: (value) => {   return ['PH', 'SG'].includes(value); },
         then: (schema) => schema.of(
             yup.object().shape({
                 item_name: yup.string().required('Item Name is required'),
@@ -71,13 +72,6 @@ const schema = yup.object().shape({
                 value: yup.number().required('Value is required')
             })
         ),
-        // otherwise: (schema) => schema.of(
-        //     yup.object().shape({
-        //         item_name: yup.string(), // Optional
-        //         quantity: yup.string(),
-        //         value: yup.string()
-        //     })
-        // )
     }),
 
 
@@ -96,7 +90,7 @@ const SendersDetail = () => {
     const [orderCount, setOrderCount] = useState(0);
     const [isAddOrder, setIsAddOrder] = useState(false);
     const [ordersData, setOrdersData] = useState([]);
-    const [codRate, setCodRate] = useState({});
+    const [codRate, setCodRate] = useState(null);
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
     const token = localStorage.getItem('auth_token');
@@ -235,6 +229,18 @@ const SendersDetail = () => {
                     //         authorzie_letter_url: response.data.authorzie_letter || ''
                     //     });
                     // }
+                } else {
+                    
+                    formik.setFieldValue('name', '');
+                    formik.setFieldValue('email', '');
+                    formik.setFieldValue('area', '');
+                    formik.setFieldValue('street_name', '');
+                    formik.setFieldValue('street_name_2', '');
+                    formik.setFieldValue('postcode', '');
+                    formik.setFieldValue('city', '');
+                    formik.setFieldValue('state', '');
+                    formik.setFieldValue('country', '');
+                
                 }
                 setLoading(false);
             } else {
@@ -277,39 +283,7 @@ const SendersDetail = () => {
         }
     }, [token]);
 
-    useEffect(() => {
-        if (formik.values.delivery_type && token) {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (!formik.values.delivery_type) {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-
-            getPaymentMethods(paylaod, (response, err) => {
-                if (response) {
-                    setCodRate(response.data);
-                }
-            });
-        } else {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash'
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (!formik.values.delivery_type) {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-        }
-    }, [formik.values.delivery_type, token]);
+ 
 
     const handlePhoneNumberPaste = (event, type) => {
         if (type == "blur") {
@@ -344,10 +318,43 @@ const SendersDetail = () => {
             });
         }
     }, [formik.values.country]);
+    
+    const handlePaymentMethodSelection = (type) => {
+        let paylaod = {
+            payment_method: type == "cod" ? 'cod' : 'cash',
+        }
+        payemntMethodsSelectAction(paylaod, (response, err) => {
+        });
+    }
 
     useEffect(() => {
-        if (formik?.values?.delivery_type == 1) {
-            if (formik?.values?.cod_price && token && codRate) {
+        if (formik.values.delivery_type ) {
+           handlePaymentMethodSelection("cod");
+           
+        } else {
+            handlePaymentMethodSelection("cash");
+        }
+    }, [formik.values.delivery_type]);
+   
+
+
+    useEffect(() => {
+        if(!!formik?.values?.delivery_type){
+            let paylaod = {
+                payment_method: 'cod' 
+            }
+            getPaymentMethods(paylaod, (response, err) => {
+                if (response) {
+                    setCodRate(response.data);
+                }
+            });
+        }
+    }, [formik?.values?.delivery_type]);
+
+    useEffect(() => {
+        if (!!formik?.values?.delivery_type) {
+         
+            if (formik?.values?.cod_price && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
                 if (amount <= fixedAmount) {
@@ -363,13 +370,15 @@ const SendersDetail = () => {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
                         formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
                     }
-                } 
+                }
             }
+        
         } else {
             formik.setFieldValue('cod_price', 0);
+            formik.setFieldValue('cod_collection_value', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, token, formik?.values?.delivery_type, formik?.values?.country]);
+    }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
 
 
     const handleFileChange = (event, fieldName) => {
@@ -397,6 +406,14 @@ const SendersDetail = () => {
         formik.handleSubmit();
 
     }
+    
+    useEffect(() => {
+        if (formik.errors) {
+            setIsAddOrder(false);
+        }
+    }, [formik.errors]);
+
+   
 
     return (
         <div className='overflow-y-auto h-100'>
@@ -641,7 +658,7 @@ const SendersDetail = () => {
                                     <label className="col-sm-4 col-form-label fs-16">Cod Collection Value</label>
                                     <div className="col-sm-7">
                                         <input
-                                                type="text"
+                                                type="number"
                                                 className="form-control p-2"
                                                 name='cod_collection_value'
                                                 value={formik?.values?.cod_collection_value}
@@ -653,10 +670,10 @@ const SendersDetail = () => {
                                     <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
                                         <input
-                                            type="text"
+                                            type="number"
                                             className="form-control p-2"
                                             name='minimum_payable_amount'
-                                            value={formik?.values?.minimum_payable_amount||0}
+                                            value={formik?.values?.minimum_payable_amount}
                                             readOnly
                                         />
                                     </div>
@@ -1059,8 +1076,8 @@ const SendersDetail = () => {
                             {ordersData && ordersData.map((order, index) => {
                                 if (order.order_number !== formik.values.order_number) {
                                     return <div className="mb-3 d-flex flex-row align-items-center">
-                                        <label htmlFor={`orders_${index}`} className="col-sm-4 col-form-label fs-16">{order.order_number}</label>
-                                        <div className='col-sm-7'>
+                                        <label htmlFor={`orders_${index}`} className="col-sm-7 col-form-label fs-16">{order.receiving_address.name} - {order.order_number}</label>
+                                        <div className='col-sm-4'>
                                             <button type="button" className='btn btn-sm btn-primary' onClick={() => {
                                                 handleEditOrder(order.id);
                                             }}>Edit Order</button>

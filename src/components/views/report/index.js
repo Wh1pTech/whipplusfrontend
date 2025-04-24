@@ -12,7 +12,8 @@ import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
-import { CSVDownload, CSVLink } from "react-csv";
+import { json2csv } from 'json-2-csv';
+import fileDownload from 'js-file-download';
 
 const customStyles = {
     control: (styles) => ({
@@ -37,6 +38,7 @@ function Report() {
     const [dateFilter, setDateFilter] = useState(null);
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
+    const [csvData, setCsvData] = useState([]);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
 
     const loadTransactions = async (params) => {
@@ -424,6 +426,13 @@ function Report() {
                 payment_method: selectedOptions,
             })
         }
+        if (selectedOptions.length == 0) {
+            loadTransactions({
+                ...tableState,
+                status: 'All',
+                page: 1,
+            })
+        }
     }, [selectedOptions]);
 
     useEffect(() => {
@@ -442,36 +451,86 @@ function Report() {
     }, [user]);
 
     const csvHeaders = [
-        { label: "#", key: "id" },
-        { label: "Order Number", key: "order_number" },
-        { label: "Tracking Number", key: "tracking_number" },
-        { label: "Amount", key: "amount" },
-        { label: "Bank Name", key: "bank_name" },
-        { label: "Bank Account Name", key: "bank_account_name" },
-        { label: "Bank Account Number", key: "bank_account_number" },
-        { label: "Payment Method", key: "payment_method" },
-        { label: "Customer Name", key: "customer_name" },
-        { label: "Store ID", key: "store_id" },
-        { label: "Date", key: "created_at" },
+        "Id",
+        "Order Number",
+        "Tracking Number",
+        "Amount",
+        "Bank Name",
+        "Bank Account Name",
+        "Bank Account Number",
+        "Payment Method",
+        "Customer Name",
+        "Store ID",
+        "Date",
     ];
 
-    const csvData = transactions.map((row, index) => ({
-        id: index + 1,
-        order_number: row?.order?.order_number || "N/A",
-        tracking_number: row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "N/A",
-        amount: `RM ${row?.amount || "0.00"}`,
-        bank_name: row?.customeraddressshipping_bank_name || "N/A",
-        bank_account_name: row?.customeraddressshipping_bank_account_name || "N/A",
-        bank_account_number: row?.customeraddressshipping_bank_account_number || "N/A",
-        payment_method:
-            row?.status === "draft"
-                ? "N/A"
-                : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "N/A",
-        customer_name: row?.customeraddressshipping_name || "N/A",
-        store_id: row?.user?.branch?.store_id || "N/A",
-        created_at: moment(row?.created_at).format("DD/MM/YYYY"),
-    }));
+  
+    const downloadTransactions = async (params) => {
+        if (params.status == 'All') {
+            params.status = '';
+        }
 
+        // Add filter parameters
+        const apiParams = { ...params };
+        if (params.filters?.tracking_number?.filterVal) {
+            apiParams.tracking_number = params.filters.tracking_number.filterVal;
+        }
+        if (params.filters?.customer_name?.filterVal) {
+            apiParams.customer_name = params.filters.customer_name.filterVal;
+        }
+        if (params.filters?.order_number?.filterVal) {
+            apiParams.order_number = params.filters.order_number.filterVal;
+        }
+
+        // Add sorting parameters
+        if (params.sortField === 'created_at') {
+            apiParams.sort_by = 'created_at';
+            apiParams.sort_order = params.sortOrder;
+        } else if (params.sortField === 'amount') {
+            apiParams.sort_by = 'amount';
+            apiParams.sort_order = params.sortOrder;
+        }
+        apiParams.start_time = params.start_time || "07:00:00";
+        apiParams.end_time = params.end_time || "22:00:00";
+        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
+
+        ViewTransactionsAction(apiParams, (response, error) => {
+            if (response) {
+                console.log("****response", response.data);
+                const csvData = response.data.map((row, index) => ({
+                    "#": index + 1,
+                    "Order Number": row?.order?.order_number || "",
+                    "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
+                    "Amount": `RM ${row?.amount || "0.00"}`,
+                    "Bank Name": row?.customeraddressshipping_bank_name || "",
+                    "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
+                    "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
+                    "Payment Method":
+                        row?.status === "draft"
+                            ? ""
+                            : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
+                    "Customer Name": row?.customeraddressshipping_name || "",
+                    "Store ID": row?.user?.branch?.store_id || "",
+                    "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                }));
+                // setCsvData(csvData);
+                let options = {
+
+                }
+                const csv =  json2csv(csvData, options);
+                fileDownload(csv, "transactions.csv");
+
+            }
+                  
+        });
+    }
+    const handleDownloadCSV = async () => {
+        await downloadTransactions({
+            ...tableState,
+            withoutPagination: true,
+        });
+    }
     return (
         <div className="mx-4">
             <div>
@@ -606,14 +665,12 @@ function Report() {
             </div>
             <div>
                 <div className="text-end">
-                    {transactions && (transactions.length > 0) && <CSVLink
-                        data={csvData}
-                        headers={csvHeaders}
-                        filename="transactions.csv"
+                    {transactions && (transactions.length > 0) && <button
+                        onClick={() => handleDownloadCSV()}
                         className="btn btn-primary mb-2"
                     >
                         Download CSV
-                    </CSVLink>}
+                    </button>}
                 </div>
                 <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
                     <BootstrapTable
