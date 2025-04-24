@@ -277,39 +277,7 @@ const SendersDetail = () => {
         }
     }, [token]);
 
-    useEffect(() => {
-        if (formik.values.delivery_type && token) {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (!formik.values.delivery_type) {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-
-            getPaymentMethods(paylaod, (response, err) => {
-                if (response) {
-                    setCodRate(response.data);
-                }
-            });
-        } else {
-            let paylaod = {
-                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash'
-            }
-            payemntMethodsSelectAction(paylaod, (response, err) => {
-                if (response) {
-                    if (!formik.values.delivery_type) {
-                        formik.setFieldValue('cod_price', 0);
-                        formik.setFieldValue('minimum_payable_amount', 0);
-                    }
-                }
-            });
-        }
-    }, [formik.values.delivery_type, token]);
+ 
 
     const handlePhoneNumberPaste = (event, type) => {
         if (type == "blur") {
@@ -403,6 +371,40 @@ const SendersDetail = () => {
             setIsAddOrder(false);
         }
     }, [formik.errors]);
+
+    useEffect(() => {
+        if (!!formik.values.delivery_type ) {
+            let paylaod = {
+                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash',
+            }
+            payemntMethodsSelectAction(paylaod, (response, err) => {
+                if (response) {
+                    if (!formik.values.delivery_type) {
+                        formik.setFieldValue('cod_price', 0);
+                        formik.setFieldValue('minimum_payable_amount', 0);
+                    }
+                }
+            });
+            getPaymentMethods(paylaod, (response, err) => {
+                if (response) {
+                    setCodRate(response.data);
+                }
+            });
+        } else {
+            let paylaod = {
+                payment_method: formik.values.delivery_type ? 'cod' : activeOrderData.payment_method ?? 'cash'
+            }
+            payemntMethodsSelectAction(paylaod, (response, err) => {
+                if (response) {
+                    if (!formik.values.delivery_type) {
+                        formik.setFieldValue('cod_price', 0);
+                        formik.setFieldValue('minimum_payable_amount', 0);
+                    }
+                }
+            });
+        }
+    }, [formik.values.delivery_type]);
+
     return (
         <div className='overflow-y-auto h-100'>
             <div className='d-flex flex-row'>
