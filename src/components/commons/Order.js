@@ -50,7 +50,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const deleteCartItem = (slug) => {
         addToCart({ quantity: 0, product_slug: slug });
     };
-
+console.log("***isCashModalOpen", ordersData);
     useEffect(() => {
         if (activeOrderData?.payment_method) {
             setPaymentType(activeOrderData?.payment_method)
@@ -192,6 +192,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     }
 
     const handleSelectPaymentType = (type) => {
+        if (ordersData.length > 1) { 
+            return false;
+        }
         if (activeOrderData?.payment_method == 'cod') {
             setPaymentType('cod');
             return false;
@@ -400,7 +403,12 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                     <span className='cursor-pointer' onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}>Card</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center'>
-                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'wallet' && "btn-primary"}`} onClick={() => { handleSelectPaymentType('wallet'); setShowEwalletModal(true) }}>
+                                    <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'wallet' && "btn-primary"}`} onClick={() => {
+                                        if (ordersData.length > 1) {
+                                            return false;
+                                        }
+                                        handleSelectPaymentType('wallet'); setShowEwalletModal(true)
+                                    }}>
                                         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path fillRule="evenodd" clipRule="evenodd" d="M6 0C7.10457 0 8 0.895431 8 2V6C8 7.10457 7.10457 8 6 8H2C0.895431 8 0 7.10457 0 6V2C0 0.89543 0.895431 0 2 0H6ZM6 2H2V6H6V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
                                             <path fillRule="evenodd" clipRule="evenodd" d="M16 0C17.1046 0 18 0.895431 18 2V6C18 7.10457 17.1046 8 16 8H12C10.8954 8 10 7.10457 10 6V2C10 0.89543 10.8954 0 12 0H16ZM16 2H12V6H16V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
@@ -411,7 +419,12 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                             <path fillRule="evenodd" clipRule="evenodd" d="M6 10C7.10457 10 8 10.8954 8 12V16C8 17.1046 7.10457 18 6 18H2C0.895431 18 0 17.1046 0 16V12C0 10.8954 0.895431 10 2 10H6ZM6 12H2V16H6V12Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
                                         </svg>
                                     </div>
-                                    <span onClick={() => { handleSelectPaymentType('wallet'); setShowEwalletModal(true) }}>E-Wallet</span>
+                                    <span onClick={() => {
+                                        if (ordersData.length > 1) {
+                                            return false;
+                                        }
+                                        handleSelectPaymentType('wallet'); setShowEwalletModal(true)
+                                    }}>E-Wallet</span>
                                 </div>
 
                             </div>
