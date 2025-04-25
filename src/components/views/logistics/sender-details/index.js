@@ -86,7 +86,7 @@ const ReceicersDetail=() => {
 
                     setShippingAddress(response.data.shipping_address);
                     console.log(response.data.orders_count);
-                    if (response.data.orders_count>1) {
+                    if (( response.data.orders_count > 1 )&& response.data.shipping_address) {
                         setIsReadOnly(true);
                     }
                     setLoading(false);
