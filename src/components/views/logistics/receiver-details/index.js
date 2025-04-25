@@ -1077,7 +1077,7 @@ const SendersDetail = () => {
                             {ordersData && ordersData.map((order, index) => {
                                 if (order.order_number !== formik.values.order_number) {
                                     return <div className="mb-3 d-flex flex-row align-items-center">
-                                        <label htmlFor={`orders_${index}`} className="col-sm-7 col-form-label fs-16">{order.receiving_address.name} - {order.order_number}</label>
+                                        <label htmlFor={`orders_${index}`} className="col-sm-7 col-form-label fs-16">{order?.receiving_address?.name} - {order?.order_number}</label>
                                         <div className='col-sm-4'>
                                             <button type="button" className='btn btn-sm btn-primary' onClick={() => {
                                                 handleEditOrder(order.id);
