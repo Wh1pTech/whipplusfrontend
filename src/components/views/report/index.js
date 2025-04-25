@@ -228,7 +228,7 @@ function Report() {
             formatter: (cellContent, row) => {
                 return (
                     <div>
-                        {row?.status == 'draft' ? 'N/A' : (paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'}
+                        {row?.status == 'draft' ? 'N/A' : (paymentTypeOptions.find(option => option.value == row?.payment_method)?.label) || 'N/A'}
                     </div>
                 );
             },
