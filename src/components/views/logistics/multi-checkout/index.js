@@ -127,7 +127,7 @@ const MultiCheckout = () => {
             dataField: 'sub_total',
             text: 'Subtotal',
             formatter: (cell, row) => {
-                if (row.payment_method == 'cod') {
+                if ((parseFloat(row.payment_method_amount) > 0)) {
                     return `RM ${getCodSubtotal(row)}`;
                 } else {
                     return `RM ${row.sub_total}`;
@@ -146,7 +146,7 @@ const MultiCheckout = () => {
             dataField: 'tax_amount',
             text: 'Tax Amount',
             formatter: (cell, row) => {
-                if (row.payment_method == 'cod') {
+                if ((parseFloat(row.payment_method_amount) > 0)) {
                     return `RM ${row.cod_tax}`;
                 } else {
                     return `RM ${cell}`;
@@ -158,7 +158,7 @@ const MultiCheckout = () => {
             dataField: 'total_amount_with_tax',
             text: 'Total Amount',
             formatter: (cell, row) => {
-                if (row.payment_method == 'cod') {
+                if ((parseFloat(row.payment_method_amount) > 0)) {
                     return `RM ${row.cod_total_amount}`;
                 } else {
                     return `RM ${cell}`;
@@ -312,11 +312,11 @@ const MultiCheckout = () => {
                                 <span>Insurance Amount</span>
                                 <span>RM{parseFloat(order?.insurance_amount || 0).toFixed(2)}</span>
                             </div>}
-                            {(order?.payment_method_amount > 0) && <div className='d-flex justify-content-between mt-2'>
+                            {(parseFloat(order?.payment_method_amount) > 0) && <div className='d-flex justify-content-between mt-2'>
                                 <span>COD</span>
                                 <span>RM {parseFloat(order?.payment_method_amount || 0).toFixed(2)}</span>
                             </div>}
-                            {(order?.payment_method !== 'cod') && <div className='d-flex justify-content-between mt-2'>
+                            {(parseFloat(order?.payment_method_amount) == 0.00) && <div className='d-flex justify-content-between mt-2'>
                                 <span>Subtotal</span>
                                 <span>RM {parseFloat(order?.sub_total || 0).toFixed(2)}</span>
                             </div>}
@@ -326,12 +326,12 @@ const MultiCheckout = () => {
                             </div>
                             <div className='d-flex justify-content-between mt-2'>
                                 <span>Tax {orderData?.branch_tax || 0}%</span>
-                                {(order?.payment_method == 'cod') ? <span>RM {parseFloat(order?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(order?.tax_amount || 0).toFixed(2)}</span>}
+                                {(parseFloat(order?.payment_method_amount) > 0) ? <span>RM {parseFloat(order?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(order?.tax_amount || 0).toFixed(2)}</span>}
                             </div>
                           
                             <div className='d-flex justify-content-between fw-bold mt-2'>
                                 <span>Total</span>
-                                {(order?.payment_method == 'cod') ? <span>RM {(order?.cod_total_amount || 0).toFixed(2)}</span> : <span>RM {(order?.total_amount_with_tax || 0).toFixed(2)}</span>}
+                                {(parseFloat(order?.payment_method_amount) > 0) ? <span>RM {(order?.cod_total_amount || 0).toFixed(2)}</span> : <span>RM {(order?.total_amount_with_tax || 0).toFixed(2)}</span>}
                                 </div>
                                 <hr />
                             </>)}
