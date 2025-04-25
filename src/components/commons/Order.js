@@ -192,9 +192,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     }
 
     const handleSelectPaymentType = (type) => {
-        if (ordersData.length > 1) { 
-            return false;
-        }
         if (activeOrderData?.payment_method == 'cod') {
             setPaymentType('cod');
             return false;
@@ -404,9 +401,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center'>
                                     <div className={`border px-5  py-3 rounded cursor-pointer ${paymentType == 'wallet' && "btn-primary"}`} onClick={() => {
-                                        if (ordersData.length > 1) {
-                                            return false;
-                                        }
                                         handleSelectPaymentType('wallet'); setShowEwalletModal(true)
                                     }}>
                                         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -420,9 +414,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                         </svg>
                                     </div>
                                     <span onClick={() => {
-                                        if (ordersData.length > 1) {
-                                            return false;
-                                        }
                                         handleSelectPaymentType('wallet'); setShowEwalletModal(true)
                                     }}>E-Wallet</span>
                                 </div>
@@ -437,7 +428,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
-            {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
+            {showPaymentModal && <PaymentModal isSingleOrder={true} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData.order} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
             {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} />}
             <EmailReceiptModal />

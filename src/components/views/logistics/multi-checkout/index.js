@@ -97,6 +97,7 @@ const MultiCheckout = () => {
     const getCodSubtotal = (row) => {
         return Number(row.shipping_price) + Number(row.payment_method_amount) + Number(row.insurance_amount)
     }
+
     const columns = [
         {
             dataField: 'index',
@@ -324,7 +325,7 @@ const MultiCheckout = () => {
                                 <span>RM {parseFloat(order?.discount_amount || 0).toFixed(2)}</span>
                             </div>
                             <div className='d-flex justify-content-between mt-2'>
-                                <span>Tax {order?.branch_tax || 0}%</span>
+                                <span>Tax {orderData?.branch_tax || 0}%</span>
                                 {(order?.payment_method == 'cod') ? <span>RM {parseFloat(order?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(order?.tax_amount || 0).toFixed(2)}</span>}
                             </div>
                           
@@ -334,6 +335,11 @@ const MultiCheckout = () => {
                                 </div>
                                 <hr />
                             </>)}
+                            <div className='d-flex justify-content-between fw-bold mt-2'>
+                                <span>Total Amount</span>
+                                 <span>RM {(orderData?.total_amount_with_tax || 0).toFixed(2)}</span>
+                                </div>
+                            <hr />
                             <div className='d-flex flex-column mb-2'>
                                 <span className='mb-2 fw-bold'>Payment Method</span>
                                 <div className='mx-auto-'>
@@ -378,7 +384,8 @@ const MultiCheckout = () => {
 
                                     </div>
                                 </div>
-                        </div>
+                            </div>
+                            
                             <button className="btn btn-primary w-100 mt-3" disabled={cartLoading} onClick={() => handleProceedToPayment()} >
                                 Proceed to Payment
                             </button>
@@ -386,7 +393,7 @@ const MultiCheckout = () => {
                     </div>
                 )
             }
-            {showPaymentModal && <PaymentModal showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
+            {showPaymentModal && <PaymentModal isSingleOrder={false} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
             <PaymentReferenceModal />
 
             {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />}
