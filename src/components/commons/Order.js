@@ -50,7 +50,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const deleteCartItem = (slug) => {
         addToCart({ quantity: 0, product_slug: slug });
     };
-console.log("***isCashModalOpen", ordersData);
+
     useEffect(() => {
         if (activeOrderData?.payment_method) {
             setPaymentType(activeOrderData?.payment_method)
