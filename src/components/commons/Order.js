@@ -188,10 +188,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     }
 
     const handleSelectPaymentType = (type) => {
-        if (activeOrderData?.payment_method == 'cod') {
-            setPaymentType('cod');
-            return false;
-        }
+        // if (activeOrderData?.payment_method == 'cod') {
+        //     setPaymentType('cod');
+        //     return false;
+        // }
         let paylaod = {
             payment_method: type
         }
