@@ -334,9 +334,9 @@ const MultiCheckout = () => {
                                 </div>
                                 <hr />
                             </>)}
-                            <div className='d-flex flex-column '>
+                            <div className='d-flex flex-column mb-2'>
                                 <span className='mb-2 fw-bold'>Payment Method</span>
-                                <div className='mx-auto'>
+                                <div className='mx-auto-'>
                             <div className='d-flex flex-row flex-wrap flex-xl-nowrap  gap-3 ' >
                                 <div className='d-flex flex-column align-items-center justify-content-center ' >
                                     <div className={`border px-5  py-3 rounded cursor-pointer ${((paymentType == 'cash') || (paymentType == 'cod')) && "btn-primary"}`} onClick={() => { setPaymentType('cash'); setSelectedEwallet("") }}>
