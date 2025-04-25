@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
+import overlayFactory from 'react-bootstrap-table2-overlay';
 import DateRangePicker from 'rsuite/DateRangePicker';
 import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
@@ -29,25 +30,28 @@ function Report() {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
-    const [perPage, setPerPage] = useState(10);
+    const [perPage, setPerPage] = useState(20);
     const [tableState, setTableState] = useState({});
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
     const [selectedOptions, setSelectedOptions] = useState([]);
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
-    const [paymentStatus, setPaymentStatus] = useState("");
+    const [paymentStatus, setPaymentStatus] = useState("All");
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
 
     const loadTransactions = async (params) => {
-        setActiveFilter(params.status);
-
-        if (params.status == 'All') {
-            params.status = '';
+        setActiveFilter(paymentStatus);
+        if (paymentStatus==="All") {
+            params.status = "";
+        }else{
+            params.status = paymentStatus;
         }
-
+        if (selectedOptions.length > 0) {
+            params.payment_method = selectedOptions
+        }
         // Add filter parameters
         const apiParams = { ...params };
         if (params.filters?.tracking_number?.filterVal) {
@@ -76,14 +80,16 @@ function Report() {
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
+                
                 setTransactions(response?.data?.data || []);
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
-                setLoading(false);
+             
                 setSalesData(response || {});
-                // setTableState(params);
-            } else {
                 setLoading(false);
+               
+            } else {
+                 setLoading(false);
             }
         });
     }
@@ -418,22 +424,20 @@ function Report() {
     };
 
     useEffect(() => {
-        if (selectedOptions.length > 0) {
+        if ((selectedOptions.length > 0)||paymentStatus) {
             loadTransactions({
                 ...tableState,
-                status: 'All',
+                status: paymentStatus,
                 page: 1,
-                payment_method: selectedOptions,
+                sortOrder: 'desc',
+                sortField: 'created_at',
+                sizePerPage: perPage,
+                per_page: perPage,
+                sort_by: 'created_at',
+                sort_order: 'desc'
             })
         }
-        if (selectedOptions.length == 0) {
-            loadTransactions({
-                ...tableState,
-                status: 'All',
-                page: 1,
-            })
-        }
-    }, [selectedOptions]);
+    }, [selectedOptions, paymentStatus]);
 
     useEffect(() => {
         if (user?.branch_id) {
@@ -470,8 +474,11 @@ function Report() {
         if (selectedOptions.length > 0) {
             params.payment_method = selectedOptions;
         }
-
+        if (paymentStatus === "All" ) {
+            params.status = "";
+        } else {
             params.status = paymentStatus;
+        }
 
         // Add filter parameters
         const apiParams = { ...params };
@@ -500,7 +507,7 @@ function Report() {
 
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
-                console.log("****response", response.data);
+
                 const csvData = response.data.map((row, index) => ({
                     "#": index + 1,
                     "Order Number": row?.order?.order_number || "",
@@ -534,6 +541,22 @@ function Report() {
             withoutPagination: true,
         });
     }
+    const overlay = overlayFactory({
+        spinner: true,
+        styles: {
+          overlay: (base) => ({
+            ...base,
+            background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+            zIndex: 9999,
+          }),
+          spinner: (base) => ({
+            ...base,              // center horizontally
+            borderTopColor: '#D61B44', // change spinner color
+            width: '3rem',
+              height: '3rem'
+          }),
+        },
+      });
     return (
         <div className="mx-4">
             <div>
@@ -609,45 +632,45 @@ function Report() {
 
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
                     <div className="d-flex flex-row flex-wrap  gap-3">
-                        <div className={`filter-pill ${(paymentStatus === 'All' || !paymentStatus) ? 'active' : ''}`} onClick={() => {
-                            setPaymentStatus('');
-                            loadTransactions({
-                                ...tableState,
-                                status: 'All',
-                                page: 1,
-                            })
+                        <div className={`filter-pill ${(paymentStatus === 'All') ? 'active' : ''}`} onClick={() => {
+                            setPaymentStatus('All');
+                            // loadTransactions({
+                            //     ...tableState,
+                            //     status: 'All',
+                            //     page: 1,
+                            // })
                         }}>All</div>
                         <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('paid');
-                            loadTransactions({
-                                ...tableState,
-                                status: 'paid',
-                                page: 1,
-                            })
+                            //     loadTransactions({
+                            //         ...tableState,
+                            //     status: 'paid',
+                            //     page: 1,
+                            // })
                         }}>Succeeded</button>
                         <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('unpaid');
-                            loadTransactions({
-                                ...tableState,
-                                status: 'unpaid',
-                                page: 1,
-                            })
+                            //         loadTransactions({
+                            //             ...tableState,
+                            //     status: 'unpaid',
+                            //     page: 1,
+                            // })
                         }} >Unpaid</button>
                         <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('cancelled');
-                            loadTransactions({
-                                ...tableState,
-                                status: 'cancelled',
-                                page: 1,
-                            })
+                            // loadTransactions({
+                            //     ...tableState,
+                            //     status: 'cancelled',
+                            //     page: 1,
+                            // })
                         }}>Cancelled</button>
                         <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('draft');
-                            loadTransactions({
-                                ...tableState,
-                                status: 'draft',
-                                page: 1,
-                            })
+                            // loadTransactions({
+                            //     ...tableState,
+                            //     status: 'draft',
+                            //     page: 1,
+                            // })
                         }}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">
@@ -712,7 +735,8 @@ function Report() {
                         }}
                         filter={filterFactory()}
                         filterPosition="top"
-                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                        overlay={overlay}
+                        noDataIndication={() =>  <p className="fw-bold fs-22 mb-0">No data found</p> }
                         defaultSorted={[{
                             dataField: 'created_at',
                             order: 'desc'

@@ -318,7 +318,7 @@ const SendersDetail = () => {
             });
         }
     }, [formik.values.country]);
-    console.log("*****activeorder", activeOrderData.payment_method);
+
     const handlePaymentMethodSelection = (type) => {
         let paylaod = {
             payment_method: type == "cod" ? 'cod' : activeOrderData.payment_method == "cod" ? 'cash' : activeOrderData.payment_method || "cash" ,

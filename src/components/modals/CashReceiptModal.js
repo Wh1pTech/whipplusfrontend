@@ -15,7 +15,6 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
     const [orderId, setOrderId] = useState(activeOrderData?.id);
     const [ordersList, setOrdersList] = useState([]);
 
-    console.log("****allOrders", isSingleOrder, orders);
 
     const confirmCheckout = () => {
         setLoading(true);
