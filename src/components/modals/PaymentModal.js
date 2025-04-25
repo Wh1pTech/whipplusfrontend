@@ -5,23 +5,17 @@ import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Modal from 'react-bootstrap/Modal';
 
-const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaymentModal, activeOrderData, orderId }) => {
+const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentModal, setHidePaymentModal, activeOrderData, orderId }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
     const [total, setTotal] = useState(0);
     const dispatch = useDispatch();
 
     useEffect(() => {
-        if (type == 'cod') {
-            setTotal(activeOrderData?.cod_total_amount || 0);
-        } else {
-            if (activeOrderData && activeOrderData?.total_amount_with_tax) {
-                setTotal(activeOrderData?.total_amount_with_tax);
-            } else {
-                setTotal(0);
-            }
+        if (activeOrderData) {
+            setTotal(activeOrderData?.total_amount_with_tax || 0);
         }
-    }, [activeOrderData, type]);
+    }, [activeOrderData]);
     ///add useEFfect for the keypress event
     useEffect(() => {
         const handleNumberClick = (e) => {
