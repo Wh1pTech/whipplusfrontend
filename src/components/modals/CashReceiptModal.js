@@ -1,11 +1,12 @@
 import Router from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
+import Modal from "react-bootstrap/Modal";
 import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
-const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
+const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder,orders }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
@@ -13,6 +14,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
     const token = localStorage.getItem('auth_token');
     const [orderId, setOrderId] = useState(activeOrderData?.id);
     const [ordersList, setOrdersList] = useState([]);
+
 
     const confirmCheckout = () => {
         setLoading(true);
@@ -25,24 +27,15 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
 
     }
 
-    const loadCartData = () => {
-        ViewAddedCartAction((response, err) => {
-            if (response) {
-                const orderResponse = response.data.orders.map(order => ({ label: order.order_number, value: order.id }));
-                setOrdersList(orderResponse);
-
-            } else {
-                console.log(err);
-            }
-        });
-    }
     useEffect(() => {
-        if (token) {
-            loadCartData();
+        if (token && allOrders.length > 0) {
+            const orderResponse = allOrders.map(order => ({ label: order.order_number, value: order.id }));
+            setOrdersList(orderResponse);
         }
-    }, [token]);
+    }, [token, allOrders]);
     const cancel = () => {
         if (!loading) {
+            dispatch(setIsCashModalOpen(false));
             dispatch(setActiveOrderData({}));
             dispatch(setOrders([]));
             window.location.href = '/logistics/menu';
@@ -161,9 +154,19 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
     }
 
     return (
-        <div className="modal fade modal-xl" id="cashReceiptModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
-            <div className="modal-dialog ">
-                <div className="modal-content p-3  text-center my-auto">
+        <Modal
+        show={isCashModalOpen}
+        onHide={() => onclose()}
+        backdrop="static"
+        keyboard={false}
+        size="lg"
+        id="cashReceiptModal"
+        centered
+
+    >
+        {/* <div className="modal fade modal-xl"  tabIndex="-1" aria-labelledby="paymentModalLabel" > */}
+            <div className=" ">
+                <div className="p-3  text-center my-auto">
                     <div className="modal-body mb-3 px-5">
                         <i className="bi bi-check2-circle  check-icon"></i>
                         <p className="fs-2">Payment Done</p>
@@ -198,7 +201,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders }) => {
                     </div>
                 </div>
             </div>
-        </div>
+            </Modal>
     )
 }
 export default CashReceiptModal;

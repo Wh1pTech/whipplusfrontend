@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { saveOrderAction } from "../actions/OrderActions";
 import { cardTypeOptions, processorTypeOptions } from "../constants/AppConstant";
 import Select from "react-select";
-import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/user.slice";
 
 const customStyles = {
     control: (styles) => ({
@@ -57,11 +57,7 @@ const PaymentReferenceModal = () => {
                     if (button) {
                         button.click();
                     }
-                    const modalReferenceElement = document.getElementById('cashReceiptModal');
-                    const referencemodal = new bootstrap.Modal(modalReferenceElement);
-                    if (referencemodal) {
-                        referencemodal.show();
-                    }
+                    dispatch(setIsCashModalOpen(true));
                     actions.resetForm();
                 } else {
                     toast.error('Failed to save order');
