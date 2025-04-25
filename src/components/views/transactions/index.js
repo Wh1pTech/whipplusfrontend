@@ -221,7 +221,7 @@ function Transaction() {
                 } else if (row?.status == 'unpaid') {
                     return 'Unpaid'
                 } else {
-                    return (paymentTypeOptions.find(option => option.value == row?.order?.payment_method)?.label) || 'N/A'
+                    return (paymentTypeOptions.find(option => option.value == row?.payment_method)?.label) || 'N/A'
                 }
             },
             width: '100px',
