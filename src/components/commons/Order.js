@@ -86,10 +86,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             return item.product.categories.filter(cat => cat.is_upsell == 1).length > 0;
         })
 
-       
-
-
-        console.log("****CartData", cartData,upsellProducts,typeof activeOrderData?.rts_amount);
         if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && (!activeOrderData?.rts_amount || activeOrderData?.rts_amount == '0.00' || activeOrderData?.rts_amount == '') && (upsellProducts.length !== cartData.length )) {
             toast.error('Address not found. Please provide your shipping address.', {
                 toastId: 'addressNotFound',
