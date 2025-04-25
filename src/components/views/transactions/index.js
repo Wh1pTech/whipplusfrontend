@@ -13,6 +13,7 @@ import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import overlayFactory from 'react-bootstrap-table2-overlay';
 
 const customStyles = {
     control: (styles) => ({
@@ -28,19 +29,21 @@ function Transaction() {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
-    const [perPage, setPerPage] = useState(10);
+    const [perPage, setPerPage] = useState(20);
     const [tableState, setTableState] = useState({});
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
+    const [paymentStatus, setPaymentStatus] = useState("All");
     const user = useSelector(state => state.data.user);
     const pathName = usePathname();
     const loadTransactions = async (params) => {
-        setActiveFilter(params.status);
-
-        if (params.status == 'All') {
-            params.status = '';
+        setActiveFilter(paymentStatus);
+        if (paymentStatus==="All") {
+            params.status = "";
+        }else{
+            params.status = paymentStatus;
         }
 
         // Add filter parameters
@@ -398,9 +401,21 @@ function Transaction() {
             }
         });
     }
-    // useEffect(() => {
-    //     loadTransactions(tableState);
-    // }, []);
+    useEffect(() => {
+        if (paymentStatus) {
+            loadTransactions({
+                ...tableState,
+                status: paymentStatus,
+                page: 1,
+                sortOrder: 'desc',
+                sortField: 'created_at',
+                sizePerPage: perPage,
+                per_page: perPage,
+                sort_by: 'created_at',
+                sort_order: 'desc'
+            })
+        }
+    }, [ paymentStatus]);
 
     useEffect(() => {
         if (timeFilter || dateFilter) {
@@ -428,37 +443,33 @@ function Transaction() {
         }
     }, [timeFilter, dateFilter]);
 
+    const overlay = overlayFactory({
+        spinner: true,
+        styles: {
+          overlay: (base) => ({
+            ...base,
+            background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+            zIndex: 9999,
+          }),
+          spinner: (base) => ({
+            ...base,              // center horizontally
+            borderTopColor: '#D61B44', // change spinner color
+            width: '3rem',
+              height: '3rem'
+          }),
+        },
+      });
 
     return (
         <div className="">
             <div>
                 <p className="fs-22 fw-bold">Transaction</p>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-3">
-                    <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => loadTransactions({
-                        ...tableState,
-                        status: 'All',
-                        page: 1,
-                    })}>All</div>
-                    <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => loadTransactions({
-                        ...tableState,
-                        status: 'paid',
-                        page: 1,
-                    })}>Succeeded</button>
-                    <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => loadTransactions({
-                        ...tableState,
-                        status: 'unpaid',
-                        page: 1,
-                    })} >Unpaid</button>
-                    <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => loadTransactions({
-                        ...tableState,
-                        status: 'cancelled',
-                        page: 1,
-                    })}>Cancelled</button>
-                    <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => loadTransactions({
-                        ...tableState,
-                        status: 'draft',
-                        page: 1,
-                    })}>Draft</button>
+                    <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => setPaymentStatus("All")}>All</div>
+                    <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => setPaymentStatus("paid")}>Succeeded</button>
+                    <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => setPaymentStatus("unpaid")}>Unpaid</button>
+                    <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => setPaymentStatus("cancelled")}>Cancelled</button>
+                    <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => setPaymentStatus("draft")}>Draft</button>
                 </div>
                 <div className="mb-4 d-flex gap-3 align-items-center">
                     <div className="d-flex gap-2 justify-content-center align-items-center">
@@ -544,6 +555,7 @@ function Transaction() {
                         sort: true
                     }}
                     filter={filterFactory()}
+                    overlay={overlay}
                     filterPosition="top"
                     noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                     defaultSorted={[{
