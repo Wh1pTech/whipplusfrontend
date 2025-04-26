@@ -187,11 +187,9 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                         <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                             <button type="button" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => setShowPaymentModal(false)}>Cancel</button>
                             <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
-                                if (Number(display) >= total) {
+                    
                                     createPayment();
-                                } else {
-                                    toast.warning("Kindly complete the payment for this order. Thank you! 😊");
-                                }
+                               
                             }}>{cartLoading ? "Loading..." : "Paid"}</button>
                         </div>
                         {/* <button type="button" className="btn  bg-success-light px-5 py-3" onClick={() => printReceipt()}> test cash drawer</button> */}

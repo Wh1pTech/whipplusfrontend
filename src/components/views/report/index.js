@@ -253,6 +253,19 @@ function Report() {
             }
         },
         {
+            dataField: 'payment_method_amount',
+            text: 'COD',
+            // filter: selectFilter({
+            //     options: [{ label: 'Yes', value: '1' }, { label: 'NO', value: '0' }, ].reduce((acc, option) => {
+            //         acc[option.value] = option.label;
+            //         return acc;
+            //     }, {}),
+            // }),
+            formatter: (cellContent, row) => {
+                return (<>{parseFloat(row?.order?.payment_method_amount) > 0 ? "Yes" : "No"}</>);
+            }
+        },
+        {
             dataField: 'store_id', text: 'Store Id',
             formatter: (cellContent, row) => {
                 return (<>{row?.user?.branch?.store_id ?? "N/A"}</>)
