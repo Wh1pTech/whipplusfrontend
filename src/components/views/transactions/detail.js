@@ -11,6 +11,7 @@ import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 import { GetState } from 'react-country-state-city';
 import { useFormik } from 'formik';
 import Select from "react-select";
+import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
 import * as yup from "yup";
 
 const customStyles = {
@@ -39,6 +40,7 @@ const TransactionDetails = () => {
     const [showAddress, setShowAddress] = useState(false);
     const [editAddress, setEditAddress] = useState(false);
     const [showEmailModal, setShowEmailModal] = useState(false);
+    const [orderId, setOrderId] = useState(null);
     const contentRef = useRef(null);
     const [stateOptions, setStateOptions] = useState([]);
     const [stateOptions2, setStateOptions2] = useState([]);
@@ -47,6 +49,7 @@ const TransactionDetails = () => {
         ViewTransactionAction(transactionId, (response, error) => {
             if (response) {
                 setTransaction(response);
+                setOrderId(response?.order_id);
                 setLoading(false);
             } else {
                 console.error('Error loading transaction:', error);
@@ -148,43 +151,7 @@ const TransactionDetails = () => {
 
         }
     }, [transaction?.customer_shipping_address?.country]);
-    function printInvoice(invoice) {
-        // Define your invoice HTML as a string
-        var invoiceHtml = invoice;
-
-        // Open a new window
-        var printWindow = window.open('', '', 'width=1200,height=600');
-
-        // Write the HTML content to the new window
-        printWindow.document.write(invoiceHtml);
-
-        // // Close the document to render the content
-        printWindow.document.close();
-        setTimeout(() => {
-            // Call the print method
-            printWindow.print();
-        }, 500);
-    }
-    const airwayInvoicePrintInvoice = () => {
-        setLoading(true)
-        const payload = {
-            order_id: transaction?.order_id || '',
-        }
-        printAirwayInvoiceAction(payload, (response, error) => {
-            if (response) {
-                // dispatch(setActiveOrderData({}));
-                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
-                // if (button) {
-                //     button.click(); // Trigger the click event
-                // }
-                printInvoice(response.airway_bill_html);
-                setLoading(false);
-            } else {
-                setLoading(false);
-
-            }
-        })
-    }
+  
 
     return (
         <div className=" mt-4">
@@ -198,8 +165,14 @@ const TransactionDetails = () => {
                     <h2 className="fs-22 fw-bold mb-0">Transaction Details</h2>
                 </div>
                 <div>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => airwayInvoicePrintInvoice()}>
-                        <i className="bi bi-printer mx-1"></i>Airway Receipt
+                <button className='btn btn-danger me-2' disabled={loading} onClick={() => printOrderInvoice(orderId)}>
+                        <i className="bi bi-printer mx-1"></i>Print Invoice
+                    </button>
+                <button className='btn btn-danger me-2' disabled={loading} onClick={() => thermalPrintInvoice(orderId)}>
+                        <i className="bi bi-printer mx-1"></i>Print Thermal Invoice
+                    </button>
+                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => airwayInvoicePrintInvoice(orderId)}>
+                        <i className="bi bi-printer mx-1"></i>Print Airway Invoice
                     </button>
                     {showAddress && <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setEditAddress(!editAddress)} >
                         {editAddress ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editAddress ? "Address" : "Address"}

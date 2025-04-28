@@ -9,6 +9,7 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 import { GetState } from 'react-country-state-city';
+import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
 
 const ReportDetails = () => {
     const router = useRouter();
@@ -20,12 +21,14 @@ const ReportDetails = () => {
     const [showEmailModal, setShowEmailModal] = useState(false);
     const [stateOptions, setStateOptions] = useState([]);
     const [stateOptions2, setStateOptions2] = useState([]);
+    const [orderId, setOrderId] = useState(null);
     const contentRef = useRef(null);
 
     const loadTransactionDetails = (transactionId) => {
         ViewTransactionAction(transactionId, (response, error) => {
             if (response) {
                 setTransaction(response);
+                setOrderId(response?.order_id);
                 setLoading(false);
             } else {
                 console.error('Error loading transaction:', error);
@@ -112,6 +115,15 @@ const ReportDetails = () => {
                     <h2 className="fs-22 fw-bold mb-0">Details</h2>
                 </div>
                 <div>
+                <button className='btn btn-danger me-2' disabled={loading} onClick={() => printOrderInvoice(orderId)}>
+                        <i className="bi bi-printer mx-1"></i>Print Invoice
+                    </button>
+                <button className='btn btn-danger me-2' disabled={loading} onClick={() => thermalPrintInvoice(orderId)}>
+                        <i className="bi bi-printer mx-1"></i>Print Thermal Invoice
+                    </button>
+                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => airwayInvoicePrintInvoice(orderId)}>
+                        <i className="bi bi-printer mx-1"></i>Print Airway Invoice
+                    </button>
                     <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
                         {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
                     </button>
