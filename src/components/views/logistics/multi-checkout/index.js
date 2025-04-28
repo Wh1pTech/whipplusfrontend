@@ -17,6 +17,7 @@ import { removeOrderAction, saveOrderAction } from '@/components/actions/OrderAc
 import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
 import CashBalanceModal from '@/components/modals/CashBalanceModal';
 import EwalletModal from '@/components/modals/EwalletModal';
+import EinvoiceReceiptModal from '@/components/modals/EinvoiceReceiptModal';
 
 
 
@@ -33,6 +34,7 @@ const MultiCheckout = () => {
     const [cartLoading, setCartLoading] = useState(false);
     const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
     const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
+    const [einvoiceReceiptModal, setEinvoiceReceiptModal] = useState(false);
     const [paymentType, setPaymentType] = useState(activeOrderData?.payment_method || 'cash');
     const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
     const dispatch = useDispatch();
@@ -221,7 +223,16 @@ const MultiCheckout = () => {
                 referencemodal.show();
             }
         }
-    }, [emailReceiptModal]);
+        if (einvoiceReceiptModal) {
+           dispatch(setIsCashModalOpen(false));
+            setEinvoiceReceiptModal(false);
+            const modalReferenceElementeinvoice = document.getElementById('einvoiceReceiptModal');
+            const referencemodaleinvoice = new bootstrap.Modal(modalReferenceElementeinvoice);// Retrieve the modal instance
+            if (referencemodaleinvoice) {
+                referencemodaleinvoice.show();
+            }   
+        }
+    }, [emailReceiptModal, einvoiceReceiptModal]);
     const handleProceedToPayment = () => {
         if (paymentType == 'wallet' && !selectedEwallet) { 
             toast.error('Please select a wallet', {
@@ -396,8 +407,9 @@ const MultiCheckout = () => {
             {showPaymentModal && <PaymentModal isSingleOrder={false} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
             <PaymentReferenceModal />
 
-            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} />}
+            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} setEinvoiceReceiptModal={(data) => setEinvoiceReceiptModal(data)}/>}
             <EmailReceiptModal />
+            <EinvoiceReceiptModal />
             {/* <CashBalanceModal
                 show={showCashBalanceModal}
                 onClose={handleCashBalanceSkip}
