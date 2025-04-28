@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
 import Modal from "react-bootstrap/Modal";
-import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
+import { printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
 const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder,orders }) => {
     const [loading, setLoading] = useState(false);
@@ -133,6 +133,25 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
             }
         })
     }
+    const airwayInvoicePrintInvoicemulti = () => {
+        const payload = {
+            order_ids: orders || [],
+        }
+        printOrderAirwayInvoiceMultiAction(payload, (response, error) => {
+            if (response) {
+                // dispatch(setActiveOrderData({}));
+                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                // if (button) {
+                //     button.click(); // Trigger the click event
+                // }
+                printThermalInvoice(response.invoice_html);
+                setLoading(false);
+            } else {
+                setLoading(false);
+
+            }
+        })
+    }
     const airwayInvoicePrintInvoice = () => {
         const payload = {
             order_id: orderId || '',
@@ -194,6 +213,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className="btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>
                         {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway Invoice</button>}
+                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoicemulti()}>All Airway Invoices</button>}
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
 
