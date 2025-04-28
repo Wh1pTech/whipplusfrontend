@@ -535,6 +535,10 @@ function Report() {
                             : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
                     "Customer Name": row?.customeraddressshipping_name || "",
                     "Store ID": row?.user?.branch?.store_id || "",
+                    "Product Name": row?.order?.carts?.map((item) => item?.product?.title).join(", ") || "",
+                    "Product SKU": row?.order?.carts?.map((item) => item?.product?.sku).join(", ") || "",
+                    "SST": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax:row?.order?.tax_amount || "0",
+                    "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount:0 || "0",
                     "Date": moment(row?.created_at).format("DD/MM/YYYY"),
                 }));
                 // setCsvData(csvData);
