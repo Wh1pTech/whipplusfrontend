@@ -5,23 +5,17 @@ import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Modal from 'react-bootstrap/Modal';
 
-const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaymentModal, activeOrderData, orderId }) => {
+const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentModal, setHidePaymentModal, activeOrderData, orderId }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
     const [total, setTotal] = useState(0);
     const dispatch = useDispatch();
 
     useEffect(() => {
-        if (type == 'cod') {
-            setTotal(activeOrderData?.cod_total_amount || 0);
-        } else {
-            if (activeOrderData && activeOrderData?.total_amount_with_tax) {
-                setTotal(activeOrderData?.total_amount_with_tax);
-            } else {
-                setTotal(0);
-            }
+        if (activeOrderData) {
+            setTotal(activeOrderData?.total_amount_with_tax || 0);
         }
-    }, [activeOrderData, type]);
+    }, [activeOrderData]);
     ///add useEFfect for the keypress event
     useEffect(() => {
         const handleNumberClick = (e) => {
@@ -193,11 +187,9 @@ const PaymentModal = ({ type, showPaymentModal, setShowPaymentModal, setHidePaym
                         <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                             <button type="button" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => setShowPaymentModal(false)}>Cancel</button>
                             <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
-                                if (Number(display) >= total) {
+                    
                                     createPayment();
-                                } else {
-                                    toast.warning("Kindly complete the payment for this order. Thank you! 😊");
-                                }
+                               
                             }}>{cartLoading ? "Loading..." : "Paid"}</button>
                         </div>
                         {/* <button type="button" className="btn  bg-success-light px-5 py-3" onClick={() => printReceipt()}> test cash drawer</button> */}

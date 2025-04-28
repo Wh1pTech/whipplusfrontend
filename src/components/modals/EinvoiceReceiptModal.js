@@ -5,7 +5,7 @@ import { useFormik } from "formik";
 import * as     yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { createEinvoiceAction } from "../actions";
-import { setActiveOrderData } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setIsCashModalOpen } from "@/redux/auth/user.slice";
 
 const schema = yup.object().shape({
     name: yup.string().required("Name is required"),
@@ -23,11 +23,7 @@ const EinvoiceReceiptModal = () => {
 
     const success = () => {
         console.log("success");
-        const modalReferenceElement = document.getElementById('cashReceiptModal');
-        const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-        if (referencemodal) {
-            referencemodal.show();
-        }
+       dispatch(setIsCashModalOpen(true));
     }
     const confirmCheckout = () => {
         setLoading(true);

@@ -74,9 +74,9 @@ const OrderSummary = () => {
             state: receiverAddress ? stateOptions2?.find(item => item.value === receiverAddress?.state)?.label : "",
             country: receiverAddress ? CountryOptions?.find(item => item.value === receiverAddress?.country)?.label : "",
             parcel_name: activeOrderData ? activeOrderData.sub_total : "",
-            tax: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData?.cod_tax : activeOrderData?.tax_amount || 0,
+            tax: activeOrderData && (parseFloat(activeOrderData?.payment_method_amount) > 0) ? activeOrderData?.cod_tax : activeOrderData?.tax_amount || 0,
             parcel_weight_price: activeOrderData ? activeOrderData.shipping_price : '',
-            price: activeOrderData && (activeOrderData?.payment_method == 'cod') ? activeOrderData?.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
+            price: activeOrderData && (parseFloat(activeOrderData?.payment_method_amount) > 0) ? activeOrderData?.cod_total_amount : activeOrderData?.total_amount_with_tax || 0,
             minimum_payable_amount: receiverAddress ? receiverAddress?.minimum_payable_amount : 0,
             bank_name: receiverAddress ? receiverAddress?.bank_name : "",
             bank_account_name: receiverAddress ? receiverAddress?.bank_account_name : "",
@@ -173,6 +173,16 @@ const OrderSummary = () => {
             }
         }
     }, [senderAddress]);
+
+    const getProductsWeight = () => {
+        let weight = receiverAddress?.parcel_weight;
+        if (weight <= 1) {
+            return weight
+        } else {
+            return Math.ceil(receiverAddress?.parcel_weight);
+        }
+    };
+
     return (
         <div className=''>
             <div className='d-flex flex-row'>
@@ -408,7 +418,7 @@ const OrderSummary = () => {
                         Order Summary
                     </p>
 
-                    {activeOrderData?.payment_method == 'cod' && <>
+                    {(parseFloat(activeOrderData?.payment_method_amount) > 0) && <>
                         <p className='fs-16 fw-bold'>COD Details:</p>
                         <div className="mb-3 row">
                             <label htmlFor="minimum_payable_amount" className="col-sm-3 col-form-label  fs-16">Bank Name</label>
@@ -494,7 +504,7 @@ const OrderSummary = () => {
                         </div>
                     </>}
                     <div className="mb-3 row">
-                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {Math.ceil(receiverAddress?.parcel_weight)}Kg</label>
+                        <label htmlFor="parcel_weight_price" className="col-sm-3 col-form-label  fs-16">Weight: {getProductsWeight()}Kg</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="parcel_weight_price" value={formik.values.parcel_weight_price} className={`form-control p-2 ${formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && "error"}`} id="parcel_weight_price" placeholder="RM 0.00" onChange={formik.handleChange} />
                             {formik.errors.parcel_weight_price && formik.touched.parcel_weight_price && (
@@ -502,7 +512,7 @@ const OrderSummary = () => {
                             )}
                         </div>
                     </div>
-                    {activeOrderData?.payment_method == 'cod' && < div className="mb-3 row">
+                    {(parseFloat(activeOrderData?.payment_method_amount) > 0) && < div className="mb-3 row">
                         <label htmlFor="minimum_payable_amount" className="col-sm-3 col-form-label  fs-16">COD</label>
                         <div className="col-sm-9">
                             <input readOnly type="text" name="price" value={formik.values.minimum_payable_amount} className={`form-control p-2 ${formik.errors.price && formik.touched.price && "error"}`} id="price" placeholder="RM 0.00" onChange={formik.handleChange} />
