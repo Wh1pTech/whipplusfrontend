@@ -545,6 +545,7 @@ const Report = () => {
                     "SST amount": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax : row?.order?.tax_amount || "0",
                     "Discount": row?.order?.discount_amount || "0",
                     "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
+                    "COD Value": row?.order?.receiving_address?.cod_price || "0",
                     "Net Amount": row?.amount || "0.00",
                     "Payment Method":
                     row?.status === "draft"
