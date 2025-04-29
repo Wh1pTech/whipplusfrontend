@@ -8,7 +8,7 @@ import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } fr
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { paymentTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,7 @@ const customStyles = {
     }),
 };
 
-function Report() {
+const Report = () => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
@@ -480,7 +480,16 @@ function Report() {
         "Store ID",
         "Date",
     ];
-
+    const getDeliveryType = (order) => {
+    if(!order?.shipping_address||!order?.receiving_address){
+        return "Local";
+    }
+    if(order?.shipping_address?.country === order?.receiving_address?.country){
+        return "Local";
+    }else{
+        return "Delivery";
+    }
+}
   
     const downloadTransactions = async (params) => {
 
@@ -520,26 +529,32 @@ function Report() {
 
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
-
                 const csvData = response.data.map((row, index) => ({
-                    "#": index + 1,
-                    "Order Number": row?.order?.order_number || "",
-                    "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
-                    "Amount": `RM ${row?.amount || "0.00"}`,
-                    "Bank Name": row?.customeraddressshipping_bank_name || "",
-                    "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
-                    "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
-                    "Payment Method":
-                        row?.status === "draft"
-                            ? ""
-                            : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
-                    "Customer Name": row?.customeraddressshipping_name || "",
-                    "Store ID": row?.user?.branch?.store_id || "",
+                    // "#": index + 1,
+                    "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                    "Store Name": row?.user?.branch?.business_name || "",
+                    "Branch ID": row?.branch?.ninja_branch_id || "",
+                    "Store ID": row?.branch?.store_id || "",
                     "Product Name": row?.order?.carts?.map((item) => item?.product?.title).join(", ") || "",
                     "Product SKU": row?.order?.carts?.map((item) => item?.product?.sku).join(", ") || "",
-                    "SST": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax:row?.order?.tax_amount || "0",
-                    "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount:0 || "0",
-                    "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                    "Order Number": row?.order?.order_number || "",
+                    "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
+                    "Delivery Type":getDeliveryType(row?.order),
+                    "Billing Zone":locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
+                    "Quantity": row?.order?.carts?.length || "0",
+                    "SST amount": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax : row?.order?.tax_amount || "0",
+                    "Discount": row?.order?.discount_amount || "0",
+                    "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
+                    "Net Amount": row?.amount || "0.00",
+                    "Payment Method":
+                    row?.status === "draft"
+                        ? ""
+                            : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
+                     "Customer Name": row?.customeraddressshipping_name || "",
+                     "Bank Name": row?.customeraddressshipping_bank_name || "",
+                    "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
+                     "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
+                    
                 }));
                 // setCsvData(csvData);
                 let options = {
