@@ -545,16 +545,16 @@ const Report = () => {
                     "SST amount": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax : row?.order?.tax_amount || "0",
                     "Discount": row?.order?.discount_amount || "0",
                     "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
-                    "COD Value": row?.order?.receiving_address?.cod_price || "0",
+                    "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
                     "Net Amount": row?.amount || "0.00",
                     "Payment Method":
                     row?.status === "draft"
                         ? ""
                             : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
                      "Customer Name": row?.customeraddressshipping_name || "",
-                     "Bank Name": row?.customeraddressshipping_bank_name || "",
-                    "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
-                     "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
+                     "Bank Name": parseFloat(row?.payment_method_amount > 0) ? row?.customeraddressshipping_bank_name :"",
+                    "Bank Account Name": parseFloat(row?.payment_method_amount > 0) ?  row?.customeraddressshipping_bank_account_name : "",
+                     "Bank Account Number":  parseFloat(row?.payment_method_amount > 0) ? row?.customeraddressshipping_bank_account_number : "",
                     
                 }));
                 // setCsvData(csvData);
