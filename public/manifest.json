@@ -1,6 +1,6 @@
 {
-    "name": "My awesome PWA app",
-    "short_name": "PWA App",
+    "name": "Whip POS",
+    "short_name": "Whip POS",
     "icons": [
       {
         "src": "/next.svg",

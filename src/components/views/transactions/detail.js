@@ -296,7 +296,7 @@ const TransactionDetails = () => {
                                 />
                             </div>
                         </div>}
-                        {transaction?.order?.payment_method === "cod" && <> <div className="form-group col-md-8 row mb-3">
+                        {(transaction?.order?.payment_method_amount > 0) && <> <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Bank Name</label>
                             <div className="col-sm-9">
                                 <input

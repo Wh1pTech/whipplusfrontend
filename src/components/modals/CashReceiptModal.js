@@ -1,11 +1,12 @@
 import Router from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
-import { printAirwayInvoiceAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
+import Modal from "react-bootstrap/Modal";
+import { printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
-const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders,setEinvoiceReceiptModal }) => {
+const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder,orders, setEinvoiceReceiptModal }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
@@ -38,24 +39,15 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders,setEinvoi
         setLoading(false);
     }
 
-    const loadCartData = () => {
-        ViewAddedCartAction((response, err) => {
-            if (response) {
-                const orderResponse = response.data.orders.map(order => ({ label: order.order_number, value: order.id }));
-                setOrdersList(orderResponse);
-
-            } else {
-                console.log(err);
-            }
-        });
-    }
     useEffect(() => {
-        if (token) {
-            loadCartData();
+        if (token && allOrders.length > 0) {
+            const orderResponse = allOrders.map(order => ({ label: order.order_number, value: order.id }));
+            setOrdersList(orderResponse);
         }
-    }, [token]);
+    }, [token, allOrders]);
     const cancel = () => {
         if (!loading) {
+            dispatch(setIsCashModalOpen(false));
             dispatch(setActiveOrderData({}));
             dispatch(setOrders([]));
             window.location.href = '/logistics/menu';
@@ -153,6 +145,25 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders,setEinvoi
             }
         })
     }
+    const airwayInvoicePrintInvoicemulti = () => {
+        const payload = {
+            order_ids: orders || [],
+        }
+        printOrderAirwayInvoiceMultiAction(payload, (response, error) => {
+            if (response) {
+                // dispatch(setActiveOrderData({}));
+                // const button = document.getElementById('completedPaymentRef'); // Access the button by ID
+                // if (button) {
+                //     button.click(); // Trigger the click event
+                // }
+                printThermalInvoice(response.invoice_html);
+                setLoading(false);
+            } else {
+                setLoading(false);
+
+            }
+        })
+    }
     const airwayInvoicePrintInvoice = () => {
         const payload = {
             order_id: orderId || '',
@@ -175,9 +186,19 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders,setEinvoi
     
 
     return (
-        <div className="modal fade modal-xl" id="cashReceiptModal" tabIndex="-1" aria-labelledby="paymentModalLabel" >
-            <div className="modal-dialog ">
-                <div className="modal-content p-3  text-center my-auto">
+        <Modal
+        show={isCashModalOpen}
+        onHide={() => onclose()}
+        backdrop="static"
+        keyboard={false}
+        size="lg"
+        id="cashReceiptModal"
+        centered
+
+    >
+        {/* <div className="modal fade modal-xl"  tabIndex="-1" aria-labelledby="paymentModalLabel" > */}
+            <div className=" ">
+                <div className="p-3  text-center my-auto">
                     <div className="modal-body mb-3 px-5">
                         <i className="bi bi-check2-circle  check-icon"></i>
                         <p className="fs-2">Payment Done</p>
@@ -205,7 +226,8 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders,setEinvoi
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className="btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} data-bs-dismiss="modal" onClick={() => sendEinvoice()}>Einvoice Receipt</button>
-                        {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} data-bs-dismiss="modal" onClick={() => airwayInvoicePrintInvoice()}>Airway Invoice</button>}
+                        {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway Invoice</button>}
+                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoicemulti()}>All Airway Invoices</button>}
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
 
@@ -213,7 +235,7 @@ const CashReceiptModal = ({ setEmailReceiptModal, isSingleOrder,orders,setEinvoi
                     </div>
                 </div>
             </div>
-        </div>
+            </Modal>
     )
 }
 export default CashReceiptModal;

@@ -31,6 +31,7 @@ function Cod() {
             percentage: 0,
             fixed: 0,
             sgd_currency_rate: 0,
+            php_currency_rate: 0,
         },
         validationSchema: schema,
         onSubmit: (values) => {
@@ -57,6 +58,7 @@ function Cod() {
                     percentage: response?.data?.percentage,
                     fixed: response?.data?.fixed,
                     sgd_currency_rate: response?.data?.sgd_currency_rate,
+                    php_currency_rate: response?.data?.php_currency_rate,
                 });
             }
         })
@@ -89,9 +91,18 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">SGD Currency Rate</label>
                     <div className="col-sm-8">
-                        <input type="number" name="sgd_currency_rate" value={formik.values.sgd_currency_rate} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="sgd_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
+                        <input type="number" name="sgd_currency_rate" value={formik.values.sgd_currency_rate} className={`form-control p-2 ${formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && "error"}`} id="sgd_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
                         {formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && (
                             <p className=" text-danger">{formik.errors.sgd_currency_rate}</p>
+                        )}
+                    </div>
+                </div>
+                <div className="mb-3 row ">
+                    <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">PHP Currency Rate</label>
+                    <div className="col-sm-8">
+                        <input type="number" name="php_currency_rate" value={formik.values.php_currency_rate} className={`form-control p-2 ${formik.errors.php_currency_rate && formik.touched.php_currency_rate && "error"}`} id="php_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
+                        {formik.errors.php_currency_rate && formik.touched.php_currency_rate && (
+                            <p className=" text-danger">{formik.errors.php_currency_rate}</p>
                         )}
                     </div>
                 </div>
