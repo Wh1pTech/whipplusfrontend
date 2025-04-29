@@ -28,6 +28,7 @@ const InsuranceAmount = () => {
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = {
+                insurance_value: values.price,
                 insurance_amount: values.insurance_amount,
                 order_id: activeOrderData.id
             }
