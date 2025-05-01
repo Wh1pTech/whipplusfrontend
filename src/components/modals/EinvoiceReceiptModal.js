@@ -143,7 +143,7 @@ const EinvoiceReceiptModal = () => {
                             </div>
                             <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                                 <button type="button" id="cancelEinvoiceRecRef" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => success()}>Cancel</button>
-                                <button type="submit" disabled={loading} className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Send"}</button>
+                                <button type="submit" disabled={loading} className=" btn btn-light bg-white  border  border-light-subtle px-5 py-3 " >{loading ? "Loading..." : "Generate"}</button>
                             </div>
                         </div>
                     </form>}
