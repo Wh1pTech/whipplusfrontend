@@ -8,7 +8,7 @@ import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } fr
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { paymentTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,7 @@ const customStyles = {
     }),
 };
 
-function Report() {
+const Report = () => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
@@ -480,7 +480,16 @@ function Report() {
         "Store ID",
         "Date",
     ];
-
+    const getDeliveryType = (order) => {
+    if(!order?.shipping_address||!order?.receiving_address){
+        return "Local";
+    }
+    if(order?.shipping_address?.country === order?.receiving_address?.country){
+        return "Local";
+    }else{
+        return "Delivery";
+    }
+}
   
     const downloadTransactions = async (params) => {
 
@@ -520,36 +529,75 @@ function Report() {
 
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
+                const csvData = [];
+                response.data.forEach((row) => {
+                    const baseData = {
+                        "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                        "Store Name": row?.user?.branch?.business_name || "",
+                        "Branch ID": row?.branch?.ninja_branch_id || "",
+                        "Store ID": row?.branch?.store_id || "",
+                        "Product Name": "",
+                        "Product SKU": "",
+                        "Order Number": row?.order?.order_number || "",
+                        "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
+                        "Delivery Type": getDeliveryType(row?.order),
+                        "Billing Zone": locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
+                        "Quantity": row?.order?.carts?.length || "0",
+                        "SST amount": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax : row?.order?.tax_amount || "0",
+                        "Discount": row?.order?.discount_amount || "0",
+                        "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
+                        "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
+                        "Net Amount": `RM ${row?.amount || "0.00"}`,
+                        "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
+                        "Customer Name": row?.customeraddressshipping_name || "",
+                        "Bank Name": row?.customeraddressshipping_bank_name || "",
+                        "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
+                        "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
+                    };
 
-                const csvData = response.data.map((row, index) => ({
-                    "#": index + 1,
-                    "Order Number": row?.order?.order_number || "",
-                    "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
-                    "Amount": `RM ${row?.amount || "0.00"}`,
-                    "Bank Name": row?.customeraddressshipping_bank_name || "",
-                    "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
-                    "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
-                    "Payment Method":
-                        row?.status === "draft"
-                            ? ""
-                            : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
-                    "Customer Name": row?.customeraddressshipping_name || "",
-                    "Store ID": row?.user?.branch?.store_id || "",
-                    "Product Name": row?.order?.carts?.map((item) => item?.product?.title).join(", ") || "",
-                    "Product SKU": row?.order?.carts?.map((item) => item?.product?.sku).join(", ") || "",
-                    "SST": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax:row?.order?.tax_amount || "0",
-                    "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount:0 || "0",
-                    "Date": moment(row?.created_at).format("DD/MM/YYYY"),
-                }));
-                // setCsvData(csvData);
-                let options = {
+                    if (row?.order?.carts && row?.order?.carts.length > 0) {
+                        // First row with all data
+                        csvData.push({
+                            ...baseData,
+                            "Product Name": row?.order?.carts[0]?.product?.title || "",
+                            "Product SKU": row?.order?.carts[0]?.product?.sku || ""
+                        });
 
-                }
-                const csv =  json2csv(csvData, options);
+                        // Additional rows with only product details
+                        for (let i = 1; i < row?.order?.carts.length; i++) {
+                            csvData.push({
+                                "Date": "",
+                                "Store Name": "",
+                                "Branch ID": "",
+                                "Store ID": "",
+                                "Product Name": row?.order?.carts[i]?.product?.title || "",
+                                "Product SKU": row?.order?.carts[i]?.product?.sku || "",
+                                "Order Number": "",
+                                "Tracking Number": "",
+                                "Delivery Type": "",
+                                "Billing Zone": "",
+                                "Quantity": "",
+                                "SST amount": "",
+                                "Discount": "",
+                                "COD Fees": "",
+                                "COD Value": "",
+                                "Net Amount":`RM ${row?.order?.carts[i]?.product?.price*row?.order?.carts[i]?.quantity || 0}`,
+                                "Payment Method": "",
+                                "Customer Name": "",
+                                "Bank Name": "",
+                                "Bank Account Name": "",
+                                "Bank Account Number": ""
+                            });
+                        }
+                    } else {
+                        csvData.push(baseData);
+                    }
+                });
+
+                let options = {}
+                const csv = json2csv(csvData, options);
                 fileDownload(csv, "transactions.csv");
-
             }
-                  
         });
     }
     const handleDownloadCSV = async () => {

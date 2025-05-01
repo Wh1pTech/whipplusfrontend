@@ -264,7 +264,7 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={paymentTypeOptions.find((item) => item.value === transaction?.order?.payment_method)?.label || ''}
+                                    value={paymentTypeOptions.find((item) => item.value === transaction?.payment_method)?.label || ''}
                                     readOnly
                                 />
                             </div>

@@ -81,7 +81,8 @@ function PostCodeTab() {
     onSubmit: (values, actions) => {
       let payload = {
         zipcode: values.zipcode,
-        region: values.region
+        region: values.region,
+        country: values.country
       };
       actions.setSubmitting(true);
       CreatePostCodesAction(payload, (response, err) => {

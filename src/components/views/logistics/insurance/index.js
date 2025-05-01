@@ -20,14 +20,15 @@ const InsuranceAmount = () => {
     const user = useSelector(state => state.data.user);
     const formik = useFormik({
         initialValues: {
-            price: '0',
-            percentage: '1.5',
-            insurance_amount: '0',
+            price: 0,
+            percentage: 1.5,
+            insurance_amount: 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = {
+                insurance_value: Number(values.price),
                 insurance_amount: values.insurance_amount,
                 order_id: activeOrderData.id
             }
