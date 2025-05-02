@@ -90,4 +90,5 @@ export const bankNameOptions = [
     { value: "RHB Bank", label: "RHB Bank" },
     { value: "Standard Chartered Bank", label: "Standard Chartered Bank" },
     { value: "United Overseas Bank (UOB)", label: "United Overseas Bank (UOB)" },
+    { value: "Simpanan Nasional", label: "Simpanan Nasional"}
 ];
