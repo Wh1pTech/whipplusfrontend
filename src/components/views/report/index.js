@@ -149,13 +149,13 @@ const Report = () => {
             <Select
                 type="text"
                 styles={customStyles}
-                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                value={paymentTypeOptions.filter(item => item.value !== 'cod').find(option => option.value === selectedValue)}
                 onChange={(selectedOption) => {
                     const filterValue = selectedOption ? selectedOption.value : '';
                     onFilter(filterValue); // Pass only the value to the onFilter function
                     column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
                 }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')]}
                 placeholder="Select Payment"
             />
         );
@@ -235,7 +235,7 @@ const Report = () => {
             width: '100px',
             filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
             filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
                     acc[option.value] = option.label;
                     return acc;
                 }, {}),
@@ -739,7 +739,7 @@ const Report = () => {
                         }}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">
-                        {paymentTypeOptions.map((option) => (
+                        {paymentTypeOptions.filter(item => item.value !== 'cod').map((option) => (
                             <div key={option.value} className="d-flex flex-row flex-wrap gap-1 align-items-center">
                                 <label htmlFor={option.value} className="form-check-label">
                                     {option.label}
@@ -754,6 +754,19 @@ const Report = () => {
                                 />
                             </div>
                         ))}
+                        <div key={'cashondelivery'} className="d-flex flex-row flex-wrap gap-1 align-items-center">
+                                <label htmlFor={'cashondelivery'} className="form-check-label">
+                                    CASH ON DELIVERY
+                                </label>
+                                <input
+                                    id={'cod'}
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    value={'cashondelivery'}
+                                    checked={selectedOptions.includes('cashondelivery')}
+                                    onChange={handleCheckboxChange}
+                                />
+                        </div>
                     </div>
                 </div>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">
