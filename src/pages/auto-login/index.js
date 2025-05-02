@@ -17,10 +17,11 @@ const AutoLogin = () => {
             localStorage.setItem('auth_token', token);
             profile((response, err) => {
                 if (response) {
-                    const userData={ ...response?.user, token: response?.token, branch: response?.branch ,google2fa_auth: response?.google2fa_auth}
+                    const userData={ ...response?.user, permissions: response?.permissions, token: response?.token, branch: response?.branch ,google2fa_auth: response?.google2fa_auth}
                     dispatch(setUser(userData));
                     setAuthUser(userData);
                     localStorage.setItem('auth_profile', JSON.stringify(response.user));
+                    localStorage.setItem('permissions', JSON.stringify(response.permissions));
                    
                 }
             });

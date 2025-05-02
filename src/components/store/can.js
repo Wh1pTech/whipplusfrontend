@@ -1,5 +1,5 @@
 import { Ability, AbilityBuilder } from "@casl/ability";
-import { PROFILE_KEY } from '../constants/AuthConstant';
+import { PROFILE_KEY, PROFILE_PERMISSION } from '../constants/AuthConstant';
 import { ROLE } from '../constants/AppConstant';
 
 const ability = new Ability();
@@ -34,10 +34,13 @@ export const getSuperAdminAccess = () => {
 
 export const setUserPermissions = () => {
     let sUser = localStorage.getItem(PROFILE_KEY) || "";
-    if (sUser) {
-        sUser = JSON.parse(sUser);
+    let permissions = localStorage.getItem(PROFILE_PERMISSION) || "";
+    console.log('********sUser', permissions);
+    if (permissions) {
+        permissions = JSON.parse(permissions);
     }
-    ability.update(defineRulesFor(sUser?.roleId?.permissions || []));
+    console.log('*******permissions', permissions);
+    ability.update(defineRulesFor(permissions || []));
 }
 
 const defineRulesFor = (permissions) => {
@@ -46,9 +49,10 @@ const defineRulesFor = (permissions) => {
 
     if (permissions) {
         permissions.forEach((p) => {
-            can('access', p.key);
+            console.log("****************p.key", p.key, p);
+            can('access', p.key ?? p);
         });
     }
-
+    console.log('********rules',rules);
     return rules;
 };

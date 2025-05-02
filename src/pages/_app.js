@@ -63,6 +63,7 @@ function AppContent({ Component, pageProps }) {
           setUserData({ ...response?.user, token: response?.token, branch: response?.branch });
 
           localStorage.setItem('auth_profile', JSON.stringify(response.user));
+          localStorage.setItem('permissions', JSON.stringify(response?.permissions));
 
           if (response?.user?.steps < 6) {
 
@@ -160,7 +161,6 @@ function AppContent({ Component, pageProps }) {
 }
 
 function RootLayout({ Component, pageProps }) {
-
   return (
     <Fragment>
       <Head>

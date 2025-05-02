@@ -59,6 +59,7 @@ axios.interceptors.response.use((response) => {
 
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_profile');
+        localStorage.removeItem('permissions');
 
         if (Router.pathname == '/login' || Router.pathname == '/signup') {
             Router.push(Router.pathname);

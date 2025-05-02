@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import LoginAsModal from "@/components/modals/LoginAsModal";
 import PosClosingCashModal from "@/components/modals/PosClosingCashModal";
+import canAccess from "@/components/store/can";
 
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
@@ -95,7 +96,7 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1  my-auto d-sm-inline">Menu</div>
                                 </span>
                             </li>}
-                            {!notAccessibleMenu && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {!notAccessibleMenu && canAccess('access', 'view customers') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => {
                                     Router.push('/logistics/customers?usersData=all');
                                     setShowMenu(!showMenu)
@@ -116,28 +117,28 @@ const LogisticsSidebar = ({ userData }) => {
                                     </li>}
                                 </ul>}
                             </li>}
-                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            { canAccess('access', 'view transactions')  && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/transaction')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/transaction') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
-                            </li>
-                            {showMenuOptions() && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            </li>}
+                            {showMenuOptions() && canAccess('access', 'view branches') && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
                             </li>}
-                            {showMenuOptions() && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {showMenuOptions() && canAccess('access', 'invite users') && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/user_branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/user_branch') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Invite User</div></span>
                             </li>}
-                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {canAccess('access', 'view sales report') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/report')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/report') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Report</div></span>
-                            </li>
-                            {showMenuOptions() && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            </li>}
+                            {showMenuOptions() && canAccess('access', 'view products') && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
@@ -152,16 +153,16 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                             </li>
-                            {showMenuOptions() && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {showMenuOptions() && canAccess('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => { Router.push(`${router?.pathname}?loginAs=true`); handleShowLoginAsModal() }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.loginAs === "true") && "active"}`}>
                                     <div> <i className="fs-4 bi bi-key me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Switch Branch</div></span>
                             </li>}
-                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {canAccess('access', 'view settings') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
-                            </li>
+                            </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => handleShowPosCashClosingModal()} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
                                     <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>

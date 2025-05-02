@@ -70,8 +70,10 @@ function SecurityTab() {
       disable2factorAuth({},(response,err) => {
         if (response) {
           const user=response.data.user;
-          dispatch(setUser({ ...response?.data?.user,token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
+          const permissions = response?.data?.permissions;
+          dispatch(setUser({ ...response?.data?.user, permissions: response?.data?.permissions, token: response?.data?.token,branch: response?.data?.branch,google2fa_auth: response?.data?.google2fa_auth }));
           localStorage.setItem('auth_profile',JSON.stringify(user));
+          localStorage.setItem('permissions', JSON.stringify(permissions));
           formik.setSubmitting(false);
         } else {
           formik.setSubmitting(false);
