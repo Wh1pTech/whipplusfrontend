@@ -572,7 +572,7 @@ const Report = () => {
                                 "Store ID": "",
                                 "Product Name": row?.order?.carts[i]?.product?.title || "",
                                 "Product SKU": row?.order?.carts[i]?.product?.sku || "",
-                                "Order Number": "",
+                                "Order Number": row?.order?.order_number || "",
                                 "Tracking Number": "",
                                 "Delivery Type": "",
                                 "Billing Zone": "",
