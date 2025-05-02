@@ -531,6 +531,11 @@ const Report = () => {
             if (response) {
                 const csvData = [];
                 response.data.forEach((row) => {
+
+                    const products  = row?.order?.carts || [];
+
+                    const productPrice = products.length > 0 ? products.reduce((prev, item) => prev + (item.price * item.quantity), 0): 0;
+
                     const baseData = {
                         "Date": moment(row?.created_at).format("DD/MM/YYYY"),
                         "Store Name": row?.user?.branch?.business_name || "",
@@ -547,6 +552,7 @@ const Report = () => {
                         "Discount": row?.order?.discount_amount || "0",
                         "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
                         "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
+                        "Amount": `RM ${row?.amount ? (row.amount - productPrice).toFixed(2) : "0.00"}`,
                         "Net Amount": `RM ${row?.amount || "0.00"}`,
                         "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                         "Customer Name": row?.customeraddressshipping_name || "",
@@ -566,27 +572,28 @@ const Report = () => {
                         // Additional rows with only product details
                         for (let i = 1; i < row?.order?.carts.length; i++) {
                             csvData.push({
-                                "Date": "",
-                                "Store Name": "",
-                                "Branch ID": "",
-                                "Store ID": "",
+                                "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                                "Store Name": row?.user?.branch?.business_name || "",
+                                "Branch ID": row?.branch?.ninja_branch_id || "",
+                                "Store ID": row?.branch?.store_id || "",
                                 "Product Name": row?.order?.carts[i]?.product?.title || "",
                                 "Product SKU": row?.order?.carts[i]?.product?.sku || "",
                                 "Order Number": row?.order?.order_number || "",
-                                "Tracking Number": "",
-                                "Delivery Type": "",
-                                "Billing Zone": "",
-                                "Quantity": "",
+                                "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
+                                "Delivery Type": getDeliveryType(row?.order),
+                                "Billing Zone": locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
+                                "Quantity": row?.order?.carts[i]?.quantity || 0,
                                 "SST amount": "",
                                 "Discount": "",
                                 "COD Fees": "",
                                 "COD Value": "",
-                                "Net Amount":`RM ${row?.order?.carts[i]?.product?.price*row?.order?.carts[i]?.quantity || 0}`,
-                                "Payment Method": "",
-                                "Customer Name": "",
-                                "Bank Name": "",
-                                "Bank Account Name": "",
-                                "Bank Account Number": ""
+                                "Amount": `RM ${row?.order?.carts[i]?.product?.price*row?.order?.carts[i]?.quantity || 0}`,
+                                "Net Amount": "",
+                                "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
+                                "Customer Name": row?.customeraddressshipping_name || "",
+                                "Bank Name": row?.customeraddressshipping_bank_name || "",
+                                "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
+                                "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                             });
                         }
                     } else {
