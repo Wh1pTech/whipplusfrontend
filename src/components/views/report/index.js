@@ -541,7 +541,7 @@ const Report = () => {
                         "Store Name": row?.user?.branch?.business_name || "",
                         "Branch ID": row?.branch?.ninja_branch_id || "",
                         "Store ID": row?.branch?.store_id || "",
-                        "Product Name": "",
+                        "Product Name": "Delivery",
                         "Product SKU": "",
                         "Order Number": row?.order?.order_number || "",
                         "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
@@ -567,7 +567,7 @@ const Report = () => {
                         // First row with all data
                         csvData.push({
                             ...baseData,
-                            "Product Name": cartsData?.map(item => item.product?.title).join(', ') || "",
+                            "Product Name": "Delivery",
                             "Product SKU": cartsData?.map(item => item.product?.sku).join(', ') || ""
                         });
                         
