@@ -561,33 +561,35 @@ const Report = () => {
                         "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                     };
 
-                    if (row?.order?.carts && row?.order?.carts.length > 0) {
+                    const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
+
+                    if (row?.order?.carts && cartsData.length > 0) {
                         // First row with all data
                         csvData.push({
                             ...baseData,
-                            "Product Name": row?.order?.carts[0]?.product?.title || "",
-                            "Product SKU": row?.order?.carts[0]?.product?.sku || ""
+                            "Product Name": cartsData?.map(item => item.product?.title).join(', ') || "",
+                            "Product SKU": cartsData?.map(item => item.product?.sku).join(', ') || ""
                         });
-
+                        
                         // Additional rows with only product details
-                        for (let i = 1; i < row?.order?.carts.length; i++) {
+                        for (let i = 0; i <= cartsData.length - 1; i++) {
                             csvData.push({
                                 "Date": moment(row?.created_at).format("DD/MM/YYYY"),
                                 "Store Name": row?.user?.branch?.business_name || "",
                                 "Branch ID": row?.branch?.ninja_branch_id || "",
                                 "Store ID": row?.branch?.store_id || "",
-                                "Product Name": row?.order?.carts[i]?.product?.title || "",
-                                "Product SKU": row?.order?.carts[i]?.product?.sku || "",
+                                "Product Name": cartsData[i]?.product?.title || "",
+                                "Product SKU": cartsData[i]?.product?.sku || "",
                                 "Order Number": row?.order?.order_number || "",
                                 "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
                                 "Delivery Type": getDeliveryType(row?.order),
                                 "Billing Zone": locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
-                                "Quantity": row?.order?.carts[i]?.quantity || 0,
+                                "Quantity": cartsData[i]?.quantity || 0,
                                 "SST amount": "",
                                 "Discount": "",
                                 "COD Fees": "",
                                 "COD Value": "",
-                                "Amount": `RM ${row?.order?.carts[i]?.product?.price*row?.order?.carts[i]?.quantity || 0}`,
+                                "Amount": `RM ${cartsData[i]?.product?.price*cartsData[i]?.quantity || 0}`,
                                 "Net Amount": "",
                                 "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                                 "Customer Name": row?.customeraddressshipping_name || "",
