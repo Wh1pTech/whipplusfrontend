@@ -541,8 +541,8 @@ const Report = () => {
                         "Store Name": row?.user?.branch?.business_name || "",
                         "Branch ID": row?.branch?.ninja_branch_id || "",
                         "Store ID": row?.branch?.store_id || "",
-                        "Product Name": "Delivery",
-                        "Product SKU": "",
+                        "Product Name":  row?.order?.carts[0]?.product?.title || 'Delivery',
+                        "Product SKU": row?.order?.carts[0]?.product?.sku || '',
                         "Order Number": row?.order?.order_number || "",
                         "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
                         "Delivery Type": getDeliveryType(row?.order),
@@ -563,12 +563,12 @@ const Report = () => {
 
                     const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
 
-                    if (row?.order?.carts && cartsData.length > 0) {
+                    if (row?.order?.carts && cartsData.length > 0 && row?.order?.ninja_order_id) {
                         // First row with all data
                         csvData.push({
                             ...baseData,
-                            "Product Name": "Delivery",
-                            "Product SKU": cartsData?.map(item => item.product?.sku).join(', ') || ""
+                            "Product Name": row?.order?.carts[0]?.product?.title || "",
+                            "Product SKU": row?.order?.carts[0]?.product?.sku || ""
                         });
                         
                         // Additional rows with only product details
@@ -589,7 +589,7 @@ const Report = () => {
                                 "Discount": "",
                                 "COD Fees": "",
                                 "COD Value": "",
-                                "Amount": `RM ${cartsData[i]?.product?.price*cartsData[i]?.quantity || 0}`,
+                                "Amount": `RM ${cartsData[i]?.price*cartsData[i]?.quantity || 0}`,
                                 "Net Amount": "",
                                 "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                                 "Customer Name": row?.customeraddressshipping_name || "",
@@ -599,6 +599,9 @@ const Report = () => {
                             });
                         }
                     } else {
+                        if(!row?.order?.ninja_order_id){
+                            baseData.Amount = row?.amount;
+                        }
                         csvData.push(baseData);
                     }
                 });
