@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { getDocuments } from '@/components/actions/DocumentActions';
-import { AddBillingAction, updateBranchStatus } from '@/components/actions';
+import { AddBillingAction, getAllPermissions, updateBranchStatus } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import Select from 'react-select';
 import { partnerTypeOptions } from '@/components/constants/AppConstant';
@@ -52,9 +52,33 @@ const Create = ({
     const token = localStorage.getItem('auth_token');
     const contentPrintRef = useRef(null);
     const [stateOptions, setStateOptions] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [allPermissions, setAllPermissions] = useState([]);
+    const [selectedPermissions, setSelectedPermissions] = useState([]);
+
+    async function loadData(data) {
+        setLoading(true);
+        getAllPermissions(data, (response, err) => {
+
+            if (response) {
+                console.log(response.data, currentBranch);
+                setAllPermissions(response.data);
+                // setSelectedPermissions(currentBranch?.user?.all_permissions ?? []);
+                setLoading(false);
+            } else {
+                console.log(err);
+            }
+        })
+    }
+
 
     useEffect(() => {
+        if (token) {
+            loadData({ page: 1, per_page: 100 });
+        }
+    }, [token]);
 
+    useEffect(() => {
         GetState(parseInt(132)).then((result) => {
             let states = result.map((item) => {
                 return {
@@ -86,10 +110,12 @@ const Create = ({
             user_name: currentBranch?.user?.user_name || "",
             ninja_branch_id: currentBranch?.ninja_branch_id,
             is_cold_chain: currentBranch?.is_cold_chain || 0,
+            permissions: selectedPermissions || [], // default to array
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values) => {
+
             if (values?.is_cold_chain) {
                 values.is_cold_chain = 1;
             } else {
@@ -142,6 +168,17 @@ const Create = ({
             console.log('Printed');
         }
     });
+
+    const handleCheckboxChange = (permissionId) => {
+        setSelectedPermissions(prev =>
+            prev.includes(permissionId)
+                ? prev.filter(name => name !== permissionId)
+                : [...prev, permissionId]
+        );
+    };
+
+    const toTitleCase = (str) =>
+        str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
 
     const handleDownloadPDF = async () => {
         const content = contentPrintRef.current;
@@ -200,6 +237,7 @@ const Create = ({
                                 {formik.errors.user_name && formik.touched.user_name && (
                                     <p className="text-danger">{formik.errors.user_name}</p>
                                 )}
+                                {console.log(formik.errors, '*********formik error')}
                             </div>
                         </div>
                         <div className=' row col-7 mx-auto mt-3'>
@@ -427,6 +465,27 @@ const Create = ({
                             ))
 
                         }
+
+                        <div className="row col-7 mx-auto mt-3">
+                            <div className='row'>
+                                {allPermissions.map((perm) => (
+                                    <div className="col-4 permission-item mt-2" key={perm.name}>
+                                        <div className='form-check'>
+                                            <input
+                                                type="checkbox"
+                                                value={perm.name}
+                                                className="form-check-input"
+                                                checked={selectedPermissions.includes(perm.name)}
+                                                onChange={() => handleCheckboxChange(perm.name)}
+                                            />
+                                            <label className="checkbox-label">
+                                                <span className="form-check-label">{toTitleCase(perm.name)}</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                     <div className='d-flex justify-content-end mt-5 gap-2  col-7 mx-auto'>
                         {formik?.isSubmitting ? <span className="m-auto spinner-border spinner-border-sm fs-20" role="status" aria-hidden="true"></span> : <div>

@@ -10,6 +10,7 @@ import html2canvas from "html2canvas";
 import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 import { GetState } from 'react-country-state-city';
 import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
+import canAccess from '@/components/store/can';
 
 const ReportDetails = () => {
     const router = useRouter();
@@ -130,12 +131,12 @@ const ReportDetails = () => {
                     <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowEmailModal(true)}>
                         <i className="bi bi-envelope mx-1"></i>Email
                     </button>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => printContent()}>
+                    {canAccess('access', 'export reports') &&<><button className='btn btn-danger me-2' disabled={loading} onClick={() => printContent()}>
                         <i className="bi bi-printer mx-1"></i>Print
                     </button>
                     <button className='btn btn-danger me-2' disabled={loading} onClick={handleDownloadPDF}>
                         <i className="bi bi-download mx-1"></i>Download
-                    </button>
+                    </button></>}
                 </div>
 
             </div>
