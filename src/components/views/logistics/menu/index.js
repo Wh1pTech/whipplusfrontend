@@ -10,7 +10,7 @@ import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/Ord
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
-
+import canAccess from '@/components/store/can';
 
 const Menu = () => {
     const router = useRouter();
@@ -30,7 +30,9 @@ const Menu = () => {
     const [showPosModal, setShowPosModal] = useState(false);
     let posState = localStorage.getItem('isPosAmountSet');
     const [cashDrawerData, setCashDrawerData] = useState({});
+    const canEdit = canAccess('access', 'view orders');
 
+    console.log('*******canEdit', canEdit);
     useEffect(() => {
         if (token) {
             getCategories({ perPage: 10000, page: 1 }, (response, err) => {

@@ -61,7 +61,67 @@ export const paymentTypeOptions = [
 export const partnerTypeOptions = [
     { value: "1", label: "NSOS" },
     { value: "2", label: "ASN" },
+];
+
+export const userRole = [
+    { value: "ADMIN", label: "ADMIN" },
+    { value: "FINANCE", label: "FINANCE" },
+    { value: "SUPERVISOR", label: "SUPERVISOR" },
+    { value: "BRANCH", label: "BRANCH" },
 ]
+
+export const AdminPermission = [
+    // Orders
+    'view orders', 'create orders', 'update orders', 'delete orders',
+
+    // Users
+    'manage users', 'view users', 'create users', 'edit users', 'delete users', 'invite users',
+
+    // Branches
+    'view branches', 'manage branches', 'switch branches',
+
+    // Transactions
+    'view transactions', 'create transactions', 'refund transactions',
+
+    // Reports
+    'view sales report', 'export reports',
+
+    // Customers
+    'view customers', 'delete customers',
+
+    // Products
+    'view products', 'create product', 'edit product', 'delete product',
+
+    // Categories
+    'view categories', 'create category', 'edit category', 'delete category',
+
+    // Discounts
+    'view discount', 'create discount', 'edit discount', 'delete discount',
+
+    // Settings
+    'view settings', 'create settings', 'edit settings', 'delete settings',
+];
+
+export const FinancePermission = [
+    'view transactions',
+    'view sales report',
+    'export reports',
+];
+
+export const SupervisorPermission = [
+    'view customers',
+    'view transactions',
+    'refund transactions',
+    'view sales report',
+    'export reports',
+];
+
+export const BranchPermission = [
+    'view branches',
+    'manage branches',
+];
+
+
 export const cardTypeOptions = [
     { value: "debit_card", label: "Debit Card" },
     { value: "credit_card", label: "Credit Card" },
@@ -90,4 +150,5 @@ export const bankNameOptions = [
     { value: "RHB Bank", label: "RHB Bank" },
     { value: "Standard Chartered Bank", label: "Standard Chartered Bank" },
     { value: "United Overseas Bank (UOB)", label: "United Overseas Bank (UOB)" },
+    { value: "Simpanan Nasional", label: "Simpanan Nasional" }
 ];
