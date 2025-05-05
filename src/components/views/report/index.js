@@ -567,7 +567,7 @@ const Report = () => {
                         // First row with all data
                         csvData.push({
                             ...baseData,
-                            "Product Name": row?.order?.carts[0]?.product?.title || "",
+                            "Product Name": "Delivery",
                             "Product SKU": row?.order?.carts[0]?.product?.sku || ""
                         });
                         
