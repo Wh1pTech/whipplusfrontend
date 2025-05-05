@@ -99,7 +99,40 @@ export const AdminPermission = [
     'view discount', 'create discount', 'edit discount', 'delete discount',
 
     // Settings
-    'view settings', 'create settings', 'edit settings', 'delete settings',
+    'view settings',  'edit settings',
+];
+
+
+export const NewBranchPermission = [
+    // Orders
+    'view orders', 'create orders', 'update orders', 'delete orders',
+
+    // Users
+    'manage users', 'view users', 'create users', 'edit users', 'delete users', 'invite users',
+
+    // Branches
+    'switch branches',
+
+    // Transactions
+    'view transactions', 'create transactions', 'refund transactions',
+
+    // Reports
+    'view sales report', 'export reports',
+
+    // Customers
+    'view customers', 'delete customers',
+
+    // Products
+    'view products', 'create product', 'edit product', 'delete product',
+
+    // Categories
+    'view categories', 'create category', 'edit category', 'delete category',
+
+    // Discounts
+    'view discount', 'create discount', 'edit discount', 'delete discount',
+
+    // Settings
+    'view settings', 'edit settings',
 ];
 
 export const FinancePermission = [
