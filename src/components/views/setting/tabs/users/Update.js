@@ -133,7 +133,12 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             });
         }
     }, [token]);
-
+    useEffect(() => {
+        if (selectedPermissions) {
+          formik.setFieldValue("permissions", selectedPermissions);
+        }
+      }, [selectedPermissions]);
+      
     const formik = useFormik({
         initialValues: {
             name: userData && userData.user && userData.user.name ? userData.user.name : "",
@@ -304,7 +309,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                             id="user_role"
                             placeholder="select user role"
                             value={
-                                userRole.find(option => option?.value === formik.values?.user_role)
+                                userRole.find(option => option?.value == formik.values?.user_role)
                             }
                             onChange={(e) => {
                                 formik.setFieldValue('user_role', e?.value);

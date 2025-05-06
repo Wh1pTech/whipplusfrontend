@@ -61,7 +61,6 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             if (response) {
                 console.log(response.data);
                 setAllPermissions(response.data);
-                // setSelectedPermissions(currentBranch?.user?.all_permissions);
                 setLoading(false);
             } else {
                 console.log(err);
@@ -85,6 +84,11 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
         }),
     };
 
+    useEffect(() => {
+        if (selectedPermissions) {
+          formik.setFieldValue("permissions", selectedPermissions);
+        }
+      }, [selectedPermissions]);
 
     useEffect(() => {
         if (token) {
@@ -112,9 +116,13 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
     const handleRoleChange = (e) => {
         // const role = e.target.value;
         console.log(e);
-        if (e.value) {
-            console.log(rolePermissions[e.value]);
-            setSelectedPermissions(rolePermissions[e.value]);
+        if (e.value) {            
+            formik.setFieldValue('user_role', e.value);
+            const permissions = rolePermissions[e.value];
+            console.log(permissions);
+            if (permissions) {
+                setSelectedPermissions(permissions);
+            }
         }
     };
     // useEffect(() => {
@@ -146,7 +154,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             password: "",
             confirm_password: "",
             user_role: "",
-            permissions: selectedPermissions || [], // default to array
+            permissions: [], // default to array
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -337,14 +345,13 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                                 type="text"
                                 styles={customStyles}
                                 name="user_role"
-                                className={`  p-2  ${formik.errors.user_role && formik.touched.user_role && "error"}`}
+                                className={`p-2  ${formik.errors.user_role && formik.touched.user_role && "error"}`}
                                 id="user_role"
                                 placeholder="select user role"
                                 value={
-                                    userRole.find(option => option?.value === formik.values?.user_role)
+                                    userRole.find(option => option?.value == formik.values?.user_role)
                                 }
                                 onChange={(e) => {
-                                    formik.setFieldValue('user_role', e?.value);
                                     handleRoleChange(e);
 
                                 }}
@@ -355,6 +362,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             )}
                         </div>
                     </div>
+                    {console.log(formik.values)}
                     <div className="mb-1 col-12 flex-fill">
                         <h4 className="mb-3">Assign Permissions</h4>
                         <div className="row mx-auto mt-3">
