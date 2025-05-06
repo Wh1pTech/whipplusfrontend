@@ -146,7 +146,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             email: userData && userData.user && userData.user.email ? userData.user.email : "",
             role: userData && userData.role ? userData.role : "",
             mobile_number: userData && userData.user && userData.user.mobile_number ? userData.user.mobile_number : "",
-            permissions: selectedPermissions || [], // default to array
+            permissions: [], // default to array
             user_role: userData && userData.user && userData.user.user_role ? userData.user.user_role : "",
         },
         enableReinitialize: true,
