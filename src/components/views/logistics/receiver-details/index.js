@@ -73,6 +73,10 @@ const schema = yup.object().shape({
             })
         ),
     }),
+    ssm: yup.string().when('country', {
+        is: (value) => { return ['MY'].includes(value); },
+        then: () => yup.string().required('SSM is required')
+    }),
 
 
 });
@@ -133,6 +137,7 @@ const SendersDetail = () => {
             item_price: receivingAddress && receivingAddress.item_price ? receivingAddress.item_price : 0,
             item_image: '',
             authorzie_letter: '',
+            ssm: receivingAddress && receivingAddress.ssm ? receivingAddress.ssm : '',
             items: receivingAddress && receivingAddress.items ?
                 (typeof receivingAddress.items === 'string' ?
                     JSON.parse(receivingAddress.items) :
@@ -691,6 +696,15 @@ const SendersDetail = () => {
                             </div>
                         </div>
                         <div className="mb-3 row gap-0 column-gap-2">
+                            <label htmlFor="ssm" className="col-sm-4 col-form-label  fs-16">SSM/IC</label>
+                            <div className="col-sm-7">
+                                <input type="text" name="ssm" value={formik.values.ssm} className={`form-control p-2 ${formik.errors.ssm && formik.touched.ssm && "error"}`} id="ssm" placeholder="Insert SSM/IC" onChange={formik.handleChange} />
+                                {formik.errors.ssm && formik.touched.ssm && (
+                                    <p className=" text-danger">{formik.errors.ssm}</p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="instructions" className="col-sm-4 col-form-label fs-16">Instructions</label>
                             <div className="col-sm-7">
                                 <textarea
@@ -811,6 +825,7 @@ const SendersDetail = () => {
                                 )}
                             </div>
                         </div>
+                        
                         {formik.values.is_dangerous === 1 && (
                             <>
                                 <div className="mb-3 row gap-0 column-gap-2">
