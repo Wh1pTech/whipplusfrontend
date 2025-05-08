@@ -55,7 +55,7 @@ export const shippingTypeOptions = [
 export const paymentTypeOptions = [
     { value: "cash", label: "CASH" },
     { value: "card", label: "CARD" },
-    { value: "cod", label: "CASH ON DELIVERY" },
+    { value: "cod", label: "CASH" },
     { value: "wallet", label: "E-WALLET" },
 ]
 export const partnerTypeOptions = [
@@ -183,5 +183,5 @@ export const bankNameOptions = [
     { value: "RHB Bank", label: "RHB Bank" },
     { value: "Standard Chartered Bank", label: "Standard Chartered Bank" },
     { value: "United Overseas Bank (UOB)", label: "United Overseas Bank (UOB)" },
-    { value: "Simpanan Nasional", label: "Simpanan Nasional" }
+    { value: "Simpanan Nasional", label: "Simpanan Nasional"}
 ];

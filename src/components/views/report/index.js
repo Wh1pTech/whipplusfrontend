@@ -149,13 +149,13 @@ const Report = () => {
             <Select
                 type="text"
                 styles={customStyles}
-                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                value={paymentTypeOptions.filter(item => item.value !== 'cod').find(option => option.value === selectedValue)}
                 onChange={(selectedOption) => {
                     const filterValue = selectedOption ? selectedOption.value : '';
                     onFilter(filterValue); // Pass only the value to the onFilter function
                     column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
                 }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')]}
                 placeholder="Select Payment"
             />
         );
@@ -235,7 +235,7 @@ const Report = () => {
             width: '100px',
             filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
             filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
                     acc[option.value] = option.label;
                     return acc;
                 }, {}),
@@ -531,13 +531,18 @@ const Report = () => {
             if (response) {
                 const csvData = [];
                 response.data.forEach((row) => {
+
+                    const products  = row?.order?.carts || [];
+
+                    const productPrice = products.length > 0 ? products.reduce((prev, item) => prev + (item.price * item.quantity), 0): 0;
+
                     const baseData = {
                         "Date": moment(row?.created_at).format("DD/MM/YYYY"),
                         "Store Name": row?.user?.branch?.business_name || "",
                         "Branch ID": row?.branch?.ninja_branch_id || "",
                         "Store ID": row?.branch?.store_id || "",
-                        "Product Name": "",
-                        "Product SKU": "",
+                        "Product Name":  row?.order?.carts[0]?.product?.title || 'Delivery',
+                        "Product SKU": row?.order?.carts[0]?.product?.sku || '',
                         "Order Number": row?.order?.order_number || "",
                         "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
                         "Delivery Type": getDeliveryType(row?.order),
@@ -549,67 +554,86 @@ const Report = () => {
                         "Discount": row?.order?.discount_amount || "0",
                         "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
                         "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
+                        "Amount": `RM ${row?.amount ? (row.amount - productPrice).toFixed(2) : "0.00"}`,
                         "Net Amount": `RM ${row?.amount || "0.00"}`,
                         "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                         "Insurance Value": row?.order?.insurance_value || "0",
                         "Insurance Amount": row?.order?.insurance_amount || "0",
                         "Order Status": row?.status || "",
-                        "Rounding Amount": `RM ${parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`,
+                        "Rounding Amount": `RM ${parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`,
                         "Customer Name": row?.customeraddressshipping_name || "",
                         "Bank Name": row?.customeraddressshipping_bank_name || "",
                         "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
                         "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                     };
 
-                    if (row?.order?.carts && row?.order?.carts.length > 0) {
+                    const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
+
+                    if (row?.order?.carts && cartsData.length > 0 && row?.order?.ninja_order_id) {
                         // First row with all data
                         csvData.push({
                             ...baseData,
-                            "Product Name": row?.order?.carts[0]?.product?.title || "",
-                            "Product SKU": row?.order?.carts[0]?.product?.sku || "",
+                            "Product Name": "Delivery",
+                            "Product SKU": row?.order?.carts[0].product?.sku || "",
                             "Quantity": row?.order?.carts[0]?.quantity || "0",
                             "Product Price": `RM ${row?.order?.carts[0]?.price || 0}`,
                             "Gross Amount": `RM ${row?.order?.carts[0]?.product?.price * row?.order?.carts[0]?.quantity || 0}`,
-                            "SST amount": `RM ${row?.order?.receiving_address?.country != 'SG' ? (row?.branch?.tax * (row?.order?.carts[0]?.price * row?.order?.carts[0]?.quantity)/100) || 0 : 0}`,
+                            "SST amount":(( cartsData.length > 1) && (row?.order?.payment_method_amount > '0.00') ? (row?.branch?.tax * (row?.order?.carts[0]?.price * row?.order?.carts[0]?.quantity)/100)  : (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax : row?.order?.tax_amount || "0"),
                         });
-
+                        
                         // Additional rows with only product details
-                        for (let i = 1; i < row?.order?.carts.length; i++) {
+                        for (let i = 1; i < cartsData.length; i++) {
                             let sstAmount = 0;
-                            if (row?.order?.receiving_address?.country != 'SG') {
-                                sstAmount = (row?.branch?.tax * (row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity)/100) || 0;
+                            if (row?.order?.payment_method_amount > '0.00') {
+                                sstAmount = (row?.branch?.tax * (cartsData[i]?.price * cartsData[i]?.quantity)/100) || 0;
                             }
                             csvData.push({
-                                "Date": "",
-                                "Store Name": "",
-                                "Branch ID": "",
-                                "Store ID": "",
-                                "Product Name": row?.order?.carts[i]?.product?.title || "",
-                                "Product SKU": row?.order?.carts[i]?.product?.sku || "",
-                                "Order Number": "",
-                                "Tracking Number": "",
-                                "Delivery Type": "",
-                                "Billing Zone": "",
-                                "Quantity": row?.order?.carts[i]?.quantity || "0",
-                                "Product Price": `RM ${row?.order?.carts[i]?.price || 0}`,
-                                "Gross Amount": `RM ${row?.order?.carts[i]?.product?.price * row?.order?.carts[i]?.quantity || 0}`,
+                                "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                                "Store Name": row?.user?.branch?.business_name || "",
+                                "Branch ID": row?.branch?.ninja_branch_id || "",
+                                "Store ID": row?.branch?.store_id || "",
+                                "Product Name": cartsData[i]?.product?.title || "",
+                                "Product SKU": cartsData[i]?.product?.sku || "",
+                                "Order Number": row?.order?.order_number || "",
+                                "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
+                                "Delivery Type": getDeliveryType(row?.order),
+                                "Billing Zone": locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
+                                "Quantity": cartsData[i]?.quantity || 0,
+                                "Product Price": `RM ${cartsData[i]?.price || 0}`,
+                                "Gross Amount": `RM ${cartsData[i]?.product?.price * cartsData[i]?.quantity || 0}`,
                                 "SST amount": `RM ${sstAmount}`,
                                 "Discount": "",
                                 "COD Fees": "",
                                 "COD Value": "",
-                                "Net Amount":`RM ${row?.order?.carts[i]?.product?.price*row?.order?.carts[i]?.quantity || 0}`,
-                                "Payment Method": "",
-                                "Customer Name": "",
-                                "Bank Name": "",
-                                "Bank Account Name": "",
-                                "Bank Account Number": "",
+                                "Amount": `RM ${cartsData[i]?.price*cartsData[i]?.quantity || 0}`,
+                                "Net Amount":`RM ${cartsData[i]?.product?.price*cartsData[i]?.quantity || 0}`,
+                                "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
+                                "Customer Name": row?.customeraddressshipping_name || "",
+                                "Bank Name": row?.customeraddressshipping_bank_name || "",
+                                "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
+                                "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                                 "Insurance Value" : "",
                                 "Insurance Amount": "",
                                 "Order Status": "",
                                 "Rounding Amount": "",
+                                
+                                
+                                
                             });
                         }
                     } else {
+                        if(!row?.order?.ninja_order_id){
+                            baseData.Amount = row?.amount;
+                            baseData["SST amount"] = (row?.order?.payment_method_amount > '0.00') ? row?.order?.cod_tax : row?.order?.tax_amount || "0";
+                            baseData["Product Name"] = "Upsell";
+                            baseData["Product SKU"] = row?.order?.carts[0]?.product?.sku || "";
+                            baseData["Product Price"] = `RM ${row?.order?.carts[0]?.product?.price || 0}`;
+                            baseData["Billing Zone"] = getDeliveryType(row?.order);
+                            baseData["Quantity"] = row?.order?.carts[0]?.quantity || 0;
+                            baseData["Insurance Amount"] = row?.order?.insurance_amount || "0";
+                            baseData["Insurance Value"] = row?.order?.insurance_value || "0";
+                            baseData["Rounding Amount"] = `RM ${parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`;
+                        }
                         csvData.push(baseData);
                     }
                 });
@@ -769,7 +793,7 @@ const Report = () => {
                         }}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">
-                        {paymentTypeOptions.map((option) => (
+                        {paymentTypeOptions.filter(item => item.value !== 'cod').map((option) => (
                             <div key={option.value} className="d-flex flex-row flex-wrap gap-1 align-items-center">
                                 <label htmlFor={option.value} className="form-check-label">
                                     {option.label}
@@ -784,6 +808,19 @@ const Report = () => {
                                 />
                             </div>
                         ))}
+                        <div key={'cashondelivery'} className="d-flex flex-row flex-wrap gap-1 align-items-center">
+                                <label htmlFor={'cashondelivery'} className="form-check-label">
+                                    CASH ON DELIVERY
+                                </label>
+                                <input
+                                    id={'cod'}
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    value={'cashondelivery'}
+                                    checked={selectedOptions.includes('cashondelivery')}
+                                    onChange={handleCheckboxChange}
+                                />
+                        </div>
                     </div>
                 </div>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">

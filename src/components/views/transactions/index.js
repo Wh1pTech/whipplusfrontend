@@ -112,13 +112,13 @@ function Transaction() {
             <Select
                 type="text"
                 styles={customStyles}
-                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                value={paymentTypeOptions.filter(item => item.value !== 'cod').find(option => option.value === selectedValue)}
                 onChange={(selectedOption) => {
                     const filterValue = selectedOption ? selectedOption.value : '';
                     onFilter(filterValue); // Pass only the value to the onFilter function
                     column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
                 }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')]}
                 placeholder="Select Payment"
             />
         );
@@ -228,7 +228,7 @@ function Transaction() {
             width: '100px',
             filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
             filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
                     acc[option.value] = option.label;
                     return acc;
                 }, {}),
