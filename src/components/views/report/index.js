@@ -542,13 +542,19 @@ const Report = () => {
                         "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
                         "Delivery Type": getDeliveryType(row?.order),
                         "Billing Zone": locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
-                        "Quantity": row?.order?.carts?.length || "0",
-                        "SST amount": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax : row?.order?.tax_amount || "0",
+                        "Quantity": "",
+                        "Product Price": "",
+                        "Gross Amount": `RM ${row?.amount || "0.00"}`,
+                        "SST amount": "",
                         "Discount": row?.order?.discount_amount || "0",
                         "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
                         "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
                         "Net Amount": `RM ${row?.amount || "0.00"}`,
                         "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
+                        "Insurance Value": row?.order?.insurance_value || "0",
+                        "Insurance Amount": row?.order?.insurance_amount || "0",
+                        "Order Status": row?.status || "",
+                        "Rounding Amount": `RM ${parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`,
                         "Customer Name": row?.customeraddressshipping_name || "",
                         "Bank Name": row?.customeraddressshipping_bank_name || "",
                         "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
@@ -560,11 +566,19 @@ const Report = () => {
                         csvData.push({
                             ...baseData,
                             "Product Name": row?.order?.carts[0]?.product?.title || "",
-                            "Product SKU": row?.order?.carts[0]?.product?.sku || ""
+                            "Product SKU": row?.order?.carts[0]?.product?.sku || "",
+                            "Quantity": row?.order?.carts[0]?.quantity || "0",
+                            "Product Price": `RM ${row?.order?.carts[0]?.price || 0}`,
+                            "Gross Amount": `RM ${row?.order?.carts[0]?.product?.price * row?.order?.carts[0]?.quantity || 0}`,
+                            "SST amount": `RM ${row?.order?.receiving_address?.country != 'SG' ? (row?.branch?.tax * (row?.order?.carts[0]?.price * row?.order?.carts[0]?.quantity)/100) || 0 : 0}`,
                         });
 
                         // Additional rows with only product details
                         for (let i = 1; i < row?.order?.carts.length; i++) {
+                            let sstAmount = 0;
+                            if (row?.order?.receiving_address?.country != 'SG') {
+                                sstAmount = (row?.branch?.tax * (row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity)/100) || 0;
+                            }
                             csvData.push({
                                 "Date": "",
                                 "Store Name": "",
@@ -576,8 +590,10 @@ const Report = () => {
                                 "Tracking Number": "",
                                 "Delivery Type": "",
                                 "Billing Zone": "",
-                                "Quantity": "",
-                                "SST amount": "",
+                                "Quantity": row?.order?.carts[i]?.quantity || "0",
+                                "Product Price": `RM ${row?.order?.carts[i]?.price || 0}`,
+                                "Gross Amount": `RM ${row?.order?.carts[i]?.product?.price * row?.order?.carts[i]?.quantity || 0}`,
+                                "SST amount": `RM ${sstAmount}`,
                                 "Discount": "",
                                 "COD Fees": "",
                                 "COD Value": "",
@@ -586,20 +602,34 @@ const Report = () => {
                                 "Customer Name": "",
                                 "Bank Name": "",
                                 "Bank Account Name": "",
-                                "Bank Account Number": ""
+                                "Bank Account Number": "",
+                                "Insurance Value" : "",
+                                "Insurance Amount": "",
+                                "Order Status": "",
+                                "Rounding Amount": "",
                             });
                         }
                     } else {
                         csvData.push(baseData);
                     }
                 });
-
-                let options = {}
-                const csv = json2csv(csvData, options);
+                const wrappedData = csvData.map(obj =>
+                    Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, wrapText(value)]))
+                  );
+                let options = { delimiter: {
+                    wrap: '"', // wraps fields with quotes
+                  }}
+                const csv = json2csv(wrappedData, options);
                 fileDownload(csv, "transactions.csv");
             }
         });
     }
+
+    function wrapText(text, maxLength = 80) {
+        if (typeof text !== 'string') return text;
+        return text.replace(new RegExp(`(.{1,${maxLength}})(\\s+|$)`, 'g'), '$1\n').trim();
+      }
+      
     const handleDownloadCSV = async () => {
         await downloadTransactions({
             ...tableState,
