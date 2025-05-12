@@ -580,7 +580,9 @@ const Report = () => {
                             sstAmount = (row?.branch?.tax * (amount)/100) || 0;
                         }
 
-                        let netAmount = (amount + sstAmount).toFixed(2);
+                        let roundOff = parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
+
+                        let netAmount = (amount + sstAmount + roundOff).toFixed(2);
 
                         csvData.push({
                             ...baseData,
@@ -654,7 +656,13 @@ const Report = () => {
                                     sstAmount = (row?.branch?.tax * (amount)/100) || 0;
                                 }
     
-                                let netAmount = (amount + sstAmount).toFixed(2);
+
+                                let roundOff = parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
+
+                        
+                                console.log(" ****  roundOff ", roundOff);
+                                let netAmount = (amount + sstAmount + roundOff).toFixed(2);
+                                console.log(" ****  netAmount ", netAmount, (amount + sstAmount));
 
                                 
                                 baseData["Product Name"] = row?.order?.carts[i]?.product?.title || "";
