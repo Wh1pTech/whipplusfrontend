@@ -554,7 +554,7 @@ const Report = () => {
                         "Discount": row?.order?.discount_amount || "0",
                         "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
                         "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
-                        "Amount": `RM ${row?.amount ? (row.amount - productPrice).toFixed(2) : "0.00"}`,
+                        "Amount": `RM ${row?.order?.amount ? (row.order.total_amount - productPrice).toFixed(2) : "0.00"}`,
                         "Net Amount": `RM ${row?.amount || "0.00"}`,
                         "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                         "Insurance Value": row?.order?.insurance_value || "0",
@@ -571,41 +571,63 @@ const Report = () => {
 
                     if (row?.order?.carts && cartsData.length > 0 && row?.order?.ninja_order_id) {
                         // First row with all data
+
+                        let sstAmount = 0;
+
+                        let amount = (row?.order?.total_amount - productPrice) || 0;
+
+                        if (row?.order?.receiving_address?.country != 'SG') {
+                            sstAmount = (row?.branch?.tax * (amount)/100) || 0;
+                        }
+
+                        let netAmount = (amount + sstAmount).toFixed(2);
+
                         csvData.push({
                             ...baseData,
-                            "Product Name": row?.order?.carts[0]?.product?.title || "",
+                            "Product Name": "Delivery",
                             "Product SKU": row?.order?.carts[0]?.product?.sku || "",
-                            "Quantity": row?.order?.carts[0]?.quantity || "0",
-                            "Product Price": `RM ${row?.order?.carts[0]?.price || 0}`,
-                            "Gross Amount": `RM ${row?.order?.carts[0]?.product?.price * row?.order?.carts[0]?.quantity || 0}`,
-                            "SST amount": `RM ${row?.order?.receiving_address?.country != 'SG' ? (row?.branch?.tax * (row?.order?.carts[0]?.price * row?.order?.carts[0]?.quantity)/100) || 0 : 0}`,
+                            "Quantity": "1",
+                            "Product Price":`RM ${row?.amount ? (amount).toFixed(2) : "0.00"}`,
+                            "Amount":`RM ${amount.toFixed(2)}`,
+                            "Gross Amount": `RM ${amount.toFixed(2)}`,
+                            "SST amount": `RM ${row?.order?.receiving_address?.country != 'SG' ? (sstAmount.toFixed(2)) || 0 : 0}`,
+                            "Net Amount": `RM ${netAmount}`,
+                           
                         });
                         
                         // Additional rows with only product details
-                        for (let i = 1; i < row?.order?.carts.length; i++) {
+                        for (let i = 0; i < cartsData.length; i++) {
                             let sstAmount = 0;
                             if (row?.order?.receiving_address?.country != 'SG') {
-                                sstAmount = (row?.branch?.tax * (row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity)/100) || 0;
+                                sstAmount = (row?.branch?.tax * (cartsData[i]?.price * cartsData[i]?.quantity)/100) || 0;
                             }
+
+                            let amount = cartsData[i]?.price * cartsData[i]?.quantity || 0;
+
+                            let netAmount = (sstAmount + amount).toFixed(2)
+
                             csvData.push({
                                 "Date": "",
                                 "Store Name": "",
                                 "Branch ID": "",
                                 "Store ID": "",
-                                "Product Name": row?.order?.carts[i]?.product?.title || "",
-                                "Product SKU": row?.order?.carts[i]?.product?.sku || "",
+                                "Product Name": cartsData[i]?.product?.title || "",
+                                "Product SKU": cartsData[i]?.product?.sku || "",
                                 "Order Number": "",
                                 "Tracking Number": "",
                                 "Delivery Type": "",
                                 "Billing Zone": "",
-                                "Quantity": row?.order?.carts[i]?.quantity || "0",
-                                "Product Price": `RM ${row?.order?.carts[i]?.price || 0}`,
-                                "Gross Amount": `RM ${row?.order?.carts[i]?.product?.price * row?.order?.carts[i]?.quantity || 0}`,
-                                "SST amount": `RM ${sstAmount}`,
+                                "Quantity": cartsData[i]?.quantity || "0",
+                                "Product Price": `RM ${cartsData[i]?.price || 0}`,
+                               
+                             
                                 "Discount": "",
                                 "COD Fees": "",
                                 "COD Value": "",
-                                "Net Amount":`RM ${row?.order?.carts[i]?.product?.price*row?.order?.carts[i]?.quantity || 0}`,
+                                "Amount":`RM ${cartsData[i]?.price}`,
+                                "Gross Amount": `RM ${amount}`,
+                                "SST amount": `RM ${sstAmount.toFixed(2)}`,
+                                "Net Amount":`RM ${netAmount}`,
                                 "Payment Method": "",
                                 "Customer Name": "",
                                 "Bank Name": "",
@@ -618,10 +640,35 @@ const Report = () => {
                             });
                         }
                     } else {
-                        if(!row?.order?.ninja_order_id){
-                            baseData.Amount = row?.amount;
-                        }
-                        csvData.push(baseData);
+            
+                            for(let i = 0; i < row?.order?.carts.length; i++){
+                                let amount = row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity || 0;
+
+                                if(row?.order?.ninja_order_id){
+                                    amount = row?.order?.total_amount;
+                                }
+
+                                let sstAmount = 0;
+    
+                                if (row?.order?.receiving_address?.country != 'SG') {
+                                    sstAmount = (row?.branch?.tax * (amount)/100) || 0;
+                                }
+    
+                                let netAmount = (amount + sstAmount).toFixed(2);
+
+                                
+                                baseData["Product Name"] = row?.order?.carts[i]?.product?.title || "";
+                                baseData["Product SKU"] = row?.order?.carts[i]?.product?.sku || "";
+                                baseData["Quantity"] = row?.order?.carts[i]?.quantity || "0";
+                                baseData["Product Price"] = `RM ${row?.order?.carts[i]?.price || 0}`;
+
+                                baseData.Amount = `RM ${row?.order?.carts[i]?.price || 0}`;
+                                baseData["Gross Amount"] = `RM ${amount.toFixed(2)}`;
+                                baseData["SST amount"] = row?.order?.receiving_address?.country != 'SG' ? (sstAmount.toFixed(2)) || 0 : 0;
+                                baseData["Net Amount"] = `RM ${netAmount}`;
+                                
+                                csvData.push(baseData);
+                            }
                     }
                 });
                 const wrappedData = csvData.map(obj =>
