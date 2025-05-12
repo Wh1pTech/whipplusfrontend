@@ -18,6 +18,7 @@ import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
 import CashBalanceModal from '@/components/modals/CashBalanceModal';
 import EwalletModal from '@/components/modals/EwalletModal';
 import EinvoiceReceiptModal from '@/components/modals/EinvoiceReceiptModal';
+import canAccess from '@/components/store/can';
 
 
 
@@ -69,6 +70,11 @@ const MultiCheckout = () => {
         }
     }, [token]);
     const handleDeleteOrder = (id) => {
+        const access = canAccess('access', 'cancel orders');
+
+        if (!access) {
+            return;
+        }
         let payload = {
             order_id: id ? id : ''
         }
@@ -87,6 +93,10 @@ const MultiCheckout = () => {
         })
     }
     const handleEditOrder = (id) => {
+        const access = canAccess('access', 'edit orders');
+        if (!access) {
+            return;
+        }
         let payload = {
             order_id: id
         }

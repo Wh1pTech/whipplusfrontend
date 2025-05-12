@@ -90,7 +90,7 @@ const LogisticsSidebar = ({ userData }) => {
                 </div> */}
                     <div className="offcanvas-body overflow-y-auto">
                         <ul className="nav nav-pills w-100 mx-auto mt-3 flex-column mb-sm-auto mb-0 align-items-start list-unstyled" id="menu">
-                            {usersData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {canAccess('access', 'create orders') && usersData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/menu')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/menu') && "active"}`} >
                                     <div><i className="fs-4 bi bi-house me-2"></i></div>
                                     <div className="ms-1  my-auto d-sm-inline">Menu</div>
@@ -163,11 +163,11 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                             </li>}
-                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {canAccess('access', 'close your day') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => handleShowPosCashClosingModal()} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
                                     <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Close your day</div></span>
-                            </li>
+                            </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => LogoutAction(dispatch)} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
                                     <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>

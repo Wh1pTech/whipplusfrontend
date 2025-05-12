@@ -68,11 +68,29 @@ export const userRole = [
     { value: "FINANCE", label: "FINANCE" },
     { value: "SUPERVISOR", label: "SUPERVISOR" },
     { value: "BRANCH", label: "BRANCH" },
-]
+];
+
+export const switchBranchPermisson =  [
+    // Orders
+   'create orders',
+
+    // Branches
+    'view branches', 'manage branches', 'switch branches',
+
+    // Transactions
+    'view transactions', 'create transactions',
+
+    // Customers
+    'view customers',
+
+    // Products
+    'view products', 'create product', 'edit product', 'delete product',
+
+];
 
 export const AdminPermission = [
     // Orders
-    'view orders', 'create orders', 'update orders', 'delete orders',
+    'view orders', 'create orders', 'update orders', 'cancel orders',
 
     // Users
     'manage users', 'view users', 'create users', 'edit users', 'delete users', 'invite users',
@@ -100,12 +118,14 @@ export const AdminPermission = [
 
     // Settings
     'view settings',  'edit settings',
+    'close your day',
+    'open your day',
 ];
 
 
 export const NewBranchPermission = [
     // Orders
-    'view orders', 'create orders', 'update orders', 'delete orders',
+    'view orders', 'create orders', 'update orders', 'cancel orders',
 
     // Users
     'manage users', 'view users', 'create users', 'edit users', 'delete users', 'invite users',
@@ -133,6 +153,8 @@ export const NewBranchPermission = [
 
     // Settings
     'view settings', 'edit settings',
+    'close your day',
+    'open your day',
 ];
 
 export const FinancePermission = [
@@ -147,6 +169,8 @@ export const SupervisorPermission = [
     'refund transactions',
     'view sales report',
     'export reports',
+    'close your day',
+    'open your day',
 ];
 
 export const BranchPermission = [
