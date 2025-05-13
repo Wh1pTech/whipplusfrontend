@@ -21,6 +21,7 @@ const customStyles = {
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
+    email: yup.string().email('Invalid email').required('Email is  required '),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
