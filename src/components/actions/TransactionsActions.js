@@ -31,6 +31,20 @@ export const deleteTransactionsAction=(id,cb) => {
         })
 }
 
+export const permanentDeleteTransactionsAction=(id,cb) => {
+    axios.delete(`/transaction/${id}/delete`)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
+
 export const ViewTransactionAction=(id,cb) => {
     axios.get(`/transaction/${id}`)
         .then((response) => {
