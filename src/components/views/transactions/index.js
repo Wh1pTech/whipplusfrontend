@@ -289,7 +289,7 @@ function Transaction() {
                         >
                             View
                         </button>
-                        {(row?.status !== 'cancelled') && ((row?.status !== 'draft') && (row?.status !== 'unpaid')) && (
+                        {(row?.status !== 'cancelled') && ( (row?.status !== 'unpaid')) && (
                             <button className="btn btn-danger ms-3" onClick={() => {
                                 handleCancelOrder(row);
                             }}>Return</button>
