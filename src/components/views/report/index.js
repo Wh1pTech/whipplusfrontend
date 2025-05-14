@@ -676,7 +676,7 @@ const Report = () => {
 
                                 baseData.Amount = `RM ${row?.order?.carts[i]?.price || 0}`;
                                 baseData["Gross Amount"] = `RM ${amount.toFixed(2)}`;
-                                baseData["SST amount"] = row?.order?.receiving_address?.country != 'SG' ? (sstAmount.toFixed(2)) || 0 : 0;
+                                baseData["SST amount"] = row?.order?.receiving_address?.country != 'SG' ?`RM ${sstAmount.toFixed(2)}` : 0;
                                 baseData["Net Amount"] = `RM ${netAmount}`;
                                 
                                 csvData.push(baseData);
