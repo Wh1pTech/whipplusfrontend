@@ -565,6 +565,8 @@ const Report = () => {
                         "Bank Name": row?.customeraddressshipping_bank_name || "",
                         "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
                         "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
+                        "SSM": row?.order?.receiving_address?.ssm || "",
+                        "IC": row?.order?.receiving_address?.ic || "",
                     };
 
                     const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
@@ -639,6 +641,8 @@ const Report = () => {
                                 "Insurance Value" : "",
                                 "Insurance Amount": "",
                                 "Rounding Amount": "",
+                                "SSM": "",
+                                "IC": "",
                             });
                         }
                     } else {

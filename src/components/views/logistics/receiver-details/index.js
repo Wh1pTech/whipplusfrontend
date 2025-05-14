@@ -21,6 +21,7 @@ const customStyles = {
 const schema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is  required'),
     name: yup.string().required('Name is  required '),
+    email: yup.string().email('Invalid email').required('Email is  required '),
     street_name: yup.string().required("Address 1 is required"),
     postcode: yup.string().required("Post Code is required"),
     city: yup.string().required('City is  required '),
@@ -64,7 +65,7 @@ const schema = yup.object().shape({
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
     }),
     items: yup.array().when('country', {
-        is: (value) => {   return ['PH', 'SG'].includes(value); },
+        is: (value) => { return ['PH', 'SG'].includes(value); },
         then: (schema) => schema.of(
             yup.object().shape({
                 item_name: yup.string().required('Item Name is required'),
@@ -73,9 +74,21 @@ const schema = yup.object().shape({
             })
         ),
     }),
-
-
-});
+    ssm: yup.string().nullable(),
+    ic: yup.string().nullable()
+})
+    .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
+        const { delivery_type, ssm, ic } = values;
+        if (delivery_type === 1) {
+            if (!ssm && !ic) {
+                return this.createError({
+                    path: 'ssm', // You can also use 'ic' or a general form-level error key
+                    message: 'Either SSM or IC is required when COD is enabled',
+                });
+            }
+        }
+        return true;
+    });
 
 const SendersDetail = () => {
     const router = useRouter();
@@ -133,6 +146,8 @@ const SendersDetail = () => {
             item_price: receivingAddress && receivingAddress.item_price ? receivingAddress.item_price : 0,
             item_image: '',
             authorzie_letter: '',
+            ssm: receivingAddress && receivingAddress.ssm ? receivingAddress.ssm : '',
+            ic: receivingAddress && receivingAddress.ic ? receivingAddress.ic : '',
             items: receivingAddress && receivingAddress.items ?
                 (typeof receivingAddress.items === 'string' ?
                     JSON.parse(receivingAddress.items) :
@@ -157,7 +172,7 @@ const SendersDetail = () => {
                         }
                         addNewOrderAction(payload, (response, err) => {
                             if (response) {
-                              
+
                                 Router.push(`/logistics/menu`);
                                 setTimeout(() => {
                                     setIsAddOrder(false);
@@ -210,7 +225,7 @@ const SendersDetail = () => {
                 if (response.data) {
                     let { items, ...rest } = response.data;
                     let requiredfield = {
-                        mobile_number: rest.mobile_number,          
+                        mobile_number: rest.mobile_number,
                         name: rest.name,
                         email: rest.email,
                         area: rest.area,
@@ -230,7 +245,7 @@ const SendersDetail = () => {
                     //     });
                     // }
                 } else {
-                    
+
                     formik.setFieldValue('name', '');
                     formik.setFieldValue('email', '');
                     formik.setFieldValue('area', '');
@@ -240,7 +255,7 @@ const SendersDetail = () => {
                     formik.setFieldValue('city', '');
                     formik.setFieldValue('state', '');
                     formik.setFieldValue('country', '');
-                
+
                 }
                 setLoading(false);
             } else {
@@ -283,7 +298,7 @@ const SendersDetail = () => {
         }
     }, [token]);
 
- 
+
 
     const handlePhoneNumberPaste = (event, type) => {
         if (type == "blur") {
@@ -321,7 +336,7 @@ const SendersDetail = () => {
 
     const handlePaymentMethodSelection = (type) => {
         let paylaod = {
-            payment_method: type == "cod" ? 'cod' : activeOrderData.payment_method == "cod" ? 'cash' : activeOrderData.payment_method || "cash" ,
+            payment_method: type == "cod" ? 'cod' : activeOrderData.payment_method == "cod" ? 'cash' : activeOrderData.payment_method || "cash",
         }
         payemntMethodsSelectAction(paylaod, (response, err) => {
 
@@ -329,20 +344,20 @@ const SendersDetail = () => {
     }
 
     useEffect(() => {
-        if (formik.values.delivery_type ) {
-           handlePaymentMethodSelection("cod");
-           
+        if (formik.values.delivery_type) {
+            handlePaymentMethodSelection("cod");
+
         } else {
             handlePaymentMethodSelection("cash");
         }
     }, [formik.values.delivery_type]);
-   
+
 
 
     useEffect(() => {
-        if(!!formik?.values?.delivery_type){
+        if (!!formik?.values?.delivery_type) {
             let paylaod = {
-                payment_method: 'cod' 
+                payment_method: 'cod'
             }
             getPaymentMethods(paylaod, (response, err) => {
                 if (response) {
@@ -354,7 +369,7 @@ const SendersDetail = () => {
 
     useEffect(() => {
         if (!!formik?.values?.delivery_type) {
-         
+
             if (formik?.values?.cod_price && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
@@ -373,7 +388,7 @@ const SendersDetail = () => {
                     }
                 }
             }
-        
+
         } else {
             formik.setFieldValue('cod_price', 0);
             formik.setFieldValue('cod_collection_value', 0);
@@ -407,14 +422,14 @@ const SendersDetail = () => {
         formik.handleSubmit();
 
     }
-    
+
     useEffect(() => {
         if (formik.errors) {
             setIsAddOrder(false);
         }
     }, [formik.errors]);
 
-   
+
 
     return (
         <div className='overflow-y-auto h-100'>
@@ -600,8 +615,8 @@ const SendersDetail = () => {
                                     className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
                                     id="parcel_weight"
                                     placeholder="Insert weight"
-                                        min="0"
-                                        step="any"
+                                    min="0"
+                                    step="any"
                                     onChange={(e) => {
                                         if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
                                             formik.setFieldValue('parcel_weight', 0.5)
@@ -655,18 +670,18 @@ const SendersDetail = () => {
                                         )}
                                     </div>
                                 </div>
-                                {((formik?.values?.country == 'SG') ||( formik?.values?.country == 'PH' ))&& <div className="mb-3 row gap-0 column-gap-2">
+                                {((formik?.values?.country == 'SG') || (formik?.values?.country == 'PH')) && <div className="mb-3 row gap-0 column-gap-2">
                                     <label className="col-sm-4 col-form-label fs-16">Cod Collection Value</label>
                                     <div className="col-sm-7">
                                         <input
-                                                type="number"
-                                                className="form-control p-2"
-                                                name='cod_collection_value'
-                                                value={formik?.values?.cod_collection_value}
-                                                readOnly
-                                            />
-                                        </div>
-                                    </div>}
+                                            type="number"
+                                            className="form-control p-2"
+                                            name='cod_collection_value'
+                                            value={formik?.values?.cod_collection_value}
+                                            readOnly
+                                        />
+                                    </div>
+                                </div>}
                                 <div className="mb-3 row gap-0 column-gap-2">
                                     <label className="col-sm-4 col-form-label fs-16">Payable Amount (RM)</label>
                                     <div className="col-sm-7">
@@ -690,6 +705,28 @@ const SendersDetail = () => {
                                 )}
                             </div>
                         </div>
+
+                        {formik.values.delivery_type === 1 && (
+                            <>
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label htmlFor="ssm" className="col-sm-4 col-form-label  fs-16">SSM</label>
+                                    <div className="col-sm-7">
+                                        <input type="text" name="ssm" value={formik.values.ssm} className={`form-control p-2 ${formik.errors.ssm && formik.touched.ssm && "error"}`} id="ssm" placeholder="Insert SSM" onChange={formik.handleChange} />
+                                        {formik.errors.ssm && formik.touched.ssm && (
+                                            <p className=" text-danger">{formik.errors.ssm}</p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="mb-3 row gap-0 column-gap-2">
+                                    <label htmlFor="ic" className="col-sm-4 col-form-label  fs-16">IC</label>
+                                    <div className="col-sm-7">
+                                        <input type="text" name="ic" value={formik.values.ic} className={`form-control p-2 ${formik.errors.ic && formik.touched.ic && "error"}`} id="ic" placeholder="Insert IC" onChange={formik.handleChange} />
+                                        {formik.errors.ic && formik.touched.ic && (
+                                            <p className=" text-danger">{formik.errors.ic}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </>)}
                         <div className="mb-3 row gap-0 column-gap-2">
                             <label htmlFor="instructions" className="col-sm-4 col-form-label fs-16">Instructions</label>
                             <div className="col-sm-7">
@@ -811,6 +848,7 @@ const SendersDetail = () => {
                                 )}
                             </div>
                         </div>
+
                         {formik.values.is_dangerous === 1 && (
                             <>
                                 <div className="mb-3 row gap-0 column-gap-2">
@@ -1056,7 +1094,7 @@ const SendersDetail = () => {
                             </div>
                         )}
                         <div className='text-end me-5'>
-                            <button type="button" disabled={isAddOrder || formik.isSubmitting  } className='btn btn-primary px-4 me-2'
+                            <button type="button" disabled={isAddOrder || formik.isSubmitting} className='btn btn-primary px-4 me-2'
                                 onClick={() =>
                                     handleAddOrder()
                                 }
@@ -1077,7 +1115,7 @@ const SendersDetail = () => {
                             {ordersData && ordersData.map((order, index) => {
                                 if (order.order_number !== formik.values.order_number) {
                                     return <div className="mb-3 d-flex flex-row align-items-center">
-                                        <label htmlFor={`orders_${index}`} className="col-sm-7 col-form-label fs-16">{order && order.receiving_address && order?.receiving_address?.name +" - "}{order?.order_number}</label>
+                                        <label htmlFor={`orders_${index}`} className="col-sm-7 col-form-label fs-16">{order && order.receiving_address && order?.receiving_address?.name + " - "}{order?.order_number}</label>
                                         <div className='col-sm-4'>
                                             <button type="button" className='btn btn-sm btn-primary' onClick={() => {
                                                 handleEditOrder(order.id);
