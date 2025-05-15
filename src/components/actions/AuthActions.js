@@ -82,6 +82,17 @@ export const profile = (cb) => {
         })
 }
 export const LogoutAction = (dispatch = null) => {
+    const posBalance = localStorage.getItem('pos_balance');
+    if(posBalance){
+        const payload = {
+            id: JSON.parse(posBalance).id,
+            user_id: JSON.parse(posBalance).user_id,
+            branch_id: JSON.parse(posBalance).branch_id,
+            date: JSON.parse(posBalance).date
+        }
+        axios.post('signoutreport', payload)
+    }
+    
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     localStorage.removeItem('active_user_id');
@@ -97,7 +108,6 @@ export const LogoutAction = (dispatch = null) => {
         dispatch(setUser(null));
         dispatch(logout());
     }
-
 }
 
 

@@ -50,6 +50,22 @@ export const ViewBillingAction = (payload, cb) => {
     axios.get('/branch', { params: payload })
         .then((response) => {
             if (response) {
+                console.log("response ", response);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+    
+}
+
+
+export const ViewUserBranchAction = (payload, cb) => {
+    axios.get('/user_branch', { params: payload })
+        .then((response) => {
+            if (response) {
                 return cb(response.data);
             }
         })
@@ -58,10 +74,20 @@ export const ViewBillingAction = (payload, cb) => {
             cb(null, err);
         })
 }
-
-
-export const ViewUserBranchAction = (payload, cb) => {
-    axios.get('/user_branch', { params: payload })
+export const ViewBranchReportDate = (payload, cb) => {
+    axios.get('/getallreportdate', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+export const ViewBranchReportByDate = (payload, cb) => {
+    axios.get('/reportbydate', { params: payload })
         .then((response) => {
             if (response) {
                 return cb(response.data);

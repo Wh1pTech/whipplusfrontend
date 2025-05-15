@@ -11,6 +11,7 @@ const LogisticsSidebar = ({ userData }) => {
     const [showMenu, setShowMenu] = useState(false);
     const [showLoginAsModal, setShowLoginAsModal] = useState(false);
     const [showClosingModal, setShowClosingModal] = useState(false);
+    const [showBranchMenu, setShowBranchMenu] = useState(false);
     const pathName = router.asPath;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
@@ -38,6 +39,12 @@ const LogisticsSidebar = ({ userData }) => {
             LogoutAction(dispatch);
         }
     }, [token]);
+
+    useEffect(() => {
+        if (pathName.match('/logistics/branch') || pathName.match('/logistics/branchreport')) {
+            setShowBranchMenu(true);
+        }
+    }, [pathName]);
 
     const showMenuOptions = () => {
         if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
@@ -122,10 +129,24 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
                             </li>
-                            {showMenuOptions() && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
+                            {showMenuOptions() && !notAccessibleMenu && <li className="nav-item w-100">
+                                <span onClick={() => {
+                                    setShowBranchMenu(!showBranchMenu);
+                                }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${(!!pathName.match('/logistics/branch') || !!pathName.match('/logistics/branchreport')) && "active"}`}>
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
+                                {showBranchMenu && <ul className="my-3 ms-3 list-unstyled">
+                                    <li className="mb-2" data-bs-dismiss="offcanvas" aria-label="Close">
+                                        <span onClick={() => Router.push('/logistics/branch')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/branch') && !pathName.match('/logistics/branchreport') && "active"}`}>
+                                            Branch List
+                                        </span>
+                                    </li>
+                                    <li data-bs-dismiss="offcanvas" aria-label="Close">
+                                        <span onClick={() => Router.push('/logistics/branchreport')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/logistics/branchreport') && "active"}`}>
+                                            Branch Report
+                                        </span>
+                                    </li>
+                                </ul>}
                             </li>}
                             {showMenuOptions() && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/user_branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/user_branch') && "active"}`}>

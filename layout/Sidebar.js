@@ -9,6 +9,7 @@ const Sidebar = ({ setShow, show, userData }) => {
     const pathName = router.asPath;
     const user = useSelector(state => state.data.user);
     const [usersData, setUsersData] = useState(userData || user);
+    const [showBranchMenu, setShowBranchMenu] = useState(false);
 
 
     useEffect(() => {
@@ -16,6 +17,12 @@ const Sidebar = ({ setShow, show, userData }) => {
             setUsersData(user);
         }
     }, [user]);
+
+    useEffect(() => {
+        if (pathName.match('/branch') || pathName.match('/branchreport')) {
+            setShowBranchMenu(true);
+        }
+    }, [pathName]);
 
     useEffect(() => {
         if (router.query.usersData && pathName.match('/customers')) {
@@ -105,11 +112,22 @@ const Sidebar = ({ setShow, show, userData }) => {
                         </li>
                         {usersData?.role != ROLE.SUPERADMIN && <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath != '/branch')
-                                    router.push('/branch');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/branch') && "active"}`}>
+                                setShowBranchMenu(!showBranchMenu);
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${(!!pathName.match('/branch') || !!pathName.match('/branchreport')) && "active"}`}>
                                 <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
+                            {showBranchMenu && <ul className="my-3 ms-3 list-unstyled">
+                                <li className="mb-2" data-bs-dismiss="offcanvas" aria-label="Close">
+                                    <span onClick={() => Router.push('/branch')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/branch') && !pathName.match('/branchreport') && "active"}`}>
+                                        Branch List
+                                    </span>
+                                </li>
+                                <li data-bs-dismiss="offcanvas" aria-label="Close">
+                                    <span onClick={() => Router.push('/branchreport')} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/branchreport') && "active"}`}>
+                                        Branch Report
+                                    </span>
+                                </li>
+                            </ul>}
                         </li>}
                         <li className="nav-item w-100">
                             <span onClick={() => {
