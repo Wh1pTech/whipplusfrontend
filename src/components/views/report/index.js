@@ -534,8 +534,7 @@ const Report = () => {
 
                     const products  = row?.order?.carts || [];
 
-                    const productPrice = products.length > 0 ? products.reduce((prev, item) => prev + (item.price * item.quantity), 0): 0;
-
+                
                     const baseData = {
                         "Date": moment(row?.created_at).format("DD/MM/YYYY"),
                         "Store Name": row?.user?.branch?.business_name || "",
@@ -554,13 +553,13 @@ const Report = () => {
                         "Discount": row?.order?.discount_amount || "0",
                         "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
                         "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
-                        "Amount": `RM ${row?.order?.amount ? (row.order.total_amount - productPrice).toFixed(2) : "0.00"}`,
+                        "Amount": `RM ${row?.order?.shipping_price ? parseFloat(row?.order?.shipping_price).toFixed(2) : "0.00"}`,
                         "Net Amount": `RM ${row?.amount || "0.00"}`,
                         "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                         "Insurance Value": row?.order?.insurance_value || "0",
                         "Insurance Amount": row?.order?.insurance_amount || "0",
                         "Order Status": row?.status || "",
-                        "Rounding Amount": `RM ${parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`,
+                        "Rounding Amount": `RM ${parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`,
                         "Customer Name": row?.customeraddressshipping_name || "",
                         "Bank Name": row?.customeraddressshipping_bank_name || "",
                         "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
@@ -576,13 +575,17 @@ const Report = () => {
 
                         let sstAmount = 0;
 
-                        let amount = (row?.order?.total_amount - productPrice) || 0;
+                        let amount = parseFloat(row?.order?.shipping_price) || 0;
+
+                        if(parseFloat(row?.order?.payment_method_amount) > 0 ){
+                                amount = amount+ parseFloat(row.order.payment_method_amount);
+                        }
 
                         if (row?.order?.receiving_address?.country != 'SG') {
                             sstAmount = (row?.branch?.tax * (amount)/100) || 0;
                         }
 
-                        let roundOff = parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
+                        let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
 
                         let netAmount = (amount + sstAmount + roundOff).toFixed(2);
 
@@ -596,7 +599,7 @@ const Report = () => {
                             "Gross Amount": `RM ${amount.toFixed(2)}`,
                             "SST amount": `RM ${row?.order?.receiving_address?.country != 'SG' ? (sstAmount.toFixed(2)) || 0 : 0}`,
                             "Net Amount": `RM ${netAmount}`,
-                           
+                          
                         });
                         
                         // Additional rows with only product details
@@ -651,7 +654,11 @@ const Report = () => {
                                 let amount = row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity || 0;
 
                                 if(row?.order?.ninja_order_id){
-                                    amount = row?.order?.total_amount;
+                                    amount = parseFloat(row?.order?.shipping_price);
+                                }
+
+                                if(parseFloat(row?.order?.payment_method_amount) > 0 ){
+                                    amount = amount+ parseFloat(row.order.payment_method_amount);
                                 }
 
                                 let sstAmount = 0;
@@ -661,12 +668,10 @@ const Report = () => {
                                 }
     
 
-                                let roundOff = parseFloat(row?.order?.cod_round_off) ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
+                                let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
 
-                        
-                                console.log(" ****  roundOff ", roundOff);
                                 let netAmount = (amount + sstAmount + roundOff).toFixed(2);
-                                console.log(" ****  netAmount ", netAmount, (amount + sstAmount));
+                                console.log(" ****  netAmount ", roundOff, netAmount, (amount + sstAmount));
 
                                 
                                 baseData["Product Name"] = row?.order?.carts[i]?.product?.title || "";
@@ -674,7 +679,7 @@ const Report = () => {
                                 baseData["Quantity"] = row?.order?.carts[i]?.quantity || "0";
                                 baseData["Product Price"] = `RM ${row?.order?.carts[i]?.price || 0}`;
 
-                                baseData.Amount = `RM ${row?.order?.carts[i]?.price || 0}`;
+                                baseData.Amount = `RM ${row?.order?.carts[i]?.price || parseFloat(row?.order?.shipping_price) || 0}`;
                                 baseData["Gross Amount"] = `RM ${amount.toFixed(2)}`;
                                 baseData["SST amount"] = row?.order?.receiving_address?.country != 'SG' ?`RM ${sstAmount.toFixed(2)}` : 0;
                                 baseData["Net Amount"] = `RM ${netAmount}`;
