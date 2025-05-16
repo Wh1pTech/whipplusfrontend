@@ -530,13 +530,18 @@ const Report = () => {
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
                 const csvData = [];
+
+                console.log(" ***** LEGHTN ", response.data.length, response.data.reduce((prev, next) => prev + parseFloat(next.amount), 0));
+
                 response.data.forEach((row) => {
 
                     const products  = row?.order?.carts || [];
 
+                    const productPrice = products.length > 0 ? products.reduce((prev, item) => prev + (item.price * item.quantity), 0): 0;
+
                 
                     const baseData = {
-                        "Date": moment(row?.created_at).format("DD/MM/YYYY"),
+                        "Date": moment(row?.updated_at).format("DD/MM/YYYY"),
                         "Store Name": row?.user?.branch?.business_name || "",
                         "Branch ID": row?.branch?.ninja_branch_id || "",
                         "Store ID": row?.branch?.store_id || "",
@@ -553,7 +558,7 @@ const Report = () => {
                         "Discount": row?.order?.discount_amount || "0",
                         "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
                         "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
-                        "Amount": `RM ${row?.order?.shipping_price ? parseFloat(row?.order?.shipping_price).toFixed(2) : "0.00"}`,
+                        "Amount": `RM ${row?.amount ? (row.amount - productPrice).toFixed(2) : "0.00"}`,
                         "Net Amount": `RM ${row?.amount || "0.00"}`,
                         "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
                         "Insurance Value": row?.order?.insurance_value || "0",
@@ -566,6 +571,7 @@ const Report = () => {
                         "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                         "SSM": row?.order?.receiving_address?.ssm || "",
                         "IC": row?.order?.receiving_address?.ic || "",
+                       
                     };
 
                     const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
@@ -575,17 +581,25 @@ const Report = () => {
 
                         let sstAmount = 0;
 
-                        let amount = parseFloat(row?.order?.shipping_price) || 0;
+                        let amount = row?.order?.shipping_price ? parseFloat((row?.order?.shipping_price)) : 0
+
+                        console.log(" ***** row?.amount ",row?.amount, amount, productPrice);
 
                         if(parseFloat(row?.order?.payment_method_amount) > 0 ){
-                                amount = amount+ parseFloat(row.order.payment_method_amount);
+                                amount = amount+ parseFloat(row.order.payment_method_amount - productPrice);
+                        }
+
+                        if(row?.order?.insurance_amount){
+                            amount = parseFloat(amount) + parseFloat(row?.order?.insurance_amount)
                         }
 
                         if (row?.order?.receiving_address?.country != 'SG') {
                             sstAmount = (row?.branch?.tax * (amount)/100) || 0;
                         }
 
-                        let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
+                     
+
+                        let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
 
                         let netAmount = (amount + sstAmount + roundOff).toFixed(2);
 
@@ -651,18 +665,26 @@ const Report = () => {
                     } else {
             
                             for(let i = 0; i < row?.order?.carts.length; i++){
+
+                                const clonedBase = {...baseData};
+
                                 let amount = row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity || 0;
 
                                 if(row?.order?.ninja_order_id){
                                     amount = parseFloat(row?.order?.shipping_price);
                                 }
 
-                                if(parseFloat(row?.order?.payment_method_amount) > 0 ){
-                                    amount = amount+ parseFloat(row.order.payment_method_amount);
+                                if(parseFloat(row?.order?.payment_method_amount) > 0 &&  (i === 0)){
+                                    amount = amount + parseFloat(row.order.payment_method_amount);
+                                }
+
+
+                                if(row?.order?.insurance_amount && (i === 0)){
+                                    amount = parseFloat(amount) + parseFloat(row?.order?.insurance_amount)
                                 }
 
                                 let sstAmount = 0;
-    
+
                                 if (row?.order?.receiving_address?.country != 'SG') {
                                     sstAmount = (row?.branch?.tax * (amount)/100) || 0;
                                 }
@@ -670,24 +692,45 @@ const Report = () => {
 
                                 let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
 
+                                if(i > 0){
+                                    roundOff = 0;
+                                    clonedBase["Rounding Amount"] = 'RM 0';
+                                }
+
                                 let netAmount = (amount + sstAmount + roundOff).toFixed(2);
+                                
                                 console.log(" ****  netAmount ", roundOff, netAmount, (amount + sstAmount));
 
                                 
-                                baseData["Product Name"] = row?.order?.carts[i]?.product?.title || "";
-                                baseData["Product SKU"] = row?.order?.carts[i]?.product?.sku || "";
-                                baseData["Quantity"] = row?.order?.carts[i]?.quantity || "0";
-                                baseData["Product Price"] = `RM ${row?.order?.carts[i]?.price || 0}`;
+                                clonedBase["Product Name"] = row?.order?.carts[i]?.product?.title || "";
+                                clonedBase["Product SKU"] = row?.order?.carts[i]?.product?.sku || "";
+                                clonedBase["Quantity"] = row?.order?.carts[i]?.quantity || "0";
+                                clonedBase["Product Price"] = `RM ${row?.order?.carts[i]?.price || 0}`;
 
-                                baseData.Amount = `RM ${row?.order?.carts[i]?.price || parseFloat(row?.order?.shipping_price) || 0}`;
-                                baseData["Gross Amount"] = `RM ${amount.toFixed(2)}`;
-                                baseData["SST amount"] = row?.order?.receiving_address?.country != 'SG' ?`RM ${sstAmount.toFixed(2)}` : 0;
-                                baseData["Net Amount"] = `RM ${netAmount}`;
+                                clonedBase.Amount = `RM ${row?.order?.carts[i]?.price || parseFloat(row?.order?.shipping_price) || 0}`;
+                                clonedBase["Gross Amount"] = `RM ${amount.toFixed(2)}`;
+                                clonedBase["SST amount"] = row?.order?.receiving_address?.country != 'SG' ?`RM ${sstAmount.toFixed(2)}` : 0;
+                                clonedBase["Net Amount"] = `RM ${netAmount}`;
                                 
-                                csvData.push(baseData);
+                                csvData.push(clonedBase);
                             }
                     }
                 });
+
+
+                // const grouped = Object.groupBy(csvData, item => item["Order Number"]);
+
+                // let arr = [];
+                // Object.keys(grouped).forEach((key, index) => {
+                //     let orders = grouped[key];
+                //       let total =  orders.reduce((prev, next) => prev + parseFloat(next["Net Amount"].replace("RM ","")), 0)
+                //     if(total.toFixed(2) != orders[0].Total){
+                //         arr.push([orders]);
+                //     }
+                // })
+
+
+                //console.log(" ***** FINAL ", arr);
                 const wrappedData = csvData.map(obj =>
                     Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, wrapText(value)]))
                   );
