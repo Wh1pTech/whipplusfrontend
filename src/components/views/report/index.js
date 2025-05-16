@@ -25,6 +25,11 @@ const customStyles = {
     }),
 };
 
+
+function customRound(num) {
+ return parseFloat((Math.round(num / 0.05) * 0.05).toFixed(2));
+}
+
 const Report = () => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -571,7 +576,7 @@ const Report = () => {
                         "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                         "SSM": row?.order?.receiving_address?.ssm || "",
                         "IC": row?.order?.receiving_address?.ic || "",
-                       
+                        "Total": row?.amount
                     };
 
                     const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
@@ -601,7 +606,7 @@ const Report = () => {
 
                         let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
 
-                        let netAmount = (amount + sstAmount + roundOff).toFixed(2);
+                        let netAmount = (+(amount + sstAmount + roundOff).toFixed(2));
 
                         csvData.push({
                             ...baseData,
@@ -625,7 +630,7 @@ const Report = () => {
 
                             let amount = cartsData[i]?.price * cartsData[i]?.quantity || 0;
 
-                            let netAmount = (sstAmount + amount).toFixed(2)
+                            let netAmount = (+(sstAmount + amount).toFixed(2))
 
                             csvData.push({
                                 "Date": "",
@@ -670,8 +675,10 @@ const Report = () => {
 
                                 let amount = row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity || 0;
 
-                                if(row?.order?.ninja_order_id){
-                                    amount = parseFloat(row?.order?.shipping_price);
+                                console.log(" ***** ow?.order?.ninja_order_id ", row?.order?.ninja_order_id, row?.order?.shipping_price);
+
+                                if(parseFloat(row?.order?.shipping_price) && (i === 0)){
+                                    amount = amount + parseFloat(row?.order?.shipping_price);
                                 }
 
                                 if(parseFloat(row?.order?.payment_method_amount) > 0 &&  (i === 0)){
@@ -686,7 +693,7 @@ const Report = () => {
                                 let sstAmount = 0;
 
                                 if (row?.order?.receiving_address?.country != 'SG') {
-                                    sstAmount = (row?.branch?.tax * (amount)/100) || 0;
+                                    sstAmount = +(row?.branch?.tax * (amount)/100).toFixed(2) || 0;
                                 }
     
 
@@ -694,12 +701,13 @@ const Report = () => {
 
                                 if(i > 0){
                                     roundOff = 0;
+                                    clonedBase.Total = 0;
                                     clonedBase["Rounding Amount"] = 'RM 0';
                                 }
 
-                                let netAmount = (amount + sstAmount + roundOff).toFixed(2);
+                                let netAmount = (+(amount + sstAmount + roundOff).toFixed(2));
                                 
-                                console.log(" ****  netAmount ", roundOff, netAmount, (amount + sstAmount));
+                                console.log(" ****  netAmount ", roundOff, netAmount, sstAmount, amount, row?.order?.insurance_amount, row.order.payment_method_amount, row?.order?.shipping_price, (amount + sstAmount));
 
                                 
                                 clonedBase["Product Name"] = row?.order?.carts[i]?.product?.title || "";
@@ -718,19 +726,20 @@ const Report = () => {
                 });
 
 
-                // const grouped = Object.groupBy(csvData, item => item["Order Number"]);
+                const grouped = Object.groupBy(csvData, item => item["Order Number"]);
 
-                // let arr = [];
-                // Object.keys(grouped).forEach((key, index) => {
-                //     let orders = grouped[key];
-                //       let total =  orders.reduce((prev, next) => prev + parseFloat(next["Net Amount"].replace("RM ","")), 0)
-                //     if(total.toFixed(2) != orders[0].Total){
-                //         arr.push([orders]);
-                //     }
-                // })
+                let arr = [];
+                Object.keys(grouped).forEach((key, index) => {
+                    let orders = grouped[key];
+                      let total =  orders.reduce((prev, next) => prev + parseFloat(next["Net Amount"].replace("RM ","")), 0)
+                    if(total.toFixed(2) != orders[0].Total){
+                        arr.push([orders]);
+                    }
+
+                })
 
 
-                //console.log(" ***** FINAL ", arr);
+                   console.log(" ***** FINAL ", arr);
                 const wrappedData = csvData.map(obj =>
                     Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, wrapText(value)]))
                   );
