@@ -576,7 +576,7 @@ const Report = () => {
                         "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
                         "SSM": row?.order?.receiving_address?.ssm || "",
                         "IC": row?.order?.receiving_address?.ic || "",
-                        "Total": row?.amount
+                      //  "Total": row?.amount
                     };
 
                     const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
@@ -701,7 +701,7 @@ const Report = () => {
 
                                 if(i > 0){
                                     roundOff = 0;
-                                    clonedBase.Total = 0;
+                                //    clonedBase.Total = 0;
                                     clonedBase["Rounding Amount"] = 'RM 0';
                                 }
 
@@ -728,18 +728,18 @@ const Report = () => {
 
                 const grouped = Object.groupBy(csvData, item => item["Order Number"]);
 
-                let arr = [];
-                Object.keys(grouped).forEach((key, index) => {
-                    let orders = grouped[key];
-                      let total =  orders.reduce((prev, next) => prev + parseFloat(next["Net Amount"].replace("RM ","")), 0)
-                    if(total.toFixed(2) != orders[0].Total){
-                        arr.push([orders]);
-                    }
+                // let arr = [];
+                // Object.keys(grouped).forEach((key, index) => {
+                //     let orders = grouped[key];
+                //       let total =  orders.reduce((prev, next) => prev + parseFloat(next["Net Amount"].replace("RM ","")), 0)
+                //     if(total.toFixed(2) != orders[0].Total){
+                //         arr.push([orders]);
+                //     }
 
-                })
+                // })
 
 
-                   console.log(" ***** FINAL ", arr);
+                //    console.log(" ***** FINAL ", arr);
                 const wrappedData = csvData.map(obj =>
                     Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, wrapText(value)]))
                   );
