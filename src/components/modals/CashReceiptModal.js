@@ -57,25 +57,84 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
             // Call the print method
             printWindow.print();
         }, 500);
+        setLoading(false);
     }
-    function printThermalInvoice(invoice) {
-        // Define your invoice HTML as a string
-        let cashDrawerCommand = `<div style="display: none;">\x1B\x70\x00\x19\xFA</div>`;
-        var invoiceHtml = cashDrawerCommand + invoice;
-        // Open a new window
-        var printWindow = window.open('', '', 'width=58');
 
-        // Write the HTML content to the new window
-        printWindow.document.write(invoiceHtml);
-
-        // // Close the document to render the content
+    function printThermalInvoice(base64HtmlContent) {
+        const printWindow = window.open('', '_blank', 'width=58mm');
+    
+        // 🛡️ Protect against popup-blocked
+        if (!printWindow || !printWindow.document) {
+            console.error("Popup blocked or failed to open.");
+            alert("Unable to open print window. Please allow popups for this site.");
+            setLoading(false);
+            return;
+        }
+    
+        printWindow.document.open();
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>Invoice</title>
+                <meta charset="UTF-8">
+                <style>
+                </style>
+            </head>
+            <body>
+                ${base64HtmlContent}
+                <script>
+                    function waitForImagesToLoad(callback) {
+                        const images = document.images;
+                        let loaded = 0;
+                        if (images.length === 0) {
+                            callback();
+                            return;
+                        }
+                        for (let i = 0; i < images.length; i++) {
+                            if (images[i].complete) {
+                                loaded++;
+                            } else {
+                                images[i].addEventListener('load', () => {
+                                    loaded++;
+                                    if (loaded === images.length) callback();
+                                });
+                                images[i].addEventListener('error', () => {
+                                    loaded++;
+                                    if (loaded === images.length) callback();
+                                });
+                            }
+                        }
+                        if (loaded === images.length) callback();
+                    }
+    
+                    window.onload = function () {
+                        waitForImagesToLoad(() => {
+                            setTimeout(() => {
+                                window.print();
+                                window.close();
+                                window.opener.postMessage('printComplete', '*');
+                            }, 300);
+                        });
+                    };
+                </script>
+            </body>
+            </html>
+        `);
         printWindow.document.close();
-        setTimeout(() => {
-            // Call the print method
-            printWindow.print();
-        }, 500);
+
+        // Listen for the print completion message
+        window.addEventListener('message', function handler(event) {
+            if (event.data === 'printComplete') {
+                setLoading(false);
+                window.removeEventListener('message', handler);
+            }
+        });
     }
+    
+    
+    
     const printOrderInvoice = () => {
+        setLoading(true);
         const payload = {
             order_id: orderId || '',
         }
@@ -87,7 +146,6 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 //     button.click(); // Trigger the click event
                 // }
                 printInvoice(response.invoice_html);
-                setLoading(false);
             } else {
                 setLoading(false);
 
@@ -96,6 +154,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
     }
 
     const thermalPrintInvoice = () => {
+        setLoading(true);
         const payload = {
             order_id: orderId || '',
         }
@@ -107,7 +166,6 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 //     button.click(); // Trigger the click event
                 // }
                 printThermalInvoice(response.invoice_html);
-                setLoading(false);
             } else {
                 setLoading(false);
 
@@ -115,6 +173,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
         })
     }
     const thermalPrintInvoicemulti = () => {
+        setLoading(true);
         const payload = {
             order_ids: orders || [],
         }
@@ -126,7 +185,6 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 //     button.click(); // Trigger the click event
                 // }
                 printThermalInvoice(response.invoice_html);
-                setLoading(false);
             } else {
                 setLoading(false);
 
@@ -137,6 +195,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
         const payload = {
             order_ids: orders || [],
         }
+        setLoading(true);
         printOrderAirwayInvoiceMultiAction(payload, (response, error) => {
             if (response) {
                 // dispatch(setActiveOrderData({}));
@@ -145,7 +204,6 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 //     button.click(); // Trigger the click event
                 // }
                 printThermalInvoice(response.invoice_html);
-                setLoading(false);
             } else {
                 setLoading(false);
 
@@ -153,6 +211,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
         })
     }
     const airwayInvoicePrintInvoice = () => {
+        setLoading(true);
         const payload = {
             order_id: orderId || '',
         }
@@ -164,7 +223,6 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 //     button.click(); // Trigger the click event
                 // }
                 printInvoice(response.airway_bill_html);
-                setLoading(false);
             } else {
                 setLoading(false);
 
@@ -188,7 +246,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 <div className="p-3  text-center my-auto">
                     <div className="modal-body mb-3 px-5">
                         <i className="bi bi-check2-circle  check-icon"></i>
-                        <p className="fs-2">Payment Done</p>
+                        <p className="fs-2">Payment Done  {loading == true ? "loading" : "done"}</p>
                     </div>
                     {!isSingleOrder && ordersList.length > 1 && <>
                         <div className="d-flex flex-row flex-wrap justify-content-center align-items-center mb-4">
@@ -205,7 +263,13 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                         </div>
                     </>
                     }
-                    <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
+                    {loading}
+                    <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4" >
+                        {loading && <div className="spinner-border text-primary mx-auto" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>}
+                    </div>
+                    {!loading && <><div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => printOrderInvoice()}>Print Receipt</button>
                         {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoicemulti()}>All order Thermal Print</button>}
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoice()}>Thermal Print</button>
@@ -218,7 +282,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
 
                         <button type="button" id="completedPaymentRef" className="btn btn-primary flex-fill px-5 py-3" data-bs-dismiss="modal" style={{ maxWidth: '250px' }} onClick={() => cancel()}>Done</button>
-                    </div>
+                    </div></>}
                 </div>
             </div>
             </Modal>
