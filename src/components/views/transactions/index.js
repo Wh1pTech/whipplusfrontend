@@ -283,7 +283,7 @@ function Transaction() {
         },
         {
             dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
-                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>);
+                return (<>{row?.branch?.store_id ?? "N/A"}</>);
             }
         },
         {
