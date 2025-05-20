@@ -3,7 +3,7 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, permanentDeleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
@@ -41,9 +41,9 @@ function Transaction() {
     const pathName = usePathname();
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
-        if (paymentStatus==="All") {
+        if (paymentStatus === "All") {
             params.status = "";
-        }else{
+        } else {
             params.status = paymentStatus;
         }
 
@@ -91,6 +91,29 @@ function Transaction() {
                     label: 'Yes',
                     onClick: () =>
                         deleteTransactionsAction(row.id, (response, err) => {
+                            if (response) {
+                                loadTransactions(tableState);
+                            } else {
+                                console.log(err);
+                            }
+                        })
+                },
+                {
+                    label: 'No',
+                    onClick: () => { }
+                }
+            ]
+        });
+    }
+    const handleDeleteOrder = (row) => {
+        confirmAlert({
+            title: 'Order',
+            message: 'Are you sure you want to delete this order?',
+            buttons: [
+                {
+                    label: 'Yes',
+                    onClick: () =>
+                        permanentDeleteTransactionsAction(row.id, (response, err) => {
                             if (response) {
                                 loadTransactions(tableState);
                             } else {
@@ -296,9 +319,13 @@ function Transaction() {
                             }}>Return</button>
                         )}
                         {canAccess('access', 'create transactions') && ((row?.status == 'draft') || (row?.status == 'unpaid')) && (
+                            <>
                             <button className="btn btn-primary ms-3" onClick={() => {
+                                handleDeleteOrder(row);
+                            }}>Delete</button>                            <button className="btn btn-primary ms-3" onClick={() => {
                                 handleDraftStatusChange(row);
-                            }}>Checkout</button>
+                            }}>Checkout</button></>
+
                         )}
                     </div>
                 );
@@ -429,7 +456,7 @@ function Transaction() {
                 sort_order: 'desc'
             })
         }
-    }, [ paymentStatus]);
+    }, [paymentStatus]);
 
     useEffect(() => {
         if (timeFilter || dateFilter) {
@@ -443,7 +470,7 @@ function Transaction() {
             if (dateFilter) {
                 // Format dates to ISO string but only take the date part
                 newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
-                newState.end_date =moment(dateFilter[1]).format('YYYY-MM-DD')
+                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD')
             }
 
             // Reset to page 1 when filters change
@@ -460,19 +487,19 @@ function Transaction() {
     const overlay = overlayFactory({
         spinner: true,
         styles: {
-          overlay: (base) => ({
-            ...base,
-            background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
-            zIndex: 9999,
-          }),
-          spinner: (base) => ({
-            ...base,              // center horizontally
-            borderTopColor: '#D61B44', // change spinner color
-            width: '3rem',
-              height: '3rem'
-          }),
+            overlay: (base) => ({
+                ...base,
+                background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+                zIndex: 9999,
+            }),
+            spinner: (base) => ({
+                ...base,              // center horizontally
+                borderTopColor: '#D61B44', // change spinner color
+                width: '3rem',
+                height: '3rem'
+            }),
         },
-      });
+    });
 
     return (
         <div className="">
