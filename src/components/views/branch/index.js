@@ -59,6 +59,13 @@ const Branch = () => {
 
         },
         {
+            dataField: 'is_active',
+            text: 'Online',
+            formatter: (cell, row) => {
+                return row.is_active ? "Yes" : "No"
+            }
+        },
+        {
             dataField: 'store_id',
             text: 'Store ID',
             formatter: (cell, row) => {
