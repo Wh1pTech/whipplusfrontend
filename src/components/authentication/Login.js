@@ -35,7 +35,7 @@ function Login() {
             } else if (userAssignedRole === 'SUPERVISOR' ) {
                 Router.push('/logistics/transaction');
             } else if (userAssignedRole === 'BRANCH' ) {
-                Router.push('/logistics/branches');
+                Router.push('/logistics/branch');
             } else {
                 Router.push('/logistics/menu');
             }
