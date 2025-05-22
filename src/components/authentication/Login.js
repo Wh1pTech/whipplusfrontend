@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Router from "next/router";
 import { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
-import { ROLE } from "../constants/AppConstant";
+import { ROLE, userRole } from "../constants/AppConstant";
 import React from "react";
 import { toast } from "react-toastify";
 import TwoFactorAuthModal from "../modals/TwoFactorAuthModal";
@@ -28,7 +28,17 @@ function Login() {
         if (token && user && user?.role === ROLE.SUPERADMIN) {
             Router.push('/dashboard');
         } else if (token && user && user?.role !== ROLE.SUPERADMIN) {
-            Router.push('/logistics/menu');
+            const userAssignedRole = userRole.find(item => item.value === user?.user_role).label;
+            console.log(" ***** user ", user, userAssignedRole);
+            if (userAssignedRole === 'FINANCE' ) {
+                Router.push('/logistics/transaction');
+            } else if (userAssignedRole === 'SUPERVISOR' ) {
+                Router.push('/logistics/transaction');
+            } else if (userAssignedRole === 'BRANCH' ) {
+                Router.push('/logistics/branches');
+            } else {
+                Router.push('/logistics/menu');
+            }
         }
     }, [user,token]);
 
