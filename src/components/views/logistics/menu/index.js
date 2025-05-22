@@ -149,7 +149,12 @@ const Menu = () => {
     }, [posState]);
 
     return (
-        <div className=' d-flex flex-row flex-wrap '>
+        <div  style={{ 
+            height: 'calc(100vh - 100px)', 
+            overflow: 'hidden', 
+            position: 'relative',
+            width: '100%'
+        }} className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     {loading ? <div className="d-flex flex-row flex-wrap gap-3">

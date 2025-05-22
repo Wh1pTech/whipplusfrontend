@@ -4,6 +4,7 @@ import { Modal } from "react-bootstrap";
 const EwalletModal = ({ show, onclose, selectedEwallet, onSelectEwallet }) => {
     const [walletType, setWalletType] = useState("");
     const [otherWallet, setOtherWallet] = useState("");
+    const [loading, setLoading] = useState(false);
     let options = [
         { value: 'Grab Pay', label: 'Grab Pay' },
         { value: 'Touchngo', label: 'Touchngo' },
@@ -17,14 +18,18 @@ const EwalletModal = ({ show, onclose, selectedEwallet, onSelectEwallet }) => {
     };
 
     const handleOtherWalletChange = (e) => {
+        setLoading(true);
         setOtherWallet(e.target.value);
+        setLoading(false);
     };
 
 
     const handleConfirm = () => {
+        setLoading(true);
         const selectedWallet = walletType === 'Others' ? otherWallet : walletType;
         onSelectEwallet(selectedWallet);
         onclose();
+        setLoading(false);
     };
 
     useEffect(() => {
@@ -82,6 +87,7 @@ const EwalletModal = ({ show, onclose, selectedEwallet, onSelectEwallet }) => {
                                             placeholder="Specify wallet type"
                                             value={otherWallet}
                                             onChange={handleOtherWalletChange}
+                                            disabled={loading}
                                         />
 
                                     </div>
@@ -90,10 +96,11 @@ const EwalletModal = ({ show, onclose, selectedEwallet, onSelectEwallet }) => {
                                 <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
                                     <button
                                         type="button"
+                                        disabled={loading}
                                         className="btn btn-primary px-5 py-3"
                                         onClick={handleConfirm}
                                     >
-                                        Confirm
+                                        {loading ? "Loading..." : "Confirm"}
                                     </button>
                                 </div>
                             </div>

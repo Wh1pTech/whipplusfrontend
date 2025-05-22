@@ -1,9 +1,9 @@
-import React, {  useEffect, useState } from 'react'
-import BootstrapTable from 'react-bootstrap-table-next'
-import paginationFactory from 'react-bootstrap-table2-paginator'
+import React, {  useEffect, useState } from 'react';
+import BootstrapTable from 'react-bootstrap-table-next';
+import paginationFactory from 'react-bootstrap-table2-paginator';
 import Create from './create';
 import {  ViewBillingAction } from '@/components/actions';
-import overlayFactory from 'react-bootstrap-table2-overlay'
+import overlayFactory from 'react-bootstrap-table2-overlay';
 import { partnerTypeOptions } from '@/components/constants/AppConstant';
 import AccessPermissionModal from '@/components/modals/AccessPermissionModal';
 import { useSelector } from 'react-redux';

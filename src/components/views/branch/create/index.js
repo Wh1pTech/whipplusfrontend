@@ -52,8 +52,10 @@ const Create = ({
     const token = localStorage.getItem('auth_token');
     const contentPrintRef = useRef(null);
     const [stateOptions, setStateOptions] = useState([]);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
+        setLoading(true);
         GetState(parseInt(132)).then((result) => {
             let states = result.map((item) => {
                 return {
@@ -62,6 +64,7 @@ const Create = ({
                 }
             })
             setStateOptions(states);
+            setLoading(false);
         });
     }, []);
 
@@ -90,7 +93,7 @@ const Create = ({
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values) => {
-
+            setLoading(true);
             if (values?.is_cold_chain) {
                 values.is_cold_chain = 1;
             } else {
@@ -102,9 +105,10 @@ const Create = ({
                         formik.setSubmitting(false);
                         await updateTable();
                         setShowEdit(false);
-
+                        setLoading(false);
                     } else {
                         formik.setSubmitting(false);
+                        setLoading(false);
                         console.log(err.response.data.message);
                         if (err.response.data.errors) {
                             Object.keys(err.response.data.errors).forEach(key => {
@@ -117,12 +121,14 @@ const Create = ({
             else {
                 AddBillingAction(values, async (response, err) => {
                     if (response) {
+                        setLoading(false);
                         formik.setSubmitting(false);
                         await updateTable();
                         setShowEdit(false);
 
                     } else {
                         formik.setSubmitting(false);
+                        setLoading(false);
                         console.log(err);
                         if (err.response.data.errors) {
                             Object.keys(err.response.data.errors).forEach(key => {
@@ -176,10 +182,13 @@ const Create = ({
     }
 
     useEffect(() => {
-        if (currentBranch?.user_id && token)
+        if (currentBranch?.user_id && token) {
+            setLoading(true);
             getDocuments({ user_id: currentBranch?.user_id }, (response) => {
                 setDocuments(response.data);
+                setLoading(false);
             });
+        }
     }, [token]);
     return (
         <div className=''>
@@ -449,8 +458,8 @@ const Create = ({
                                     <i className="bi bi-download mx-1"></i>Download
                                 </button>
                             </>}
-                            <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
-                                {currentBranch?.id ? "Update" : "Submit"}
+                            <button disabled={loading || formik.isSubmitting} type="submit" className="btn btn-primary">
+                                {loading || formik.isSubmitting ? "Loading..." : currentBranch?.id ? "Update" : "Submit"}
                             </button></div>
                         }
                     </div>

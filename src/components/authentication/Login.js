@@ -28,7 +28,7 @@ function Login() {
         if (token && user && user?.role === ROLE.SUPERADMIN) {
             Router.push('/dashboard');
         } else if (token && user && user?.role !== ROLE.SUPERADMIN) {
-            const userAssignedRole = userRole.find(item => item.value === user?.user_role).label;
+            const userAssignedRole = userRole.find(item => item.value === user?.user_role)?.label;
             console.log(" ***** user ", user, userAssignedRole);
             if (userAssignedRole === 'FINANCE' ) {
                 Router.push('/logistics/transaction');

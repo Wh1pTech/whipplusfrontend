@@ -4,7 +4,6 @@ import * as yup from "yup";
 import { getAllPermissions, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
 import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
-import Router, { useRouter } from "next/router";
 import parsePhoneNumber from 'libphonenumber-js'
 import { AdminPermission, BranchPermission, FinancePermission, SupervisorPermission, userRole } from "@/components/constants/AppConstant";
 
@@ -31,8 +30,6 @@ const customStyles = {
 };
 function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const phoneInputRef = useRef(null);
-    const router = useRouter();
-    const pathName = router.asPath;
     const token = localStorage.getItem('auth_token');
     const [userData, setUserData] = useState({});
     const [rolesData, setRolesData] = useState([]);
@@ -185,18 +182,10 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             dropdownButton.click();
         }
     };
-    const redirectUrl = (tab) => {
-        if (pathName.match('/logistics')) {
-            Router.push(`/logistics/settings?tab=${tab}`)
-        } else {
-            Router.push(`/settings?tab=${tab}`)
-
-        }
-    };
 
     return (
         <div className="container">
-            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => redirectUrl("user")}><i className="bi bi-chevron-left"></i>Back</button>
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => setShowEdit(!showEdit)}><i className="bi bi-chevron-left"></i>Back</button>
             <div>
                 <h3 className="fs-18">User : {userData.name}</h3>
             </div>
