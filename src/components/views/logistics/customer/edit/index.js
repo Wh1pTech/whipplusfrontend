@@ -22,6 +22,7 @@ const CustomerRequest = () => {
                 setCurrentUser(response?.data);
                 setLoading(false)
             } else {
+                setLoading(false);
                 console.log(err);
             }
         });
@@ -35,6 +36,7 @@ const CustomerRequest = () => {
 
     useEffect(() => {
         if (currentUser && currentUser?.sender_address && currentUser?.sender_address?.country) {
+            setLoading(true);
             let option = CountryOptions.find(item => item.value === currentUser?.sender_address?.country);
             GetState(parseInt(option?.id)).then((result) => {
                 let states = result.map((item) => {
@@ -44,12 +46,13 @@ const CustomerRequest = () => {
                     }
                 })
                 setStateOptions(states);
+                setLoading(false);
             });
         }
     }, [currentUser?.sender_address?.country]);
 
     return <div className='px-5 mt-4'>
-        <button onClick={() => router.back()} className='btn btn-primary'>Back</button>
+        <button disabled={loading} onClick={() => router.back()} className='btn btn-primary'>Back</button>
         <h2 className='mt-3'>Customers Detail</h2>
         {loading ? <ScheltonPageLoading /> :
             <div className='mt-3'>
