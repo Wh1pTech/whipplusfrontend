@@ -72,6 +72,7 @@ export const profile = (cb) => {
                 // if (url!="/signup/verify"&&response?.data?.user?.is_approved=="pending")
                 //     Router.push('/signup/verify')
                 localStorage.setItem('auth_profile', JSON.stringify(response.data?.data?.user));
+                localStorage.setItem('permissions', JSON.stringify(response.data?.data?.permissions));
                 return cb(response.data?.data);
             }
         })
@@ -84,6 +85,7 @@ export const profile = (cb) => {
 export const LogoutAction = (dispatch = null) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
+    localStorage.removeItem('permissions');
     localStorage.removeItem('active_user_id');
     localStorage.removeItem('isPosAmountSet');
     toast.success("You have been logged out successfully. See you soon again! 😊", {

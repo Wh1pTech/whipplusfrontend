@@ -9,6 +9,7 @@ import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
 import CustomerRequest from "./edit";
 import { confirmAlert } from "react-confirm-alert";
+import canAccess from "@/components/store/can";
 
 function Customer() {
     const [loading,setLoading]=useState(true);
@@ -129,11 +130,11 @@ function Customer() {
             formatter: (cell,row) => {
                 return <>
                     <div className="">
-                        <button onClick={() => router.push(`/logistics/customers/view/${row?.id}`)} className="btn px-2 btn-white text-dark">View</button>
+                        {canAccess('access', 'view customers') && <button onClick={() => router.push(`/logistics/customers/view/${row?.id}`)} className="btn px-2 btn-white text-dark">View</button>}
                         {/* delete button */}
-                        <button onClick={() => {
+                        {canAccess('access', 'delete customers') &&<button onClick={() => {
                             handleDeleteCustomer(row?.id);
-                        }} className="btn px-2 btn-white btn-primary">Delete</button>
+                        }} className="btn px-2 btn-white btn-primary">Delete</button>}
                         {/* edit button */}
                     </div>
                 </>

@@ -5,6 +5,7 @@ import { deleteCategory, getCategories } from '@/components/actions/CategoryActi
 import Router, { useRouter } from 'next/router';
 import { confirmAlert } from 'react-confirm-alert';
 import overlayFactory from 'react-bootstrap-table2-overlay';
+import canAccess from '@/components/store/can';
 
 
 function Category() {
@@ -36,8 +37,8 @@ function Category() {
             , formatter: (cellContent, row) => {
                 return (
                     <div className=' '>
-                        <button disabled={row.branch_id != user?.branch_id} className="btn btn-primary" onClick={() => redirectUrl(row.id)}>Edit</button>
-                        <button disabled={row.branch_id != user?.branch_id} className="btn btn-danger m-3" onClick={() => {
+                        {canAccess('access', 'edit category') &&<button disabled={row.branch_id != user?.branch_id} className="btn btn-primary" onClick={() => redirectUrl(row.id)}>Edit</button>}
+                        {canAccess('access', 'delete category') &&  <button disabled={row.branch_id != user?.branch_id} className="btn btn-danger m-3" onClick={() => {
                             confirmAlert({
                                 title: 'Category',
                                 message: 'Are you sure. You want to  delete this category.',
@@ -63,7 +64,7 @@ function Category() {
                             });
 
 
-                        }}>Delete</button>
+                        }}>Delete</button>}
                     </div>
                 );
             }

@@ -4,6 +4,7 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { confirmAlert } from "react-confirm-alert";
+import canAccess from "@/components/store/can";
 const { ViewProductsAction, DeleteProductAction } = require("@/components/actions");
 
 
@@ -122,12 +123,12 @@ function Products() {
             dataField: null, text: ''
             , formatter: (cellContent, row) => {
                 return (<div className="d-flex">
-                    <div className='me-2'>
+                    {canAccess('access', 'edit product') && <div className='me-2'>
                         <span className="cursor-pointer text-primary" onClick={() => redirectUrl(row)}>Edit</span>
-                    </div>
-                    <div className=' '>
+                    </div>}
+                    {canAccess('access', 'delete product') &&<div className=' '>
                         <span className="cursor-pointer text-primary" onClick={() => deleteProduct(row.id)}>Delete</span>
-                    </div>
+                    </div>}
                 </div>
                 );
             }

@@ -4,6 +4,7 @@ import Router, { useRouter } from "next/router";
 import Category from "./tabs/Category";
 import Discount from "./tabs/Discount";
 import Products from "./tabs/Products";
+import canAccess from '@/components/store/can';
 
 
 function Product() {
@@ -31,7 +32,7 @@ function Product() {
     return (
         <div className="">
             <ul className="nav nav-pills  nav-fill">
-                <li className="nav-item" onClick={() => {
+                {canAccess('access', 'view products') && <li className="nav-item" onClick={() => {
                     if (pathName.match('/logistics')) {
                         router.push("/logistics/product?tab=product");
                     } else {
@@ -41,8 +42,8 @@ function Product() {
                     setActiveTab("product")
                 }}>
                     <div className={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "product" && "active"}`}>All Products</div>
-                </li>
-                <li className="nav-item" onClick={() => {
+                </li>}
+                {canAccess('access', 'view categories') &&<li className="nav-item" onClick={() => {
                     if (pathName.match('/logistics')) {
                         router.push("/logistics/product?tab=category");
                     } else {
@@ -51,8 +52,8 @@ function Product() {
                     setActiveTab("category")
                 }}>
                     <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "category" && "active"}`}>Category</div>
-                </li>
-                <li className="nav-item" onClick={() => {
+                </li>}
+                {canAccess('access', 'view discount') && <li className="nav-item" onClick={() => {
                     if (pathName.match('/logistics')) {
                         router.push("/logistics/product?tab=discount");
                     } else {
@@ -62,8 +63,8 @@ function Product() {
                 }
                 }>
                     <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "discount" && "active"}`} >Discount</div>
-                </li>
-                <li className="nav-item" >
+                </li>}
+                {canAccess('access', `create ${tab || 'product'}`) && <li className="nav-item" >
                     <button onClick={() => {
                         if (pathName.match('/logistics')) {
                             router.push(`/logistics/product/${tab || 'product'}`)
@@ -72,7 +73,7 @@ function Product() {
                         }
 
                     }} className={`btn btn-danger   p-4  mx-auto w-75 cursor-pointer text-capitalize`} >Add {tab || "product"}</button>
-                </li>
+                </li>}
             </ul>
 
             <div className="container p-5">

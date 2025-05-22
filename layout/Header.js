@@ -2,6 +2,7 @@ import { LogoutAction } from "@/components/actions";
 import { PROFILE_KEY } from "@/components/constants/AuthConstant";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import canAccess from '@/components/store/can';
 
 function HeaderPage({
     setShow,
@@ -13,6 +14,8 @@ function HeaderPage({
     const [usersData, setUsersData] = useState(userData || user);
     const [count, setCount] = useState(1);
 
+    const canEdit = canAccess('access', 'editUser'); // 'editUser' is the permission key
+    console.log('canAccess**************', canEdit);
     useEffect(() => {
         if (user) {
             setUsersData(user);

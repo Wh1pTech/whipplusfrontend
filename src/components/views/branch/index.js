@@ -7,6 +7,7 @@ import overlayFactory from 'react-bootstrap-table2-overlay'
 import { partnerTypeOptions } from '@/components/constants/AppConstant';
 import AccessPermissionModal from '@/components/modals/AccessPermissionModal';
 import { useSelector } from 'react-redux';
+import canAccess from '@/components/store/can';
 
 const Branch = () => {
     const [page, setPage] = useState(1);
@@ -81,7 +82,11 @@ const Branch = () => {
                 return "Active"
             }
         },
-        {
+        
+    ];
+
+    if (canAccess('access', 'manage branches')) {
+        columns.push({
             text: "view",
             formatter: (cell, row) => {
                 return <span onClick={() => {
@@ -90,10 +95,8 @@ const Branch = () => {
                 }} className="cursor-pointer">View</span>
             }
 
-        },
-    ];
-
-
+        })
+    }
 
     const onTableChange = (type, newState) => {
         if (Number(newState.page) === 0) {
@@ -234,14 +237,14 @@ const Branch = () => {
                             onChange={handleSearchChange}
                         />
                     </div>
-                    <button className="btn btn-primary  h-50 py-2" onClick={() => {
+                    {canAccess('access', 'invite users') && <button className="btn btn-primary  h-50 py-2" onClick={() => {
                         setCurrentBranch(null);
                         setShowAccessPermission(true)
-                    }}>Invite  User</button>
-                    <button className="btn btn-primary  h-50 py-2" onClick={() => {
+                    }}>Invite  User</button>}
+                    {canAccess('access', 'manage branches') && <button className="btn btn-primary  h-50 py-2" onClick={() => {
                         setCurrentBranch(null);
                         setShowEdit(true)
-                    }}>Create Branch</button>
+                    }}>Create Branch</button>}
                 </div>
 
                 <div className="body table-responsive user-table" style={{ overflowX: 'unset' }}>

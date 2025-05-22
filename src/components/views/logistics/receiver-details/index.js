@@ -848,7 +848,6 @@ const SendersDetail = () => {
                                 )}
                             </div>
                         </div>
-
                         {formik.values.is_dangerous === 1 && (
                             <>
                                 <div className="mb-3 row gap-0 column-gap-2">
