@@ -17,6 +17,7 @@ import { json2csv } from 'json-2-csv';
 import fileDownload from 'js-file-download';
 import { toast } from 'react-toastify';
 import CONSTANT from "@/components/api/constants";
+import { useExportManager } from '@/components/export/ExportManager';
 
 const customStyles = {
     control: (styles) => ({
@@ -48,6 +49,7 @@ const Report = () => {
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
+    const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
 
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
@@ -475,208 +477,40 @@ const Report = () => {
     }, [user]);
 
     const downloadTransactions = async (params) => {
-        if (selectedOptions.length > 0) {
-            params.payment_method = selectedOptions;
-        }
-        if (paymentStatus === "All") {
-            params.status = "";
-        } else {
-            params.status = paymentStatus;
-        }
-
-        // Add filter parameters
-        const apiParams = { ...params };
-        if (params.filters?.tracking_number?.filterVal) {
-            apiParams.tracking_number = params.filters.tracking_number.filterVal;
-        }
-        if (params.filters?.customer_name?.filterVal) {
-            apiParams.customer_name = params.filters.customer_name.filterVal;
-        }
-        if (params.filters?.order_number?.filterVal) {
-            apiParams.order_number = params.filters.order_number.filterVal;
-        }
-
-        // Add sorting parameters
-        if (params.sortField === 'created_at') {
-            apiParams.sort_by = 'created_at';
-            apiParams.sort_order = params.sortOrder;
-        } else if (params.sortField === 'amount') {
-            apiParams.sort_by = 'amount';
-            apiParams.sort_order = params.sortOrder;
-        }
-        apiParams.start_time = params.start_time || "07:00:00";
-        apiParams.end_time = params.end_time || "22:00:00";
-        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
-        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
-
-        ViewTransactionsAction(apiParams, (response, error) => {
-            console.log(response, error);
-            if (response) {
-                if (response.export_status === "pending") {
-                    // Show toast message
-                    const toastId = toast.info('Your export is being processed. Please wait...', {
-                        autoClose: false,
-                        closeOnClick: false,
-                        closeButton: true,
-                        position: "top-right",
-                        hideProgressBar: false,
-                        progress: undefined,
-                        theme: "colored"
-                    });
-
-                    // Start polling for export status
-                    const pollExportStatus = async (exportId) => {
-                        let timeoutId;
-                        
-                        try {
-                            // Set a timeout of 5 minutes (300000 ms)
-                            const timeoutPromise = new Promise((_, reject) => {
-                                timeoutId = setTimeout(() => {
-                                    reject(new Error('Export timeout after 5 minutes'));
-                                }, 300000);
-                            });
-
-                            const checkStatus = async () => {
-                                // Wait for 5 seconds before making the next request
-                                await new Promise(resolve => setTimeout(resolve, 5000));
-                                
-                                exportTransactionsAction(exportId, (responseTransaction, err) => {
-                                    console.log(responseTransaction);
-                                    if (responseTransaction && responseTransaction.data) {
-                                        console.log(responseTransaction);
-                                        if (responseTransaction.data.status == "completed") {
-                                            clearTimeout(timeoutId); // Clear timeout
-                                            console.log(timeoutId);
-
-                                            // Download the completed export
-                                            const downloadUrl = responseTransaction.data.file_path;
-                                            const fileName = responseTransaction.data.file_name;
-                                            
-                                            if (downloadUrl) {
-                                                const link = document.createElement('a');
-                                                link.href = CONSTANT.API_BASE_URL + '/' + downloadUrl;
-                                                link.download = fileName;
-                                                document.body.appendChild(link);
-                                                link.click();
-                                                document.body.removeChild(link);
-                                            }
-
-                                            // Update toast to success
-                                            toast.update(toastId, {
-                                                render: 'Export completed and downloaded successfully!',
-                                                type: toast.TYPE.SUCCESS,
-                                                autoClose: 3000,
-                                                closeButton: true,
-                                                position: "top-right",
-                                                hideProgressBar: false,
-                                                progress: undefined,
-                                                theme: "colored"
-                                            });
-                                            return true; // Stop polling
-                                        } else if (responseTransaction.data.status == "failed") {
-                                            clearTimeout(timeoutId); // Clear timeout
-                                            // Update toast to error
-                                            toast.update(toastId, {
-                                                render: responseTransaction.data.error_message || 'Failed to process your export. Please try again.',
-                                                type: toast.TYPE.ERROR,
-                                                autoClose: 3000,
-                                                closeButton: true,
-                                                position: "top-right",
-                                                hideProgressBar: false,
-                                                progress: undefined,
-                                                theme: "colored"
-                                            });
-                                            return true; // Stop polling
-                                        }
-                                    } else {
-                                        // Handle case where response or response.data is null
-                                        clearTimeout(timeoutId);
-                                        toast.update(toastId, {
-                                            render: 'Error checking export status. Please try again.',
-                                            type: toast.TYPE.ERROR,
-                                            autoClose: 3000,
-                                            closeButton: true,
-                                            position: "top-right",
-                                            hideProgressBar: false,
-                                            progress: undefined,
-                                            theme: "colored"
-                                        });
-                                        return true; // Stop polling
-                                    }
-                                    return false; // Continue polling
-                                });
-                            };
-
-                            // Race between timeout and status check
-                            while (true) {
-                                const shouldStop = await Promise.race([
-                                    checkStatus(),
-                                    timeoutPromise
-                                ]);
-                                
-                                if (shouldStop) {
-                                    break;
-                                }
-                            }
-
-                        } catch (error) {
-                            clearTimeout(timeoutId); // Clear timeout on error
-                            console.error("Error polling export status:", error);
-                            // Update toast to error
-                            toast.update(toastId, {
-                                render: error.message === 'Export timeout after 5 minutes' 
-                                    ? 'Export timed out after 5 minutes. Please try again.'
-                                    : 'An error occurred while checking export status. Please try again.',
-                                type: toast.TYPE.ERROR,
-                                autoClose: 3000,
-                                closeButton: true,
-                                position: "top-right",
-                                hideProgressBar: false,
-                                progress: undefined,
-                                theme: "colored"
-                            });
-                        }
-                    };
-
-                    // Start polling with the export_id from response
-                    pollExportStatus(response.export_id);
-                } else if (response.export_status == "completed") {
-                    exportTransactionsAction(response.export_id, (responseTransaction, err) => {
-                        console.log(responseTransaction, err);
-                        if (responseTransaction && responseTransaction.data) {
-                            const downloadUrl = responseTransaction.data.file_path;
-                            const fileName = responseTransaction.data.file_name;
-                            if (downloadUrl) {
-                                const link = document.createElement('a');
-                                link.href = CONSTANT.API_BASE_URL + '/' + downloadUrl;
-                                link.download = fileName;
-                                document.body.appendChild(link);
-                                link.click();
-                                document.body.removeChild(link);
-                            }
-                        } else {
-                            toast.error('Failed to get export data. Please try again.', {
-                                autoClose: 3000,
-                                closeButton: true,
-                                position: "top-right",
-                                hideProgressBar: false,
-                                progress: undefined,
-                                theme: "colored"
-                            });
-                        }
-                    });
-                } else {
-                    toast.error('Failed to process your export. Please try again.', {
-                        autoClose: 3000,
-                        closeButton: true,
-                        position: "top-right",
-                        hideProgressBar: false,
-                        progress: undefined,
-                        theme: "colored"
-                    });
-                }
+        try {
+            const apiParams = { ...params };
+            if (params.filters?.tracking_number?.filterVal) {
+                apiParams.tracking_number = params.filters.tracking_number.filterVal;
             }
-        });
+            if (params.filters?.customer_name?.filterVal) {
+                apiParams.customer_name = params.filters.customer_name.filterVal;
+            }
+            if (params.filters?.order_number?.filterVal) {
+                apiParams.order_number = params.filters.order_number.filterVal;
+            }
+
+            if (params.sortField === 'created_at') {
+                apiParams.sort_by = 'created_at';
+                apiParams.sort_order = params.sortOrder;
+            } else if (params.sortField === 'amount') {
+                apiParams.sort_by = 'amount';
+                apiParams.sort_order = params.sortOrder;
+            }
+
+            
+            if (selectedOptions.length > 0) {
+                apiParams.payment_method = selectedOptions
+            }
+
+            apiParams.start_time = params.start_time || "07:00:00";
+            apiParams.end_time = params.end_time || "22:00:00";
+            apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+            apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
+
+            await handleExport(apiParams);
+        } catch (error) {
+            console.error('Export failed:', error);
+        }
     }
 
     function wrapText(text, maxLength = 80) {
