@@ -4,7 +4,7 @@ import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, exportTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
@@ -15,6 +15,9 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { json2csv } from 'json-2-csv';
 import fileDownload from 'js-file-download';
+import { toast } from 'react-toastify';
+import CONSTANT from "@/components/api/constants";
+import { useExportManager } from '@/components/export/ExportManager';
 
 const customStyles = {
     control: (styles) => ({
@@ -27,7 +30,7 @@ const customStyles = {
 
 
 function customRound(num) {
- return parseFloat((Math.round(num / 0.05) * 0.05).toFixed(2));
+    return parseFloat((Math.round(num / 0.05) * 0.05).toFixed(2));
 }
 
 const Report = () => {
@@ -46,12 +49,13 @@ const Report = () => {
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
+    const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
 
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
-        if (paymentStatus==="All") {
+        if (paymentStatus === "All") {
             params.status = "";
-        }else{
+        } else {
             params.status = paymentStatus;
         }
         if (selectedOptions.length > 0) {
@@ -85,16 +89,16 @@ const Report = () => {
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
-                
+
                 setTransactions(response?.data?.data || []);
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
-             
+
                 setSalesData(response || {});
                 setLoading(false);
-               
+
             } else {
-                 setLoading(false);
+                setLoading(false);
             }
         });
     }
@@ -442,7 +446,7 @@ const Report = () => {
     };
 
     useEffect(() => {
-        if ((selectedOptions.length > 0)||paymentStatus) {
+        if ((selectedOptions.length > 0) || paymentStatus) {
             loadTransactions({
                 ...tableState,
                 status: paymentStatus,
@@ -472,291 +476,48 @@ const Report = () => {
         }
     }, [user]);
 
-    const csvHeaders = [
-        "Id",
-        "Order Number",
-        "Tracking Number",
-        "Amount",
-        "Bank Name",
-        "Bank Account Name",
-        "Bank Account Number",
-        "Payment Method",
-        "Customer Name",
-        "Store ID",
-        "Date",
-    ];
-    const getDeliveryType = (order) => {
-    if(!order?.shipping_address||!order?.receiving_address){
-        return "Local";
-    }
-    if(order?.shipping_address?.country === order?.receiving_address?.country){
-        return "Local";
-    }else{
-        return "Delivery";
-    }
-}
-  
     const downloadTransactions = async (params) => {
-
-        if (selectedOptions.length > 0) {
-            params.payment_method = selectedOptions;
-        }
-        if (paymentStatus === "All" ) {
-            params.status = "";
-        } else {
-            params.status = paymentStatus;
-        }
-
-        // Add filter parameters
-        const apiParams = { ...params };
-        if (params.filters?.tracking_number?.filterVal) {
-            apiParams.tracking_number = params.filters.tracking_number.filterVal;
-        }
-        if (params.filters?.customer_name?.filterVal) {
-            apiParams.customer_name = params.filters.customer_name.filterVal;
-        }
-        if (params.filters?.order_number?.filterVal) {
-            apiParams.order_number = params.filters.order_number.filterVal;
-        }
-
-        // Add sorting parameters
-        if (params.sortField === 'created_at') {
-            apiParams.sort_by = 'created_at';
-            apiParams.sort_order = params.sortOrder;
-        } else if (params.sortField === 'amount') {
-            apiParams.sort_by = 'amount';
-            apiParams.sort_order = params.sortOrder;
-        }
-        apiParams.start_time = params.start_time || "07:00:00";
-        apiParams.end_time = params.end_time || "22:00:00";
-        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
-        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
-
-        ViewTransactionsAction(apiParams, (response, error) => {
-            if (response) {
-                const csvData = [];
-
-                console.log(" ***** LEGHTN ", response.data.length, response.data.reduce((prev, next) => prev + parseFloat(next.amount), 0));
-
-                response.data.forEach((row) => {
-
-                    const products  = row?.order?.carts || [];
-
-                    const productPrice = products.length > 0 ? products.reduce((prev, item) => prev + (item.price * item.quantity), 0): 0;
-
-                
-                    const baseData = {
-                        "Date": moment(row?.updated_at).format("DD/MM/YYYY"),
-                        "Store Name": row?.user?.branch?.business_name || "",
-                        "Branch ID": row?.branch?.ninja_branch_id || "",
-                        "Store ID": row?.branch?.store_id || "",
-                        "Product Name":  row?.order?.carts[0]?.product?.title || 'Delivery',
-                        "Product SKU": row?.order?.carts[0]?.product?.sku || '',
-                        "Order Number": row?.order?.order_number || "",
-                        "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
-                        "Delivery Type": getDeliveryType(row?.order),
-                        "Billing Zone": locationsOption.find(option => option.value === row?.order?.receiving_address?.zip_code?.region)?.label || "",
-                        "Quantity": "",
-                        "Product Price": "",
-                        "Gross Amount": `RM ${row?.amount || "0.00"}`,
-                        "SST amount": "",
-                        "Discount": row?.order?.discount_amount || "0",
-                        "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount : 0 || "0",
-                        "COD Value": row?.order?.receiving_address?.country === 'SG' ? row?.order?.receiving_address?.cod_collection_value || 0 : row?.order?.receiving_address?.cod_price || 0,
-                        "Amount": `RM ${row?.amount ? (row.amount - productPrice).toFixed(2) : "0.00"}`,
-                        "Net Amount": `RM ${row?.amount || "0.00"}`,
-                        "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
-                        "Insurance Value": row?.order?.insurance_value || "0",
-                        "Insurance Amount": row?.order?.insurance_amount || "0",
-                        "Order Status": row?.status || "",
-                        "Rounding Amount": `RM ${parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : "0"}`,
-                        "Customer Name": row?.customeraddressshipping_name || "",
-                        "Bank Name": row?.customeraddressshipping_bank_name || "",
-                        "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
-                        "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
-                        "SSM": row?.order?.receiving_address?.ssm || "",
-                        "IC": row?.order?.receiving_address?.ic || "",
-                      //  "Total": row?.amount
-                    };
-
-                    const cartsData = row?.order?.carts.length > 0 ? row?.order?.carts.filter(item => item.price > 0): [];
-
-                    if (row?.order?.carts && cartsData.length > 0 && row?.order?.ninja_order_id) {
-                        // First row with all data
-
-                        let sstAmount = 0;
-
-                        let amount = row?.order?.shipping_price ? parseFloat((row?.order?.shipping_price)) : 0
-
-                        console.log(" ***** row?.amount ",row?.amount, amount, productPrice);
-
-                        if(parseFloat(row?.order?.payment_method_amount) > 0 ){
-                                amount = amount+ parseFloat(row.order.payment_method_amount - productPrice);
-                        }
-
-                        if(row?.order?.insurance_amount){
-                            amount = parseFloat(amount) + parseFloat(row?.order?.insurance_amount)
-                        }
-
-                        if (row?.order?.receiving_address?.country != 'SG') {
-                            sstAmount = (row?.branch?.tax * (amount)/100) || 0;
-                        }
-
-                     
-
-                        let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
-
-                        let netAmount = (+(amount + sstAmount + roundOff).toFixed(2));
-
-                        csvData.push({
-                            ...baseData,
-                            "Product Name": "Delivery",
-                            "Product SKU": row?.order?.carts[0]?.product?.sku || "",
-                            "Quantity": "1",
-                            "Product Price":`RM ${row?.amount ? (amount).toFixed(2) : "0.00"}`,
-                            "Amount":`RM ${amount.toFixed(2)}`,
-                            "Gross Amount": `RM ${amount.toFixed(2)}`,
-                            "SST amount": `RM ${row?.order?.receiving_address?.country != 'SG' ? (sstAmount.toFixed(2)) || 0 : 0}`,
-                            "Net Amount": `RM ${netAmount}`,
-                          
-                        });
-                        
-                        // Additional rows with only product details
-                        for (let i = 0; i < cartsData.length; i++) {
-                            let sstAmount = 0;
-                            if (row?.order?.receiving_address?.country != 'SG') {
-                                sstAmount = (row?.branch?.tax * (cartsData[i]?.price * cartsData[i]?.quantity)/100) || 0;
-                            }
-
-                            let amount = cartsData[i]?.price * cartsData[i]?.quantity || 0;
-
-                            let netAmount = (+(sstAmount + amount).toFixed(2))
-
-                            csvData.push({
-                                "Date": "",
-                                "Store Name": "",
-                                "Branch ID": "",
-                                "Store ID": "",
-                                "Product Name": cartsData[i]?.product?.title || "",
-                                "Product SKU": cartsData[i]?.product?.sku || "",
-                                "Order Number": row?.order?.order_number || "",
-                                "Order Status": row?.status || "",
-                                "Tracking Number": "",
-                                "Delivery Type": "",
-                                "Billing Zone": "",
-                                "Quantity": cartsData[i]?.quantity || "0",
-                                "Product Price": `RM ${cartsData[i]?.price || 0}`,
-                               
-                             
-                                "Discount": "",
-                                "COD Fees": "",
-                                "COD Value": "",
-                                "Amount":`RM ${cartsData[i]?.price}`,
-                                "Gross Amount": `RM ${amount}`,
-                                "SST amount": `RM ${sstAmount.toFixed(2)}`,
-                                "Net Amount":`RM ${netAmount}`,
-                               "Payment Method": row?.status === "draft" ? "" : paymentTypeOptions.find((option) => option.value === row?.payment_method)?.label || "",
-                                "Customer Name": "",
-                                "Bank Name": "",
-                                "Bank Account Name": "",
-                                "Bank Account Number": "",
-                                "Insurance Value" : "",
-                                "Insurance Amount": "",
-                                "Rounding Amount": "",
-                                "SSM": "",
-                                "IC": "",
-                            });
-                        }
-                    } else {
-            
-                            for(let i = 0; i < row?.order?.carts.length; i++){
-
-                                const clonedBase = {...baseData};
-
-                                let amount = row?.order?.carts[i]?.price * row?.order?.carts[i]?.quantity || 0;
-
-                                console.log(" ***** ow?.order?.ninja_order_id ", row?.order?.ninja_order_id, row?.order?.shipping_price);
-
-                                if(parseFloat(row?.order?.shipping_price) && (i === 0)){
-                                    amount = amount + parseFloat(row?.order?.shipping_price);
-                                }
-
-                                if(parseFloat(row?.order?.payment_method_amount) > 0 &&  (i === 0)){
-                                    amount = amount + parseFloat(row.order.payment_method_amount);
-                                }
-
-
-                                if(row?.order?.insurance_amount && (i === 0)){
-                                    amount = parseFloat(amount) + parseFloat(row?.order?.insurance_amount)
-                                }
-
-                                let sstAmount = 0;
-
-                                if (row?.order?.receiving_address?.country != 'SG') {
-                                    sstAmount = +(row?.branch?.tax * (amount)/100).toFixed(2) || 0;
-                                }
-    
-
-                                let roundOff = parseFloat(row?.order?.payment_method_amount) > 0 ? parseFloat(row?.order?.cod_round_off) :  parseFloat(row?.order?.round_off) ?  parseFloat(row?.order?.round_off) : 0;
-
-                                if(i > 0){
-                                    roundOff = 0;
-                                //    clonedBase.Total = 0;
-                                    clonedBase["Rounding Amount"] = 'RM 0';
-                                }
-
-                                let netAmount = (+(amount + sstAmount + roundOff).toFixed(2));
-                                
-                                console.log(" ****  netAmount ", roundOff, netAmount, sstAmount, amount, row?.order?.insurance_amount, row.order.payment_method_amount, row?.order?.shipping_price, (amount + sstAmount));
-
-                                
-                                clonedBase["Product Name"] = row?.order?.carts[i]?.product?.title || "";
-                                clonedBase["Product SKU"] = row?.order?.carts[i]?.product?.sku || "";
-                                clonedBase["Quantity"] = row?.order?.carts[i]?.quantity || "0";
-                                clonedBase["Product Price"] = `RM ${row?.order?.carts[i]?.price || 0}`;
-
-                                clonedBase.Amount = `RM ${row?.order?.carts[i]?.price || parseFloat(row?.order?.shipping_price) || 0}`;
-                                clonedBase["Gross Amount"] = `RM ${amount.toFixed(2)}`;
-                                clonedBase["SST amount"] = row?.order?.receiving_address?.country != 'SG' ?`RM ${sstAmount.toFixed(2)}` : 0;
-                                clonedBase["Net Amount"] = `RM ${netAmount}`;
-                                
-                                csvData.push(clonedBase);
-                            }
-                    }
-                });
-
-
-                const grouped = Object.groupBy(csvData, item => item["Order Number"]);
-
-                // let arr = [];
-                // Object.keys(grouped).forEach((key, index) => {
-                //     let orders = grouped[key];
-                //       let total =  orders.reduce((prev, next) => prev + parseFloat(next["Net Amount"].replace("RM ","")), 0)
-                //     if(total.toFixed(2) != orders[0].Total){
-                //         arr.push([orders]);
-                //     }
-
-                // })
-
-
-                //    console.log(" ***** FINAL ", arr);
-                const wrappedData = csvData.map(obj =>
-                    Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, wrapText(value)]))
-                  );
-                let options = { delimiter: {
-                    wrap: '"', // wraps fields with quotes
-                  }}
-                const csv = json2csv(wrappedData, options);
-                fileDownload(csv, "transactions.csv");
+        try {
+            const apiParams = { ...params };
+            if (params.filters?.tracking_number?.filterVal) {
+                apiParams.tracking_number = params.filters.tracking_number.filterVal;
             }
-        });
+            if (params.filters?.customer_name?.filterVal) {
+                apiParams.customer_name = params.filters.customer_name.filterVal;
+            }
+            if (params.filters?.order_number?.filterVal) {
+                apiParams.order_number = params.filters.order_number.filterVal;
+            }
+
+            if (params.sortField === 'created_at') {
+                apiParams.sort_by = 'created_at';
+                apiParams.sort_order = params.sortOrder;
+            } else if (params.sortField === 'amount') {
+                apiParams.sort_by = 'amount';
+                apiParams.sort_order = params.sortOrder;
+            }
+
+            
+            if (selectedOptions.length > 0) {
+                apiParams.payment_method = selectedOptions
+            }
+
+            apiParams.start_time = params.start_time || "07:00:00";
+            apiParams.end_time = params.end_time || "22:00:00";
+            apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+            apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
+
+            await handleExport(apiParams);
+        } catch (error) {
+            console.error('Export failed:', error);
+        }
     }
 
     function wrapText(text, maxLength = 80) {
         if (typeof text !== 'string') return text;
         return text.replace(new RegExp(`(.{1,${maxLength}})(\\s+|$)`, 'g'), '$1\n').trim();
-      }
-      
+    }
+
     const handleDownloadCSV = async () => {
         await downloadTransactions({
             ...tableState,
@@ -766,19 +527,19 @@ const Report = () => {
     const overlay = overlayFactory({
         spinner: true,
         styles: {
-          overlay: (base) => ({
-            ...base,
-            background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
-            zIndex: 9999,
-          }),
-          spinner: (base) => ({
-            ...base,              // center horizontally
-            borderTopColor: '#D61B44', // change spinner color
-            width: '3rem',
-              height: '3rem'
-          }),
+            overlay: (base) => ({
+                ...base,
+                background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+                zIndex: 9999,
+            }),
+            spinner: (base) => ({
+                ...base,              // center horizontally
+                borderTopColor: '#D61B44', // change spinner color
+                width: '3rem',
+                height: '3rem'
+            }),
         },
-      });
+    });
     return (
         <div className="mx-4">
             <div>
@@ -912,17 +673,17 @@ const Report = () => {
                             </div>
                         ))}
                         <div key={'cashondelivery'} className="d-flex flex-row flex-wrap gap-1 align-items-center">
-                                <label htmlFor={'cashondelivery'} className="form-check-label">
-                                    CASH ON DELIVERY
-                                </label>
-                                <input
-                                    id={'cod'}
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    value={'cashondelivery'}
-                                    checked={selectedOptions.includes('cashondelivery')}
-                                    onChange={handleCheckboxChange}
-                                />
+                            <label htmlFor={'cashondelivery'} className="form-check-label">
+                                CASH ON DELIVERY
+                            </label>
+                            <input
+                                id={'cod'}
+                                type="checkbox"
+                                className="form-check-input"
+                                value={'cashondelivery'}
+                                checked={selectedOptions.includes('cashondelivery')}
+                                onChange={handleCheckboxChange}
+                            />
                         </div>
                     </div>
                 </div>
@@ -971,7 +732,7 @@ const Report = () => {
                         filter={filterFactory()}
                         filterPosition="top"
                         overlay={overlay}
-                        noDataIndication={() =>  <p className="fw-bold fs-22 mb-0">No data found</p> }
+                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                         defaultSorted={[{
                             dataField: 'created_at',
                             order: 'desc'
