@@ -5,6 +5,7 @@ import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/
 import { toast } from "react-toastify";
 import Modal from "react-bootstrap/Modal";
 import { printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
+import "@/styles/skeleton.css";
 
 const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder,orders, setEinvoiceReceiptModal }) => {
     const [loading, setLoading] = useState(false);
@@ -278,9 +279,16 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                     }
                     {loading}
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4" >
-                        {loading && <div className="spinner-border text-primary mx-auto" role="status">
-                            <span className="visually-hidden">Loading...</span>
-                        </div>}
+                        {loading && (
+                            <div className="skeleton-loader">
+                                <div className="skeleton-button"></div>
+                                <div className="skeleton-button"></div>
+                                <div className="skeleton-button"></div>
+                                <div className="skeleton-button"></div>
+                                <div className="skeleton-button"></div>
+                                <div className="skeleton-button"></div>
+                            </div>
+                        )}
                     </div>
                     {!loading && <><div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => printOrderInvoice()}>Print Receipt</button>
