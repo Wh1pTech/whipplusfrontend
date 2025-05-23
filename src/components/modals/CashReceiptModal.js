@@ -5,7 +5,7 @@ import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/
 import { toast } from "react-toastify";
 import Modal from "react-bootstrap/Modal";
 import { printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
-import "@/styles/skeleton.css";
+
 
 const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder,orders, setEinvoiceReceiptModal }) => {
     const [loading, setLoading] = useState(false);
