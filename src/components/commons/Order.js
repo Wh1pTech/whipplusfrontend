@@ -9,6 +9,7 @@ import PaymentModal from '../modals/PaymentModal';
 import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
+import EinvoiceReceiptModal from '../modals/EinvoiceReceiptModal';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import CashBalanceModal from '../modals/CashBalanceModal';
 import EwalletModal from '../modals/EwalletModal';
@@ -22,6 +23,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
+    const [einvoiceReceiptModal, setEinvoiceReceiptModal] = useState(false);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [showEwalletModal, setShowEwalletModal] = useState(false);
     const [selectedEwallet, setSelectedEwallet] = useState(cartItemsData?.order?.e_wallet_label || '');
@@ -163,7 +165,16 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 referencemodal.show();
             }
         }
-    }, [emailReceiptModal]);
+        if (einvoiceReceiptModal) {
+            dispatch(setIsCashModalOpen(false));
+            setEinvoiceReceiptModal(false);
+            const modalReferenceElementeinvoice = document.getElementById('einvoiceReceiptModal');
+            const referencemodaleinvoice = new bootstrap.Modal(modalReferenceElementeinvoice);// Retrieve the modal instance
+            if (referencemodaleinvoice) {
+                referencemodaleinvoice.show();
+            }   
+        }
+    }, [emailReceiptModal, einvoiceReceiptModal]);
     const deleteInsuranceAmountAction = () => {
         const payload = {
             insurance_amount: 0,
@@ -426,8 +437,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
             {showPaymentModal && <PaymentModal isSingleOrder={true} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
-            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} />}
+            {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} setEinvoiceReceiptModal={(data) => setEinvoiceReceiptModal(data)} />}
             <EmailReceiptModal />
+            <EinvoiceReceiptModal />
             {/* <CashBalanceModal
                 show={showCashBalanceModal}
                 onClose={handleCashBalanceSkip}

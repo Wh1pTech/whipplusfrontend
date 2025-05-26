@@ -23,8 +23,9 @@ function Verify() {
         if (token) {
             profile((response,err) => {
                 if (response) {
-                    dispatch(setUser({ ...response?.user,token: response?.token,branch: response?.branch,google2fa_auth: response?.google2fa_auth }));
+                    dispatch(setUser({ ...response?.user, permissions: response?.permissions, token: response?.token,branch: response?.branch,google2fa_auth: response?.google2fa_auth }));
                     localStorage.setItem('auth_profile',JSON.stringify(response.user));
+                    localStorage.setItem('permissions', JSON.stringify(response?.permissions));
                     setStepState(response?.user.steps==0? 1:response?.user?.steps);
                 }
             });

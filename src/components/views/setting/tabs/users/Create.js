@@ -2,11 +2,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { CreateAdminUserAction, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
-// import Select from "react-select";
+import { CreateAdminUserAction, getAllPermissions, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
+import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
 import Router, { useRouter } from "next/router";
 import parsePhoneNumber from 'libphonenumber-js'
+import { AdminPermission, BranchPermission, FinancePermission, SupervisorPermission, userRole } from "@/components/constants/AppConstant";
 
 const countryInitials = {
     us: 'US',
@@ -20,6 +21,7 @@ const schema = yup.object().shape({
     // role: yup.string().required(' Role is a required field'),
     mobile_number: yup.string().required(' Mobile Number is a required field'),
     password: yup.string().required('password is a required field'),
+    user_role: yup.string().required('Select User Role'),
     confirm_password: yup.string()
         .oneOf([yup.ref('password'), null], 'Passwords must match').required('Confirm password is a required field'),
 });
@@ -48,7 +50,51 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
         mobile_number: 'US'
     }
     );
+    const [loading, setLoading] = useState(false);
+    const [allPermissions, setAllPermissions] = useState([]);
+    const [selectedPermissions, setSelectedPermissions] = useState([]);
 
+    async function loadData(data) {
+        setLoading(true);
+        getAllPermissions(data, (response, err) => {
+
+            if (response) {
+                console.log(response.data);
+                setAllPermissions(response.data);
+                setLoading(false);
+            } else {
+                console.log(err);
+            }
+        })
+    }
+
+
+    const rolePermissions = {
+        ADMIN: AdminPermission,
+        FINANCE: FinancePermission,
+        SUPERVISOR: SupervisorPermission,
+        BRANCH: BranchPermission
+    };
+    const customStyles = {
+        control: (styles) => ({
+            ...styles,
+            minHeight: '42px',
+            borderColor: '#e5e5e5'
+
+        }),
+    };
+
+    useEffect(() => {
+        if (selectedPermissions) {
+          formik.setFieldValue("permissions", selectedPermissions);
+        }
+      }, [selectedPermissions]);
+
+    useEffect(() => {
+        if (token) {
+            loadData({ page: 1, per_page: 100 });
+        }
+    }, [token]);
 
     const formatString = (str) =>
         str
@@ -56,7 +102,29 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             .replace(/-/g, ' ')                   // Hyphen -> space
             .replace(/^./, (match) => match.toUpperCase());
 
+    const handleCheckboxChange = (permissionId) => {
+        setSelectedPermissions(prev =>
+            prev.includes(permissionId)
+                ? prev.filter(name => name !== permissionId)
+                : [...prev, permissionId]
+        );
+    };
 
+    const toTitleCase = (str) =>
+        str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+
+    const handleRoleChange = (e) => {
+        // const role = e.target.value;
+        console.log(e);
+        if (e.value) {            
+            formik.setFieldValue('user_role', e.value);
+            const permissions = rolePermissions[e.value];
+            console.log(permissions);
+            if (permissions) {
+                setSelectedPermissions(permissions);
+            }
+        }
+    };
     // useEffect(() => {
     //     if (token) {
     //         ViewRolesAction((response, err) => {
@@ -84,7 +152,9 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             role: "",
             mobile_number: "",
             password: "",
-            confirm_password: ""
+            confirm_password: "",
+            user_role: "",
+            permissions: [], // default to array
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -141,7 +211,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
 
     return (
         <div className="container">
-            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => redirectUrl('user')}><i className="bi bi-chevron-left"></i>Back</button>
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => setShowEdit(!showEdit)}><i className="bi bi-chevron-left"></i>Back</button>
             <div>
                 <h3 className="fs-18">User</h3>
             </div>
@@ -268,7 +338,56 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             <p className="text-start text-danger">{formik.errors.confirm_password}</p>
                         )}
                     </div>
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
+                        <label htmlFor="user_role" className='col-4  d-flex justify-content-start align-items-center'>User Role</label>
+                        <div className='col-12 px-1'>
+                            <Select
+                                type="text"
+                                styles={customStyles}
+                                name="user_role"
+                                className={`p-2  ${formik.errors.user_role && formik.touched.user_role && "error"}`}
+                                id="user_role"
+                                placeholder="select user role"
+                                value={
+                                    userRole.find(option => option?.value == formik.values?.user_role)
+                                }
+                                onChange={(e) => {
+                                    handleRoleChange(e);
+
+                                }}
+                                options={userRole}
+                            />
+                            {formik.errors.user_role && formik.touched.user_role && (
+                                <span className=" text-danger">{formik.errors.user_role}</span>
+                            )}
+                        </div>
+                    </div>
+                    {console.log(formik.values)}
+                    <div className="mb-1 col-12 flex-fill">
+                        <h4 className="mb-3">Assign Permissions</h4>
+                        <div className="row mx-auto mt-3">
+                            <div className='row'>
+                                {allPermissions.map((perm) => (
+                                    <div className="col-4 permission-item mt-2" key={perm.name}>
+                                        <div className='form-check'>
+                                            <input
+                                                type="checkbox"
+                                                value={perm.name}
+                                                className="form-check-input"
+                                                checked={selectedPermissions.includes(perm.name)}
+                                                onChange={() => handleCheckboxChange(perm.name)}
+                                            />
+                                            <label className="checkbox-label">
+                                                <span className="form-check-label">{toTitleCase(perm.name)}</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
                 <div className="my-5 text-end">
                     <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
                     <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>

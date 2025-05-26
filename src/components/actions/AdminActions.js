@@ -59,6 +59,17 @@ export const ViewBillingAction = (payload, cb) => {
         })
 }
 
+export const getAllPermissions = (payload, cb) => {
+    axios.get('/permissions', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        }).catch(err => {
+            console.log("****err to get permissions", err);
+            cb(null, err);
+        })
+}
 
 export const ViewUserBranchAction = (payload, cb) => {
     axios.get('/user_branch', { params: payload })

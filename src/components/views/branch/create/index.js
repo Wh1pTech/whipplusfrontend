@@ -5,7 +5,7 @@ import { getDocuments } from '@/components/actions/DocumentActions';
 import { AddBillingAction, updateBranchStatus } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import Select from 'react-select';
-import { partnerTypeOptions } from '@/components/constants/AppConstant';
+import { NewBranchPermission, partnerTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -52,9 +52,10 @@ const Create = ({
     const token = localStorage.getItem('auth_token');
     const contentPrintRef = useRef(null);
     const [stateOptions, setStateOptions] = useState([]);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-
+        setLoading(true);
         GetState(parseInt(132)).then((result) => {
             let states = result.map((item) => {
                 return {
@@ -63,6 +64,7 @@ const Create = ({
                 }
             })
             setStateOptions(states);
+            setLoading(false);
         });
     }, []);
 
@@ -86,10 +88,12 @@ const Create = ({
             user_name: currentBranch?.user?.user_name || "",
             ninja_branch_id: currentBranch?.ninja_branch_id,
             is_cold_chain: currentBranch?.is_cold_chain || 0,
+            permissions: NewBranchPermission || [], // default to array
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values) => {
+            setLoading(true);
             if (values?.is_cold_chain) {
                 values.is_cold_chain = 1;
             } else {
@@ -101,9 +105,10 @@ const Create = ({
                         formik.setSubmitting(false);
                         await updateTable();
                         setShowEdit(false);
-
+                        setLoading(false);
                     } else {
                         formik.setSubmitting(false);
+                        setLoading(false);
                         console.log(err.response.data.message);
                         if (err.response.data.errors) {
                             Object.keys(err.response.data.errors).forEach(key => {
@@ -116,12 +121,14 @@ const Create = ({
             else {
                 AddBillingAction(values, async (response, err) => {
                     if (response) {
+                        setLoading(false);
                         formik.setSubmitting(false);
                         await updateTable();
                         setShowEdit(false);
 
                     } else {
                         formik.setSubmitting(false);
+                        setLoading(false);
                         console.log(err);
                         if (err.response.data.errors) {
                             Object.keys(err.response.data.errors).forEach(key => {
@@ -142,6 +149,9 @@ const Create = ({
             console.log('Printed');
         }
     });
+
+    const toTitleCase = (str) =>
+        str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
 
     const handleDownloadPDF = async () => {
         const content = contentPrintRef.current;
@@ -172,10 +182,13 @@ const Create = ({
     }
 
     useEffect(() => {
-        if (currentBranch?.user_id && token)
+        if (currentBranch?.user_id && token) {
+            setLoading(true);
             getDocuments({ user_id: currentBranch?.user_id }, (response) => {
                 setDocuments(response.data);
+                setLoading(false);
             });
+        }
     }, [token]);
     return (
         <div className=''>
@@ -200,6 +213,7 @@ const Create = ({
                                 {formik.errors.user_name && formik.touched.user_name && (
                                     <p className="text-danger">{formik.errors.user_name}</p>
                                 )}
+                                {console.log(formik.errors, '*********formik error')}
                             </div>
                         </div>
                         <div className=' row col-7 mx-auto mt-3'>
@@ -444,8 +458,8 @@ const Create = ({
                                     <i className="bi bi-download mx-1"></i>Download
                                 </button>
                             </>}
-                            <button disabled={formik.isSubmitting} type="submit" className="btn btn-primary">
-                                {currentBranch?.id ? "Update" : "Submit"}
+                            <button disabled={loading || formik.isSubmitting} type="submit" className="btn btn-primary">
+                                {loading || formik.isSubmitting ? "Loading..." : currentBranch?.id ? "Update" : "Submit"}
                             </button></div>
                         }
                     </div>

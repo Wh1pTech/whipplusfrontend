@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
-// import Select from "react-select";
+import { getAllPermissions, UpdateAdminUserAction, ViewRolesAction, ViewUserDetailAction } from "@/components/actions";
+import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
-import Router, { useRouter } from "next/router";
 import parsePhoneNumber from 'libphonenumber-js'
+import { AdminPermission, BranchPermission, FinancePermission, SupervisorPermission, userRole } from "@/components/constants/AppConstant";
 
 const countryInitials = {
     us: 'US',
@@ -18,6 +18,7 @@ const schema = yup.object().shape({
     email: yup.string().email().required("Email is required"),
     // role: yup.string().required(' Role is a required field'),
     mobile_number: yup.string().required(' Mobile Number is a required field'),
+    user_role: yup.string().required('User Role is required')
 });
 
 const customStyles = {
@@ -29,8 +30,6 @@ const customStyles = {
 };
 function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const phoneInputRef = useRef(null);
-    const router = useRouter();
-    const pathName = router.asPath;
     const token = localStorage.getItem('auth_token');
     const [userData, setUserData] = useState({});
     const [rolesData, setRolesData] = useState([]);
@@ -41,11 +40,53 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
         mobile_number: 'US'
     }
     );
+
+    const [loading, setLoading] = useState(false);
+    const [allPermissions, setAllPermissions] = useState([]);
+    const [selectedPermissions, setSelectedPermissions] = useState([]);
+
+    async function loadData(data) {
+        setLoading(true);
+        getAllPermissions(data, (response, err) => {
+
+            if (response) {
+                console.log(response.data);
+                setAllPermissions(response.data);
+                // setSelectedPermissions(currentBranch?.user?.all_permissions);
+                setLoading(false);
+            } else {
+                console.log(err);
+            }
+        })
+    }
+
+    const rolePermissions = {
+        ADMIN: AdminPermission,
+        FINANCE: FinancePermission,
+        SUPERVISOR: SupervisorPermission,
+        BRANCH: BranchPermission
+    };
+    const handleRoleChange = (e) => {
+        // const role = e.target.value;
+        console.log(e);
+        if (e.value) {
+            console.log(rolePermissions[e.value]);
+            setSelectedPermissions(rolePermissions[e.value]);
+        }
+    };
+
+    useEffect(() => {
+        if (token) {
+            loadData({ page: 1, per_page: 100 });
+        }
+    }, [token]);
     useEffect(() => {
         if (userId) {
             ViewUserDetailAction(userId, (response, err) => {
                 if (response) {
                     setUserData(response);
+                    console.log(response);
+                    setSelectedPermissions(response.permissions);
                 } else {
                     console.log(err);
                 }
@@ -58,6 +99,17 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             .replace(/([a-z])([A-Z])/g, '$1 $2')  // CamelCase -> space
             .replace(/-/g, ' ')                   // Hyphen -> space
             .replace(/^./, (match) => match.toUpperCase());
+
+    const handleCheckboxChange = (permissionId) => {
+        setSelectedPermissions(prev =>
+            prev.includes(permissionId)
+                ? prev.filter(name => name !== permissionId)
+                : [...prev, permissionId]
+        );
+    };
+
+    const toTitleCase = (str) =>
+        str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
 
 
     useEffect(() => {
@@ -78,14 +130,21 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             });
         }
     }, [token]);
-
+    useEffect(() => {
+        if (selectedPermissions) {
+          formik.setFieldValue("permissions", selectedPermissions);
+        }
+      }, [selectedPermissions]);
+      
     const formik = useFormik({
         initialValues: {
             name: userData && userData.user && userData.user.name ? userData.user.name : "",
             user_name: userData && userData.user && userData.user.user_name ? userData.user.user_name : "",
             email: userData && userData.user && userData.user.email ? userData.user.email : "",
             role: userData && userData.role ? userData.role : "",
-            mobile_number: userData && userData.user && userData.user.mobile_number ? userData.user.mobile_number : ""
+            mobile_number: userData && userData.user && userData.user.mobile_number ? userData.user.mobile_number : "",
+            permissions: [], // default to array
+            user_role: userData && userData.user && userData.user.user_role ? userData.user.user_role : "",
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -123,18 +182,10 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             dropdownButton.click();
         }
     };
-    const redirectUrl = (tab) => {
-        if (pathName.match('/logistics')) {
-            Router.push(`/logistics/settings?tab=${tab}`)
-        } else {
-            Router.push(`/settings?tab=${tab}`)
-
-        }
-    };
 
     return (
         <div className="container">
-            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => redirectUrl("user")}><i className="bi bi-chevron-left"></i>Back</button>
+            <button className="mb-3 btn btn-primary fw-semibold" onClick={() => setShowEdit(!showEdit)}><i className="bi bi-chevron-left"></i>Back</button>
             <div>
                 <h3 className="fs-18">User : {userData.name}</h3>
             </div>
@@ -234,6 +285,55 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                             <p className=" text-danger">{formik.errors.role}</p>
                         )}
                     </div> */}
+                </div>
+
+                <div className="mb-3 col-md-5 col-12 flex-fill">
+                    <label htmlFor="user_role" className='col-4  d-flex justify-content-start align-items-center'>User Role</label>
+                    <div className='col-12 px-1'>
+                        <Select
+                            type="text"
+                            styles={customStyles}
+                            name="user_role"
+                            className={`  p-2  ${formik.errors.user_role && formik.touched.user_role && "error"}`}
+                            id="user_role"
+                            placeholder="select user role"
+                            value={
+                                userRole.find(option => option?.value == formik.values?.user_role)
+                            }
+                            onChange={(e) => {
+                                formik.setFieldValue('user_role', e?.value);
+                                handleRoleChange(e);
+                            }}
+                            options={userRole}
+                        />
+                        {formik.errors.user_role && formik.touched.user_role && (
+                            <span className=" text-danger">{formik.errors.user_role}</span>
+                        )}
+                    </div>
+                </div>
+
+                <div className="mb-3 col-12 flex-fill">
+                    <h4 className="mb-3">Assign Permissions</h4>
+                    <div className="row mx-auto mt-3">
+                        <div className='row'>
+                            {allPermissions.map((perm) => (
+                                <div className="col-4 permission-item mt-2" key={perm.name}>
+                                    <div className='form-check'>
+                                        <input
+                                            type="checkbox"
+                                            value={perm.name}
+                                            className="form-check-input"
+                                            checked={selectedPermissions.includes(perm.name)}
+                                            onChange={() => handleCheckboxChange(perm.name)}
+                                        />
+                                        <label className="checkbox-label">
+                                            <span className="form-check-label">{toTitleCase(perm.name)}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
                 <div className="my-5 text-end">
                     <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>

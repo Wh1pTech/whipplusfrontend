@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import overlayFactory from 'react-bootstrap-table2-overlay';
+import canAccess from "@/components/store/can";
 
 const customStyles = {
     control: (styles) => ({
@@ -306,19 +307,20 @@ function Transaction() {
                 return (
 
                     <div className=' '>
-                        <button
+                        {canAccess('access', 'view transactions') && <button
                             className="btn btn-primary"
                             onClick={() => redirectUrl(row.id)}
                         >
                             View
-                        </button>
-                        {(row?.status !== 'cancelled') && ((row?.status !== 'draft') && (row?.status !== 'unpaid')) && (
+                        </button>}
+                        {(row?.status !== 'cancelled') && ( (row?.status !== 'unpaid')) && (
                             <button className="btn btn-danger ms-3" onClick={() => {
                                 handleCancelOrder(row);
                             }}>Return</button>
                         )}
-                        {((row?.status == 'draft') || (row?.status == 'unpaid')) && (
-                            <><button className="btn btn-danger ms-3" onClick={() => {
+                        {canAccess('access', 'create transactions') && ((row?.status == 'draft') || (row?.status == 'unpaid')) && (
+                            <>
+                            <button className="btn btn-primary ms-3" onClick={() => {
                                 handleDeleteOrder(row);
                             }}>Delete</button>                            <button className="btn btn-primary ms-3" onClick={() => {
                                 handleDraftStatusChange(row);
