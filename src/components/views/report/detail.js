@@ -28,8 +28,8 @@ const ReportDetails = () => {
     const loadTransactionDetails = (transactionId) => {
         ViewTransactionAction(transactionId, (response, error) => {
             if (response) {
-                setTransaction(response);
-                setOrderId(response?.order_id);
+                setTransaction(response.data);
+                setOrderId(response?.data?.order_id);
                 setLoading(false);
             } else {
                 console.error('Error loading transaction:', error);
