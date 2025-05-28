@@ -73,3 +73,11 @@ export const ViewTransactionAction=(id,cb) => {
         })
 }
 
+export const updateTransactionAction=(id,payload,cb) => {
+    axios.put(`/transaction/${id}`,payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+}
