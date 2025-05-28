@@ -40,7 +40,9 @@ const customStyles = {
     }),
 };
 const schema = yup.object().shape({
-    mobile_number: yup.string().required('Mobile Number is  required'),
+    mobile_number: yup.string()
+        .required('Mobile Number is required')
+        .matches(/^\+?\d{9,15}$/, 'Please enter a valid phone number'),
     name: yup.string().required('Name is  required '),
     email: yup.string().email('Invalid email'),
     street_name: yup.string().required("Address 1 is required"),
@@ -338,15 +340,30 @@ const SendersDetail = () => {
     const handlePhoneNumberPaste = (event, type) => {
         setLoading(true);
         if (type == "blur") {
-            const pastedValue = (event.target.value).replace(/\D/g, '');
+            let pastedValue = event.target.value.replace(/[^0-9+]/g, '');
+            
+            // Only add + if it was present in the original input
+            if (event.target.value.includes('+')) {
+                pastedValue = pastedValue.replace(/\+/g, '');
+                pastedValue = '+' + pastedValue;
+            }
 
-            if (pastedValue.length >= 9) {
+            if (pastedValue.length >= 11) { // Minimum 11 digits
+                formik.setFieldValue('mobile_number', pastedValue);
                 triggerApiCall(pastedValue);
             }
             setLoading(false);
         } else {
-            const pastedValue = event.clipboardData.getData("Text");
-            if (pastedValue.length >= 9) {
+            let pastedValue = event.clipboardData.getData("Text").replace(/[^0-9+]/g, '');
+            
+            // Only add + if it was present in the pasted text
+            if (event.clipboardData.getData("Text").includes('+')) {
+                pastedValue = pastedValue.replace(/\+/g, '');
+                pastedValue = '+' + pastedValue;
+            }
+
+            if (pastedValue.length >= 11) { // Minimum 11 digits
+                formik.setFieldValue('mobile_number', pastedValue);
                 triggerApiCall(pastedValue);
             }
             setLoading(false);
@@ -514,9 +531,29 @@ const SendersDetail = () => {
                             <div className="mb-3 row">
                                 <label htmlFor="mobile_number" className="col-sm-3 col-form-label  fs-16">Mobile No.</label>
                                 <div className="col-sm-9">
-                                    <input type="text" name="mobile_number" value={formik.values.mobile_number} className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} id="mobile_number" onPaste={(e) => handlePhoneNumberPaste(e, "paste")} onBlur={(e) => handlePhoneNumberPaste(e, "blur")} placeholder="Insert Mobile Number" onChange={formik.handleChange} />
+                                    <input 
+                                        type="text" 
+                                        name="mobile_number" 
+                                        value={formik.values.mobile_number} 
+                                        className={`form-control p-2 ${formik.errors.mobile_number && formik.touched.mobile_number && "error"}`} 
+                                        id="mobile_number" 
+                                        onPaste={(e) => handlePhoneNumberPaste(e, "paste")} 
+                                        onBlur={(e) => handlePhoneNumberPaste(e, "blur")} 
+                                        placeholder="Enter mobile number" 
+                                        onChange={(e) => {
+                                            let value = e.target.value.replace(/[^0-9+]/g, '');
+                                            
+                                            // Only add + if it was present in the original input
+                                            if (e.target.value.includes('+')) {
+                                                value = value.replace(/\+/g, '');
+                                                value = '+' + value;
+                                            }
+                                            
+                                            formik.setFieldValue('mobile_number', value);
+                                        }}
+                                    />
                                     {formik.errors.mobile_number && formik.touched.mobile_number && (
-                                        <p className=" text-danger">{formik.errors.mobile_number}</p>
+                                        <p className="text-danger">{formik.errors.mobile_number}</p>
                                     )}
                                 </div>
                             </div>
