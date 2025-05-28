@@ -315,9 +315,8 @@ const TransactionDetails = () => {
                                     type="text"
                                     className="form-control"
                                     name="bank_name"
-                                    onChange={formik1.handleChange}
-                                    value={formik1.values.bank_name}
-                                    readOnly = {!editTransaction}
+                                    value={transaction?.customer_receiving_address?.bank_name}
+                                    readOnly 
                                 />
                             </div>
                         </div>
@@ -328,9 +327,8 @@ const TransactionDetails = () => {
                                         type="text"
                                         className="form-control"
                                         name="bank_account_name"
-                                        onChange={formik1.handleChange}
-                                        value={formik1.values.bank_account_name}
-                                        readOnly = {!editTransaction}
+                                        value={transaction?.customer_receiving_address?.bank_account_name}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -341,9 +339,8 @@ const TransactionDetails = () => {
                                         type="text"
                                         className="form-control"
                                         name="bank_account_number"
-                                        onChange={formik1.handleChange}
-                                        value={formik1.values.bank_account_number}
-                                        readOnly = {!editTransaction}
+                                        value={transaction?.customer_receiving_address?.bank_account_number}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -355,7 +352,7 @@ const TransactionDetails = () => {
                                         className="form-control"
                                         name="cod_price"
                                         value={transaction?.order?.cod_price || ''}
-                                        readOnly = {!editTransaction}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -367,7 +364,7 @@ const TransactionDetails = () => {
                                         className="form-control"
                                         name="minimum_payable_amount"
                                         value={transaction?.order?.minimum_payable_amount || ''}
-                                        readOnly = {!editTransaction}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -380,7 +377,7 @@ const TransactionDetails = () => {
                                     className="form-control"
                                     name="transaction_reference_number"
                                     value={transaction?.order?.transaction_reference_number || ''}
-                                    readOnly = {!editTransaction}
+                                    readOnly 
                                 />
                             </div>
                         </div>
@@ -392,7 +389,7 @@ const TransactionDetails = () => {
                                         className="form-control"
                                         name="card_type"
                                         value={transaction?.order?.card_type || ''}
-                                        readOnly= {!editTransaction}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -404,7 +401,7 @@ const TransactionDetails = () => {
                                         className="form-control"
                                         name="processor_type"
                                         value={transaction?.order?.processor_type || ''}
-                                        readOnly= {!editTransaction}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
