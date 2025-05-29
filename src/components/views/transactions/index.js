@@ -28,6 +28,7 @@ const customStyles = {
 function Transaction() {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [disabled, setDisabled] = useState(false);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [perPage, setPerPage] = useState(20);
@@ -40,6 +41,7 @@ function Transaction() {
     const user = useSelector(state => state.data.user);
     const pathName = usePathname();
     const loadTransactions = async (params) => {
+        setDisabled(true);
         setActiveFilter(paymentStatus);
         if (paymentStatus === "All") {
             params.status = "";
@@ -75,14 +77,20 @@ function Transaction() {
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
                 setLoading(false);
+                setDisabled(false);
                 setSalesData(response || {});
                 // setTableState(params);
             } else {
                 setLoading(false);
+                setDisabled(true);
             }
         });
     }
     const handleCancelOrder = (row) => {
+        if (disabled) {
+            return;
+        }
+        setDisabled(true);
         confirmAlert({
             title: 'Order',
             message: 'Are you sure you want to cancel this order?',
@@ -92,20 +100,25 @@ function Transaction() {
                     onClick: () =>
                         deleteTransactionsAction(row.id, (response, err) => {
                             if (response) {
+                                setDisabled(false);
                                 loadTransactions(tableState);
                             } else {
+                                setDisabled(false);
                                 console.log(err);
                             }
                         })
                 },
                 {
                     label: 'No',
-                    onClick: () => { }
+                    onClick: () => {
+                        setDisabled(false);
+                    }
                 }
             ]
         });
     }
     const handleDeleteOrder = (row) => {
+        setDisabled(true);
         confirmAlert({
             title: 'Order',
             message: 'Are you sure you want to delete this order?',
@@ -115,15 +128,19 @@ function Transaction() {
                     onClick: () =>
                         permanentDeleteTransactionsAction(row.id, (response, err) => {
                             if (response) {
+                                setDisabled(false);
                                 loadTransactions(tableState);
                             } else {
+                                setDisabled(false);
                                 console.log(err);
                             }
                         })
                 },
                 {
                     label: 'No',
-                    onClick: () => { }
+                    onClick: () => {
+                        setDisabled(false);
+                    }
                 }
             ]
         });
@@ -163,8 +180,10 @@ function Transaction() {
     };
 
     const handleDraftStatusChange = (row) => {
+        setDisabled(true);
         if (user?.role === ROLE.SUPERADMIN) {
             toast.error("Superadmin cannot checkout draft order");
+            setDisabled(false);
             return;
         } else {
             const payload = {
@@ -172,9 +191,11 @@ function Transaction() {
             }
             SyncDraftOrderAction(payload, (response, err) => {
                 if (response) {
+                    setDisabled(false);
                     redirectToMenuUrl();
 
                 } else {
+                    setDisabled(false);
                     console.log("*****err", err);
                 }
             })
@@ -309,22 +330,23 @@ function Transaction() {
                     <div className=' '>
                         {canAccess('access', 'view transactions') && <button
                             className="btn btn-primary"
+                            disabled={disabled}
                             onClick={() => redirectUrl(row.id)}
                         >
                             View
                         </button>}
-                        {(row?.status !== 'cancelled') && ( (row?.status !== 'unpaid')) && (
-                            <button className="btn btn-danger ms-3" onClick={() => {
+                        {(row?.status !== 'cancelled') && ((row?.status !== 'unpaid')) && (
+                            <button className="btn btn-danger ms-3" disabled={disabled} onClick={() => {
                                 handleCancelOrder(row);
                             }}>Return</button>
                         )}
                         {canAccess('access', 'create transactions') && ((row?.status == 'draft') || (row?.status == 'unpaid')) && (
                             <>
-                            <button className="btn btn-primary ms-3" onClick={() => {
-                                handleDeleteOrder(row);
-                            }}>Delete</button>                            <button className="btn btn-primary ms-3" onClick={() => {
-                                handleDraftStatusChange(row);
-                            }}>Checkout</button></>
+                                <button className="btn btn-primary ms-3" disabled={disabled} onClick={() => {
+                                    handleDeleteOrder(row);
+                                }}>Delete</button>                            <button className="btn btn-primary ms-3" disabled={disabled} onClick={() => {
+                                    handleDraftStatusChange(row);
+                                }}>Checkout</button></>
 
                         )}
                     </div>
