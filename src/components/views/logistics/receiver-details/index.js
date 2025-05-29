@@ -440,10 +440,10 @@ const SendersDetail = () => {
                 if (formik?.values?.country == 'SG' || formik?.values?.country == 'PH') {
                     if (formik?.values?.country == 'SG') {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.sgd_currency_rate;
-                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                        formik.setFieldValue('cod_collection_value', Math.round(codCollectionValue));
                     } else {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
-                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                        formik.setFieldValue('cod_collection_value', Math.round(codCollectionValue));
                     }
                 }
             }
