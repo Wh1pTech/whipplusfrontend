@@ -356,6 +356,8 @@ const SendersDetail = () => {
         } else {
             let pastedValue = event.clipboardData.getData("Text").replace(/[^0-9+]/g, '');
             
+            console.log(pastedValue, "pastedValue");
+
             // Only add + if it was present in the pasted text
             if (event.clipboardData.getData("Text").includes('+')) {
                 pastedValue = pastedValue.replace(/\+/g, '');
@@ -363,8 +365,10 @@ const SendersDetail = () => {
             }
 
             if (pastedValue.length >= 11) { // Minimum 11 digits
-                formik.setFieldValue('mobile_number', pastedValue);
+            //    formik.setFieldValue('mobile_number', pastedValue);
                 triggerApiCall(pastedValue);
+            } else {
+              //  formik.setFieldValue('mobile_number', pastedValue);
             }
             setLoading(false);
         }
@@ -436,10 +440,10 @@ const SendersDetail = () => {
                 if (formik?.values?.country == 'SG' || formik?.values?.country == 'PH') {
                     if (formik?.values?.country == 'SG') {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.sgd_currency_rate;
-                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                        formik.setFieldValue('cod_collection_value', Math.round(codCollectionValue));
                     } else {
                         let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
-                        formik.setFieldValue('cod_collection_value', (codCollectionValue).toFixed(2));
+                        formik.setFieldValue('cod_collection_value', Math.round(codCollectionValue));
                     }
                 }
             }
