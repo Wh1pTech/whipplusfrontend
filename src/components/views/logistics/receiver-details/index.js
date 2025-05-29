@@ -247,7 +247,7 @@ const SendersDetail = () => {
     const triggerApiCall = (pastedValue) => {
         setLoading(true);
         let payload = {
-            phone_number: pastedValue.replace(/\D/g, ''),
+            phone_number: pastedValue,
             address_type: "receiving"
         }
         getCustomerAddressByPhoneAction(payload, (response, err) => {
