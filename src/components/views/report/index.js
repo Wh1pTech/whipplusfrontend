@@ -36,6 +36,7 @@ function customRound(num) {
 const Report = () => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [disabled, setDisabled] = useState(false);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [perPage, setPerPage] = useState(20);
@@ -53,6 +54,7 @@ const Report = () => {
 
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
+        setDisabled(true);
         if (paymentStatus === "All") {
             params.status = "";
         } else {
@@ -93,12 +95,13 @@ const Report = () => {
                 setTransactions(response?.data?.data || []);
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
-
+                setDisabled(false);
                 setSalesData(response || {});
                 setLoading(false);
 
             } else {
                 setLoading(false);
+                setDisabled(false);
             }
         });
     }
@@ -307,6 +310,7 @@ const Report = () => {
                     <div className=' '>
                         <button
                             className="btn btn-primary"
+                            disabled={disabled}
                             onClick={() => redirectUrl(row.id)}
                         >
                             View
@@ -477,6 +481,7 @@ const Report = () => {
     }, [user]);
 
     const downloadTransactions = async (params) => {
+        setDisabled(true);
         try {
             const apiParams = { ...params };
             if (params.filters?.tracking_number?.filterVal) {
@@ -506,10 +511,11 @@ const Report = () => {
             apiParams.end_time = params.end_time || "22:00:00";
             apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
             apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
-
+            setDisabled(false);
             await handleExport(apiParams);
         } catch (error) {
             console.error('Export failed:', error);
+            setDisabled(false);
         }
     }
 
@@ -519,10 +525,12 @@ const Report = () => {
     }
 
     const handleDownloadCSV = async () => {
+        setDisabled(true);
         await downloadTransactions({
             ...tableState,
             withoutPagination: true,
         });
+        setDisabled(false);
     }
     const overlay = overlayFactory({
         spinner: true,
