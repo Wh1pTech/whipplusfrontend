@@ -67,11 +67,11 @@ const MultiCheckout = () => {
         }
     }, [token]);
     const handleDeleteOrder = (id) => {
-        const access = canAccess('access', 'cancel orders');
+        // const access = canAccess('access', 'cancel orders');
 
-        if (!access) {
-            return;
-        }
+        // if (!access) {
+        //     return;
+        // }
         let payload = {
             order_id: id ? id : ''
         }
@@ -90,10 +90,10 @@ const MultiCheckout = () => {
         })
     }
     const handleEditOrder = (id) => {
-        const access = canAccess('access', 'edit orders');
-        if (!access) {
-            return;
-        }
+        // const access = canAccess('access', 'edit orders');
+        // if (!access) {
+        //     return;
+        // }
         let payload = {
             order_id: id
         }

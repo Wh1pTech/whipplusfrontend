@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import { printAirwayInvoiceAction, updateCustomerTransactionAddressAction, ViewTransactionAction } from '@/components/actions';
+import { printAirwayInvoiceAction, updateCustomerTransactionAddressAction, updateTransactionAction, ViewTransactionAction } from '@/components/actions';
 import { ViewUserBillingAction } from '@/components/actions/AdminActions';
 import moment from 'moment';
 import { cardTypeOptions, CountryOptions, paymentTypeOptions, processorTypeOptions } from '@/components/constants/AppConstant';
@@ -13,6 +13,7 @@ import { useFormik } from 'formik';
 import Select from "react-select";
 import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
 import * as yup from "yup";
+import can from '@/components/store/can';
 
 const customStyles = {
     control: (styles) => ({
@@ -39,6 +40,7 @@ const TransactionDetails = () => {
     const token = localStorage.getItem('auth_token');
     const [showAddress, setShowAddress] = useState(false);
     const [editAddress, setEditAddress] = useState(false);
+    const [editTransaction, setEditTransaction] = useState(false);
     const [showEmailModal, setShowEmailModal] = useState(false);
     const [orderId, setOrderId] = useState(null);
     const contentRef = useRef(null);
@@ -48,8 +50,9 @@ const TransactionDetails = () => {
     const loadTransactionDetails = (transactionId) => {
         ViewTransactionAction(transactionId, (response, error) => {
             if (response) {
-                setTransaction(response);
-                setOrderId(response?.order_id);
+                console.log("response",response);
+                setTransaction(response.data);
+                setOrderId(response?.data?.order_id);
                 setLoading(false);
             } else {
                 console.error('Error loading transaction:', error);
@@ -100,6 +103,26 @@ const TransactionDetails = () => {
         }
     });
 
+    const formik1 = useFormik({
+        initialValues: {
+            payment_method: transaction?.payment_method || "",
+        },
+        enableReinitialize: true,
+        // validationSchema: schema,
+        onSubmit: (values, actions) => {
+            let payload = values;
+            actions.setSubmitting(true);
+            let id = transaction?.id || ""
+            console.log("payload",payload, transaction);
+            updateTransactionAction(id, payload, (response, err) => {
+                if (response) {
+                    actions.setSubmitting(false);
+                    setEditTransaction(false);
+                }
+            });
+            actions.setSubmitting(false);
+        }
+    });
     const handleDownloadPDF = async () => {
         const content = contentRef.current;
         const canvas = await html2canvas(content, { scale: 2 });
@@ -174,12 +197,24 @@ const TransactionDetails = () => {
                     <button className='btn btn-danger me-2' disabled={loading} onClick={() => airwayInvoicePrintInvoice(orderId)}>
                         <i className="bi bi-printer mx-1"></i>Print Airway Invoice
                     </button>
-                    {showAddress && <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setEditAddress(!editAddress)} >
-                        {editAddress ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editAddress ? "Address" : "Address"}
-                    </button>}
-                    <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
-                        {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
-                    </button>
+                   {can("access","update orders") && <>
+                        <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => {
+                            if(editTransaction){
+                                formik1.handleSubmit();
+                            }else{
+                                setEditTransaction(true);
+                            }
+                        }} >
+                            {editTransaction ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editTransaction ? "Edit Transaction" : "Transaction"}
+                        </button>
+                            
+                        {showAddress && <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setEditAddress(!editAddress)} >
+                            {editAddress ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editAddress ? "Address" : "Address"}
+                        </button>}
+                        <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
+                            {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
+                        </button>
+                    </>}
                     <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowEmailModal(true)}>
                         <i className="bi bi-envelope mx-1"></i>Email
                     </button>
@@ -200,6 +235,7 @@ const TransactionDetails = () => {
                         </div>
                     </div>
                 ) : (<div >
+                    <form onSubmit={formik1.handleSubmit}>
                     <div className="d-flex flex-column" >
                         <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Order Number</label>
@@ -230,7 +266,8 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={transaction?.customer_receiving_address?.parcel_weight || "0"}
+                                    name="parcel_weight"
+                                    value={transaction?.order?.parcel_weight || transaction?.customer_receiving_address?.parcel_weight || ''}
                                     readOnly
                                 />
                             </div>
@@ -241,6 +278,7 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
+                                    name="amount"
                                     value={`RM ${transaction?.amount || ''}`}
                                     readOnly
                                 />
@@ -252,6 +290,7 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
+                                    name="sku"
                                     value={transaction?.order?.sku || ''}
                                     readOnly
                                 />
@@ -261,12 +300,12 @@ const TransactionDetails = () => {
                         {transaction?.status !== "draft" && <div className="form-group col-md-8 row mb-3">
                             <label className="col-sm-3 col-form-label text-secondary">Payment Method</label>
                             <div className="col-sm-9">
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    value={paymentTypeOptions.find((item) => item.value === transaction?.payment_method)?.label || ''}
-                                    readOnly
-                                />
+                                <select className="form-control" name="payment_method" onChange={formik1.handleChange} value={formik1.values.payment_method} readOnly = {!editTransaction} disabled={!editTransaction}>
+                                    <option value="cod">Cash On Delivery</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="card">Card</option>
+                                    <option value="wallet">Wallet</option>
+                                </select>
                             </div>
                         </div>}
                         {(transaction?.order?.payment_method_amount > 0) && <> <div className="form-group col-md-8 row mb-3">
@@ -275,8 +314,9 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={transaction?.customer_receiving_address?.bank_name || ''}
-                                    readOnly
+                                    name="bank_name"
+                                    value={transaction?.customer_receiving_address?.bank_name}
+                                    readOnly 
                                 />
                             </div>
                         </div>
@@ -286,8 +326,9 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={transaction?.customer_receiving_address?.bank_account_name || ''}
-                                        readOnly
+                                        name="bank_account_name"
+                                        value={transaction?.customer_receiving_address?.bank_account_name}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -297,8 +338,9 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={transaction?.customer_receiving_address?.bank_account_number || ''}
-                                        readOnly
+                                        name="bank_account_number"
+                                        value={transaction?.customer_receiving_address?.bank_account_number}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -308,8 +350,9 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={transaction?.customer_receiving_address?.cod_price || ''}
-                                        readOnly
+                                        name="cod_price"
+                                        value={transaction?.order?.cod_price || ''}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -319,8 +362,9 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={transaction?.customer_receiving_address?.minimum_payable_amount || ''}
-                                        readOnly
+                                        name="minimum_payable_amount"
+                                        value={transaction?.order?.minimum_payable_amount || ''}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -331,8 +375,9 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={transaction?.transaction_reference_number || ''}
-                                    readOnly
+                                    name="transaction_reference_number"
+                                    value={transaction?.order?.transaction_reference_number || ''}
+                                    readOnly 
                                 />
                             </div>
                         </div>
@@ -342,8 +387,9 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={cardTypeOptions.find((item) => item.value === transaction?.order?.card_type)?.label || ''}
-                                        readOnly
+                                        name="card_type"
+                                        value={transaction?.order?.card_type || ''}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -353,8 +399,9 @@ const TransactionDetails = () => {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        value={processorTypeOptions.find((item) => item.value === transaction?.order?.processor_type)?.label || ''}
-                                        readOnly
+                                        name="processor_type"
+                                        value={transaction?.order?.processor_type || ''}
+                                        readOnly 
                                     />
                                 </div>
                             </div>
@@ -379,7 +426,8 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={transaction?.user?.branch?.business_name || ''}
+                                    name="branch_business_name"
+                                    value={transaction?.branch?.business_name || ''}
                                     readOnly
                                 />
                             </div>
@@ -392,7 +440,8 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={moment(transaction?.created_at).format('DD/MM/YYYY')}
+                                    name="updated_at"
+                                    value={moment(transaction?.updated_at).format('DD/MM/YYYY')}
                                     readOnly
                                 />
                             </div>
@@ -404,12 +453,16 @@ const TransactionDetails = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    value={moment(transaction?.created_at).format('HH:mm:ss')}
+                                    name="updated_at"
+                                    value={moment(transaction?.updated_at).format('HH:mm:ss')}
                                     readOnly
                                 />
                             </div>
                         </div>
                     </div>
+                    
+                    {editTransaction && <div className='text-end'><button className='btn btn-primary' disabled={formik1.isSubmitting}>{formik1.isSubmitting ? "Loading..." : "Save"}</button></div>}
+                    </form>
                     {showAddress ? <div className='d-flex flex-row justify-content-between mt-3'>
                         <div className='col-md-5'>
                             <h5 className='mb-3'> Shipping Address</h5>
