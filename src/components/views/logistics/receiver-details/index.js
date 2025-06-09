@@ -469,13 +469,11 @@ const SendersDetail = () => {
             }]);
         }
         else {
-            toast.error('At least one item is required', {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-            });
+            formik.setFieldValue('items', [...formik.values.items, {
+                item_name: '',
+                quantity: '',
+                value: ''
+            }]);
         }
     };
 
