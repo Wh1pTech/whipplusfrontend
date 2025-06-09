@@ -368,7 +368,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span>RM {parseFloat(cartAmount?.discount_amount || 0).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between '>
-                            <span>Tax {cartItemsData?.branch_tax || 0}%</span>
+                            <span>Tax {cartItemsData?.order?.apply_sg_sst ? 9 : cartAmount?.cod_tax > 0 ? cartItemsData?.branch_tax : 0}%</span>
                             {(parseFloat(cartAmount?.payment_method_amount) > 0) ? <span>RM {parseFloat(cartAmount?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount || 0).toFixed(2)}</span>}
                         </div>
 
