@@ -498,7 +498,8 @@ const OrderSummary = () => {
                             </div>
                         </div>}
                         <div className="mb-3 row ">
-                            <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {activeOrderData?.apply_sg_sst ? 9 : activeOrderData?.cod_tax > 0 ? activeOrderData?.branch_tax : 0}%</label>
+                            {console.log(activeOrderData?.apply_sg_sst, activeOrderData?.cod_tax, activeOrderData?.branch_tax)}
+                            <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {activeOrderData?.apply_sg_sst ? 9 : activeOrderData?.cod_tax >= 0 ? activeOrderData?.branch_tax : 0}%</label>
                             <div className="col-sm-9">
                                 <input readOnly type="text" name="tax" value={formik.values.tax} className={`form-control p-2 ${formik.errors.tax && formik.touched.tax && "error"}`} id="tax" placeholder="RM 0.00" onChange={formik.handleChange} />
                                 {formik.errors.tax && formik.touched.tax && (
