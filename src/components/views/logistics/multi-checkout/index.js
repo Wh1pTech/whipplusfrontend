@@ -351,10 +351,13 @@ const MultiCheckout = () => {
                                     <span>RM {parseFloat(order?.discount_amount || 0).toFixed(2)}</span>
                                 </div>
                                 <div className='d-flex justify-content-between mt-2'>
-                                    {console.log(order?.apply_sg_sst, order?.cod_tax, orderData?.branch_tax)}
-                                    <span>Tax {order?.apply_sg_sst ? 9 : order?.cod_tax >= 0 ? orderData?.branch_tax : 0}%</span>
+                                    <span>Tax {order?.branch_tax}%</span>
                                     {(parseFloat(order?.payment_method_amount) > 0) ? <span>RM {parseFloat(order?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(order?.tax_amount || 0).toFixed(2)}</span>}
                                 </div>
+                                {order?.apply_sg_sst && <div className='d-flex justify-content-between mt-2'>
+                                    <span>GST</span>
+                                    <span>RM {parseFloat(order?.sg_tax || 0).toFixed(2)}</span>
+                                </div>}
 
                                 <div className='d-flex justify-content-between fw-bold mt-2'>
                                     <span>Total</span>

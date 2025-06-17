@@ -369,10 +369,13 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span>RM {parseFloat(cartAmount?.discount_amount || 0).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between '>
-                            {console.log(cartItemsData?.order?.apply_sg_sst, cartAmount.cod_tax, cartItemsData?.branch_tax)}
-                            <span>Tax {cartItemsData?.order?.apply_sg_sst ? 9 : cartAmount?.cod_tax >= 0 ? cartItemsData?.branch_tax : 0}%</span>
+                            <span>Tax {cartItemsData?.branch_tax}%</span>
                             {(parseFloat(cartAmount?.payment_method_amount) > 0) ? <span>RM {parseFloat(cartAmount?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount || 0).toFixed(2)}</span>}
                         </div>
+                        {cartItemsData?.order?.apply_sg_sst && <div className='d-flex justify-content-between'>
+                            <span>GST</span>
+                            <span>RM {parseFloat(cartAmount?.sg_tax || 0).toFixed(2)}</span>
+                        </div>}
 
                         {/* breaker */}
                         <div className='' style={{ borderBottom: "1px dashed gray" }} />
