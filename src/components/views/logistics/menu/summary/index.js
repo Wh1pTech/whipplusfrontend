@@ -499,7 +499,7 @@ const OrderSummary = () => {
                             </div>
                         </div>}
                         <div className="mb-3 row ">
-                            <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {activeOrderData?.branch_tax}%</label>
+                            <label htmlFor="tax" className="col-sm-3 col-form-label  fs-16">Tax {user?.branch?.tax}%</label>
                             <div className="col-sm-9">
                                 <input readOnly type="text" name="tax" value={formik.values.tax} className={`form-control p-2 ${formik.errors.tax && formik.touched.tax && "error"}`} id="tax" placeholder="RM 0.00" onChange={formik.handleChange} />
                                 {formik.errors.tax && formik.touched.tax && (
@@ -509,7 +509,7 @@ const OrderSummary = () => {
                         </div>
                         
                         {activeOrderData?.apply_sg_sst && <div className="mb-3 row ">
-                            <label htmlFor="sg_tax" className="col-sm-3 col-form-label  fs-16">GST</label>
+                            <label htmlFor="sg_tax" className="col-sm-3 col-form-label  fs-16">GST {user?.branch?.sg_tax}%</label>
                             <div className="col-sm-9">
                                 <input readOnly type="text" name="sg_tax" value={formik.values.sg_tax} className={`form-control p-2 ${formik.errors.sg_tax && formik.touched.sg_tax && "error"}`} id="sg_tax" placeholder="RM 0.00" onChange={formik.handleChange} />
                                 {formik.errors.sg_tax && formik.touched.sg_tax && (
