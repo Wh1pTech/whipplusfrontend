@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Router from "next/router";
 import { useEffect, useState } from "react";
 import { setUser } from "@/redux/auth/user.slice";
-import { ROLE } from "../constants/AppConstant";
+import { ROLE, userRole } from "../constants/AppConstant";
 import React from "react";
 import { toast } from "react-toastify";
 import TwoFactorAuthModal from "../modals/TwoFactorAuthModal";
@@ -28,7 +28,17 @@ function Login() {
         if (token && user && user?.role === ROLE.SUPERADMIN) {
             Router.push('/dashboard');
         } else if (token && user && user?.role !== ROLE.SUPERADMIN) {
-            Router.push('/logistics/menu');
+            const userAssignedRole = userRole.find(item => item.value === user?.user_role)?.label;
+            console.log(" ***** user ", user, userAssignedRole);
+            if (userAssignedRole === 'FINANCE' ) {
+                Router.push('/logistics/transaction');
+            } else if (userAssignedRole === 'SUPERVISOR' ) {
+                Router.push('/logistics/transaction');
+            } else if (userAssignedRole === 'BRANCH' ) {
+                Router.push('/logistics/branch');
+            } else {
+                Router.push('/logistics/menu');
+            }
         }
     }, [user,token]);
 
@@ -48,6 +58,7 @@ function Login() {
             login(payload, (response, err) => {
                 if (response) {
                     const user = response.data.user;
+                    const permissions = response.data.permissions;
                     // localStorage.setItem('isPosAmountSet', true);
                     if (response?.data?.google2fa_auth) {
                         localStorage.setItem('two_factor_auth_token', response.data.token);
@@ -55,8 +66,9 @@ function Login() {
                         document.getElementById("twoFactorModalPopup").click();
                         formik.setSubmitting(false);
                     } else {
-                        dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
+                        dispatch(setUser({ ...response?.data?.user, permissions: response?.data?.permissions, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
                         localStorage.setItem('auth_profile', JSON.stringify(user));
+                        localStorage.setItem('permissions', JSON.stringify(permissions));
                         if (user.role === ROLE.SUPERADMIN) {
                             Router.push('/dashboard');
                         } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
@@ -84,6 +96,7 @@ function Login() {
                 createGoogleLoginAction({ token: codeResponse.access_token }, (response, err) => {
                     if (response) {
                         const user = response.data.user;
+                        const permissions = response.data.permissions;
                         // localStorage.setItem('isPosAmountSet', true);
                         if (response?.data?.google2fa_auth) {
                             localStorage.setItem('two_factor_auth_token', response.data.token);
@@ -91,8 +104,9 @@ function Login() {
                             document.getElementById("twoFactorModalPopup").click();
                             formik.setSubmitting(false);
                         } else {
-                            dispatch(setUser({ ...response?.data?.user, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
+                            dispatch(setUser({ ...response?.data?.user, permissions: response?.data?.permissions, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
                             localStorage.setItem('auth_profile', JSON.stringify(user));
+                            localStorage.setItem('permissions', JSON.stringify(permissions));
                             if (user.role === ROLE.SUPERADMIN) {
                                 Router.push('/dashboard');
                             } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {

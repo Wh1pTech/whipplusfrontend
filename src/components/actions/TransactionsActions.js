@@ -17,8 +17,37 @@ export const ViewTransactionsAction=(params,cb) => {
             return cb(null,err);
         })
 }
+
+export const exportTransactionsAction=(id,cb) => {
+    axios.get(`/transaction-exports/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
+
+
 export const deleteTransactionsAction=(id,cb) => {
     axios.delete(`/transaction/${id}`)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ",err);
+            return cb(null,err);
+        })
+}
+
+export const permanentDeleteTransactionsAction=(id,cb) => {
+    axios.delete(`/transaction/${id}/delete`)
         .then((response) => {
             if (response) {
                 toast.success(response.data.message);
@@ -44,3 +73,11 @@ export const ViewTransactionAction=(id,cb) => {
         })
 }
 
+export const updateTransactionAction=(id,payload,cb) => {
+    axios.put(`/transaction/${id}`,payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+}

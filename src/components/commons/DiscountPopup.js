@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { applyDiscount, getDiscounts } from '../actions';
-import { useDispatch, useSelector } from 'react-redux';
-
+import { toast } from 'react-toastify';
 const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
   const [loading, setLoading] = useState(false);
   const [discounts, setDiscounts] = useState([]);
@@ -9,8 +8,16 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
   const token = localStorage.getItem('auth_token') || "";
 
   function handleClickUpdate() {
-
-
+    if (selectedDiscount.length === 0) {
+      toast.error('Please select a discount', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+      });
+      return;
+    }
     setLoading(true);
     applyDiscount({ coupon_code: selectedDiscount }, (response, err) => {
       if (response) {
@@ -63,8 +70,8 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
               </div>
 
               <div className=' d-flex gap-3 justify-content-between'>
-                <button id="discountModalPopup" data-bs-toggle="modal" className='d-none' data-bs-target="#discountModal">Noting</button>
-                <button id="closeDiscountModal" onClick={() => setShowDiscountModal(false)} type="button" className="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
+                <button id="discountModalPopup" disabled={loading} data-bs-toggle="modal" className='d-none' data-bs-target="#discountModal">Noting</button>
+                <button id="closeDiscountModal" disabled={loading} onClick={() => setShowDiscountModal(false)} type="button" className="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
                 <button className='btn btn-light  px-5' disabled={loading} onClick={() => handleClickUpdate()}>Update</button>
               </div>
 

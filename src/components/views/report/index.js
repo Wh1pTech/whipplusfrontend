@@ -4,17 +4,20 @@ import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, exportTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { paymentTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, paymentTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { json2csv } from 'json-2-csv';
 import fileDownload from 'js-file-download';
+import { toast } from 'react-toastify';
+import CONSTANT from "@/components/api/constants";
+import { useExportManager } from '@/components/export/ExportManager';
 
 const customStyles = {
     control: (styles) => ({
@@ -25,9 +28,15 @@ const customStyles = {
     }),
 };
 
-function Report() {
+
+function customRound(num) {
+    return parseFloat((Math.round(num / 0.05) * 0.05).toFixed(2));
+}
+
+const Report = () => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [disabled, setDisabled] = useState(false);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [perPage, setPerPage] = useState(20);
@@ -41,12 +50,14 @@ function Report() {
     const pathName = usePathname();
     const user = useSelector(state => state.data.user);
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
+    const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
 
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
-        if (paymentStatus==="All") {
+        setDisabled(true);
+        if (paymentStatus === "All") {
             params.status = "";
-        }else{
+        } else {
             params.status = paymentStatus;
         }
         if (selectedOptions.length > 0) {
@@ -80,16 +91,17 @@ function Report() {
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
-                
+
                 setTransactions(response?.data?.data || []);
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
-             
+                setDisabled(false);
                 setSalesData(response || {});
                 setLoading(false);
-               
+
             } else {
-                 setLoading(false);
+                setLoading(false);
+                setDisabled(false);
             }
         });
     }
@@ -149,13 +161,13 @@ function Report() {
             <Select
                 type="text"
                 styles={customStyles}
-                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                value={paymentTypeOptions.filter(item => item.value !== 'cod').find(option => option.value === selectedValue)}
                 onChange={(selectedOption) => {
                     const filterValue = selectedOption ? selectedOption.value : '';
                     onFilter(filterValue); // Pass only the value to the onFilter function
                     column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
                 }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')]}
                 placeholder="Select Payment"
             />
         );
@@ -235,7 +247,7 @@ function Report() {
             width: '100px',
             filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
             filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
                     acc[option.value] = option.label;
                     return acc;
                 }, {}),
@@ -268,7 +280,7 @@ function Report() {
         {
             dataField: 'store_id', text: 'Store Id',
             formatter: (cellContent, row) => {
-                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>)
+                return (<>{row?.branch?.store_id ?? "N/A"}</>)
             },
             filter: selectFilter({
                 options: stores,
@@ -298,6 +310,7 @@ function Report() {
                     <div className=' '>
                         <button
                             className="btn btn-primary"
+                            disabled={disabled}
                             onClick={() => redirectUrl(row.id)}
                         >
                             View
@@ -437,7 +450,7 @@ function Report() {
     };
 
     useEffect(() => {
-        if ((selectedOptions.length > 0)||paymentStatus) {
+        if ((selectedOptions.length > 0) || paymentStatus) {
             loadTransactions({
                 ...tableState,
                 status: paymentStatus,
@@ -467,113 +480,74 @@ function Report() {
         }
     }, [user]);
 
-    const csvHeaders = [
-        "Id",
-        "Order Number",
-        "Tracking Number",
-        "Amount",
-        "Bank Name",
-        "Bank Account Name",
-        "Bank Account Number",
-        "Payment Method",
-        "Customer Name",
-        "Store ID",
-        "Date",
-    ];
-
-  
     const downloadTransactions = async (params) => {
-
-        if (selectedOptions.length > 0) {
-            params.payment_method = selectedOptions;
-        }
-        if (paymentStatus === "All" ) {
-            params.status = "";
-        } else {
-            params.status = paymentStatus;
-        }
-
-        // Add filter parameters
-        const apiParams = { ...params };
-        if (params.filters?.tracking_number?.filterVal) {
-            apiParams.tracking_number = params.filters.tracking_number.filterVal;
-        }
-        if (params.filters?.customer_name?.filterVal) {
-            apiParams.customer_name = params.filters.customer_name.filterVal;
-        }
-        if (params.filters?.order_number?.filterVal) {
-            apiParams.order_number = params.filters.order_number.filterVal;
-        }
-
-        // Add sorting parameters
-        if (params.sortField === 'created_at') {
-            apiParams.sort_by = 'created_at';
-            apiParams.sort_order = params.sortOrder;
-        } else if (params.sortField === 'amount') {
-            apiParams.sort_by = 'amount';
-            apiParams.sort_order = params.sortOrder;
-        }
-        apiParams.start_time = params.start_time || "07:00:00";
-        apiParams.end_time = params.end_time || "22:00:00";
-        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
-        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
-
-        ViewTransactionsAction(apiParams, (response, error) => {
-            if (response) {
-
-                const csvData = response.data.map((row, index) => ({
-                    "#": index + 1,
-                    "Order Number": row?.order?.order_number || "",
-                    "Tracking Number": row?.status === "draft" ? "Draft" : row?.order?.ninja_order_id || "",
-                    "Amount": `RM ${row?.amount || "0.00"}`,
-                    "Bank Name": row?.customeraddressshipping_bank_name || "",
-                    "Bank Account Name": row?.customeraddressshipping_bank_account_name || "",
-                    "Bank Account Number": row?.customeraddressshipping_bank_account_number || "",
-                    "Payment Method":
-                        row?.status === "draft"
-                            ? ""
-                            : paymentTypeOptions.find((option) => option.value === row?.order?.payment_method)?.label || "",
-                    "Customer Name": row?.customeraddressshipping_name || "",
-                    "Store ID": row?.user?.branch?.store_id || "",
-                    "Product Name": row?.order?.carts?.map((item) => item?.product?.title).join(", ") || "",
-                    "Product SKU": row?.order?.carts?.map((item) => item?.product?.sku).join(", ") || "",
-                    "SST": (row?.order?.payment_method_amount > "0.00") ? row?.order?.cod_tax:row?.order?.tax_amount || "0",
-                    "COD Fees": (row?.order?.payment_method_amount > "0.00") ? row.order.payment_method_amount:0 || "0",
-                    "Date": moment(row?.created_at).format("DD/MM/YYYY"),
-                }));
-                // setCsvData(csvData);
-                let options = {
-
-                }
-                const csv =  json2csv(csvData, options);
-                fileDownload(csv, "transactions.csv");
-
+        setDisabled(true);
+        try {
+            const apiParams = { ...params };
+            if (params.filters?.tracking_number?.filterVal) {
+                apiParams.tracking_number = params.filters.tracking_number.filterVal;
             }
-                  
-        });
+            if (params.filters?.customer_name?.filterVal) {
+                apiParams.customer_name = params.filters.customer_name.filterVal;
+            }
+            if (params.filters?.order_number?.filterVal) {
+                apiParams.order_number = params.filters.order_number.filterVal;
+            }
+
+            if (params.sortField === 'created_at') {
+                apiParams.sort_by = 'created_at';
+                apiParams.sort_order = params.sortOrder;
+            } else if (params.sortField === 'amount') {
+                apiParams.sort_by = 'amount';
+                apiParams.sort_order = params.sortOrder;
+            }
+
+            
+            if (selectedOptions.length > 0) {
+                apiParams.payment_method = selectedOptions
+            }
+
+            apiParams.start_time = params.start_time || "07:00:00";
+            apiParams.end_time = params.end_time || "22:00:00";
+            apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+            apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
+            setDisabled(false);
+            await handleExport(apiParams);
+        } catch (error) {
+            console.error('Export failed:', error);
+            setDisabled(false);
+        }
     }
+
+    function wrapText(text, maxLength = 80) {
+        if (typeof text !== 'string') return text;
+        return text.replace(new RegExp(`(.{1,${maxLength}})(\\s+|$)`, 'g'), '$1\n').trim();
+    }
+
     const handleDownloadCSV = async () => {
+        setDisabled(true);
         await downloadTransactions({
             ...tableState,
             withoutPagination: true,
         });
+        setDisabled(false);
     }
     const overlay = overlayFactory({
         spinner: true,
         styles: {
-          overlay: (base) => ({
-            ...base,
-            background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
-            zIndex: 9999,
-          }),
-          spinner: (base) => ({
-            ...base,              // center horizontally
-            borderTopColor: '#D61B44', // change spinner color
-            width: '3rem',
-              height: '3rem'
-          }),
+            overlay: (base) => ({
+                ...base,
+                background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+                zIndex: 9999,
+            }),
+            spinner: (base) => ({
+                ...base,              // center horizontally
+                borderTopColor: '#D61B44', // change spinner color
+                width: '3rem',
+                height: '3rem'
+            }),
         },
-      });
+    });
     return (
         <div className="mx-4">
             <div>
@@ -691,7 +665,7 @@ function Report() {
                         }}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">
-                        {paymentTypeOptions.map((option) => (
+                        {paymentTypeOptions.filter(item => item.value !== 'cod').map((option) => (
                             <div key={option.value} className="d-flex flex-row flex-wrap gap-1 align-items-center">
                                 <label htmlFor={option.value} className="form-check-label">
                                     {option.label}
@@ -706,6 +680,19 @@ function Report() {
                                 />
                             </div>
                         ))}
+                        <div key={'cashondelivery'} className="d-flex flex-row flex-wrap gap-1 align-items-center">
+                            <label htmlFor={'cashondelivery'} className="form-check-label">
+                                CASH ON DELIVERY
+                            </label>
+                            <input
+                                id={'cod'}
+                                type="checkbox"
+                                className="form-check-input"
+                                value={'cashondelivery'}
+                                checked={selectedOptions.includes('cashondelivery')}
+                                onChange={handleCheckboxChange}
+                            />
+                        </div>
                     </div>
                 </div>
                 <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">
@@ -753,7 +740,7 @@ function Report() {
                         filter={filterFactory()}
                         filterPosition="top"
                         overlay={overlay}
-                        noDataIndication={() =>  <p className="fw-bold fs-22 mb-0">No data found</p> }
+                        noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                         defaultSorted={[{
                             dataField: 'created_at',
                             order: 'desc'

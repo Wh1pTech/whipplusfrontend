@@ -135,8 +135,8 @@ function Signup() {
                         <input type="checkbox" name="emailCheckbox" id="emailCheckbox" className="mt-1" />
                         <span className="">Get emails from Whip about product updates, industry, news, and events. You can unsubscribe at any time. Privacy Policy. </span>
                     </div>
-                    <button disabled={loading} type="submit" className="p-2 btn btn-danger" >
-                        <span>{loading ? 'loading...' : 'Next'}</span>
+                    <button disabled={formik.isSubmitting || loading} type="submit" className="p-2 btn btn-danger" >
+                        <span>{(formik.isSubmitting || loading) ? 'loading...' : 'Next'}</span>
                     </button>
                 </form>
             </div>

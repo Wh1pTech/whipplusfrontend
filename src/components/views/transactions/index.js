@@ -3,7 +3,7 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
+import { deleteTransactionsAction, permanentDeleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import overlayFactory from 'react-bootstrap-table2-overlay';
+import canAccess from "@/components/store/can";
 
 const customStyles = {
     control: (styles) => ({
@@ -27,6 +28,7 @@ const customStyles = {
 function Transaction() {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [disabled, setDisabled] = useState(false);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [perPage, setPerPage] = useState(20);
@@ -39,10 +41,11 @@ function Transaction() {
     const user = useSelector(state => state.data.user);
     const pathName = usePathname();
     const loadTransactions = async (params) => {
+        setDisabled(true);
         setActiveFilter(paymentStatus);
-        if (paymentStatus==="All") {
+        if (paymentStatus === "All") {
             params.status = "";
-        }else{
+        } else {
             params.status = paymentStatus;
         }
 
@@ -74,14 +77,20 @@ function Transaction() {
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
                 setLoading(false);
+                setDisabled(false);
                 setSalesData(response || {});
                 // setTableState(params);
             } else {
                 setLoading(false);
+                setDisabled(true);
             }
         });
     }
     const handleCancelOrder = (row) => {
+        if (disabled) {
+            return;
+        }
+        setDisabled(true);
         confirmAlert({
             title: 'Order',
             message: 'Are you sure you want to cancel this order?',
@@ -91,15 +100,47 @@ function Transaction() {
                     onClick: () =>
                         deleteTransactionsAction(row.id, (response, err) => {
                             if (response) {
+                                setDisabled(false);
                                 loadTransactions(tableState);
                             } else {
+                                setDisabled(false);
                                 console.log(err);
                             }
                         })
                 },
                 {
                     label: 'No',
-                    onClick: () => { }
+                    onClick: () => {
+                        setDisabled(false);
+                    }
+                }
+            ]
+        });
+    }
+    const handleDeleteOrder = (row) => {
+        setDisabled(true);
+        confirmAlert({
+            title: 'Order',
+            message: 'Are you sure you want to delete this order?',
+            buttons: [
+                {
+                    label: 'Yes',
+                    onClick: () =>
+                        permanentDeleteTransactionsAction(row.id, (response, err) => {
+                            if (response) {
+                                setDisabled(false);
+                                loadTransactions(tableState);
+                            } else {
+                                setDisabled(false);
+                                console.log(err);
+                            }
+                        })
+                },
+                {
+                    label: 'No',
+                    onClick: () => {
+                        setDisabled(false);
+                    }
                 }
             ]
         });
@@ -111,13 +152,13 @@ function Transaction() {
             <Select
                 type="text"
                 styles={customStyles}
-                value={paymentTypeOptions.find(option => option.value === selectedValue)}
+                value={paymentTypeOptions.filter(item => item.value !== 'cod').find(option => option.value === selectedValue)}
                 onChange={(selectedOption) => {
                     const filterValue = selectedOption ? selectedOption.value : '';
                     onFilter(filterValue); // Pass only the value to the onFilter function
                     column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
                 }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions]}
+                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')]}
                 placeholder="Select Payment"
             />
         );
@@ -139,8 +180,10 @@ function Transaction() {
     };
 
     const handleDraftStatusChange = (row) => {
+        setDisabled(true);
         if (user?.role === ROLE.SUPERADMIN) {
             toast.error("Superadmin cannot checkout draft order");
+            setDisabled(false);
             return;
         } else {
             const payload = {
@@ -148,9 +191,11 @@ function Transaction() {
             }
             SyncDraftOrderAction(payload, (response, err) => {
                 if (response) {
+                    setDisabled(false);
                     redirectToMenuUrl();
 
                 } else {
+                    setDisabled(false);
                     console.log("*****err", err);
                 }
             })
@@ -227,7 +272,7 @@ function Transaction() {
             width: '100px',
             filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
             filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions].reduce((acc, option) => {
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
                     acc[option.value] = option.label;
                     return acc;
                 }, {}),
@@ -259,7 +304,7 @@ function Transaction() {
         },
         {
             dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
-                return (<>{row?.user?.branch?.store_id ?? "N/A"}</>);
+                return (<>{row?.branch?.store_id ?? "N/A"}</>);
             }
         },
         {
@@ -283,21 +328,26 @@ function Transaction() {
                 return (
 
                     <div className=' '>
-                        <button
+                        {canAccess('access', 'view transactions') && <button
                             className="btn btn-primary"
+                            disabled={disabled}
                             onClick={() => redirectUrl(row.id)}
                         >
                             View
-                        </button>
-                        {(row?.status !== 'cancelled') && ((row?.status !== 'draft') && (row?.status !== 'unpaid')) && (
-                            <button className="btn btn-danger ms-3" onClick={() => {
+                        </button>}
+                        {(row?.status !== 'cancelled') && ((row?.status !== 'unpaid')) && (
+                            <button className="btn btn-danger ms-3" disabled={disabled} onClick={() => {
                                 handleCancelOrder(row);
                             }}>Return</button>
                         )}
-                        {((row?.status == 'draft') || (row?.status == 'unpaid')) && (
-                            <button className="btn btn-primary ms-3" onClick={() => {
-                                handleDraftStatusChange(row);
-                            }}>Checkout</button>
+                        {canAccess('access', 'create transactions') && ((row?.status == 'draft') || (row?.status == 'unpaid')) && (
+                            <>
+                                <button className="btn btn-primary ms-3" disabled={disabled} onClick={() => {
+                                    handleDeleteOrder(row);
+                                }}>Delete</button>                            <button className="btn btn-primary ms-3" disabled={disabled} onClick={() => {
+                                    handleDraftStatusChange(row);
+                                }}>Checkout</button></>
+
                         )}
                     </div>
                 );
@@ -428,7 +478,7 @@ function Transaction() {
                 sort_order: 'desc'
             })
         }
-    }, [ paymentStatus]);
+    }, [paymentStatus]);
 
     useEffect(() => {
         if (timeFilter || dateFilter) {
@@ -442,7 +492,7 @@ function Transaction() {
             if (dateFilter) {
                 // Format dates to ISO string but only take the date part
                 newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
-                newState.end_date =moment(dateFilter[1]).format('YYYY-MM-DD')
+                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD')
             }
 
             // Reset to page 1 when filters change
@@ -459,19 +509,19 @@ function Transaction() {
     const overlay = overlayFactory({
         spinner: true,
         styles: {
-          overlay: (base) => ({
-            ...base,
-            background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
-            zIndex: 9999,
-          }),
-          spinner: (base) => ({
-            ...base,              // center horizontally
-            borderTopColor: '#D61B44', // change spinner color
-            width: '3rem',
-              height: '3rem'
-          }),
+            overlay: (base) => ({
+                ...base,
+                background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+                zIndex: 9999,
+            }),
+            spinner: (base) => ({
+                ...base,              // center horizontally
+                borderTopColor: '#D61B44', // change spinner color
+                width: '3rem',
+                height: '3rem'
+            }),
         },
-      });
+    });
 
     return (
         <div className="">

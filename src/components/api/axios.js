@@ -19,7 +19,7 @@ axios.interceptors.request.use(function (config) {
     }
     if (localStorage.getItem('auth_token')) {
         config.headers.Authorization = "Bearer " + localStorage.getItem('auth_token');
-        config.headers['timezone'] = timezone;
+        config.headers['timezone'] = 'Asia/Kuala_Lumpur'
     }
     return config;
 });
@@ -59,6 +59,7 @@ axios.interceptors.response.use((response) => {
 
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_profile');
+        localStorage.removeItem('permissions');
 
         if (Router.pathname == '/login' || Router.pathname == '/signup') {
             Router.push(Router.pathname);

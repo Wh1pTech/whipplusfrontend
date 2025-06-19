@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Input } from 'rsuite';
@@ -14,7 +14,7 @@ const schema2 = Yup.object().shape({
     dob: Yup.date().required('Birthday is Required'),
 });
 
-const getConfirmCustomer = (formik, setConfirmCustomer) => {
+const getConfirmCustomer = (formik, setConfirmCustomer, loading, setLoading) => {
     return <>
         <h4 className='text-center'>Please Confirm this is Current Customer</h4>
         <form className='d-flex flex-column flex-wrap col-sm-6   align-items-center justify-content-center  gap-4' onSubmit={formik.handleSubmit} >
@@ -52,9 +52,12 @@ const getConfirmCustomer = (formik, setConfirmCustomer) => {
 
             <div className=' d-flex gap-3 justify-content-between'>
                 <button type="button" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" id="closeCustomerModal"
-                    onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                <button disabled={formik.isSubmitting} className='btn  bg-success-light px-5 py-3 ' type='submit'>{
-                    formik.isSubmitting ? 'loading...' : 'Confirm'
+                    onClick={() => {
+                        setConfirmCustomer(false);
+                        setLoading(false);
+                    }}>Cancel</button>
+                <button disabled={formik.isSubmitting || loading} className='btn  bg-success-light px-5 py-3 ' type='submit'>{
+                    formik.isSubmitting || loading ? 'loading...' : 'Confirm'
                 }</button>
             </div>
         </form>
@@ -63,6 +66,7 @@ const getConfirmCustomer = (formik, setConfirmCustomer) => {
 const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, setConfirmCustomer, cartItemsData }) => {
 
     const [customerDetail, setCustomerDetail] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         if (cartItemsData && cartItemsData?.customer) {
@@ -79,7 +83,7 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, set
         validationSchema: confirmCustomer ? schema2 : schema,
         enableReinitialize: true,
         onSubmit: values => {
-
+            setLoading(true);
             createCustomerAction(values, (response, error) => {
                 if (response) {
                     setCustomerDetail(response?.data);
@@ -89,10 +93,11 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, set
                     }
                     setConfirmCustomer(true);
                     formik.setSubmitting(false);
+                    setLoading(false);
                 }
                 else {
                     formik.setSubmitting(false);
-
+                    setLoading(false);
                 }
             }
             );
@@ -117,13 +122,13 @@ const AddCustomer = ({ currentCustomer, setCurrentCustomer, confirmCustomer, set
                                 </div>
                                 <div className=' d-flex flex-row gap-3 justify-content-between w-100'>
                                     <button type="button" className="flex-grow-1 btn btn-light bg-white  border  border-light-subtle px-5 py-3" data-bs-dismiss="modal" onClick={() => setConfirmCustomer(false)}>Cancel</button>
-                                    <button className='flex-grow-1 btn btn-light bg-white  border  border-light-subtle px-5 py-3 ' type='submit' disabled={formik.isSubmitting}>{
-                                        formik.isSubmitting ? 'loading...' : 'Continue'
+                                    <button className='flex-grow-1 btn btn-light bg-white  border  border-light-subtle px-5 py-3 ' type='submit' disabled={formik.isSubmitting || loading}>{
+                                        formik.isSubmitting || loading ? 'loading...' : 'Continue'
                                     }</button>
                                 </div>
                             </form>}
                             {
-                                confirmCustomer && getConfirmCustomer(formik, setConfirmCustomer)
+                                confirmCustomer && getConfirmCustomer(formik, setConfirmCustomer, loading, setLoading)
                             }
                         </div>
                     </div>

@@ -10,7 +10,7 @@ import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/Ord
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
-
+import canAccess from '@/components/store/can';
 
 const Menu = () => {
     const router = useRouter();
@@ -30,7 +30,9 @@ const Menu = () => {
     const [showPosModal, setShowPosModal] = useState(false);
     let posState = localStorage.getItem('isPosAmountSet');
     const [cashDrawerData, setCashDrawerData] = useState({});
+    const canEdit = canAccess('access', 'view orders');
 
+    console.log('*******canEdit', canEdit);
     useEffect(() => {
         if (token) {
             getCategories({ perPage: 10000, page: 1 }, (response, err) => {
@@ -147,7 +149,12 @@ const Menu = () => {
     }, [posState]);
 
     return (
-        <div className=' d-flex flex-row flex-wrap '>
+        <div  style={{ 
+            height: 'calc(100vh - 100px)', 
+            overflow: 'hidden', 
+            position: 'relative',
+            width: '100%'
+        }} className=' d-flex flex-row flex-wrap '>
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     {loading ? <div className="d-flex flex-row flex-wrap gap-3">
