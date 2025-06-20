@@ -5,7 +5,7 @@ import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
 import { Field, FieldArray } from 'formik';
-import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, partnerTypeOptions, shippingTypeOptions } from "@/components/constants/AppConstant";
 import Select from "react-select";
 
 
@@ -63,6 +63,7 @@ function ShippingAdd() {
     initialValues: {
       name: shippingData && shippingData.name ? shippingData.name : '',
       price: shippingData && shippingData.price ? shippingData.price : 0,
+      partner_type: shippingData && shippingData.partner_type ? shippingData.partner_type : '1',
       from_weight: shippingData && shippingData.from_weight ? shippingData.from_weight : '',
       to_weight: shippingData && shippingData.to_weight ? shippingData.to_weight : '',
       range_of_rates: shippingData && shippingData.range_of_rates ? JSON.parse(shippingData.range_of_rates) : [{ from_weight: "", to_weight: "", price: "" }],
@@ -152,6 +153,24 @@ function ShippingAdd() {
                   {formik.errors.from_zipcode && formik.touched.from_zipcode && (
                     <p className=" text-danger">{formik.errors.from_zipcode}</p>
                   )}
+                </div>
+              </div>
+              <div className="mb-3 row ">
+                <label htmlFor="partner_type" className="col-sm-4 col-form-label  fs-14">Partner Type</label>
+                <div className="col-sm-8">
+                  <Select
+                    type="text"
+                    styles={customStyles}
+                    name="partner_type"
+                    className={`${formik.errors.partner_type && formik.touched.partner_type && "error"}`}
+                    id="partner_type"
+                    placeholder="Select partner type"
+                    value={partnerTypeOptions.find(option => option.value === formik.values.partner_type)}
+                    onChange={(e) => {
+                      formik.setFieldValue('partner_type', e.value)
+                    }}
+                    options={partnerTypeOptions}
+                  />
                 </div>
               </div>
               {/* <div className="mb-3 row ">
