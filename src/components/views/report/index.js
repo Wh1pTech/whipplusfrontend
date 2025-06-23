@@ -288,11 +288,11 @@ const Report = () => {
             })
         },
         {
-            dataField: 'created_at',
+            dataField: 'updated_at',
             text: 'Date',
             sort: true,
             formatter: (cell, row) => {
-                return moment(row?.created_at).format('DD/MM/YYYY')
+                return moment(row?.updated_at).format('DD/MM/YYYY')
             },
             sortFunc: (a, b, order) => {
                 if (order === 'asc') {
