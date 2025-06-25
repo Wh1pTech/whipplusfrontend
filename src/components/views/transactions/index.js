@@ -40,7 +40,7 @@ function Transaction() {
     const [paymentStatus, setPaymentStatus] = useState("All");
     const user = useSelector(state => state.data.user);
 
-    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : 1);
+    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
     const pathName = usePathname();
     const loadTransactions = async (params) => {
         setDisabled(true);

@@ -48,7 +48,7 @@ const Report = () => {
     const [dateFilter, setDateFilter] = useState(null);
     const [paymentStatus, setPaymentStatus] = useState("All");
     const user = useSelector(state => state.data.user);
-    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : 1);
+    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
     const pathName = usePathname();
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
     const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
@@ -458,7 +458,7 @@ const Report = () => {
     };
 
     useEffect(() => {
-        if ((selectedOptions.length > 0) || paymentStatus) {
+        if ((selectedOptions.length > 0) || paymentStatus || selectedPartnerType) {
             loadTransactions({
                 ...tableState,
                 status: paymentStatus,
@@ -471,7 +471,7 @@ const Report = () => {
                 sort_order: 'desc'
             })
         }
-    }, [selectedOptions, paymentStatus]);
+    }, [selectedOptions, paymentStatus, selectedPartnerType]);
 
     useEffect(() => {
         if (user?.branch_id) {
