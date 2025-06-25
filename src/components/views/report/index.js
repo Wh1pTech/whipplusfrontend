@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
@@ -8,29 +8,16 @@ import { deleteTransactionsAction, exportTransactionsAction, ViewStroesAction, V
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { locationsOption, paymentTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, paymentTypeOptions, partnerTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { json2csv } from 'json-2-csv';
 import fileDownload from 'js-file-download';
 import { toast } from 'react-toastify';
 import CONSTANT from "@/components/api/constants";
 import { useExportManager } from '@/components/export/ExportManager';
-import {
-    setDateRange,
-    setTimeRange,
-    setPaymentStatus,
-    setPaymentMethods,
-    setTrackingNumber,
-    setCustomerName,
-    setOrderNumber,
-    setStoreId,
-    setSorting,
-    setPagination,
-    resetFilters
-} from '@/redux/report/report.slice';
 
 const customStyles = {
     control: (styles) => ({
@@ -60,108 +47,62 @@ const Report = () => {
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
     const [paymentStatus, setPaymentStatus] = useState("All");
-    const pathName = usePathname();
     const user = useSelector(state => state.data.user);
+    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : 1);
+    const pathName = usePathname();
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
     const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
-    
-    const dispatch = useDispatch();
-    const reportState = useSelector(state => state.report);
-    let orderNumberFilter = null;
-    let trackingNumberFilter = null;
-    let storeIdFilter = null;
 
-    const debounceRef = useRef();
-
-    const loadTransactions = () => {
-        const apiParams = {
-            page: reportState.pagination.page,
-            sizePerPage: reportState.pagination.perPage,
-            per_page: reportState.pagination.perPage,
-            sortField: reportState.sorting.field || 'created_at',
-            sortOrder: reportState.sorting.order || 'desc',
-            sort_by: reportState.sorting.field || 'created_at',
-            sort_order: reportState.sorting.order || 'desc',
-            start_date: reportState.filters.dateRange?.[0] || moment().format('YYYY-MM-DD'),
-            end_date: reportState.filters.dateRange?.[1] || moment().format('YYYY-MM-DD'),
-            start_time: reportState.filters.timeRange?.[0] || "07:00:00",
-            end_time: reportState.filters.timeRange?.[1] || "22:00:00",
-            filters: {}
-        };
-
-        // Order Number
-        if (reportState.filters.orderNumber) {
-            apiParams.order_number = reportState.filters.orderNumber;
-            apiParams.filters.order_number = {
-                filterVal: reportState.filters.orderNumber,
-                filterType: 'TEXT',
-                comparator: 'LIKE',
-                caseSensitive: false
-            };
+    const loadTransactions = async (params) => {
+        setActiveFilter(paymentStatus);
+        setDisabled(true);
+        if (paymentStatus === "All") {
+            params.status = "";
+        } else {
+            params.status = paymentStatus;
+        }
+        if (selectedOptions.length > 0) {
+            params.payment_method = selectedOptions
+        }
+        if (selectedPartnerType) {
+            params.partner_type = selectedPartnerType;
+        }
+        // Add filter parameters
+        const apiParams = { ...params };
+        if (params.filters?.tracking_number?.filterVal) {
+            apiParams.tracking_number = params.filters.tracking_number.filterVal;
+        }
+        if (params.filters?.customer_name?.filterVal) {
+            apiParams.customer_name = params.filters.customer_name.filterVal;
+        }
+        if (params.filters?.order_number?.filterVal) {
+            apiParams.order_number = params.filters.order_number.filterVal;
         }
 
-        
-        // Status
-        if (reportState.filters.paymentStatus && reportState.filters.paymentStatus !== "All") {
-            apiParams.status = reportState.filters.paymentStatus;
-            apiParams.filters.status = {
-                filterVal: reportState.filters.paymentStatus,
-                filterType: 'TEXT',
-                comparator: 'LIKE',
-                caseSensitive: false
-            };
+        // Add sorting parameters
+        if (params.sortField === 'created_at') {
+            apiParams.sort_by = 'created_at';
+            apiParams.sort_order = params.sortOrder;
+        } else if (params.sortField === 'amount') {
+            apiParams.sort_by = 'amount';
+            apiParams.sort_order = params.sortOrder;
         }
-        // Tracking Number
-        if (reportState.filters.trackingNumber) {
-            apiParams.tracking_number = reportState.filters.trackingNumber;
-            apiParams.filters.tracking_number = {
-                filterVal: reportState.filters.trackingNumber,
-                filterType: 'TEXT',
-                comparator: 'LIKE',
-                caseSensitive: false
-            };
-        }
-        // Customer Name
-        if (reportState.filters.customerName) {
-            apiParams.customer_name = reportState.filters.customerName;
-            apiParams.filters.customer_name = {
-                filterVal: reportState.filters.customerName,
-                filterType: 'TEXT',
-                comparator: 'LIKE',
-                caseSensitive: false
-            };
-        }
-        // Store Id
-        if (reportState.filters.storeId) {
-            apiParams.store_id = reportState.filters.storeId;
-            apiParams.filters.store_id = {
-                filterVal: reportState.filters.storeId,
-                filterType: 'TEXT',
-                comparator: 'LIKE',
-                caseSensitive: false
-            };
-        }
-        // Payment Methods
-        if (reportState.filters.paymentMethods.length > 0) {
-            apiParams.payment_method = reportState.filters.paymentMethods;
-            apiParams.filters.payment_method = {
-                filterVal: reportState.filters.paymentMethods,
-                filterType: 'TEXT',
-                comparator: 'LIKE',
-                caseSensitive: false
-            };
-        }
+        apiParams.start_time = params.start_time || "07:00:00";
+        apiParams.end_time = params.end_time || "22:00:00";
+        apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
+        apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
 
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
+
                 setTransactions(response?.data?.data || []);
-                setTotal(response?.data?.total || 0);
-                setPage(apiParams.page);
-                setPerPage(apiParams.per_page);
+                setTotal(response?.data?.total || 1);
+                setPage(params?.page);
+                setDisabled(false);
                 setSalesData(response || {});
                 setLoading(false);
-                setDisabled(false);
+
             } else {
                 setLoading(false);
                 setDisabled(false);
@@ -178,7 +119,7 @@ const Report = () => {
                     onClick: () =>
                         deleteTransactionsAction(row.id, (response, err) => {
                             if (response) {
-                                loadTransactions();
+                                loadTransactions(tableState);
                             } else {
                                 console.log(err);
                             }
@@ -212,10 +153,14 @@ const Report = () => {
             // Update table state first
             setTableState(newState);
             // Then load transactions with new state
-            loadTransactions();
+            loadTransactions(newState);
             setPage(1);
         }
-    }, [timeFilter, dateFilter]);
+    }, [timeFilter, dateFilter, selectedPartnerType]);
+
+    const handlePartnerTypeChange = (selectedOption) => {
+        setSelectedPartnerType(selectedOption.value);
+    };
 
     const filterRenderer = (onFilter, column) => {
         const selectedValue = column.filterValue ? column.filterValue.value : '';
@@ -245,10 +190,9 @@ const Report = () => {
     };
 
     const columns = [
+
         {
-            dataField: 'id', 
-            text: '#', 
-            formatter: (cellContent, row, index) => {
+            dataField: 'id', text: '#', formatter: (cellContent, row, index) => {
                 return (
                     <>
                         {index + 1}
@@ -261,19 +205,8 @@ const Report = () => {
             text: 'Order Number',
             filter: textFilter({
                 placeholder: 'Search order...',
-                className: 'form-control form-control-sm',
-                getFilter: (filter) => {
-                    orderNumberFilter = filter;
-                },
-                onFilter: (filterValue) => {
-                    console.log('Filter Value Changed:', filterValue);
-                    dispatch(setOrderNumber(filterValue));
-                    if (!filterValue) {
-                        orderNumberFilter('');
-                    }
-                }
+                className: 'form-control form-control-sm'
             }),
-            filterValue: reportState.filters.orderNumber,
             formatter: (cellContent, row) => {
                 return (
                     <>
@@ -287,19 +220,8 @@ const Report = () => {
             text: 'Tracking Number',
             filter: textFilter({
                 placeholder: 'Search tracking...',
-                className: 'form-control form-control-sm',
-                getFilter: (filter) => {
-                    trackingNumberFilter = filter;
-                },
-                onFilter: (filterValue) => {
-                    console.log('Filter Value Changed:', filterValue);
-                    dispatch(setTrackingNumber(filterValue));
-                    if (!filterValue) {
-                        trackingNumberFilter('');
-                    }
-                }
+                className: 'form-control form-control-sm'
             }),
-            filterValue: reportState.filters.trackingNumber,
             formatter: (cellContent, row) => {
                 return (
                     <>
@@ -312,12 +234,6 @@ const Report = () => {
             dataField: 'amount',
             text: 'Amount',
             sort: true,
-            sortFunc: (a, b, order) => {
-                if (order === 'asc') {
-                    return parseFloat(a) - parseFloat(b);
-                }
-                return parseFloat(b) - parseFloat(a);
-            },
             formatter: (cellContent, row) => {
                 return (
                     <div>
@@ -343,11 +259,6 @@ const Report = () => {
                     acc[option.value] = option.label;
                     return acc;
                 }, {}),
-                defaultValue: reportState.filters.paymentMethods,
-                onFilter: (filterValue) => {
-                    console.log('Filter Value Changed:', filterValue);
-                    dispatch(setPaymentMethods(filterValue));
-                }
             }),
         },
         {
@@ -357,7 +268,6 @@ const Report = () => {
                 placeholder: 'Search customer...',
                 className: 'form-control form-control-sm'
             }),
-            filterValue: reportState.filters.customerName || '',
             formatter: (cellContent, row) => {
                 return (<>{row?.customeraddressshipping_name || ""}</>);
             }
@@ -365,50 +275,38 @@ const Report = () => {
         {
             dataField: 'payment_method_amount',
             text: 'COD',
+            // filter: selectFilter({
+            //     options: [{ label: 'Yes', value: '1' }, { label: 'NO', value: '0' }, ].reduce((acc, option) => {
+            //         acc[option.value] = option.label;
+            //         return acc;
+            //     }, {}),
+            // }),
             formatter: (cellContent, row) => {
                 return (<>{parseFloat(row?.order?.payment_method_amount) > 0 ? "Yes" : "No"}</>);
             }
         },
         {
-            dataField: 'store_id', 
-            text: 'Store Id',
+            dataField: 'store_id', text: 'Store Id',
             formatter: (cellContent, row) => {
                 return (<>{row?.branch?.store_id ?? "N/A"}</>)
             },
             filter: selectFilter({
                 options: stores,
-                placeholder: 'Select Store',
-                getFilter: (filter) => {
-                    storeIdFilter = filter;
-                },
-                onFilter: (filterValue) => {
-                    console.log('Filter Value Changed:', filterValue);
-                    dispatch(setStoreId(filterValue));
-                    if (!filterValue) {
-                        storeIdFilter('');
-                    }
-                }
-            }),
-            filterValue: reportState.filters.storeId
+                placeholder: 'Select Store'
+            })
         },
         {
-            dataField: 'updated_at',
-            dataField: 'updated_at',
+            dataField: 'created_at',
             text: 'Date',
             sort: true,
             formatter: (cell, row) => {
-                return moment(row?.updated_at).format('DD/MM/YYYY')
+                return moment(row?.created_at).format('DD/MM/YYYY')
             },
             sortFunc: (a, b, order) => {
-                const dateA = moment(a).valueOf();
-                const dateB = moment(b).valueOf();
                 if (order === 'asc') {
-                    return dateA - dateB;
+                    return new Date(a) - new Date(b);
                 }
-                return dateB - dateA;
-            },
-            formatter: (cell, row) => {
-                return moment(row?.updated_at).format('DD/MM/YYYY HH:mm:ss')
+                return new Date(b) - new Date(a);
             }
         },
         {
@@ -416,6 +314,7 @@ const Report = () => {
             dataField: null,
             formatter: (cellContent, row) => {
                 return (
+
                     <div className=' '>
                         <button
                             className="btn btn-primary"
@@ -424,10 +323,16 @@ const Report = () => {
                         >
                             View
                         </button>
+                        {/* {(row?.status !== 'cancelled') && (
+                            <button className="btn btn-danger m-3" onClick={() => {
+                                handleCancelOrder(row);
+                            }}>Return</button>
+                        )} */}
                     </div>
                 );
             }
         }
+
     ];
 
     const pageListRenderer = ({ pages, onPageChange }) => {
@@ -463,7 +368,6 @@ const Report = () => {
 
         return (
             <table className='' >
-                {console.log(reportState.filters, "reportState.filters")}
                 <tbody>
                     <tr className="d-flex justify-content-between p-2  align-items-center ">
                         <td>
@@ -508,47 +412,40 @@ const Report = () => {
     };
 
     const onTableChange = async (type, newState) => {
-        console.log('Table Change:', type, newState);
-        
         if (Number(newState.page) === 0) {
-            newState.page = Number(newState.page) + 1;
+            newState.page = Number(newState.page) + 1
         }
+        let data = { ...newState };
+        data.per_page = newState.sizePerPage;
 
-        // Update Redux state based on table changes
+        // Handle filters
         if (type === 'filter') {
-            console.log('Filter State:', newState.filters);
-            if (newState.filters?.tracking_number?.filterVal) {
-                dispatch(setTrackingNumber(newState.filters.tracking_number.filterVal));
-            }
-            if (newState.filters?.customer_name?.filterVal) {
-                dispatch(setCustomerName(newState.filters.customer_name.filterVal));
-            }
-            if (newState.filters?.order_number?.filterVal) {
-                console.log('Setting Order Number:', newState.filters.order_number.filterVal);
-                dispatch(setOrderNumber(newState.filters.order_number.filterVal));
-            }
-            if (newState.filters?.store_id?.filterVal) {
-                dispatch(setStoreId(newState.filters.store_id.filterVal));
-            }
+            data.filters = newState.filters;
+            data.page = 1; // Reset to first page when filtering
         }
 
+        // Handle sorting
         if (type === 'sort') {
-            const sortField = newState.sortField || 'created_at';
-            const sortOrder = newState.sortOrder || 'desc';
-            
-            dispatch(setSorting({
-                field: sortField,
-                order: sortOrder
-            }));
+            data.sortField = newState.sortField;
+            data.sortOrder = newState.sortOrder;
         }
 
-        dispatch(setPagination({
-            page: newState.page,
-            perPage: newState.sizePerPage
-        }));
+        delete data.data;
 
-        await loadTransactions();
+        await loadTransactions({
+            ...tableState,
+            ...data
+        });
+        setTableState((prevState) => {
+            return {
+                ...prevState,
+                ...data
+            }
+        });
     }
+    // useEffect(() => {
+    //     loadTransactions(tableState);
+    // }, []);
 
     const handleCheckboxChange = (event) => {
         const { value, checked } = event.target;
@@ -561,12 +458,20 @@ const Report = () => {
     };
 
     useEffect(() => {
-        if (debounceRef.current) clearTimeout(debounceRef.current);
-        debounceRef.current = setTimeout(() => {
-            loadTransactions();
-        }, 300); // 300ms debounce
-        return () => clearTimeout(debounceRef.current);
-    }, [reportState.filters, reportState.sorting, reportState.pagination]);
+        if ((selectedOptions.length > 0) || paymentStatus) {
+            loadTransactions({
+                ...tableState,
+                status: paymentStatus,
+                page: 1,
+                sortOrder: 'desc',
+                sortField: 'created_at',
+                sizePerPage: perPage,
+                per_page: perPage,
+                sort_by: 'created_at',
+                sort_order: 'desc'
+            })
+        }
+    }, [selectedOptions, paymentStatus]);
 
     useEffect(() => {
         if (user?.branch_id) {
@@ -582,28 +487,6 @@ const Report = () => {
             })
         }
     }, [user]);
-
-    useEffect(() => {
-        if (!reportState.filters.dateRange) {
-            const today = new Date();
-            dispatch(setDateRange([
-                moment(today).format('YYYY-MM-DD'),
-                moment(today).format('YYYY-MM-DD')
-            ]));
-        }
-    }, []);
-
-    useEffect(() => {
-        if (orderNumberFilter && reportState.filters.orderNumber) {
-            orderNumberFilter(reportState.filters.orderNumber);
-        }
-        if (trackingNumberFilter && reportState.filters.trackingNumber) {
-            trackingNumberFilter(reportState.filters.trackingNumber);
-        }
-        if (storeIdFilter && reportState.filters.storeId) {
-            storeIdFilter(reportState.filters.storeId);
-        }
-    }, [reportState.filters]);
 
     const downloadTransactions = async (params) => {
         setDisabled(true);
@@ -631,6 +514,7 @@ const Report = () => {
             if (selectedOptions.length > 0) {
                 apiParams.payment_method = selectedOptions
             }
+            apiParams.partner_type = selectedPartnerType;
 
             apiParams.start_time = params.start_time || "07:00:00";
             apiParams.end_time = params.end_time || "22:00:00";
@@ -673,13 +557,6 @@ const Report = () => {
             }),
         },
     });
-
-    // Add debug logs
-    useEffect(() => {
-        console.log('Report State:', reportState);
-        console.log('Order Number Filter:', reportState.filters.orderNumber);
-    }, [reportState]);
-
     return (
         <div className="mx-4">
             <div>
@@ -697,12 +574,17 @@ const Report = () => {
                                 format="HH:mm:ss"
                                 showMeridian
                                 defaultValue={[
-                                    new Date(new Date().setHours(7, 0, 0, 0)),
-                                    new Date(new Date().setHours(22, 0, 0, 0))
+                                    new Date(new Date().setHours(7, 0, 0, 0)),  // ✅ 7:00 AM (Date object)
+                                    new Date(new Date().setHours(22, 0, 0, 0))  // ✅ 7:00 PM (Date object)
                                 ]}
                                 onChange={(e) => {
                                     if (e === null) {
-                                        dispatch(setTimeRange(null));
+                                        setTimeFilter(null);
+                                        const newState = { ...tableState };
+                                        delete newState?.start_time;
+                                        delete newState?.end_time;
+                                        setTableState(newState);
+                                        loadTransactions(newState);
                                         return;
                                     }
 
@@ -715,7 +597,7 @@ const Report = () => {
 
                                     const start = formatTime(e[0]);
                                     const end = formatTime(e[1]);
-                                    dispatch(setTimeRange([start, end]));
+                                    setTimeFilter([start, end]);
                                 }}
                             />
                         </div>
@@ -723,26 +605,34 @@ const Report = () => {
                             <span>Date:</span>
                             <DateRangePicker
                                 placement="autoVerticalEnd"
-                                value={
-                                    reportState.filters.dateRange && reportState.filters.dateRange[0] && reportState.filters.dateRange[1]
-                                        ? [
-                                            new Date(reportState.filters.dateRange[0]),
-                                            new Date(reportState.filters.dateRange[1])
-                                        ]
-                                        : [
-                                            new Date(),
-                                            new Date()
-                                        ]
-                                }
+                                defaultValue={[
+                                    new Date(new Date().setHours(0, 0, 0, 0)),  // ✅ Today at 12:00 AM
+                                    new Date(new Date().setHours(23, 59, 59, 999)) // ✅ Today at 11:59 PM
+                                ]}
                                 onChange={(e) => {
                                     if (e === null) {
-                                        dispatch(setDateRange(null));
+                                        setDateFilter(null);
+                                        const newState = { ...tableState };
+                                        delete newState?.start_date;
+                                        delete newState?.end_date;
+                                        setTableState(newState);
+                                        loadTransactions(newState);
                                         return;
                                     }
-                                    const startDate = moment(e[0]).format('YYYY-MM-DD');
-                                    const endDate = moment(e[1]).format('YYYY-MM-DD');
-                                    dispatch(setDateRange([startDate, endDate]));
+
+                                    // Create new Date objects to avoid mutating the original dates
+                                    const startDate = new Date(e[0]);
+                                    const endDate = new Date(e[1]);
+                                    setDateFilter([startDate, endDate]);
                                 }}
+                            />
+                        </div>
+                        <div className="d-flex gap-2 justify-content-center align-items-center">
+                            <span>Partner Type:</span>
+                            <Select
+                                options={user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
+                                value={partnerTypeOptions.find(item => item.value === selectedPartnerType)}
+                                onChange={handlePartnerTypeChange}
                             />
                         </div>
                     </div>
@@ -752,18 +642,43 @@ const Report = () => {
                     <div className="d-flex flex-row flex-wrap  gap-3">
                         <div className={`filter-pill ${(paymentStatus === 'All') ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('All');
+                            // loadTransactions({
+                            //     ...tableState,
+                            //     status: 'All',
+                            //     page: 1,
+                            // })
                         }}>All</div>
                         <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('paid');
+                            //     loadTransactions({
+                            //         ...tableState,
+                            //     status: 'paid',
+                            //     page: 1,
+                            // })
                         }}>Succeeded</button>
                         <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('unpaid');
+                            //         loadTransactions({
+                            //             ...tableState,
+                            //     status: 'unpaid',
+                            //     page: 1,
+                            // })
                         }} >Unpaid</button>
                         <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('cancelled');
+                            // loadTransactions({
+                            //     ...tableState,
+                            //     status: 'cancelled',
+                            //     page: 1,
+                            // })
                         }}>Cancelled</button>
                         <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => {
                             setPaymentStatus('draft');
+                            // loadTransactions({
+                            //     ...tableState,
+                            //     status: 'draft',
+                            //     page: 1,
+                            // })
                         }}>Draft</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap  gap-3">

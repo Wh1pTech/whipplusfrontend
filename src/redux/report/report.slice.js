@@ -9,7 +9,8 @@ const initialState = {
         trackingNumber: "",
         customerName: "",
         orderNumber: "",
-        storeId: ""
+        storeId: "",
+        partnerType: 1
     },
     sorting: {
         field: "created_at",
@@ -52,6 +53,9 @@ const reportSlice = createSlice({
         setStoreId: (state, action) => {
             state.filters.storeId = action.payload;
         },
+        setPartnerType: (state, action) => {
+            state.partnerType = action.payload;
+        },
         setSorting: (state, action) => {
             state.sorting = action.payload;
         },
@@ -76,6 +80,7 @@ export const {
     setCustomerName,
     setOrderNumber,
     setStoreId,
+    setPartnerType,
     setSorting,
     setPagination,
     resetFilters

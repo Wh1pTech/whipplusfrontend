@@ -8,6 +8,8 @@ import parsePhoneNumber from 'libphonenumber-js'
 import Switch from "react-switch";
 import { setUser } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
+import { CountryOptions, StateOptions } from "@/components/constants/AppConstant";
+import { GetState } from "react-country-state-city";
 
 const countryInitials = {
   us: 'US',
@@ -43,6 +45,9 @@ const schema = yup.object().shape({
   user_name: yup.string(),
   ninja_branch_id: yup.string().required('Ninja branch ID is required'),
   is_cold_chain: yup.boolean(),
+  post_code: yup.string().required('Post code is a required field'),
+  country: yup.string().required('Country is a required field'),
+  state: yup.string().required('State is a required field'),
 });
 
 function BillingTab() {
@@ -64,11 +69,13 @@ function BillingTab() {
     mobile_number: 'US'
   }
   );
-
+  const [stateOptions, setStateOptions] = useState([]);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (token) {
       getBillingAction((response, err) => {
         if (response) {
+          console.log(response.data);
           setBillingData(response.data);
         } else {
           console.log(err);
@@ -95,6 +102,9 @@ function BillingTab() {
       user_name: billingData && billingData?.user?.user_name ? billingData?.user?.user_name : "",
       ninja_branch_id: billingData && billingData.ninja_branch_id ? billingData.ninja_branch_id : "",
       is_cold_chain: billingData && billingData.is_cold_chain ? billingData.is_cold_chain : false,
+      post_code: billingData && billingData.post_code ? billingData.post_code : "",
+      state: StateOptions.find(item => item.value === billingData?.state)?.value || billingData?.state || "",
+      country: CountryOptions.find(item => item.value === billingData?.country)?.value || billingData?.country || "",
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -125,6 +135,25 @@ function BillingTab() {
 
     }
   });
+
+  useEffect(() => {
+    if (formik.values && formik.values.country) {
+      let option = CountryOptions.find(item => item.value === formik.values.country);
+      if (option) {
+        setLoading(true);
+      }
+      GetState(parseInt(option.id)).then((result) => {
+        setLoading(false);
+        let states = result.map((item) => {
+          return {
+            value: item.name,
+            label: item.name
+          }
+        })
+        setStateOptions(states);
+      });
+    }
+  }, [formik.values.country]);
 
   const handleOnChange = (value, country, field) => {
     formik.setFieldValue(field, value)
@@ -250,6 +279,56 @@ function BillingTab() {
             )}
           </div>
         </div>
+        <div className="mb-3 row">
+          <label htmlFor="post_code" className="col-sm-4 col-form-label fs-14">Post Code</label>
+          <div className="col-sm-8">
+            <input type="text" name="post_code" readOnly={isReadonly} value={formik.values.post_code} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.post_code && formik.touched.post_code && "error"}`} id="post_code" placeholder="Post Code" />
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="state" className="col-sm-4 col-form-label  fs-14">State</label>
+          <div className="col-sm-8">
+            <Select
+              type="text"
+              styles={customStyles}
+              name="state"
+              className={`form-control-  p-2-  ${formik.errors.state && formik.touched.state && "error"}`}
+              id="state"
+              placeholder="Select State"
+              value={stateOptions.filter(e => e.value == formik?.values?.state)}
+              onChange={(e) => {
+                formik.setFieldValue('state', e.value)
+              }}
+              options={stateOptions}
+            />
+            {formik.errors.state && formik.touched.state && (
+              <p className=" text-danger">{formik.errors.state}</p>
+            )}
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="country" className="col-sm-4 col-form-label  fs-14">Country</label>
+          <div className="col-sm-8">
+            <Select
+              type="text"
+              styles={customStyles}
+              name="country"
+              className={`form-control-  p-2-  ${formik.errors.country && formik.touched.country && "error"}`}
+              id="country"
+              placeholder="Select Country"
+              value={CountryOptions.filter(e => e.value == formik?.values?.country)}
+              onChange={(e) => {
+                formik.setFieldValue('country', e.value);
+                formik.setFieldValue('cod_collection_value', 0);
+              }}
+              options={CountryOptions}
+            />
+            {formik.errors.country && formik.touched.country && (
+              <p className=" text-danger">{formik.errors.country}</p>
+            )}
+          </div>
+        </div>
+
         <div className="mb-3 row">
           <label htmlFor="business_address" className="col-sm-4 col-form-label fs-14">Business Address</label>
           <div className="col-sm-8">
