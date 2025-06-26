@@ -117,7 +117,7 @@ const InsuranceAmount = () => {
                         <div className="mb-3 row">
                             <label htmlFor="percentage" className="col-sm-3 col-form-label  fs-16">Percentage</label>
                             <div className="col-sm-9">
-                                <input type="number" name="percentage" value={formik.values.percentage} disabled={true} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="1.5%"
+                                <input type="number" name="percentage" value={formik.values.percentage} disabled={!UserRolePermission(user)} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="1.5%"
                                     onChange={(e) => {
                                         formik.setFieldValue('percentage', e.target.value);
                                         formik.setFieldValue('insurance_amount', (e.target.value * formik.values.price) / 100);
