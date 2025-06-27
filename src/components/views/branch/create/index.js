@@ -5,7 +5,7 @@ import { getDocuments } from '@/components/actions/DocumentActions';
 import { AddBillingAction, updateBranchStatus } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import Select from 'react-select';
-import { NewBranchPermission, partnerTypeOptions } from '@/components/constants/AppConstant';
+import { CountryOptions, NewBranchPermission, partnerTypeOptions } from '@/components/constants/AppConstant';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -24,6 +24,7 @@ const schema = yup.object().shape({
     city: yup.string().required('City is a required field'),
     post_code: yup.string().required('Post Code is a required field'),
     state: yup.string().required('State is a required field'),
+    country: yup.string().required('Country is a required field'),
     // branch_sku: yup.string().required('Branch SKU is a required field'),
     partner_type: yup.string().required('Partner Type is a required field'),
     store_id: yup.string().required('Store ID is a required field'),
@@ -81,7 +82,8 @@ const Create = ({
             city: currentBranch?.city || "",
             is_homeless: currentBranch?.is_homeless || 0,
             post_code: currentBranch?.post_code || "",
-            state: stateOptions.find(item => item.value === currentBranch?.state)?.label || currentBranch?.state || "",
+            state: stateOptions.find(item => item.value === currentBranch?.state)?.value || currentBranch?.state || "",
+            country: CountryOptions.find(item => item.value === currentBranch?.country)?.value || currentBranch?.country || "",
             branch_sku: currentBranch?.branch_sku || "",
             partner_type: currentBranch?.partner_type || "",
             store_id: currentBranch?.store_id || "",
@@ -142,6 +144,26 @@ const Create = ({
         }
     });
 
+    useEffect(() => {
+        if (formik.values.country) {
+            let option = CountryOptions.find(item => item.value === formik.values.country);
+            if (option) {
+                setLoading(true);
+            }
+            if (option) {
+            GetState(parseInt(option.id)).then((result) => {
+                setLoading(false);
+                let states = result.map((item) => {
+                    return {
+                        value: item.name,
+                        label: item.name
+                    }
+                    })
+                    setStateOptions(states);
+                });
+            }
+        }
+    }, [formik.values.country]);
     const printContent = useReactToPrint({
         contentRef: contentPrintRef,
         documentTitle: 'Customer Details',
@@ -334,6 +356,24 @@ const Create = ({
                                 {formik.errors.state && formik.touched.state && (
                                     <p className=" text-danger">{formik.errors.state}</p>
                                 )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="country" className='col-4  d-flex justify-content-start align-items-center'>Country</label>
+                            <div className='col-8'>
+                                <Select
+                                    type="text"
+                                    styles={customStyles}
+                                    name="country"
+                                    className={`${formik.errors.country && formik.touched.country && "error"}`}
+                                    id="country"
+                                    placeholder="select country"
+                                    value={CountryOptions.find(option => option.value === formik.values.country)}
+                                    onChange={(e) => {
+                                        formik.setFieldValue('country', e.value)
+                                    }}
+                                    options={CountryOptions}
+                                />
                             </div>
                         </div>
                         <div className=' row col-7 mx-auto mt-3'>

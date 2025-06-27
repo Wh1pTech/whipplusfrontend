@@ -39,6 +39,7 @@ const MultiCheckout = () => {
     const router = useRouter();
     const [showEwalletModal, setShowEwalletModal] = useState(false);
     const pathName = router.asPath;
+    const user = useSelector(state => state.data.user);
     let slug = router.query.category;
     const [isSingleOrder, setIsSingleOrder] = useState(false);
     let currentCategory = localStorage.getItem('current_cat') || slug;
@@ -162,6 +163,13 @@ const MultiCheckout = () => {
                 }
             }
             // sort: true
+        },
+        {
+            dataField: 'sg_tax',
+            text: 'GST',
+            formatter: (cell, row) => {
+                return `RM ${cell}`;
+            }
         },
         {
             dataField: 'total_amount_with_tax',
@@ -338,10 +346,18 @@ const MultiCheckout = () => {
                                     <span>Insurance Amount</span>
                                     <span>RM{parseFloat(order?.insurance_amount || 0).toFixed(2)}</span>
                                 </div>}
-                                {(parseFloat(order?.payment_method_amount) > 0) && <div className='d-flex justify-content-between mt-2'>
+                                {(parseFloat(order?.payment_method_amount) > 0) &&<>
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <span>Upsell Amount</span>
+                                    <span>RM {parseFloat(order.carts.filter(item => 
+  item.product?.categories?.some(category => category.is_upsell === 1)
+).map(item => item.amount)[0] || 0).toFixed(2)}</span>
+                                </div>
+                                
+                                 <div className='d-flex justify-content-between mt-2'>
                                     <span>COD</span>
                                     <span>RM {parseFloat(order?.payment_method_amount || 0).toFixed(2)}</span>
-                                </div>}
+                                </div></>}
                                 {(parseFloat(order?.payment_method_amount) == 0.00) && <div className='d-flex justify-content-between mt-2'>
                                     <span>Subtotal</span>
                                     <span>RM {parseFloat(order?.sub_total || 0).toFixed(2)}</span>
@@ -351,9 +367,13 @@ const MultiCheckout = () => {
                                     <span>RM {parseFloat(order?.discount_amount || 0).toFixed(2)}</span>
                                 </div>
                                 <div className='d-flex justify-content-between mt-2'>
-                                    <span>Tax {orderData?.branch_tax || 0}%</span>
+                                    <span>Tax {user?.branch?.tax}%</span>
                                     {(parseFloat(order?.payment_method_amount) > 0) ? <span>RM {parseFloat(order?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(order?.tax_amount || 0).toFixed(2)}</span>}
                                 </div>
+                                {order?.apply_sg_sst && <div className='d-flex justify-content-between mt-2'>
+                                    <span>GST {user?.branch?.sg_tax}%</span>
+                                    <span>RM {parseFloat(order?.sg_tax || 0).toFixed(2)}</span>
+                                </div>}
 
                                 <div className='d-flex justify-content-between fw-bold mt-2'>
                                     <span>Total</span>

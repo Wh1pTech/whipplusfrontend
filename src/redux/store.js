@@ -1,12 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit"
 import { userReducer } from "./auth/user.slice";
+import { reportReducer } from "./report/report.slice";
 import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
 const persistConfig = {
     key: 'whip',
     storage, // Using localStorage by default
-    whitelist: ['activeOrderData', 'user', 'activeOrderItems', 'orders'], // Only persist these slices of state
+    whitelist: ['activeOrderData', 'user', 'activeOrderItems', 'orders', 'report'], // Added report to whitelist
 };
 
 const persistedReducer = persistReducer(persistConfig, userReducer);
@@ -14,6 +15,7 @@ const persistedReducer = persistReducer(persistConfig, userReducer);
 const store = configureStore({
     reducer: {
         data: persistedReducer, // Persist the `data` slice
+        report: reportReducer, // Add report reducer
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({
@@ -27,7 +29,7 @@ const store = configureStore({
                     'persist/FLUSH',
                     'persist/PAUSE'
                 ], // Ignore persist-related actions
-                ignoredPaths: ['data'] // Avoid serializability check for persisted data
+                ignoredPaths: ['data', 'report'] // Added report to ignored paths
             },
         }),
 })

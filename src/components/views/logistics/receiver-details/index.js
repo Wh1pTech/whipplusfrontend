@@ -709,6 +709,9 @@ const SendersDetail = () => {
                                             } else if (e.target.value > 1 && e.target.value <= 1.5 && e.target.value != "") {
                                                 formik.setFieldValue('parcel_weight', 1.5)
                                                 return;
+                                            } else if (e.target.value > 1.5 && e.target.value <= 2 && e.target.value != "") {
+                                                formik.setFieldValue('parcel_weight', 2)
+                                                return;
                                             } else {
                                                 formik.setFieldValue('parcel_weight', Math.ceil(e.target.value))
                                             }

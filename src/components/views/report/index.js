@@ -8,7 +8,7 @@ import { deleteTransactionsAction, exportTransactionsAction, ViewStroesAction, V
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { locationsOption, paymentTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, paymentTypeOptions, partnerTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
@@ -47,8 +47,9 @@ const Report = () => {
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
     const [paymentStatus, setPaymentStatus] = useState("All");
-    const pathName = usePathname();
     const user = useSelector(state => state.data.user);
+    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
+    const pathName = usePathname();
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
     const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
 
@@ -62,6 +63,9 @@ const Report = () => {
         }
         if (selectedOptions.length > 0) {
             params.payment_method = selectedOptions
+        }
+        if (selectedPartnerType) {
+            params.partner_type = selectedPartnerType;
         }
         // Add filter parameters
         const apiParams = { ...params };
@@ -152,7 +156,11 @@ const Report = () => {
             loadTransactions(newState);
             setPage(1);
         }
-    }, [timeFilter, dateFilter]);
+    }, [timeFilter, dateFilter, selectedPartnerType]);
+
+    const handlePartnerTypeChange = (selectedOption) => {
+        setSelectedPartnerType(selectedOption.value);
+    };
 
     const filterRenderer = (onFilter, column) => {
         const selectedValue = column.filterValue ? column.filterValue.value : '';
@@ -450,7 +458,7 @@ const Report = () => {
     };
 
     useEffect(() => {
-        if ((selectedOptions.length > 0) || paymentStatus) {
+        if ((selectedOptions.length > 0) || paymentStatus || selectedPartnerType) {
             loadTransactions({
                 ...tableState,
                 status: paymentStatus,
@@ -463,7 +471,7 @@ const Report = () => {
                 sort_order: 'desc'
             })
         }
-    }, [selectedOptions, paymentStatus]);
+    }, [selectedOptions, paymentStatus, selectedPartnerType]);
 
     useEffect(() => {
         if (user?.branch_id) {
@@ -506,6 +514,7 @@ const Report = () => {
             if (selectedOptions.length > 0) {
                 apiParams.payment_method = selectedOptions
             }
+            apiParams.partner_type = selectedPartnerType;
 
             apiParams.start_time = params.start_time || "07:00:00";
             apiParams.end_time = params.end_time || "22:00:00";
@@ -616,6 +625,14 @@ const Report = () => {
                                     const endDate = new Date(e[1]);
                                     setDateFilter([startDate, endDate]);
                                 }}
+                            />
+                        </div>
+                        <div className="d-flex gap-2 justify-content-center align-items-center">
+                            <span>Partner Type:</span>
+                            <Select
+                                options={user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
+                                value={partnerTypeOptions.find(item => item.value === selectedPartnerType)}
+                                onChange={handlePartnerTypeChange}
                             />
                         </div>
                     </div>
