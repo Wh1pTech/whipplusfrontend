@@ -8,7 +8,7 @@ import overlayFactory from 'react-bootstrap-table2-overlay';
 import { deleteShippingRatesAction, getShippingRatesAction } from "@/components/actions/DocumentActions";
 import Router from "next/router";
 import { confirmAlert } from "react-confirm-alert";
-import { locationsOption, shippingTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, partnerTypeOptions, shippingTypeOptions } from "@/components/constants/AppConstant";
 import { useSelector } from "react-redux";
 import UserRolePermission from "@/components/commons/UserRolePermission";
 
@@ -48,6 +48,13 @@ function ShippingTab() {
         return shippingTypeOptions.find(item => item.value == row.type)?.label
       },
       // sort: true,
+    },
+    {
+      text: 'Partner Type',
+      dataField: 'partner_type',
+      formatter: (cell, row) => {
+        return partnerTypeOptions.find(item => item.value == row.partner_type)?.label
+      },
     },
     // {
     //   text: 'Weight From',

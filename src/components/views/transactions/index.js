@@ -7,7 +7,7 @@ import { deleteTransactionsAction, permanentDeleteTransactionsAction, SyncDraftO
 import { confirmAlert } from 'react-confirm-alert';
 import Router from 'next/router';
 import Select from 'react-select';
-import { paymentTypeOptions, ROLE } from "@/components/constants/AppConstant";
+import { paymentTypeOptions, ROLE, partnerTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
@@ -39,6 +39,8 @@ function Transaction() {
     const [salesData, setSalesData] = useState({});
     const [paymentStatus, setPaymentStatus] = useState("All");
     const user = useSelector(state => state.data.user);
+
+    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
     const pathName = usePathname();
     const loadTransactions = async (params) => {
         setDisabled(true);
@@ -48,7 +50,9 @@ function Transaction() {
         } else {
             params.status = paymentStatus;
         }
-
+        if (selectedPartnerType) {
+            params.partner_type = selectedPartnerType;
+        }
         // Add filter parameters
         const apiParams = { ...params };
         if (params.filters?.tracking_number?.filterVal) {
@@ -308,11 +312,11 @@ function Transaction() {
             }
         },
         {
-            dataField: 'created_at',
+            dataField: 'updated_at',
             text: 'Date',
             sort: true,
             formatter: (cell, row) => {
-                return moment(row?.created_at).format('DD/MM/YYYY')
+                return moment(row?.updated_at).format('DD/MM/YYYY')
             },
             sortFunc: (a, b, order) => {
                 if (order === 'asc') {
@@ -481,7 +485,7 @@ function Transaction() {
     }, [paymentStatus]);
 
     useEffect(() => {
-        if (timeFilter || dateFilter) {
+        if (timeFilter || dateFilter || selectedPartnerType) {
             const newState = { ...tableState };
 
             if (timeFilter) {
@@ -504,7 +508,11 @@ function Transaction() {
             loadTransactions(newState);
             setPage(1);
         }
-    }, [timeFilter, dateFilter]);
+    }, [timeFilter, dateFilter, selectedPartnerType]);
+
+    const handlePartnerTypeChange = (selectedOption) => {
+        setSelectedPartnerType(selectedOption.value);
+    };
 
     const overlay = overlayFactory({
         spinner: true,
@@ -583,6 +591,14 @@ function Transaction() {
                                 const endDate = new Date(e[1]);
                                 setDateFilter([startDate, endDate]);
                             }}
+                        />
+                    </div>
+                    <div className="d-flex gap-2 justify-content-center align-items-center">
+                        <span>Partner Type:</span>
+                        <Select
+                            options={user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
+                            value={partnerTypeOptions.find(item => item.value === selectedPartnerType)}
+                            onChange={handlePartnerTypeChange}
                         />
                     </div>
                 </div>
