@@ -376,7 +376,7 @@ const TransactionDetails = () => {
                                     type="text"
                                     className="form-control"
                                     name="transaction_reference_number"
-                                    value={transaction?.order?.transaction_reference_number || ''}
+                                    value={transaction?.order?.transaction_reference || transaction?.transaction_reference_number || ''}
                                     readOnly 
                                 />
                             </div>
