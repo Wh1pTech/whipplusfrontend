@@ -310,6 +310,13 @@ const Report = () => {
             }
         },
         {
+            dataField: 'ninja_van_status',
+            text: 'Ninja Van Status',
+            formatter: (cellContent, row) => {
+                return (<>{row?.order?.ninja_van_status || "N/A"}</>)
+            }
+        },
+        {
             text: 'Action',
             dataField: null,
             formatter: (cellContent, row) => {

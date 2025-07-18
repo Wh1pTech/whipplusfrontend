@@ -312,6 +312,13 @@ function Transaction() {
             }
         },
         {
+            dataField: 'ninja_van_status',
+            text: 'Ninja Van Status',
+            formatter: (cellContent, row) => {
+                return (<>{row?.order?.ninja_van_status || "N/A"}</>)
+            }
+        },
+        {
             dataField: 'updated_at',
             text: 'Date',
             sort: true,
