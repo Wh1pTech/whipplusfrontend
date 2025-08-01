@@ -98,7 +98,10 @@ const schema = yup.object().shape({
         ),
     }),
     ssm: yup.string().nullable(),
-    ic: yup.string().nullable()
+    ic: yup.string().nullable(),
+    declaration_form: yup.number().nullable(),
+    declaration_name: yup.string().nullable(),
+    product_item: yup.string().nullable(),
 })
     .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
         const { delivery_type, ssm, ic } = values;
@@ -153,10 +156,10 @@ const SendersDetail = () => {
             order_number: orderData && orderData.order_number ? orderData.order_number : '',
             parcel_description: receivingAddress && receivingAddress.parcel_description ? receivingAddress.parcel_description : '',
             parcel_weight: receivingAddress && receivingAddress.parcel_weight ? receivingAddress.parcel_weight : '',
-            delivery_type: receivingAddress && receivingAddress.delivery_type ? 1 : 0,
+            delivery_type: receivingAddress && receivingAddress.delivery_type ? (receivingAddress.delivery_type === 1 || receivingAddress.delivery_type === "1" || receivingAddress.delivery_type === true) ? 1 : 0 : 0,
             instructions: receivingAddress && receivingAddress.instructions ? receivingAddress.instructions : '',
-            weekend_delivery: receivingAddress && receivingAddress.weekend_delivery ? 1 : 0,
-            is_dangerous: receivingAddress && receivingAddress.is_dangerous ? 1 : 0,
+            weekend_delivery: receivingAddress && receivingAddress.weekend_delivery ? (receivingAddress.weekend_delivery === 1 || receivingAddress.weekend_delivery === "1" || receivingAddress.weekend_delivery === true) ? 1 : 0 : 0,
+            is_dangerous: receivingAddress && receivingAddress.is_dangerous ? (receivingAddress.is_dangerous === 1 || receivingAddress.is_dangerous === "1" || receivingAddress.is_dangerous === true) ? 1 : 0 : 0,
             cod_price: receivingAddress && receivingAddress.cod_price ? receivingAddress.cod_price : 0,
             minimum_payable_amount: receivingAddress && receivingAddress.minimum_payable_amount ? receivingAddress.minimum_payable_amount : 0,
             cod_collection_value: receivingAddress && receivingAddress.cod_collection_value ? receivingAddress.cod_collection_value : 0,
@@ -175,7 +178,15 @@ const SendersDetail = () => {
                 (typeof receivingAddress.items === 'string' ?
                     JSON.parse(receivingAddress.items) :
                     receivingAddress.items) :
-                [{ item_name: '', quantity: '', value: '' }]
+                [{ item_name: '', quantity: '', value: '' }],
+            declaration_form: receivingAddress && receivingAddress.declaration_form ? (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true) ? 1 : 0 : 0,
+            declaration_name: receivingAddress && receivingAddress.declaration_name ? receivingAddress.declaration_name : '',
+            product_item: (() => {
+                let value = receivingAddress && receivingAddress.product_item ? (typeof receivingAddress.product_item === 'object' ? receivingAddress.product_item.value : receivingAddress.product_item) : '';
+                               
+                console.log('Initial product_item value:', value, 'receivingAddress.product_item:', receivingAddress?.product_item);
+                return value;
+            })(),
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -317,6 +328,8 @@ const SendersDetail = () => {
                 if (response) {
                     if (response.data.receiving_address) {
                         setReceivingAddress(response.data.receiving_address);
+                        console.log('API Response - receiving_address:', response.data.receiving_address);
+                        console.log('API Response - product_item:', response.data.receiving_address.product_item);
                         if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
                             setExistingFiles({
                                 item_image_url: response.data.receiving_address.item_image_url || '',
@@ -504,6 +517,10 @@ const SendersDetail = () => {
             setIsAddOrder(false);
         }
     }, [formik.errors]);
+
+    useEffect(() => {
+        console.log('Formik product_item value changed:', formik.values.product_item);
+    }, [formik.values.product_item]);
 
 
 
@@ -731,13 +748,13 @@ const SendersDetail = () => {
                                             name="delivery_type"
                                             className="form-check-input me-2"
                                             role="switch"
-                                            checked={formik.values.delivery_type}
+                                            checked={formik.values.delivery_type === 1 || formik.values.delivery_type === true}
                                             onChange={(e) => formik.setFieldValue('delivery_type', e.target.checked ? 1 : 0)}
                                         />
                                     </div>
                                 </div>
                             </div>
-                            {formik.values.delivery_type === 1 && (
+                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                 <>
                                     <div className="mb-3 row gap-0 column-gap-2">
                                         <label className="col-sm-4 col-form-label fs-16">Price (RM)</label>
@@ -793,7 +810,7 @@ const SendersDetail = () => {
                                 </div>
                             </div>
 
-                            {formik.values.delivery_type === 1 && (
+                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                 <>
                                     <div className="mb-3 row gap-0 column-gap-2">
                                         <label htmlFor="ssm" className="col-sm-4 col-form-label  fs-16">SSM</label>
@@ -830,7 +847,7 @@ const SendersDetail = () => {
                                     )}
                                 </div>
                             </div>
-                            {formik.values.delivery_type === 1 && (
+                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                 <>
                                     <div className="mb-3 row gap-0 column-gap-2">
                                         <label className="col-sm-4 col-form-label fs-16">Bank Name</label>
@@ -891,7 +908,7 @@ const SendersDetail = () => {
                                             name="weekend_delivery"
                                             className="form-check-input"
                                             role="switch"
-                                            checked={formik.values.weekend_delivery}
+                                            checked={formik.values.weekend_delivery === 1 || formik.values.weekend_delivery === true}
                                             onChange={(e) => formik.setFieldValue('weekend_delivery', e.target.checked ? 1 : 0)}
                                         />
                                     </div>
@@ -918,26 +935,42 @@ const SendersDetail = () => {
                                 </div>
                             </div>
                             <div className="mb-3 row gap-0 column-gap-2">
-                                <label className="col-sm-4 col-form-label fs-16">Dangerous Goods</label>
+                                <label className="col-sm-4 col-form-label fs-16">Declaration Form</label>
                                 <div className="col-sm-7">
                                     <div className="form-check form-switch">
                                         <input
                                             type="checkbox"
-                                            name="is_dangerous"
+                                            name="declaration_form"
                                             className="form-check-input"
                                             role="switch"
-                                            checked={formik.values.is_dangerous}
-                                            onChange={(e) => formik.setFieldValue('is_dangerous', e.target.checked ? 1 : 0)}
+                                            checked={formik.values.declaration_form === 1 || formik.values.declaration_form === true}
+                                            onChange={(e) => formik.setFieldValue('declaration_form', e.target.checked ? 1 : 0)}
                                         />
                                     </div>
-                                    {formik.errors.is_dangerous && formik.touched.is_dangerous && (
-                                        <p className="text-danger">{formik.errors.is_dangerous}</p>
+                                    {formik.errors.declaration_form && formik.touched.declaration_form && (
+                                        <p className="text-danger">{formik.errors.declaration_form}</p>
                                     )}
                                 </div>
                             </div>
 
-                            {formik.values.is_dangerous === 1 && (
+                            {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
                                 <>
+                                    <div className="mb-3 row gap-0 column-gap-2">
+                                            <label className="col-sm-4 col-form-label fs-16">Name</label>
+                                            <div className="col-sm-7">
+                                                <input
+                                                    type="text"
+                                                    name="declaration_name"
+                                                    className={`form-control p-2 ${formik.errors.declaration_name && formik.touched.declaration_name && "error"}`}
+                                                    value={formik.values.declaration_name}
+                                                    onChange={formik.handleChange}
+                                                    placeholder="Enter name"
+                                                />
+                                            {formik.errors.declaration_name && formik.touched.declaration_name && (
+                                                <p className="text-danger">{formik.errors.declaration_name}</p>
+                                            )}
+                                        </div>
+                                    </div>
                                     <div className="mb-3 row gap-0 column-gap-2">
                                         <label className="col-sm-4 col-form-label fs-16">Identification Number</label>
                                         <div className="col-sm-7">
@@ -954,6 +987,34 @@ const SendersDetail = () => {
                                             )}
                                         </div>
                                     </div>
+                                    <div className="mb-3 row gap-0 column-gap-2">
+                                        <label className="col-sm-4 col-form-label fs-16">Product Item</label>
+                                        <div className="col-sm-7">
+                                            <select
+                                                name="product_item"
+                                                className={`form-control p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                value={(formik.values.product_item || '').toLowerCase()}
+                                                onChange={(e) => {
+                                                    console.log('Product item selected:', e.target.value);
+                                                    formik.handleChange(e);
+                                                }}
+                                            >
+                                                <option value="">Select Product Item</option>
+                                                <option value="product 1">Product 1</option>
+                                                <option value="product 2">Product 2</option>
+                                                <option value="product 3">Product 3</option>
+                                                <option value="product 4">Product 4</option>
+                                                <option value="product 5">Product 5</option>
+                                                <option value="product 6">Product 6</option>
+                                                <option value="product 7">Product 7</option>
+                                                <option value="product 8">Product 8</option>
+                                            </select>
+                                            {formik.errors.product_item && formik.touched.product_item && (
+                                                <p className="text-danger">{formik.errors.product_item}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
 
                                     <div className="mb-3 row gap-0 column-gap-2">
                                         <label className="col-sm-4 col-form-label fs-16">Item Description</label>

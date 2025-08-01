@@ -153,7 +153,7 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                             </li>
-                            {showMenuOptions() && canAccess('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {canAccess('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => { Router.push(`${router?.pathname}?loginAs=true`); handleShowLoginAsModal() }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.loginAs === "true") && "active"}`}>
                                     <div> <i className="fs-4 bi bi-key me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Switch Branch</div></span>
