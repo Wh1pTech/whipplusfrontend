@@ -603,7 +603,7 @@ function Transaction() {
                     <div className="d-flex gap-2 justify-content-center align-items-center">
                         <span>Partner Type:</span>
                         <Select
-                            options={user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
+                            options={user?.parent_branch_id && user?.branch_id != user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
                             value={partnerTypeOptions.find(item => item.value === selectedPartnerType)}
                             onChange={handlePartnerTypeChange}
                         />
