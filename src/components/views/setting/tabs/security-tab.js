@@ -2,7 +2,7 @@
 import React,{ useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { changePassword,disable2factorAuth,enable2factorAuth,Show2factorAuth } from "@/components/actions";
+import { changePassword,disable2factorAuth,enable2factorAuth,Show2factorAuth, getNinjaVanOAuthRedirect, processNinjaVanCallback, getNinjaVanConnectionStatus } from "@/components/actions";
 import { useDispatch,useSelector } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import TwoFactorAuthModal from "@/components/modals/TwoFactorAuthModal";
@@ -18,12 +18,60 @@ const schema=yup.object().shape({
 function SecurityTab() {
   const user=useSelector(state => state.data.user);
   const [twoFactorData,setTwoFactorData]=useState({});
+  const [ninjaVanStatus, setNinjaVanStatus] = useState({
+    isConnected: false,
+    isLoading: false,
+    error: null
+  });
   const dispatch=useDispatch();
   const [showPassword,setShowPassword]=useState({
     new_password: false,
     current_password: false,
     confirm_password: false
   });
+
+  // NinjaVan OAuth integration
+  const handleNinjaVanConnect = () => {
+    setNinjaVanStatus(prev => ({ ...prev, isLoading: true, error: null }));
+    
+    getNinjaVanOAuthRedirect((response, err) => {
+      if (response && response.success) {
+        // Redirect to the OAuth URL returned by the API
+        if (response.data && response.data.url) {
+          window.location.href = response.data.url;
+        } else {
+          setNinjaVanStatus(prev => ({ 
+            ...prev, 
+            isLoading: false, 
+            error: 'No redirect URL received from server' 
+          }));
+        }
+      } else {
+        setNinjaVanStatus(prev => ({ 
+          ...prev, 
+          isLoading: false, 
+          error: err?.response?.data?.message || 'Failed to connect with NinjaVan' 
+        }));
+      }
+    });
+  };
+
+  // Note: OAuth callback handling is now done in dedicated pages:
+  // - /ninjavan/auth/success - for successful OAuth completion
+  // - /ninjavan/auth/failure - for OAuth errors
+  // - /ninjavan/auth/retry - for retrying the OAuth flow
+
+  // Check connection status on component mount
+  React.useEffect(() => {
+    getNinjaVanConnectionStatus((response, err) => {
+      if (response && response.success) {
+        setNinjaVanStatus(prev => ({ 
+          ...prev, 
+          isConnected: response.data?.is_connected || false 
+        }));
+      }
+    });
+  }, []);
 
   const formik=useFormik({
     initialValues: {
@@ -149,6 +197,51 @@ function SecurityTab() {
           <label for="flexSwitchCheckChecked">{!user?.google2fa_auth? "Enable":"Disable"} Google 2Factor Authentication</label>
           <div class="form-check form-switch d-flex align-items-center m-2">
             <input onClick={(e) => updateTwoFactor(e)} class="form-check-input" checked={user?.google2fa_auth} type="checkbox" role="switch" id="flexSwitchCheckChecked" />
+          </div>
+        </div>
+
+        {/* NinjaVan Integration Section */}
+        <div className="mb-4">
+          <h4 className="fs-16 fw-semibold mb-3">Third-Party Integrations</h4>
+          <div className="p-3 border rounded bg-light">
+            <div className="d-flex justify-content-between align-items-center">
+              <div>
+                <h5 className="fs-14 fw-semibold mb-1">NinjaVan Shipping</h5>
+                <p className="fs-12 text-muted mb-0">
+                  {ninjaVanStatus.isConnected 
+                    ? "Connected - You can now use NinjaVan shipping services" 
+                    : "Connect your account to use NinjaVan shipping services"
+                  }
+                </p>
+                {ninjaVanStatus.error && (
+                  <p className="fs-12 text-danger mb-0 mt-1">{ninjaVanStatus.error}</p>
+                )}
+              </div>
+              <div>
+                {ninjaVanStatus.isConnected ? (
+                  <span className="badge bg-success fs-12">Connected</span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`btn btn-primary btn-sm ${ninjaVanStatus.isLoading ? 'disabled' : ''}`}
+                    onClick={handleNinjaVanConnect}
+                    disabled={ninjaVanStatus.isLoading}
+                  >
+                    {ninjaVanStatus.isLoading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Connecting...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-truck me-2"></i>
+                        Connect with NinjaVan
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
         {/* <div className="mb-3 row">
