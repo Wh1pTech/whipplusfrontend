@@ -2,10 +2,12 @@
 import React,{ useState } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { changePassword,disable2factorAuth,enable2factorAuth,Show2factorAuth, getNinjaVanOAuthRedirect, processNinjaVanCallback, getNinjaVanConnectionStatus } from "@/components/actions";
+import { changePassword,disable2factorAuth,enable2factorAuth,Show2factorAuth, getNinjaVanOAuthRedirect, processNinjaVanCallback, getNinjaVanConnectionStatus, disconnectNinjaVan } from "@/components/actions";
 import { useDispatch,useSelector } from "react-redux";
 import { setUser } from "@/redux/auth/user.slice";
 import TwoFactorAuthModal from "@/components/modals/TwoFactorAuthModal";
+import { confirmAlert } from 'react-confirm-alert';
+import 'react-confirm-alert/src/react-confirm-alert.css';
 
 const schema=yup.object().shape({
   current_password: yup.string().required('Current password is a required field'),
@@ -21,7 +23,8 @@ function SecurityTab() {
   const [ninjaVanStatus, setNinjaVanStatus] = useState({
     isConnected: false,
     isLoading: false,
-    error: null
+    error: null,
+    connectionData: {}
   });
   const dispatch=useDispatch();
   const [showPassword,setShowPassword]=useState({
@@ -65,13 +68,63 @@ function SecurityTab() {
   React.useEffect(() => {
     getNinjaVanConnectionStatus((response, err) => {
       if (response && response.success) {
+        // Check if user has valid tokens for connection
+        const hasValidTokens = response.data?.has_access_token && response.data?.has_refresh_token;
         setNinjaVanStatus(prev => ({ 
           ...prev, 
-          isConnected: response.data?.is_connected || false 
+          isConnected: hasValidTokens || false,
+          connectionData: response.data || {}
+        }));
+      } else {
+        setNinjaVanStatus(prev => ({ 
+          ...prev, 
+          error: err?.response?.data?.message || 'Failed to check connection status'
         }));
       }
     });
   }, []);
+
+  // Handle NinjaVan disconnect
+  const handleNinjaVanDisconnect = () => {
+    confirmAlert({
+      title: 'Disconnect from NinjaVan',
+      message: 'Are you sure you want to disconnect from NinjaVan? This will remove your access to NinjaVan shipping services.',
+      buttons: [
+        {
+          label: 'Cancel',
+          onClick: () => {}
+        },
+        {
+          label: 'Disconnect',
+          onClick: () => {
+            setNinjaVanStatus(prev => ({ ...prev, isLoading: true, error: null }));
+            
+            disconnectNinjaVan((response, err) => {
+              if (response && response.success) {
+                // Update local state to reflect disconnected status
+                setNinjaVanStatus(prev => ({
+                  ...prev,
+                  isConnected: false,
+                  isLoading: false,
+                  connectionData: {},
+                  error: null
+                }));
+              } else {
+                setNinjaVanStatus(prev => ({
+                  ...prev,
+                  isLoading: false,
+                  error: err?.response?.data?.message || 'Failed to disconnect from NinjaVan'
+                }));
+              }
+            });
+          }
+        }
+      ],
+      closeOnEscape: true,
+      closeOnClickOutside: true,
+      overlayClassName: 'react-confirm-alert-overlay'
+    });
+  };
 
   const formik=useFormik({
     initialValues: {
@@ -209,17 +262,55 @@ function SecurityTab() {
                 <h5 className="fs-14 fw-semibold mb-1">NinjaVan Shipping</h5>
                 <p className="fs-12 text-muted mb-0">
                   {ninjaVanStatus.isConnected 
-                    ? "Connected - You can now use NinjaVan shipping services" 
+                    ? `Connected (${ninjaVanStatus.connectionData?.mode || 'production'} mode) - You can now use NinjaVan shipping services` 
                     : "Connect your account to use NinjaVan shipping services"
                   }
                 </p>
+                {ninjaVanStatus.connectionData?.mode && (
+                  <p className="fs-12 text-info mb-0">
+                    Mode: {ninjaVanStatus.connectionData.mode} | 
+                    Client ID: {ninjaVanStatus.connectionData.client_id}
+                  </p>
+                )}
                 {ninjaVanStatus.error && (
                   <p className="fs-12 text-danger mb-0 mt-1">{ninjaVanStatus.error}</p>
                 )}
               </div>
               <div>
                 {ninjaVanStatus.isConnected ? (
-                  <span className="badge bg-success fs-12">Connected</span>
+                  <div className="text-end">
+                    <span className="badge bg-success fs-12 mb-2">Connected</span>
+                    <br />
+                    <div className="d-flex gap-2 justify-content-end">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm"
+                        onClick={handleNinjaVanConnect}
+                        disabled={ninjaVanStatus.isLoading}
+                      >
+                        <i className="bi bi-arrow-clockwise me-1"></i>
+                        Reconnect
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={handleNinjaVanDisconnect}
+                        disabled={ninjaVanStatus.isLoading}
+                      >
+                        {ninjaVanStatus.isLoading ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Disconnecting...
+                          </>
+                        ) : (
+                          <>
+                            <i className="bi bi-x-circle me-1"></i>
+                            Disconnect
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   <button
                     type="button"

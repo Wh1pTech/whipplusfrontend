@@ -310,7 +310,7 @@ export const processNinjaVanCallback = (code, state, cb) => {
 }
 
 export const getNinjaVanConnectionStatus = (cb) => {
-    axios.get('/ninjavan-plugin/status')
+    axios.get('/ninjavan-plugin/oauth/status')
         .then((response) => {
             if (response) {
                 return cb(response.data);
@@ -318,6 +318,21 @@ export const getNinjaVanConnectionStatus = (cb) => {
         })
         .catch(err => {
             console.log("NinjaVan connection status error: ", err);
+            return cb(null, err);
+        })
+}
+
+export const disconnectNinjaVan = (cb) => {
+    axios.delete('/ninjavan-plugin/oauth/disconnect')
+        .then((response) => {
+            if (response) {
+                toast.success("Successfully disconnected from NinjaVan!");
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("NinjaVan disconnect error: ", err);
+            toast.error("Failed to disconnect from NinjaVan");
             return cb(null, err);
         })
 }
