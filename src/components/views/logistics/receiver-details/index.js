@@ -50,7 +50,7 @@ const schema = yup.object().shape({
     city: yup.string().required('City is  required '),
     state: yup.string().required('State is  required '),
     country: yup.string().required('Country is  required '),
-    parcel_weight: yup.number().required('Weight is  required '),
+    parcel_weight: yup.number().typeError('Weight must be a number').required('Weight is  required '),
     cod_price: yup.string().when('delivery_type', {
         is: 1,
         then: () => yup.string().required('Price is required')
@@ -62,15 +62,15 @@ const schema = yup.object().shape({
     bank_name: yup.string().when('delivery_type', {
         is: 1,
         then: () => yup.string().required('Bank Name is required')
-    }),
+    }).nullable(),
     bank_account_number: yup.string().when('delivery_type', {
         is: 1,
         then: () => yup.string().required('Bank Account Number is required')
-    }),
+    }).nullable(),
     bank_account_name: yup.string().when('delivery_type', {
         is: 1,
         then: () => yup.string().required('Bank Account Name is required')
-    }),
+    }).nullable(),
     identification_number: yup.string().when('is_dangerous', {
         is: 1,
         then: () => yup.string().required('Identification Number is required')
@@ -79,11 +79,11 @@ const schema = yup.object().shape({
         is: 1,
         then: () => yup.string().required('Item Description is required')
     }),
-    item_quantity: yup.number().when('is_dangerous', {
+    item_quantity: yup.number().typeError('Item Quantity must be a number').when('is_dangerous', {
         is: 1,
         then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1')
     }),
-    item_price: yup.number().when('is_dangerous', {
+    item_price: yup.number().typeError('Item Price must be a number').when('is_dangerous', {
         is: 1,
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
     }),
@@ -135,8 +135,40 @@ const SendersDetail = () => {
     const token = localStorage.getItem('auth_token');
     const [existingFiles, setExistingFiles] = useState({
         item_image_url: '',
-        authorzie_letter_url: ''
+        authorize_letter_url: '',
+        authorize_letter_type: ''
     });
+
+    // Function to validate postcode and auto-enable declaration form
+    const validatePostcodeForDeclaration = (postcode, country, state) => {
+        if (!postcode) return false;
+        
+        const postcodeStr = postcode.toString().trim();
+        
+        // For Singapore (SG) - all postcodes are 6 digits
+        if (country === 'SG') {
+            return /^\d{6}$/.test(postcodeStr);
+        }
+        
+        // For Philippines (PH) - all postcodes are 4 digits
+        if (country === 'PH') {
+            return /^\d{4}$/.test(postcodeStr);
+        }
+        
+        // For Malaysia (MY) - check if it's East Malaysia (Sabah/Sarawak)
+        if (country === 'MY') {
+            // Sabah postcodes: 88000-91999
+            // Sarawak postcodes: 93000-98859
+            const postcodeNum = parseInt(postcodeStr);
+            if (postcodeNum >= 88000 && postcodeNum <= 91999) return true; // Sabah
+            if (postcodeNum >= 93000 && postcodeNum <= 98859) return true; // Sarawak
+            
+            // Also check by state name if available
+            if (state && ['Sabah', 'Sarawak'].includes(state)) return true;
+        }
+        
+        return false;
+    };
     const formik = useFormik({
         initialValues: {
             address_type: "receiving",
@@ -171,15 +203,22 @@ const SendersDetail = () => {
             item_quantity: receivingAddress && receivingAddress.item_quantity ? receivingAddress.item_quantity : 0,
             item_price: receivingAddress && receivingAddress.item_price ? receivingAddress.item_price : 0,
             item_image: '',
-            authorzie_letter: '',
+            authorize_letter: '',
             ssm: receivingAddress && receivingAddress.ssm ? receivingAddress.ssm : '',
             ic: receivingAddress && receivingAddress.ic ? receivingAddress.ic : '',
             items: receivingAddress && receivingAddress.items ?
                 (typeof receivingAddress.items === 'string' ?
-                    JSON.parse(receivingAddress.items) :
+                    (() => {
+                        try {
+                            return JSON.parse(receivingAddress.items);
+                        } catch (error) {
+                            console.error('Error parsing items:', error);
+                            return [{ item_name: '', quantity: '', value: '' }];
+                        }
+                    })() :
                     receivingAddress.items) :
                 [{ item_name: '', quantity: '', value: '' }],
-            declaration_form: receivingAddress && receivingAddress.declaration_form ? (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true) ? 1 : 0 : 0,
+            declaration_form: receivingAddress && receivingAddress.declaration_form ? (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true || receivingAddress.declaration_form === "true") ? 1 : 0 : 0,
             declaration_name: receivingAddress && receivingAddress.declaration_name ? receivingAddress.declaration_name : '',
             product_item: (() => {
                 let value = receivingAddress && receivingAddress.product_item ? (typeof receivingAddress.product_item === 'object' ? receivingAddress.product_item.value : receivingAddress.product_item) : '';
@@ -191,14 +230,33 @@ const SendersDetail = () => {
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
-            let payload = values;
+            console.log('Form submission started with values:', values);
+            console.log('Form errors:', formik.errors);
+            console.log('Form touched:', formik.touched);
+            
+            let payload = { ...values };
+            
+            // Remove bank-related fields if COD is disabled
+            if (!values.delivery_type) {
+                delete payload.bank_name;
+                delete payload.bank_account_number;
+                delete payload.bank_account_name;
+                delete payload.cod_price;
+                delete payload.minimum_payable_amount;
+                delete payload.cod_collection_value;
+            }
+            
             setLoading(true);
 
             //round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5 
             //and for the values above 1 make them as ceil
 
             actions.setSubmitting(true);
+            console.log('Calling createCustomerAddressAction with payload:', payload);
             createCustomerAddressAction(payload, (response, err) => {
+                console.log('API Response:', response);
+                console.log('API Error:', err);
+                
                 if (response) {
                     actions.setSubmitting(false);
                     if (isAddOrder) {
@@ -235,10 +293,22 @@ const SendersDetail = () => {
                         setIsDraft(false);
                     }
                 } else {
-                    console.log(err);
+                    console.log('API call failed with error:', err);
                     setIsDraft(false);
                     setLoading(false);
                     actions.setSubmitting(false);
+                    
+                    // Show error message to user
+                    if (err && err?.response?.data?.message) {
+                        toast.error(err.response.data.message, {
+                            position: "top-right",
+                            autoClose: 5000,
+                            hideProgressBar: false,
+                            closeOnClick: true,
+                            pauseOnHover: true,
+                        });
+                    }
+                    
                     if (err && err?.response?.data?.error == "invalid_weight") {
                         formik.setErrors({ parcel_weight: "Invalid weight!" })
                     }
@@ -280,10 +350,10 @@ const SendersDetail = () => {
                     }
                     setReceivingAddress(requiredfield);
 
-                    // if (response.data.item_image_url || response.data.authorzie_letter_url) {
+                    // if (response.data.item_image_url || response.data.authorize_letter_url) {
                     //     setExistingFiles({
                     //         item_image_url: response.data.item_image || '',
-                    //         authorzie_letter_url: response.data.authorzie_letter || ''
+                    //         authorize_letter_url: response.data.authorize_letter || ''
                     //     });
                     // }
                 } else {
@@ -324,17 +394,60 @@ const SendersDetail = () => {
     useEffect(() => {
         setLoading(true);
         if (token) {
+            console.log('Fetching customer address summary...');
             customerAddressSummaryAction((response, err) => {
                 if (response) {
                     if (response.data.receiving_address) {
                         setReceivingAddress(response.data.receiving_address);
                         console.log('API Response - receiving_address:', response.data.receiving_address);
                         console.log('API Response - product_item:', response.data.receiving_address.product_item);
+                        console.log('API Response - items:', response.data.receiving_address.items);
+                        console.log('API Response - media:', response.data.receiving_address.media);
+                        console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
+                        console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
+                        // Handle existing files from API response
                         if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
-                            setExistingFiles({
+                            let authorizeLetterType = '';
+                            
+                            // Determine file type from media array if available
+                            if (response.data.receiving_address.media && response.data.receiving_address.media.length > 0) {
+                                const authLetterMedia = response.data.receiving_address.media.find(
+                                    media => media.collection_name === 'authorzie_letter_url'
+                                );
+                                if (authLetterMedia) {
+                                    authorizeLetterType = authLetterMedia.mime_type;
+                                }
+                            }
+                            
+                            // Fallback to URL extension if media info not available
+                            if (!authorizeLetterType && response.data.receiving_address.authorzie_letter_url) {
+                                authorizeLetterType = response.data.receiving_address.authorzie_letter_url.toLowerCase().includes('.pdf') 
+                                    ? 'application/pdf' 
+                                    : 'image';
+                            }
+                            
+                            const filesToSet = {
                                 item_image_url: response.data.receiving_address.item_image_url || '',
-                                authorzie_letter_url: response.data.receiving_address.authorzie_letter_url || ''
-                            });
+                                authorize_letter_url: response.data.receiving_address.authorzie_letter_url || '',
+                                authorize_letter_type: authorizeLetterType
+                            };
+                            console.log('Setting existing files:', filesToSet);
+                            setExistingFiles(filesToSet);
+                        }
+                        
+                        // Handle items array if it exists
+                        if (response.data.receiving_address.items) {
+                            try {
+                                const itemsData = typeof response.data.receiving_address.items === 'string' 
+                                    ? JSON.parse(response.data.receiving_address.items) 
+                                    : response.data.receiving_address.items;
+                                
+                                if (Array.isArray(itemsData) && itemsData.length > 0) {
+                                    formik.setFieldValue('items', itemsData);
+                                }
+                            } catch (error) {
+                                console.error('Error parsing items data:', error);
+                            }
                         }
                     }
                     setOrdersData(response.data.orders);
@@ -418,9 +531,16 @@ const SendersDetail = () => {
     useEffect(() => {
         if (formik.values.delivery_type) {
             handlePaymentMethodSelection("cod");
-
         } else {
             handlePaymentMethodSelection("cash");
+            // Clear bank-related validation errors when COD is disabled
+            const errors = { ...formik.errors };
+            delete errors.bank_name;
+            delete errors.bank_account_number;
+            delete errors.bank_account_name;
+            delete errors.cod_price;
+            delete errors.minimum_payable_amount;
+            formik.setErrors(errors);
         }
     }, [formik.values.delivery_type]);
 
@@ -468,9 +588,46 @@ const SendersDetail = () => {
         }
     }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
 
+    // Auto-enable declaration form for specific postcodes
+    useEffect(() => {
+        const shouldEnableDeclaration = validatePostcodeForDeclaration(
+            formik.values.postcode, 
+            formik.values.country, 
+            formik.values.state
+        );
+        
+        if (shouldEnableDeclaration && !formik.values.declaration_form) {
+            formik.setFieldValue('declaration_form', 1);
+        }
+    }, [formik.values.postcode, formik.values.country, formik.values.state]);
+
 
     const handleFileChange = (event, fieldName) => {
-        formik.setFieldValue(fieldName, event.currentTarget.files[0]);
+        const files = event.currentTarget.files;
+        if (files && files.length > 0) {
+            const file = files[0];
+            // Check file size (10MB = 10 * 1024 * 1024 bytes)
+            const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+            if (file.size > maxSize) {
+                toast.error('File size must be less than 10MB', {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                });
+                // Clear the file input
+                event.target.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64String = reader.result;
+                formik.setFieldValue(fieldName, base64String);
+            };
+            reader.readAsDataURL(file);
+        }
     };
 
     const handleAddItem = () => {
@@ -511,6 +668,30 @@ const SendersDetail = () => {
         formik.handleSubmit();
     }
 
+    const handleNextButton = () => {
+        console.log('Manual Next button handler called');
+        console.log('Form values:', formik.values);
+        console.log('Form errors:', formik.errors);
+        console.log('Form isValid:', formik.isValid);
+        
+        // Validate form manually
+        formik.validateForm().then((errors) => {
+            console.log('Validation errors:', errors);
+            if (Object.keys(errors).length === 0) {
+                console.log('Form is valid, submitting...');
+                formik.handleSubmit();
+            } else {
+                console.log('Form has validation errors, not submitting');
+                // Mark all fields as touched to show errors
+                const touchedFields = {};
+                Object.keys(errors).forEach(key => {
+                    touchedFields[key] = true;
+                });
+                formik.setTouched(touchedFields);
+            }
+        });
+    }
+
     useEffect(() => {
         if (formik.errors) {
             setLoading(false);
@@ -521,6 +702,50 @@ const SendersDetail = () => {
     useEffect(() => {
         console.log('Formik product_item value changed:', formik.values.product_item);
     }, [formik.values.product_item]);
+
+    // Sync formik values when receiving address data changes
+    useEffect(() => {
+        if (receivingAddress && Object.keys(receivingAddress).length > 0) {
+            console.log('Receiving address updated, syncing formik values');
+            
+            // Update formik values with receiving address data
+            Object.keys(receivingAddress).forEach(key => {
+                if (key === 'items' && receivingAddress[key]) {
+                    try {
+                        const itemsData = typeof receivingAddress[key] === 'string' 
+                            ? JSON.parse(receivingAddress[key]) 
+                            : receivingAddress[key];
+                        
+                        if (Array.isArray(itemsData) && itemsData.length > 0) {
+                            formik.setFieldValue('items', itemsData);
+                        }
+                    } catch (error) {
+                        console.error('Error parsing items data:', error);
+                    }
+                } else if (key !== 'media' && key !== 'id' && key !== 'user_id' && key !== 'customer_id' && key !== 'order_id' && key !== 'created_at' && key !== 'updated_at') {
+                    // Update other fields except system fields
+                    if (key === 'declaration_form') {
+                        console.log('Setting declaration_form:', receivingAddress[key], 'Type:', typeof receivingAddress[key]);
+                        // Convert boolean to number for checkbox compatibility
+                        const value = receivingAddress[key] === true || receivingAddress[key] === 1 || receivingAddress[key] === "1" || receivingAddress[key] === "true" ? 1 : 0;
+                        formik.setFieldValue(key, value);
+                    } else {
+                        formik.setFieldValue(key, receivingAddress[key]);
+                    }
+                }
+            });
+        }
+    }, [receivingAddress]);
+
+    // Monitor existingFiles state changes
+    useEffect(() => {
+        console.log('Existing files state changed:', existingFiles);
+    }, [existingFiles]);
+
+    // Monitor form validation state
+    useEffect(() => {
+        console.log('Form validation state changed - isValid:', formik.isValid, 'Errors:', formik.errors);
+    }, [formik.isValid, formik.errors]);
 
 
 
@@ -953,6 +1178,7 @@ const SendersDetail = () => {
                                 </div>
                             </div>
 
+                            {console.log('Declaration form value:', formik.values.declaration_form, 'Type:', typeof formik.values.declaration_form)}
                             {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
                                 <>
                                     <div className="mb-3 row gap-0 column-gap-2">
@@ -1383,10 +1609,12 @@ const SendersDetail = () => {
                                                 className={`form-control p-2 ${formik.errors.item_image && formik.touched.item_image && "error"}`}
                                                 onChange={(event) => {
                                                     handleFileChange(event, 'item_image');
-                                                    setExistingFiles({
-                                                        ...existingFiles,
-                                                        item_image_url: URL.createObjectURL(event.target.files[0])
-                                                    });
+                                                    if (event.target.files && event.target.files[0]) {
+                                                        setExistingFiles({
+                                                            ...existingFiles,
+                                                            item_image_url: URL.createObjectURL(event.target.files[0])
+                                                        });
+                                                    }
                                                 }}
                                                 accept="image/*"
                                             />
@@ -1397,6 +1625,10 @@ const SendersDetail = () => {
                                                         alt="Item Image"
                                                         className="img-thumbnail mt-2"
                                                         style={{ maxHeight: '100px' }}
+                                                        onError={(e) => {
+                                                            console.error('Error loading item image:', e);
+                                                            e.target.style.display = 'none';
+                                                        }}
                                                     />
                                                 </div>
                                             )}
@@ -1411,29 +1643,52 @@ const SendersDetail = () => {
                                         <div className="col-sm-7">
                                             <input
                                                 type="file"
-                                                name="authorzie_letter"
-                                                className={`form-control p-2 ${formik.errors.authorzie_letter && formik.touched.authorzie_letter && "error"}`}
+                                                name="authorize_letter"
+                                                className={`form-control p-2 ${formik.errors.authorize_letter && formik.touched.authorize_letter && "error"}`}
                                                 onChange={(event) => {
-                                                    handleFileChange(event, 'authorzie_letter');
-                                                    setExistingFiles({
-                                                        ...existingFiles,
-                                                        authorzie_letter_url: URL.createObjectURL(event.target.files[0])
-                                                    });
+                                                    handleFileChange(event, 'authorize_letter');
+                                                    if (event.target.files && event.target.files[0]) {
+                                                        const file = event.target.files[0];
+                                                        setExistingFiles({
+                                                            ...existingFiles,
+                                                            authorize_letter_url: URL.createObjectURL(file),
+                                                            authorize_letter_type: file.type
+                                                        });
+                                                    }
                                                 }}
                                                 accept="image/*,.pdf,.doc,.docx"
                                             />
-                                            {existingFiles.authorzie_letter_url && (
+                                            {console.log('Rendering authorization letter section, existingFiles:', existingFiles)}
+                                            {existingFiles.authorize_letter_url && (
                                                 <div className="mt-2">
-                                                    <img
-                                                        src={existingFiles.authorzie_letter_url}
-                                                        alt="Authorization Letter"
-                                                        className="img-thumbnail mt-2"
-                                                        style={{ maxHeight: '100px' }}
-                                                    />
+                                                    {existingFiles.authorize_letter_type === 'application/pdf' ? (
+                                                        <div className="d-flex align-items-center gap-2">
+                                                            <i className="bi bi-file-pdf text-danger fs-4"></i>
+                                                            <a 
+                                                                href={existingFiles.authorize_letter_url} 
+                                                                target="_blank" 
+                                                                rel="noopener noreferrer"
+                                                                className="text-decoration-none"
+                                                            >
+                                                                View Authorization Letter (PDF)
+                                                            </a>
+                                                        </div>
+                                                    ) : (
+                                                        <img
+                                                            src={existingFiles.authorize_letter_url}
+                                                            alt="Authorization Letter"
+                                                            className="img-thumbnail mt-2"
+                                                            style={{ maxHeight: '100px' }}
+                                                            onError={(e) => {
+                                                                console.error('Error loading authorization letter image:', e);
+                                                                e.target.style.display = 'none';
+                                                            }}
+                                                        />
+                                                    )}
                                                 </div>
                                             )}
-                                            {formik.errors.authorzie_letter && formik.touched.authorzie_letter && (
-                                                <p className="text-danger">{formik.errors.authorzie_letter}</p>
+                                            {formik.errors.authorize_letter && formik.touched.authorize_letter && (
+                                                <p className="text-danger">{formik.errors.authorize_letter}</p>
                                             )}
                                         </div>
                                     </div>
@@ -1547,6 +1802,7 @@ const SendersDetail = () => {
                                     ))}
                                 </div>
                             )}
+                       
                             <div className='text-end me-5'>
                                 <button type="button" disabled={isAddOrder || formik.isSubmitting || loading} className='btn btn-primary px-4 me-2'
                                     onClick={() =>
@@ -1560,7 +1816,7 @@ const SendersDetail = () => {
                                     }}
                                 >Save as Draft</button>
                                 {orderCount > 1 ? <button type="button" disabled={formik.isSubmitting || loading} className='btn btn-primary px-4 me-2' onClick={() => { formik.handleSubmit(); }}>Checkout</button> : null}
-                                {orderCount <= 1 ? <button type="submit" disabled={formik.isSubmitting || loading} className='btn btn-primary px-4'>{(formik.isSubmitting || loading) ? "Loading..." : "Next"}</button> : null}
+                                {orderCount <= 1 ? <button type="button" disabled={formik.isSubmitting || loading} className='btn btn-primary px-4' onClick={handleNextButton}>{(formik.isSubmitting || loading) ? "Loading..." : "Next"}</button> : null}
                             </div>
                             {orderCount > 1 && <>
                                 <p className='fs-20 mt-4  fw-bold'>
