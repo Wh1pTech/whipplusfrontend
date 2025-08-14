@@ -8,6 +8,7 @@ function NinjaVanAuthSuccess() {
   const [isProcessing, setIsProcessing] = useState(true);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState(null);
+  const [countdown, setCountdown] = useState(0);
 
   useEffect(() => {
     const { access_token, code, state, ...otherParams } = router.query;
@@ -23,13 +24,22 @@ function NinjaVanAuthSuccess() {
     if (access_token) {
       setIsSuccess(true);
       setIsProcessing(false);
-      toast.success('Successfully connected with NinjaVan!');
+      // toast.success('Successfully connected with NinjaVan!');
       
-      // Redirect to settings page after 3 seconds
-      setTimeout(() => {
-        router.push('/settings');
-      }, 3000);
-      return;
+      // Start countdown from 10
+      setCountdown(10);
+      const countdownInterval = setInterval(() => {
+        setCountdown(prev => {
+          if (prev <= 1) {
+            clearInterval(countdownInterval);
+            router.push('/settings');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      
+      return () => clearInterval(countdownInterval);
     }
 
     // If we have code and state, process the OAuth callback
@@ -44,10 +54,20 @@ function NinjaVanAuthSuccess() {
         }
         setIsProcessing(false);
         
-        // Redirect to settings page after 3 seconds
-        setTimeout(() => {
-          router.push('/settings');
-        }, 3000);
+        // Start countdown from 10
+        setCountdown(10);
+        const countdownInterval = setInterval(() => {
+          setCountdown(prev => {
+            if (prev <= 1) {
+              clearInterval(countdownInterval);
+              router.push('/settings');
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        
+        return () => clearInterval(countdownInterval);
       });
     } else {
       setError('Invalid OAuth callback parameters');
@@ -89,7 +109,7 @@ function NinjaVanAuthSuccess() {
                     <div className="d-flex align-items-center justify-content-center text-muted">
                       <small>
                         <i className="bi bi-clock me-2"></i>
-                        Redirecting to settings in 3 seconds...
+                        Redirecting to settings in {countdown} seconds...
                       </small>
                     </div>
                   </>
