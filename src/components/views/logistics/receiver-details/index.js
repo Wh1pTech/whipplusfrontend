@@ -740,11 +740,6 @@ const SendersDetail = () => {
         setShowDeclarationPopup(false);
     };
 
-    const handleDeclarationDisagree = () => {
-        setDeclarationAgreed(false);
-        setShowDeclarationPopup(false);
-        formik.setFieldValue('declaration_form', 0);
-    };
 
     const handleDeclarationClose = () => {
         setShowDeclarationPopup(false);
@@ -920,7 +915,6 @@ const SendersDetail = () => {
                 isOpen={showDeclarationPopup}
                 onClose={handleDeclarationClose}
                 onAgree={handleDeclarationAgree}
-                onDisagree={handleDeclarationDisagree}
             />
 
             {/* Backdrop overlay to disable background interactions when popup is open */}
@@ -932,7 +926,8 @@ const SendersDetail = () => {
                         left: 0,
                         width: '100%',
                         height: '100%',
-                        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                        backdropFilter: 'blur(2px)',
                         zIndex: 9990,
                         pointerEvents: 'auto'
                     }}
