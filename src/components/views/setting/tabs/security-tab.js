@@ -8,6 +8,7 @@ import { setUser } from "@/redux/auth/user.slice";
 import TwoFactorAuthModal from "@/components/modals/TwoFactorAuthModal";
 import { confirmAlert } from 'react-confirm-alert';
 import 'react-confirm-alert/src/react-confirm-alert.css';
+import ScheltonIntegrationCard from "@/components/loaders/ScheltonIntegrationCard";
 
 const schema=yup.object().shape({
   current_password: yup.string().required('Current password is a required field'),
@@ -24,7 +25,8 @@ function SecurityTab() {
     isConnected: false,
     isLoading: false,
     error: null,
-    connectionData: {}
+    connectionData: {},
+    isInitialLoading: true
   });
   const dispatch=useDispatch();
   const [showPassword,setShowPassword]=useState({
@@ -73,12 +75,14 @@ function SecurityTab() {
         setNinjaVanStatus(prev => ({ 
           ...prev, 
           isConnected: hasValidTokens || false,
-          connectionData: response.data || {}
+          connectionData: response.data || {},
+          isInitialLoading: false
         }));
       } else {
         setNinjaVanStatus(prev => ({ 
           ...prev, 
-          error: err?.response?.data?.message || 'Failed to check connection status'
+          error: err?.response?.data?.message || 'Failed to check connection status',
+          isInitialLoading: false
         }));
       }
     });
@@ -256,84 +260,88 @@ function SecurityTab() {
         {/* NinjaVan Integration Section */}
         <div className="mb-4">
           <h4 className="fs-16 fw-semibold mb-3">Third-Party Integrations</h4>
-          <div className="p-3 border rounded bg-light">
-            <div className="d-flex justify-content-between align-items-center">
-              <div>
-                <h5 className="fs-14 fw-semibold mb-1">NinjaVan Shipping</h5>
-                <p className="fs-12 text-muted mb-0">
-                  {ninjaVanStatus.isConnected 
-                    ? `Connected (${ninjaVanStatus.connectionData?.mode || 'production'} mode) - You can now use NinjaVan shipping services` 
-                    : "Connect your account to use NinjaVan shipping services"
-                  }
-                </p>
-                {ninjaVanStatus.connectionData?.mode && (
-                  <p className="fs-12 text-info mb-0">
-                    Mode: {ninjaVanStatus.connectionData.mode} | 
-                    Client ID: {ninjaVanStatus.connectionData.client_id}
+          {ninjaVanStatus.isInitialLoading ? (
+            <ScheltonIntegrationCard />
+          ) : (
+            <div className="p-3 border rounded bg-light">
+              <div className="d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 className="fs-14 fw-semibold mb-1">NinjaVan Shipping</h5>
+                  <p className="fs-12 text-muted mb-0">
+                    {ninjaVanStatus.isConnected 
+                      ? `Connected (${ninjaVanStatus.connectionData?.mode || 'production'} mode) - You can now use NinjaVan shipping services` 
+                      : "Connect your account to use NinjaVan shipping services"
+                    }
                   </p>
-                )}
-                {ninjaVanStatus.error && (
-                  <p className="fs-12 text-danger mb-0 mt-1">{ninjaVanStatus.error}</p>
-                )}
-              </div>
-              <div>
-                {ninjaVanStatus.isConnected ? (
-                  <div className="text-end">
-                    <span className="badge bg-success fs-12 mb-2">Connected</span>
-                    <br />
-                    <div className="d-flex gap-2 justify-content-end">
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary btn-sm"
-                        onClick={handleNinjaVanConnect}
-                        disabled={ninjaVanStatus.isLoading}
-                      >
-                        <i className="bi bi-arrow-clockwise me-1"></i>
-                        Reconnect
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={handleNinjaVanDisconnect}
-                        disabled={ninjaVanStatus.isLoading}
-                      >
-                        {ninjaVanStatus.isLoading ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                            Disconnecting...
-                          </>
-                        ) : (
-                          <>
-                            <i className="bi bi-x-circle me-1"></i>
-                            Disconnect
-                          </>
-                        )}
-                      </button>
+                  {ninjaVanStatus.connectionData?.mode && (
+                    <p className="fs-12 text-info mb-0">
+                      Mode: {ninjaVanStatus.connectionData.mode} | 
+                      Client ID: {ninjaVanStatus.connectionData.client_id}
+                    </p>
+                  )}
+                  {ninjaVanStatus.error && (
+                    <p className="fs-12 text-danger mb-0 mt-1">{ninjaVanStatus.error}</p>
+                  )}
+                </div>
+                <div>
+                  {ninjaVanStatus.isConnected ? (
+                    <div className="text-end">
+                      <span className="badge bg-success fs-12 mb-2">Connected</span>
+                      <br />
+                      <div className="d-flex gap-2 justify-content-end">
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary btn-sm"
+                          onClick={handleNinjaVanConnect}
+                          disabled={ninjaVanStatus.isLoading}
+                        >
+                          <i className="bi bi-arrow-clockwise me-1"></i>
+                          Reconnect
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline-danger btn-sm"
+                          onClick={handleNinjaVanDisconnect}
+                          disabled={ninjaVanStatus.isLoading}
+                        >
+                          {ninjaVanStatus.isLoading ? (
+                            <>
+                              <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                              Disconnecting...
+                            </>
+                          ) : (
+                            <>
+                              <i className="bi bi-x-circle me-1"></i>
+                              Disconnect
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    className={`btn btn-primary btn-sm ${ninjaVanStatus.isLoading ? 'disabled' : ''}`}
-                    onClick={handleNinjaVanConnect}
-                    disabled={ninjaVanStatus.isLoading}
-                  >
-                    {ninjaVanStatus.isLoading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Connecting...
-                      </>
-                    ) : (
-                      <>
-                        <i className="bi bi-truck me-2"></i>
-                        Connect with NinjaVan
-                      </>
-                    )}
-                  </button>
-                )}
+                  ) : (
+                    <button
+                      type="button"
+                      className={`btn btn-primary btn-sm ${ninjaVanStatus.isLoading ? 'disabled' : ''}`}
+                      onClick={handleNinjaVanConnect}
+                      disabled={ninjaVanStatus.isLoading}
+                    >
+                      {ninjaVanStatus.isLoading ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                          Connecting...
+                        </>
+                      ) : (
+                        <>
+                          <i className="bi bi-truck me-2"></i>
+                          Connect with NinjaVan
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
         {/* <div className="mb-3 row">
           <div className="mt-4 p-3 border border-primary rounded">
