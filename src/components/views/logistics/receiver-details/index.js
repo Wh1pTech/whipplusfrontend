@@ -334,7 +334,6 @@ const SendersDetail = () => {
             //and for the values above 1 make them as ceil
 
             actions.setSubmitting(true);
-            setIsAddOrder(true); // Set isAddOrder when form submission starts
             console.log('Calling createCustomerAddressAction with payload:', payload);
             createCustomerAddressAction(payload, (response, err) => {
                 console.log('API Response:', response);
@@ -342,7 +341,9 @@ const SendersDetail = () => {
 
                 if (response) {
                     actions.setSubmitting(false);
+                    
                     if (isAddOrder) {
+                        // Add Order logic - call addNewOrderAction and go to menu
                         let payload = {
                             order_id: orderData.id,
                         }
@@ -403,7 +404,6 @@ const SendersDetail = () => {
             });
             actions.setSubmitting(false);
             setTimeout(() => {
-                setIsAddOrder(false);
                 setLoading(false);
             }, 1000);
         }
@@ -442,7 +442,7 @@ const SendersDetail = () => {
                             rest.country,
                             rest.state
                         );
-                        
+
                         if (shouldEnableDeclaration) {
                             console.log('Enabling declaration form after API load');
                             formik.setFieldValue('declaration_form', 1);
@@ -509,7 +509,7 @@ const SendersDetail = () => {
                         console.log('API Response - media:', response.data.receiving_address.media);
                         console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
                         console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
-                        
+
                         // Check declaration form condition after API loads data
                         if (response.data.receiving_address.postcode && !isLoadingZipcodes) {
                             console.log('API loaded postcode:', response.data.receiving_address.postcode, 'checking declaration condition');
@@ -518,7 +518,7 @@ const SendersDetail = () => {
                                 response.data.receiving_address.country,
                                 response.data.receiving_address.state
                             );
-                            
+
                             if (shouldEnableDeclaration) {
                                 console.log('Enabling declaration form after API load');
                                 formik.setFieldValue('declaration_form', 1);
@@ -529,7 +529,7 @@ const SendersDetail = () => {
                                 setDeclarationAgreed(false);
                             }
                         }
-                        
+
                         // Handle existing files from API response
                         if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
                             let authorizeLetterType = '';
@@ -727,7 +727,7 @@ const SendersDetail = () => {
                 receivingAddress.country,
                 receivingAddress.state
             );
-            
+
             if (shouldEnableDeclaration && !formik.values.declaration_form) {
                 console.log('Enabling declaration form after zipcodes loaded');
                 formik.setFieldValue('declaration_form', 1);
@@ -879,7 +879,8 @@ const SendersDetail = () => {
         console.log('Add Order button clicked');
         console.log('Form validation state - isValid:', formik.isValid, 'Errors:', formik.errors);
         console.log('Form values:', formik.values);
-        
+
+        setIsAddOrder(true); // Set isAddOrder before form submission
         formik.handleSubmit();
     }
 
