@@ -59,19 +59,19 @@ const schema = yup.object().shape({
     identification_number: yup.string().when('is_dangerous', {
         is: 1,
         then: () => yup.string().required('Identification Number is required')
-    }),
+    }).nullable(),
     item_description: yup.string().when('is_dangerous', {
         is: 1,
         then: () => yup.string().required('Item Description is required')
-    }),
+    }).nullable(),
     item_quantity: yup.number().typeError('Item Quantity must be a number').when('is_dangerous', {
         is: 1,
         then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1')
-    }),
+    }).nullable(),
     item_price: yup.number().typeError('Item Price must be a number').when('is_dangerous', {
         is: 1,
         then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
-    }),
+    }).nullable(),
     items: yup.array().when('country', {
         is: (value) => { return ['PH', 'SG'].includes(value); },
         then: (schema) => schema.of(
@@ -334,6 +334,7 @@ const SendersDetail = () => {
             //and for the values above 1 make them as ceil
 
             actions.setSubmitting(true);
+            setIsAddOrder(true); // Set isAddOrder when form submission starts
             console.log('Calling createCustomerAddressAction with payload:', payload);
             createCustomerAddressAction(payload, (response, err) => {
                 console.log('API Response:', response);
@@ -377,6 +378,7 @@ const SendersDetail = () => {
                 } else {
                     console.log('API call failed with error:', err);
                     setIsDraft(false);
+                    setIsAddOrder(false); // Reset isAddOrder state on error
                     setLoading(false);
                     actions.setSubmitting(false);
 
@@ -874,7 +876,10 @@ const SendersDetail = () => {
     };
 
     const handleAddOrder = () => {
-        setIsAddOrder(true);
+        console.log('Add Order button clicked');
+        console.log('Form validation state - isValid:', formik.isValid, 'Errors:', formik.errors);
+        console.log('Form values:', formik.values);
+        
         formik.handleSubmit();
     }
 
@@ -969,6 +974,11 @@ const SendersDetail = () => {
     useEffect(() => {
         console.log('Form validation state changed - isValid:', formik.isValid, 'Errors:', formik.errors);
     }, [formik.isValid, formik.errors]);
+
+    // Monitor Add Order button state
+    useEffect(() => {
+        console.log('Add Order button state - isAddOrder:', isAddOrder, 'isSubmitting:', formik.isSubmitting, 'loading:', loading, 'showDeclarationPopup:', showDeclarationPopup);
+    }, [isAddOrder, formik.isSubmitting, loading, showDeclarationPopup]);
 
 
 
@@ -2094,7 +2104,7 @@ const SendersDetail = () => {
                                 )}
 
                                 <div className='text-end me-5'>
-                                    <button type="button" disabled={isAddOrder || formik.isSubmitting || loading || showDeclarationPopup} className='btn btn-primary px-4 me-2'
+                                    <button type="button" disabled={formik.isSubmitting || loading || showDeclarationPopup} className='btn btn-primary px-4 me-2'
                                         onClick={() =>
                                             handleAddOrder()
                                         }
