@@ -266,3 +266,73 @@ export const SSOLoginAction = (cb) => {
             cb(null, err);
         })
 }
+
+// NinjaVan OAuth Integration Functions
+export const getNinjaVanOAuthRedirect = (cb) => {
+    // Get the current domain for callback URLs
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const successUrl = `${baseUrl}/ninjavan/auth/success`;
+    const failureUrl = `${baseUrl}/ninjavan/auth/failure`;
+    
+    axios.get('/ninjavan-plugin/oauth/redirect', {
+        params: {
+            success_url: successUrl,
+            failure_url: failureUrl
+        }
+    })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("NinjaVan OAuth redirect error: ", err);
+            return cb(null, err);
+        })
+}
+
+export const processNinjaVanCallback = (code, state, cb) => {
+    axios.post('/ninjavan-plugin/oauth/callback', {
+        code: code,
+        state: state
+    })
+        .then((response) => {
+            if (response) {
+                toast.success("Successfully connected with NinjaVan!");
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("NinjaVan OAuth callback error: ", err);
+            toast.error("Failed to complete NinjaVan connection");
+            return cb(null, err);
+        })
+}
+
+export const getNinjaVanConnectionStatus = (cb) => {
+    axios.get('/ninjavan-plugin/oauth/status')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("NinjaVan connection status error: ", err);
+            return cb(null, err);
+        })
+}
+
+export const disconnectNinjaVan = (cb) => {
+    axios.delete('/ninjavan-plugin/oauth/disconnect')
+        .then((response) => {
+            if (response) {
+                toast.success("Successfully disconnected from NinjaVan!");
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("NinjaVan disconnect error: ", err);
+            toast.error("Failed to disconnect from NinjaVan");
+            return cb(null, err);
+        })
+}

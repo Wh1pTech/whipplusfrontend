@@ -49,7 +49,7 @@ function AppContent({ Component, pageProps }) {
       setLoading(false);
       return;
     }
-    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')||pathname.includes('/auto-login')) {
+    if (pathname.includes('/login') || pathname.includes('/signup') || pathname.includes('/forgot-password') || pathname.includes('/reset-password') || pathname.includes('/logistics/branch/request')||pathname.includes('/auto-login') || pathname.includes('/ninjavan/auth/')) {
       setLoading(false);
       return;
     }
@@ -100,7 +100,7 @@ function AppContent({ Component, pageProps }) {
 
     } else if (pathname) {
       // Only redirect to login if not already on an auth page
-      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password') && !pathname.includes('/auto-login')) {
+      if (!pathname.includes('/login') && !pathname.includes('/signup') && !pathname.includes('/forgot-password') && !pathname.includes('/reset-password') && !pathname.includes('/auto-login') && !pathname.includes('/ninjavan/auth/')) {
         router.replace('/login');
         setLoading(false);
         return;
@@ -154,7 +154,7 @@ function AppContent({ Component, pageProps }) {
     );
   }, [router.pathname, user, loading])
 
-  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')||router.pathname.includes('/auto-login')) {
+  if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')||router.pathname.includes('/auto-login') || router.pathname.includes('/ninjavan/auth/')) {
     return <Component />;
   }
   return <WithSideBar />;
