@@ -717,14 +717,19 @@ const SendersDetail = () => {
                                         min="0"
                                         step="any"
                                         onChange={(e) => {
-                                            if (e.target.value > 0 && e.target.value <= 0.5 && e.target.value != "") {
+                                            const value = parseFloat(e.target.value);
+                                            if (value > 0 && value <= 0.5) {
                                                 formik.setFieldValue('parcel_weight', 0.5)
-                                                return;
-                                            } else if (e.target.value > 0.5 && e.target.value <= 1 && e.target.value != "") {
+                                            } else if (value > 0.5 && value <= 1) {
                                                 formik.setFieldValue('parcel_weight', 1)
-                                                return;
+                                            } else if (value > 1 && value <= 1.5) {
+                                                formik.setFieldValue('parcel_weight', 1.5)
+                                            } else if (value > 1.5 && value <= 2) {
+                                                formik.setFieldValue('parcel_weight', 2)
+                                            } else if (value > 2) {
+                                                formik.setFieldValue('parcel_weight', Math.ceil(value))
                                             } else {
-                                                formik.setFieldValue('parcel_weight', Math.ceil(e.target.value))
+                                                formik.setFieldValue('parcel_weight', value)
                                             }
                                         }}
                                     />
