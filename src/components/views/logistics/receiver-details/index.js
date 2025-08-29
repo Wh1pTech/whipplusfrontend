@@ -1938,7 +1938,7 @@ const SendersDetail = () => {
                                             </div>
 
                                             <div className="mb-3 row gap-0 column-gap-2">
-                                                <label className="col-sm-4 col-form-label fs-16">Authorization Letter</label>
+                                                <label className="col-sm-4 col-form-label fs-16">MSGS/ Commercial Invoice/ Packing List</label>
                                                 <div className="col-sm-7">
                                                     <input
                                                         type="file"
@@ -1957,7 +1957,7 @@ const SendersDetail = () => {
                                                         }}
                                                         accept="image/*,.pdf,.doc,.docx"
                                                     />
-                                                    {console.log('Rendering authorization letter section, existingFiles:', existingFiles)}
+                                                    {console.log('Rendering MSGS/ Commercial Invoice/ Packing List section, existingFiles:', existingFiles)}
                                                     {existingFiles.authorize_letter_url && (
                                                         <div className="mt-2">
                                                             {existingFiles.authorize_letter_type === 'application/pdf' ? (
@@ -1969,17 +1969,17 @@ const SendersDetail = () => {
                                                                         rel="noopener noreferrer"
                                                                         className="text-decoration-none"
                                                                     >
-                                                                        View Authorization Letter (PDF)
+                                                                        View MSGS/ Commercial Invoice/ Packing List (PDF)
                                                                     </a>
                                                                 </div>
                                                             ) : (
                                                                 <img
                                                                     src={existingFiles.authorize_letter_url}
-                                                                    alt="Authorization Letter"
+                                                                    alt="MSGS/ Commercial Invoice/ Packing List"
                                                                     className="img-thumbnail mt-2"
                                                                     style={{ maxHeight: '100px' }}
                                                                     onError={(e) => {
-                                                                        console.error('Error loading authorization letter image:', e);
+                                                                        console.error('Error loading MSGS/ Commercial Invoice/ Packing List image:', e);
                                                                         e.target.style.display = 'none';
                                                                     }}
                                                                 />
