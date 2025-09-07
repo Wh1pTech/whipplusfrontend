@@ -635,7 +635,7 @@ const ReportDetails = () => {
                                                     )}
                                                     {transaction?.customer_receiving_address?.authorzie_letter_url && (
                                                         <div className="form-group row mb-3">
-                                                            <label className="col-sm-4 col-form-label text-secondary fw-bold">Authorization Letter</label>
+                                                            <label className="col-sm-4 col-form-label text-secondary fw-bold">MSGS/ Commercial Invoice/ Packing List</label>
                                                             <div className="col-sm-8">
                                                                 <a
                                                                     href={transaction?.customer_receiving_address?.authorzie_letter_url}
@@ -644,7 +644,7 @@ const ReportDetails = () => {
                                                                     className="btn btn-outline-primary btn-sm"
                                                                 >
                                                                     <i className="bi bi-file-earmark-text me-1"></i>
-                                                                    View Authorization Letter
+                                                                    View MSGS/ Commercial Invoice/ Packing List
                                                                 </a>
                                                             </div>
                                                         </div>

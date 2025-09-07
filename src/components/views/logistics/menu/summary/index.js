@@ -471,9 +471,9 @@ const OrderSummary = () => {
                                 )}
                             </div>
                             <div className="mb-3 row">
-                                <label htmlFor="authorzie_letter_url" className="col-sm-3 col-form-label  fs-16">Authorize Letter URL</label>
+                                <label htmlFor="authorzie_letter_url" className="col-sm-3 col-form-label  fs-16">MSGS/ Commercial Invoice/ Package List</label>
                                 <div className="col-sm-9">
-                                    <img src={formik.values.authorzie_letter_url} alt="Authorize Letter" className="img-fluid rounded" style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
+                                    <img src={formik.values.authorzie_letter_url} alt=" MSGS/ Commercial Invoice/ Package List" className="img-fluid rounded" style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
                                     {formik.errors.authorzie_letter_url && formik.touched.authorzie_letter_url && (
                                         <p className=" text-danger">{formik.errors.authorzie_letter_url}</p>
                                     )}

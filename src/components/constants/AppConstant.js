@@ -13,8 +13,18 @@ export const CountryOptions = [
     { label: "Thailand", value: "TH", id: '219' },
     { label: "Vietnam", value: "VN", id: '240' },
     { label: "China", value: "MM", id: '45' },
-
-
+    { label: "Chile", value: "CL", id: '44' },
+    { label: "Colombia", value: "CO", id: '48' },
+    { label: "Japan", value: "JP", id: '110' },
+    { label: "Macau", value: "MO", id: '130' },
+    { label: "Mexico", value: "MX", id: '142' },
+    { label: "United Arab Emirates", value: "AE", id: '784' },
+    { label: "Australia", value: "AU", id: '36' },
+    { label: "Hong Kong", value: "HK", id: '344' },
+    { label: "New Zealand", value: "NZ", id: '554' },
+    { label: "United States", value: "US", id: '840' },
+    { label: "United Kingdom", value: "UK", id: '826' },
+    { label: "Saudi Arabia", value: "SA", id: '682' }
 ];
 export const StateOptions = [
     { label: "Johor", value: "1" },
