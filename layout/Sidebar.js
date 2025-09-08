@@ -151,6 +151,12 @@ const Sidebar = ({ setShow, show, userData }) => {
                                 <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                 <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                         </li>
+                        <li className="nav-item w-100">
+                            <a href="https://wa.me/+60173418030" target="_blank" rel="noopener noreferrer" className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row">
+                                <div> <i className="fs-4 bi bi-whatsapp me-2"></i></div>
+                                <div className="ms-1 my-auto  d-sm-inline">Support</div>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
