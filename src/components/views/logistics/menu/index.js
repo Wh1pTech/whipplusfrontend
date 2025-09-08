@@ -1,7 +1,8 @@
 import Order from '@/components/commons/Order';
+import OrderSummary from '@/components/commons/OrderSummary';
 import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react'
-import AddCustomer from '@/components/commons/AddCustomer';
+import React, { useEffect, useState, useRef } from 'react'
+// import AddCustomer from '@/components/commons/AddCustomer';
 import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,26 +12,39 @@ import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
 import canAccess from '@/components/store/can';
+import Product from './order-detail/index';
+import SenderDetail from '../sender-details/index';
+import ReceicersDetail from '../receiver-details/index';
+import OrderDetailsCard from '@/components/cards/OrderDetailsCard';
 
 const Menu = () => {
     const router = useRouter();
     let slug = router.query.slug;
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [addedItemsData, setAddedItems] = useState({})
+    const [addedItemsData, setAddedItems] = useState({});
+    const [senderAddress, setSenderAddress] = useState(null);
+    const [receiverAddress, setReceiverAddress] = useState(null);
     const [updateCart, setUpdateCart] = useState(0);
     const [loadOrder, setLoadOrder] = useState(true);
-    const [confirmCustomer, setConfirmCustomer] = useState(false);
+    // const [confirmCustomer, setConfirmCustomer] = useState(false);
     const dispatch = useDispatch();
     const [currentCustomer, setCurrentCustomer] = useState(null);
     let token = localStorage.getItem('auth_token') || "";
-    const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+    // const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const [ordersData, setOrdersData] = useState([]);
     const user = useSelector(state => state.data.user);
     const [showPosModal, setShowPosModal] = useState(false);
     let posState = localStorage.getItem('isPosAmountSet');
     const [cashDrawerData, setCashDrawerData] = useState({});
     const canEdit = canAccess('access', 'view orders');
+    const [currentCategory, setCurrentCategory] = useState(null);
+    const senderFormRef = useRef(null);
+    const receiverFormRef = useRef(null);
+    const [senderSaved, setSenderSaved] = useState(false);
+    const [receiverSaved, setReceiverSaved] = useState(false);
+    const [receiverLoading, setReceiverLoading] = useState(false);
+    const [upSellCategories, setUpSellCategories] = useState(null);
 
     console.log('*******canEdit', canEdit);
     useEffect(() => {
@@ -38,6 +52,7 @@ const Menu = () => {
             getCategories({ perPage: 10000, page: 1 }, (response, err) => {
                 if (response) {
                     setCategories(response?.categories);
+                    setUpSellCategories(response?.categories.find(cat => cat.slug.includes("up-sell")));
                     setLoading(false);
                 } else {
                     console.log(err);
@@ -61,6 +76,7 @@ const Menu = () => {
     }, [token]);
 
     useEffect(() => {
+        console.log('*******slug', slug);
         if (slug?.match('cold_chain')) {
             setLoading(false);
         }
@@ -70,7 +86,10 @@ const Menu = () => {
         setLoadOrder(true);
         ViewAddedCartAction((response, err) => {
             if (response) {
+                console.log('Load Order', response.data);
                 setAddedItems(response.data);
+                setSenderAddress(response.data.shipping_address);
+                setReceiverAddress(response.data.receiving_address);
                 setLoadOrder(false);
                 dispatch(setActiveOrderItems(response.data.order.quantity));
                 dispatch(setActiveOrderData(response.data.order));
@@ -81,6 +100,15 @@ const Menu = () => {
             }
         });
     }
+
+    useEffect(() => {
+        if (senderSaved && receiverSaved) {
+            loadCartData();
+            setSenderSaved(false);
+            setReceiverSaved(false);
+        }
+    }, [senderSaved, receiverSaved]);
+
     const handleDeleteOrder = (id) => {
         let payload = {
             order_id: id ? id : ''
@@ -104,8 +132,11 @@ const Menu = () => {
         };
         saveOrderTypeAction(order.id, payload, (response, err) => {
             if (response) {
-                Router.push(`/logistics/menu/${cat.slug}`)
+                setCurrentCategory(cat.slug);
+                loadCartData();
+                // Router.push(`/logistics/menu/${cat.slug}`)
             } else {
+                setCurrentCategory(null);
                 console.log(err);
             }
         })
@@ -136,7 +167,8 @@ const Menu = () => {
             });
         }
         else {
-            Router.replace(`/logistics/menu/${cat.slug}`);
+            setCurrentCategory(cat.slug);
+            // Router.replace(`/logistics/menu/${cat.slug}`);
         }
     }
 
@@ -150,11 +182,12 @@ const Menu = () => {
 
     return (
         <div  style={{ 
-            height: 'calc(100vh - 100px)', 
+            // height: 'calc(100vh - 100px)', 
             overflow: 'hidden', 
             position: 'relative',
             width: '100%'
         }} className=' d-flex flex-row flex-wrap '>
+            {/* Hello */}
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     {loading ? <div className="d-flex flex-row flex-wrap gap-3">
@@ -167,7 +200,7 @@ const Menu = () => {
                             return (
                                 <div key={index}
                                     onClick={() => redirectToProduct(cat, addedItemsData?.order)}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${cat.slug === slug && "active"}`} >
+                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${(cat.slug === slug || currentCategory === cat.slug) && "active"}`} >
                                     {cat.title}
                                 </div>
                             )
@@ -175,15 +208,17 @@ const Menu = () => {
                         }
                             <div className='d-flex flex-row flex-wrap gap-3'>
                                 <div
-                                    onClick={() => Router.push('/logistics/menu/rts')}
-                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                    // onClick={() => Router.push('/logistics/menu/rts')}
+                                    onClick={() => setCurrentCategory("rts")}
+                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "rts" && "active"} `}>
                                     RTS
                                 </div>
                             </div>
-                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
+                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3 '>
                                 <div
-                                    onClick={() => Router.push('/logistics/menu/cold_chain')}
-                                    className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
+                                    // onClick={() => Router.push('/logistics/menu/cold_chain')}
+                                    onClick={() => setCurrentCategory("cold_chain")}
+                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "cold_chain" && "active"} `}>
                                     Cold Chain
                                 </div>
                             </div>}
@@ -204,15 +239,93 @@ const Menu = () => {
                             </div>
                         </>}
                 </div>
+            {currentCategory && <Product category={currentCategory} onOrderAdded={loadCartData} details={addedItemsData}/>}
+            {currentCategory && currentCategory.includes('new-order') && <SenderDetail ref={senderFormRef} address={senderAddress} onSuccess={() => setSenderSaved(true)} />}
+            {ordersData && ordersData.length ? <>
+            
+            
+            </>: <></>}
+            {ordersData.map((order, index)=>
+            {
+                if (currentCategory && currentCategory.includes('new-order')) {
+                   return <OrderDetailsCard details={addedItemsData} onOrderAdded={loadCartData} onEditLoading={(v)=> setReceiverLoading(v)} orderDetail={order} index={index} />
+                }
+            })}
+
+            
+            {currentCategory && currentCategory.includes('new-order') && (
+                <div style={{ position: 'relative' }}>
+                    {receiverLoading && (
+                        <div style={{
+                            position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.6)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2
+                        }}>
+                            <div className="spinner-border text-primary" role="status" aria-label="Loading receiver details"></div>
+                        </div>
+                    )}
+                    <ReceicersDetail ref={receiverFormRef} address={receiverAddress} order={addedItemsData?.order} orders={addedItemsData?.orders} onSuccess={() => setReceiverSaved(true)} />
+                </div>
+            )}
+            {/* Example parent submit button to trigger child form */}
+            {currentCategory && currentCategory.includes('new-order') && <div className='text-end w-100 px-4 pb-4'>
+                {upSellCategories && <button
+                    type="button"
+                    className='btn btn-pill px-4 me-2'
+                    onClick={() => setCurrentCategory(`${upSellCategories.slug}`)}
+                >
+                    Upsell
+                </button>}
+                <button
+                    type="button"
+                    className='btn btn-pill px-4'
+                    onClick={() => {
+                        if (senderFormRef.current) {
+                            senderFormRef.current.submit();
+                        }
+                        if (receiverFormRef.current) {
+                            receiverFormRef.current.submit();
+                        } 
+                    }}
+                >
+                    Confirm
+                </button>
+            </div>}
             </div>
+       
             {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}
+                {loadOrder ? (
+                    <ScheltonOrderLoading />
+                ) : (
+                    ordersData && ordersData.length === 1 ? (
+                        <Order
+                            cartItemsData={addedItemsData}
+                            setUpdateCart={(data) => setUpdateCart(data)}
+                            updateCart={updateCart}
+                            ordersData={ordersData}
+                        />
+                    ) : (
+                        <OrderSummary
+                            title={addedItemsData?.order?.order_number ? `Order ${addedItemsData?.order?.order_number}` : 'Order'}
+                            trackingNumber={''}
+                            details={addedItemsData}
+                            items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax }))}
+                            discounts={[]}
+                            summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
+                            currency={'RM'}
+                            onSave={() => {}}
+                            onCheckout={() => Router.push(`/logistics/menu/${categories[0]?.slug || 'new-order'}/products/checkout`)}
+                            onOrderAdded={loadCartData}
+                        />
+                    )
+                )}
             </div>
 
         </div >
     )
 }
+
+
 
 export default Menu

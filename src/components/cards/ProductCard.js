@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { AddToCartAction, ViewAddedCartAction } from "../actions";
-import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
-import { useDispatch } from "react-redux";
+// import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
+// import { useDispatch } from "react-redux";
 import Router, { useRouter } from "next/router";
 
-const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
+const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart, onOrderAdded }) => {
     const [quantity, setQuantity] = useState(1);
-    const dispatch = useDispatch();
+    // const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
     const router = useRouter();
     let catSlug = router.query.category;
@@ -40,9 +40,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
         //     }
         // });
     };
-    const redirectUrl = () => {
-        Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
-    }
+    // const redirectUrl = () => {
+    //     Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
+    // }
     const addToCart = (slug) => {
         setLoading(true);
         let payload = {
@@ -53,11 +53,14 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             setUpdateCart(Number(updateCart) + 1);
             if (response) {
                 updateCartItems();
+                if (typeof onOrderAdded === 'function') {
+                    onOrderAdded();
+                }
                 // setUpdateCart(Number(updateCart) + 1);
 
-                if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && !catSlug.toUpperCase().match('UP-SELL')) {
-                    redirectUrl();
-                }
+                // if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && !catSlug.toUpperCase().match('UP-SELL')) {
+                //     redirectUrl();
+                // }
                 setLoading(false);
             } else {
                 setLoading(false);
@@ -75,6 +78,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             if (response) {
                 updateCartItems();
                 setUpdateCart(Number(updateCart) - 1);
+                if (typeof onOrderAdded === 'function') {
+                    onOrderAdded();
+                }
                 setLoading(false);
             } else {
                 setLoading(false);

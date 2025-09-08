@@ -218,18 +218,6 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     };
 
 
-    const handleCashBalanceSkip = async () => {
-        setCashBalanceConfirmed(false);
-        await handleSaveOrder();
-    };
-    const handleCashBalanceConfirm = async () => {
-        setCashBalanceConfirmed(true);
-        await handleSaveOrder();
-    };
-    const handleSkipStep = async () => {
-        setShowCashBalanceModal(false);
-        await handleSaveOrder();
-    };
     const deleteRtsAmountAction = () => {
         const payload = {
             rts_amount: 0,
@@ -247,7 +235,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const deleteColdChainAmountAction = () => {
         const payload = {
             cold_chain_amount: 0,
-            order_id: activeOrderData.id
+            order_id: activeOrderData.id,
+            temperature_range: 'chilled'
         }
         CreateProductColdChainAction(payload, (response, err) => {
             if (response) {

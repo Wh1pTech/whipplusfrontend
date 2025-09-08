@@ -16,15 +16,15 @@ export const CountryOptions = [
     { label: "Chile", value: "CL", id: '44' },
     { label: "Colombia", value: "CO", id: '48' },
     { label: "Japan", value: "JP", id: '110' },
-    { label: "Macau", value: "MO", id: '130' },
+    { label: "Macau", value: "MO", id: '128' },
     { label: "Mexico", value: "MX", id: '142' },
-    { label: "United Arab Emirates", value: "AE", id: '784' },
-    { label: "Australia", value: "AU", id: '36' },
-    { label: "Hong Kong", value: "HK", id: '344' },
-    { label: "New Zealand", value: "NZ", id: '554' },
-    { label: "United States", value: "US", id: '840' },
-    { label: "United Kingdom", value: "UK", id: '826' },
-    { label: "Saudi Arabia", value: "SA", id: '682' }
+    { label: "United Arab Emirates", value: "AE", id: '231' },
+    { label: "Australia", value: "AU", id: '14' },
+    { label: "Hong Kong", value: "HK", id: '98' },
+    { label: "New Zealand", value: "NZ", id: '158' },
+    { label: "United States", value: "US", id: '233' },
+    { label: "United Kingdom", value: "GB", id: '232' },
+    { label: "Saudi Arabia", value: "SA", id: '194' }
 ];
 export const StateOptions = [
     { label: "Johor", value: "1" },
@@ -52,10 +52,98 @@ export const partnerOptions = [
     { value: "3", label: "BOTH" },
 ]
 export const locationsOption = [
+    // Malaysia
     { value: "west_malaysia", label: "WEST MALAYSIA" },
     { value: "east_malaysia", label: "EAST MALAYSIA" },
+    
+    // Singapore
     { value: "singapore", label: "SINGAPORE" },
+    
+    // Philippines
     { value: "philippines", label: "PHILIPPINES" },
+    
+    // Indonesia
+    { value: "indonesia", label: "INDONESIA" },
+    
+    // Thailand
+    { value: "thailand", label: "THAILAND" },
+    
+    // Vietnam
+    { value: "vietnam", label: "VIETNAM" },
+    
+    // Myanmar
+    { value: "myanmar", label: "MYANMAR" },
+    
+    // Chile
+    { value: "northern_region", label: "NORTHERN REGION" },
+    { value: "central_region", label: "CENTRAL REGION" },
+    { value: "southern_region", label: "SOUTHERN REGION" },
+    { value: "austral_region", label: "AUSTRAL REGION" },
+    
+    // Colombia
+    { value: "caribbean_region", label: "CARIBBEAN REGION" },
+    { value: "pacific_region", label: "PACIFIC REGION" },
+    { value: "andean_region", label: "ANDEAN REGION" },
+    { value: "orinoquia_region", label: "ORINOQUIA REGION" },
+    { value: "amazon_region", label: "AMAZON REGION" },
+    
+    // Japan
+    { value: "hokkaido_region", label: "HOKKAIDO REGION" },
+    { value: "tohoku_region", label: "TOHOKU REGION" },
+    { value: "kanto_region", label: "KANTO REGION" },
+    { value: "chubu_region", label: "CHUBU REGION" },
+    { value: "kansai_region", label: "KANSAI REGION" },
+    { value: "chugoku_region", label: "CHUGOKU REGION" },
+    { value: "shikoku_region", label: "SHIKOKU REGION" },
+    { value: "kyushu_region", label: "KYUSHU REGION" },
+    
+    // Macau
+    { value: "macau", label: "MACAU" },
+    
+    // Mexico
+    { value: "mexico", label: "MEXICO" },
+    
+    // United Arab Emirates
+    { value: "uae", label: "UNITED ARAB EMIRATES" },
+    
+    // Australia
+    { value: "new_south_wales", label: "NEW SOUTH WALES" },
+    { value: "victoria", label: "VICTORIA" },
+    { value: "queensland", label: "QUEENSLAND" },
+    { value: "south_australia", label: "SOUTH AUSTRALIA" },
+    { value: "western_australia", label: "WESTERN AUSTRALIA" },
+    { value: "tasmania", label: "TASMANIA" },
+    
+    // Hong Kong
+    { value: "hong_kong", label: "HONG KONG" },
+    
+    // New Zealand
+    { value: "new_zealand", label: "NEW ZEALAND" },
+    
+    // United States
+    { value: "northeast_region", label: "NORTHEAST REGION" },
+    { value: "southeast_region", label: "SOUTHEAST REGION" },
+    { value: "midwest_region", label: "MIDWEST REGION" },
+    { value: "southwest_region", label: "SOUTHWEST REGION" },
+    { value: "west_region", label: "WEST REGION" },
+    { value: "pacific_region", label: "PACIFIC REGION" },
+    
+    // United Kingdom
+    { value: "united_kingdom", label: "UNITED KINGDOM" },
+    
+    // Saudi Arabia
+    { value: "riyadh_region", label: "RIYADH REGION" },
+    { value: "makkah_region", label: "MAKKAH REGION" },
+    { value: "eastern_province", label: "EASTERN PROVINCE" },
+    { value: "asir_region", label: "ASIR REGION" },
+    { value: "qassim_region", label: "QASSIM REGION" },
+    { value: "hail_region", label: "HAIL REGION" },
+    { value: "tabuk_region", label: "TABUK REGION" },
+    { value: "northern_borders", label: "NORTHERN BORDERS" },
+    { value: "jazan_region", label: "JAZAN REGION" },
+    { value: "najran_region", label: "NAJRAN REGION" },
+    { value: "al_bahah_region", label: "AL BAHAH REGION" },
+    { value: "al_jouf_region", label: "AL JOUF REGION" }
 ]
 export const shippingTypeOptions = [
     { value: "normal", label: "NORMAL" },

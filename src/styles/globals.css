@@ -34,3 +34,23 @@
         background-color: #f5f5f5;
     }
 } 
+
+/* Pill button style to match pink fill with red outline */
+.btn.btn-pill {
+    border-radius: 9999px;
+    background-color: #ffd6de; /* light pink */
+    border: 1px solid #e74c3c; /* red outline */
+    color: #333333;
+}
+
+.btn.btn-pill:hover,
+.btn.btn-pill:focus {
+    background-color: #ffc7d2; /* slightly darker pink on hover */
+    border-color: #d94435;
+    color: #111111;
+}
+
+.btn.btn-pill:active {
+    background-color: #ffb8c5;
+    border-color: #c63d30;
+}
