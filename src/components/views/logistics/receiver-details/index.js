@@ -12,9 +12,6 @@ import moment from 'moment';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
-import axios from '@/components/api/axios';
-
-
 
 const customStyles = {
     control: (styles) => ({
@@ -103,7 +100,6 @@ const schema = yup.object().shape({
 
 const SendersDetail = () => {
     const router = useRouter();
-    const pathName = router.asPath;
     const categorySlug = router.query.category;
     const [isDraft, setIsDraft] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -125,68 +121,6 @@ const SendersDetail = () => {
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
-    const [westMalaysiaZipcodes, setWestMalaysiaZipcodes] = useState(new Set());
-    const [isLoadingZipcodes, setIsLoadingZipcodes] = useState(false);
-
-    // Function to fetch West Malaysia zipcodes from API
-    // const fetchWestMalaysiaZipcodes = async () => {
-    //     if (westMalaysiaZipcodes.size > 0) return; // Already loaded
-
-    //     setIsLoadingZipcodes(true);
-    //     try {
-    //         const allZipcodes = new Set();
-    //         let page = 1;
-    //         let hasMorePages = true;
-
-    //         while (hasMorePages) {
-    //             const response = await axios.get('/zipcodes', {
-    //                 params: {
-    //                     page: page,
-    //                     per_page: 2000,
-    //                     region: 'west_malaysia',
-    //                     country: 'MY'
-    //                 }
-    //             });
-
-    //             const data = response.data;
-
-    //             if (data.data && data.data.length > 0) {
-    //                 data.data.forEach(item => {
-    //                     allZipcodes.add(item.zipcode);
-    //                 });
-
-    //                 // Check if there are more pages
-    //                 if (data.pagination && data.pagination.current_page < data.pagination.last_page) {
-    //                     page++;
-    //                 } else {
-    //                     hasMorePages = false;
-    //                 }
-    //             } else {
-    //                 hasMorePages = false;
-    //             }
-    //         }
-
-    //         setWestMalaysiaZipcodes(allZipcodes);
-    //         console.log(`Loaded ${allZipcodes.size} West Malaysia zipcodes`);
-    //         console.log('Sample zipcodes:', Array.from(allZipcodes).slice(0, 10));
-    //         console.log('Is 87000 in West Malaysia?', allZipcodes.has('87000'));
-    //     } catch (error) {
-    //         console.error('Error fetching West Malaysia zipcodes:', error);
-    //         // Fallback to hardcoded logic if API fails
-    //         const fallbackZipcodes = new Set();
-    //         // Only include West Malaysia postcodes (excluding East Malaysia ranges)
-    //         for (let i = 1000; i <= 86999; i++) {
-    //             fallbackZipcodes.add(i.toString().padStart(5, '0'));
-    //         }
-    //         // Add some known West Malaysia postcodes that might be missing
-    //         const knownWestMalaysia = ['50000', '50100', '50200', '50300', '50400', '50500', '50600', '50700', '50800', '50900'];
-    //         knownWestMalaysia.forEach(code => fallbackZipcodes.add(code));
-    //         setWestMalaysiaZipcodes(fallbackZipcodes);
-    //         console.log('Using fallback zipcodes due to API error');
-    //     } finally {
-    //         setIsLoadingZipcodes(false);
-    //     }
-    // };
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
@@ -226,9 +160,7 @@ const SendersDetail = () => {
             console.log('West Malaysia state detected, disabling declaration');
             return false;
         }
-
-   
-
+        console.log('Declaration form enabled');
         return true;
     };
 
@@ -449,12 +381,12 @@ const SendersDetail = () => {
                         }
                     }
 
-                    // if (response.data.item_image_url || response.data.authorize_letter_url) {
-                    //     setExistingFiles({
-                    //         item_image_url: response.data.item_image || '',
-                    //         authorize_letter_url: response.data.authorize_letter || ''
-                    //     });
-                    // }
+                    if (response.data.item_image_url || response.data.authorize_letter_url) {
+                        setExistingFiles({
+                            item_image_url: response.data.item_image || '',
+                            authorize_letter_url: response.data.authorize_letter || ''
+                        });
+                    }
                 } else {
                     setLoading(false);
                     formik.setFieldValue('name', '');
@@ -707,11 +639,6 @@ const SendersDetail = () => {
         }
     }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
 
-    // Fetch West Malaysia zipcodes on component mount
-    // useEffect(() => {
-    //     fetchWestMalaysiaZipcodes();
-    // }, []);
-
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
         if (receivingAddress && receivingAddress.state) {
@@ -733,65 +660,6 @@ const SendersDetail = () => {
         }
     }, [receivingAddress.state, receivingAddress.country]);
 
-    // Auto-enable/disable declaration form based on postcode
-    // Note: This useEffect is now disabled to prevent popup while typing
-    // Validation is now handled manually in handlePostcodeBlur and onKeyDown
-    /*
-    useEffect(() => {
-        // Don't validate if still loading zipcodes
-        if (isLoadingZipcodes) return;
-        
-        // Only validate if postcode field has been touched and has a value
-        if (!formik.touched.postcode || !formik.values.postcode) return;
-        
-        const shouldEnableDeclaration = validatePostcodeForDeclaration(
-            formik.values.country, 
-            formik.values.country, 
-            formik.values.state
-        );
-        
-        if (shouldEnableDeclaration && !formik.values.declaration_form) {
-            formik.setFieldValue('declaration_form', 1);
-            // Show popup when declaration form is auto-enabled
-            setShowDeclarationPopup(true);
-        } else if (!shouldEnableDeclaration && formik.values.declaration_form) {
-            formik.setFieldValue('declaration_form', 0);
-            setDeclarationAgreed(false);
-        }
-    }, [formik.touched.postcode, formik.values.postcode, formik.values.country, formik.values.state, westMalaysiaZipcodes, isLoadingZipcodes]);
-    */
-
-    // Handle postcode field blur to trigger declaration validation
-    // const handlePostcodeBlur = (e) => {
-    //     formik.handleBlur(e);
-
-    //     // Only validate if we have a postcode value and zipcodes are loaded
-    //     if (e.target.value && !isLoadingZipcodes) {
-    //         console.log('Postcode blur triggered with:', e.target.value);
-    //         console.log('West Malaysia zipcodes loaded:', westMalaysiaZipcodes.size);
-    //         console.log('Current country:', formik.values.country);
-
-    //         const shouldEnableDeclaration = validatePostcodeForDeclaration(
-    //             formik.values.country,
-    //             formik.values.country,
-    //             formik.values.state
-    //         );
-
-    //         console.log('Should enable declaration:', shouldEnableDeclaration);
-    //         console.log('Is postcode in West Malaysia:', westMalaysiaZipcodes.has(e.target.value));
-
-    //         if (shouldEnableDeclaration) {
-    //             console.log('Enabling declaration form and showing popup');
-    //             formik.setFieldValue('declaration_form', 1);
-    //             setShowDeclarationPopup(true);
-    //         } else {
-    //             console.log('Disabling declaration form');
-    //             formik.setFieldValue('declaration_form', 0);
-    //             setDeclarationAgreed(false);
-    //         }
-    //     }
-    // };
-
     // Handle declaration popup actions
     const handleDeclarationAgree = () => {
         setDeclarationAgreed(true);
@@ -810,7 +678,6 @@ const SendersDetail = () => {
             formik.setFieldValue('declaration_form', 0);
         }
     };
-
 
     const handleFileChange = (event, fieldName) => {
         const files = event.currentTarget.files;
