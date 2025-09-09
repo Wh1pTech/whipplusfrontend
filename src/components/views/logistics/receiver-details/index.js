@@ -12,9 +12,6 @@ import moment from 'moment';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
-import axios from '@/components/api/axios';
-
-
 
 const customStyles = {
     control: (styles) => ({
@@ -87,6 +84,11 @@ const schema = yup.object().shape({
     declaration_form: yup.number().nullable(),
     declaration_name: yup.string().nullable(),
     product_item: yup.string().nullable(),
+    item_image: yup.mixed().when('declaration_form', {
+        is: 1,
+        then: () => yup.mixed().required('Item image is required when declaration form is enabled'),
+        otherwise: () => yup.mixed().nullable()
+    }),
 })
     .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
         const { delivery_type, ssm, ic } = values;
@@ -99,11 +101,22 @@ const schema = yup.object().shape({
             }
         }
         return true;
+    })
+    .test('item-image-required', 'Item image is required when declaration form is enabled', function (values) {
+        const { declaration_form, item_image } = values;
+        if (declaration_form === 1) {
+            if (!item_image) {
+                return this.createError({
+                    path: 'item_image',
+                    message: 'Item image is required when declaration form is enabled',
+                });
+            }
+        }
+        return true;
     });
 
 const SendersDetail = () => {
     const router = useRouter();
-    const pathName = router.asPath;
     const categorySlug = router.query.category;
     const [isDraft, setIsDraft] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -125,76 +138,12 @@ const SendersDetail = () => {
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
-    const [westMalaysiaZipcodes, setWestMalaysiaZipcodes] = useState(new Set());
-    const [isLoadingZipcodes, setIsLoadingZipcodes] = useState(false);
-
-    // Function to fetch West Malaysia zipcodes from API
-    const fetchWestMalaysiaZipcodes = async () => {
-        if (westMalaysiaZipcodes.size > 0) return; // Already loaded
-
-        setIsLoadingZipcodes(true);
-        try {
-            const allZipcodes = new Set();
-            let page = 1;
-            let hasMorePages = true;
-
-            while (hasMorePages) {
-                const response = await axios.get('/zipcodes', {
-                    params: {
-                        page: page,
-                        per_page: 2000,
-                        region: 'west_malaysia',
-                        country: 'MY'
-                    }
-                });
-
-                const data = response.data;
-
-                if (data.data && data.data.length > 0) {
-                    data.data.forEach(item => {
-                        allZipcodes.add(item.zipcode);
-                    });
-
-                    // Check if there are more pages
-                    if (data.pagination && data.pagination.current_page < data.pagination.last_page) {
-                        page++;
-                    } else {
-                        hasMorePages = false;
-                    }
-                } else {
-                    hasMorePages = false;
-                }
-            }
-
-            setWestMalaysiaZipcodes(allZipcodes);
-            console.log(`Loaded ${allZipcodes.size} West Malaysia zipcodes`);
-            console.log('Sample zipcodes:', Array.from(allZipcodes).slice(0, 10));
-            console.log('Is 87000 in West Malaysia?', allZipcodes.has('87000'));
-        } catch (error) {
-            console.error('Error fetching West Malaysia zipcodes:', error);
-            // Fallback to hardcoded logic if API fails
-            const fallbackZipcodes = new Set();
-            // Only include West Malaysia postcodes (excluding East Malaysia ranges)
-            for (let i = 1000; i <= 86999; i++) {
-                fallbackZipcodes.add(i.toString().padStart(5, '0'));
-            }
-            // Add some known West Malaysia postcodes that might be missing
-            const knownWestMalaysia = ['50000', '50100', '50200', '50300', '50400', '50500', '50600', '50700', '50800', '50900'];
-            knownWestMalaysia.forEach(code => fallbackZipcodes.add(code));
-            setWestMalaysiaZipcodes(fallbackZipcodes);
-            console.log('Using fallback zipcodes due to API error');
-        } finally {
-            setIsLoadingZipcodes(false);
-        }
-    };
 
     // Function to validate postcode and auto-enable declaration form
-    const validatePostcodeForDeclaration = (postcode, country, state) => {
-        if (!postcode) return false;
+    const validatePostcodeForDeclaration = (country, state) => {
+       
 
-        const postcodeStr = postcode.toString().trim();
-
-        console.log('Validating postcode:', postcodeStr, 'for country:', country);
+        console.log('Validating for country:', country, 'state:', state);
 
         // For all countries except Malaysia (MY), enable declaration form
         if (country !== 'MY') {
@@ -202,42 +151,36 @@ const SendersDetail = () => {
             return true;
         }
 
-        // For Malaysia (MY), check if it's NOT West Malaysia
-        // If the postcode is in West Malaysia, return false (no declaration needed)
-        // If the postcode is NOT in West Malaysia, return true (declaration needed)
+        // West Malaysia states that should NOT show declaration form
+        const westMalaysiaStates = [
+            'Johor',
+            'Kedah', 
+            'Kelantan',
+            'Malacca',
+            'Melaka',
+            'Negeri Sembilan',
+            'Pahang',
+            'Penang',
+            'Pulau Pinang',
+            'Perak',
+            'Perlis',
+            'Selangor',
+            'Terengganu'
+        ];
 
-        // First, check if it's a known East Malaysia postcode (this takes priority over API data)
-        const postcodeNum = parseInt(postcodeStr);
+        // Check if the state is in West Malaysia
+        const isWestMalaysiaState = westMalaysiaStates.includes(state);
+        console.log('Is West Malaysia state:', isWestMalaysiaState, 'State:', state);
 
-        // Sabah postcodes: 87000-91999
-        const isSabah = postcodeNum >= 87000 && postcodeNum <= 91999;
-
-        // Sarawak postcodes: 93000-98859
-        const isSarawak = postcodeNum >= 93000 && postcodeNum <= 98859;
-
-        const isEastMalaysia = isSabah || isSarawak;
-        console.log('Is East Malaysia postcode (hardcoded check):', isEastMalaysia, 'Sabah:', isSabah, 'Sarawak:', isSarawak);
-
-        // If it's a known East Malaysia postcode, always enable declaration (return true)
-        if (isEastMalaysia) {
-            console.log('Known East Malaysia postcode detected, enabling declaration regardless of API data');
-            return true;
-        }
-
-        // If zipcodes are still loading, use fallback logic for other postcodes
-        if (isLoadingZipcodes || westMalaysiaZipcodes.size === 0) {
-            console.log('Using fallback logic for postcode validation');
-            // If it's not East Malaysia, assume it's West Malaysia (return false)
+        // If it's a West Malaysia state, don't show declaration form
+        if (isWestMalaysiaState) {
+            console.log('West Malaysia state detected, disabling declaration');
             return false;
         }
-
-        const isWestMalaysia = westMalaysiaZipcodes.has(postcodeStr);
-        console.log('Is West Malaysia postcode (from API):', isWestMalaysia);
-        console.log('West Malaysia zipcodes available:', westMalaysiaZipcodes.size);
-        console.log('Checking postcode:', postcodeStr, 'in West Malaysia set:', isWestMalaysia);
-
-        return !isWestMalaysia;
+        console.log('Declaration form enabled');
+        return true;
     };
+
     const formik = useFormik({
         initialValues: {
             address_type: "receiving",
@@ -269,8 +212,8 @@ const SendersDetail = () => {
             bank_account_name: receivingAddress && receivingAddress.bank_account_name ? receivingAddress.bank_account_name : '',
             identification_number: receivingAddress && receivingAddress.identification_number ? receivingAddress.identification_number : '',
             item_description: receivingAddress && receivingAddress.item_description ? receivingAddress.item_description : '',
-            item_quantity: receivingAddress && receivingAddress.item_quantity ? receivingAddress.item_quantity : '',
-            item_price: receivingAddress && receivingAddress.item_price ? receivingAddress.item_price : '',
+            item_quantity: receivingAddress && receivingAddress.item_quantity ? receivingAddress.item_quantity : 0,
+            item_price: receivingAddress && receivingAddress.item_price ? receivingAddress.item_price : 0,
             item_image: '',
             authorize_letter: '',
             ssm: receivingAddress && receivingAddress.ssm ? receivingAddress.ssm : '',
@@ -437,10 +380,9 @@ const SendersDetail = () => {
                     setReceivingAddress(requiredfield);
 
                     // Check declaration form condition after API loads data
-                    if (rest.postcode && !isLoadingZipcodes) {
-                        console.log('API loaded postcode:', rest.postcode, 'checking declaration condition');
+                    if (rest.state) {
+                        console.log('API loaded state:', rest.state, 'checking declaration condition');
                         const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                            rest.postcode,
                             rest.country,
                             rest.state
                         );
@@ -456,12 +398,12 @@ const SendersDetail = () => {
                         }
                     }
 
-                    // if (response.data.item_image_url || response.data.authorize_letter_url) {
-                    //     setExistingFiles({
-                    //         item_image_url: response.data.item_image || '',
-                    //         authorize_letter_url: response.data.authorize_letter || ''
-                    //     });
-                    // }
+                    if (response.data.item_image_url || response.data.authorize_letter_url) {
+                        setExistingFiles({
+                            item_image_url: response.data.item_image || '',
+                            authorize_letter_url: response.data.authorize_letter || ''
+                        });
+                    }
                 } else {
                     setLoading(false);
                     formik.setFieldValue('name', '');
@@ -513,10 +455,9 @@ const SendersDetail = () => {
                         console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
 
                         // Check declaration form condition after API loads data
-                        if (response.data.receiving_address.postcode && !isLoadingZipcodes) {
-                            console.log('API loaded postcode:', response.data.receiving_address.postcode, 'checking declaration condition');
+                        if (response.data.receiving_address.state) {
+                            console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
                             const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                                response.data.receiving_address.postcode,
                                 response.data.receiving_address.country,
                                 response.data.receiving_address.state
                             );
@@ -715,17 +656,11 @@ const SendersDetail = () => {
         }
     }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
 
-    // Fetch West Malaysia zipcodes on component mount
-    useEffect(() => {
-        fetchWestMalaysiaZipcodes();
-    }, []);
-
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
-        if (!isLoadingZipcodes && westMalaysiaZipcodes.size > 0 && receivingAddress && receivingAddress.postcode) {
-            console.log('Zipcodes loaded, checking declaration condition for existing postcode:', receivingAddress.postcode);
+        if (receivingAddress && receivingAddress.state) {
+            console.log('Checking declaration condition for existing state:', receivingAddress.state);
             const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                receivingAddress.postcode,
                 receivingAddress.country,
                 receivingAddress.state
             );
@@ -740,66 +675,7 @@ const SendersDetail = () => {
                 setDeclarationAgreed(false);
             }
         }
-    }, [isLoadingZipcodes, westMalaysiaZipcodes.size, receivingAddress]);
-
-    // Auto-enable/disable declaration form based on postcode
-    // Note: This useEffect is now disabled to prevent popup while typing
-    // Validation is now handled manually in handlePostcodeBlur and onKeyDown
-    /*
-    useEffect(() => {
-        // Don't validate if still loading zipcodes
-        if (isLoadingZipcodes) return;
-        
-        // Only validate if postcode field has been touched and has a value
-        if (!formik.touched.postcode || !formik.values.postcode) return;
-        
-        const shouldEnableDeclaration = validatePostcodeForDeclaration(
-            formik.values.postcode, 
-            formik.values.country, 
-            formik.values.state
-        );
-        
-        if (shouldEnableDeclaration && !formik.values.declaration_form) {
-            formik.setFieldValue('declaration_form', 1);
-            // Show popup when declaration form is auto-enabled
-            setShowDeclarationPopup(true);
-        } else if (!shouldEnableDeclaration && formik.values.declaration_form) {
-            formik.setFieldValue('declaration_form', 0);
-            setDeclarationAgreed(false);
-        }
-    }, [formik.touched.postcode, formik.values.postcode, formik.values.country, formik.values.state, westMalaysiaZipcodes, isLoadingZipcodes]);
-    */
-
-    // Handle postcode field blur to trigger declaration validation
-    const handlePostcodeBlur = (e) => {
-        formik.handleBlur(e);
-
-        // Only validate if we have a postcode value and zipcodes are loaded
-        if (e.target.value && !isLoadingZipcodes) {
-            console.log('Postcode blur triggered with:', e.target.value);
-            console.log('West Malaysia zipcodes loaded:', westMalaysiaZipcodes.size);
-            console.log('Current country:', formik.values.country);
-
-            const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                e.target.value,
-                formik.values.country,
-                formik.values.state
-            );
-
-            console.log('Should enable declaration:', shouldEnableDeclaration);
-            console.log('Is postcode in West Malaysia:', westMalaysiaZipcodes.has(e.target.value));
-
-            if (shouldEnableDeclaration) {
-                console.log('Enabling declaration form and showing popup');
-                formik.setFieldValue('declaration_form', 1);
-                setShowDeclarationPopup(true);
-            } else {
-                console.log('Disabling declaration form');
-                formik.setFieldValue('declaration_form', 0);
-                setDeclarationAgreed(false);
-            }
-        }
-    };
+    }, [receivingAddress.state, receivingAddress.country]);
 
     // Handle declaration popup actions
     const handleDeclarationAgree = () => {
@@ -815,11 +691,12 @@ const SendersDetail = () => {
 
     const handleDeclarationClose = () => {
         setShowDeclarationPopup(false);
-        if (!declarationAgreed) {
-            formik.setFieldValue('declaration_form', 0);
-        }
-    };
+        // if (!declarationAgreed) {
+        //     formik.setFieldValue('declaration_form', 0);
+        // }
+        formik.setFieldValue('declaration_agreed_at', '');
 
+    };
 
     const handleFileChange = (event, fieldName) => {
         const files = event.currentTarget.files;
@@ -1125,38 +1002,37 @@ const SendersDetail = () => {
                                             id="postcode"
                                             placeholder="Insert Postcode"
                                             onChange={formik.handleChange}
-                                            onBlur={handlePostcodeBlur}
-                                            disabled={showDeclarationPopup}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter') {
-                                                    e.preventDefault();
-                                                    formik.setFieldTouched('postcode', true);
+                                            // onBlur={handlePostcodeBlur}
+                                            // onKeyDown={(e) => {
+                                            //     if (e.key === 'Enter') {
+                                            //         e.preventDefault();
+                                            //         formik.setFieldTouched('postcode', true);
 
-                                                    console.log('Enter key pressed with postcode:', e.target.value);
-                                                    console.log('West Malaysia zipcodes loaded:', westMalaysiaZipcodes.size);
-                                                    console.log('Current country:', formik.values.country);
+                                            //         console.log('Enter key pressed with postcode:', e.target.value);
+                                            //         console.log('West Malaysia zipcodes loaded:', westMalaysiaZipcodes.size);
+                                            //         console.log('Current country:', formik.values.country);
 
-                                                    // Trigger validation immediately
-                                                    const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                                                        e.target.value,
-                                                        formik.values.country,
-                                                        formik.values.state
-                                                    );
+                                            //         // Trigger validation immediately
+                                            //         const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                                            //             e.target.value,
+                                            //             formik.values.country,
+                                            //             formik.values.state
+                                            //         );
 
-                                                    console.log('Should enable declaration:', shouldEnableDeclaration);
-                                                    console.log('Is postcode in West Malaysia:', westMalaysiaZipcodes.has(e.target.value));
+                                            //         console.log('Should enable declaration:', shouldEnableDeclaration);
+                                            //         console.log('Is postcode in West Malaysia:', westMalaysiaZipcodes.has(e.target.value));
 
-                                                    if (shouldEnableDeclaration) {
-                                                        console.log('Enabling declaration form and showing popup');
-                                                        formik.setFieldValue('declaration_form', 1);
-                                                        setShowDeclarationPopup(true);
-                                                    } else {
-                                                        console.log('Disabling declaration form');
-                                                        formik.setFieldValue('declaration_form', 0);
-                                                        setDeclarationAgreed(false);
-                                                    }
-                                                }
-                                            }}
+                                            //         if (shouldEnableDeclaration) {
+                                            //             console.log('Enabling declaration form and showing popup');
+                                            //             formik.setFieldValue('declaration_form', 1);
+                                            //             setShowDeclarationPopup(true);
+                                            //         } else {
+                                            //             console.log('Disabling declaration form');
+                                            //             formik.setFieldValue('declaration_form', 0);
+                                            //             setDeclarationAgreed(false);
+                                            //         }
+                                            //     }
+                                            // }}
                                         />
                                         {formik.errors.postcode && formik.touched.postcode && (
                                             <p className=" text-danger">{formik.errors.postcode}</p>
@@ -1184,7 +1060,23 @@ const SendersDetail = () => {
                                             placeholder="Select State"
                                             value={stateOptions.filter(e => e.value == formik?.values?.state)}
                                             onChange={(e) => {
-                                                formik.setFieldValue('state', e.value)
+                                                formik.setFieldValue('state', e.value);
+                                                
+                                                const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                                                    formik.values.country,
+                                                    e.value
+                                                );
+                                                
+                                                if (shouldEnableDeclaration) {
+                                                    formik.setFieldValue('declaration_form', 1);
+                                                    formik.setFieldValue('declaration_agreed_at', '');
+                                                    setShowDeclarationPopup(true);
+                                                } else {
+                                                    formik.setFieldValue('declaration_form', 0);
+                                                    formik.setFieldValue('declaration_agreed_at', '');
+                                                    setDeclarationAgreed(false);
+                                                }
+                                                
                                             }}
                                             isDisabled={showDeclarationPopup}
                                             options={stateOptions}
@@ -1208,6 +1100,7 @@ const SendersDetail = () => {
                                             onChange={(e) => {
                                                 formik.setFieldValue('country', e.value);
                                                 formik.setFieldValue('cod_collection_value', 0);
+                                                formik.setFieldValue('declaration_agreed_at', '');
                                             }}
                                             isDisabled={showDeclarationPopup}
                                             options={CountryOptions}
@@ -1471,7 +1364,7 @@ const SendersDetail = () => {
                                     </div>
                                 </div>
                                 {/* Declaration form is auto-enabled based on postcode - no UI toggle needed */}
-                                {isLoadingZipcodes && (
+                                {/* {isLoadingZipcodes && (
                                     <div className="mb-3 row gap-0 column-gap-2">
                                         <div className="col-sm-7 ms-auto">
                                             <div className="d-flex align-items-center">
@@ -1482,7 +1375,7 @@ const SendersDetail = () => {
                                             </div>
                                         </div>
                                     </div>
-                                )}
+                                )} */}
 
                                 {console.log('Declaration form value:', formik.values.declaration_form, 'Type:', typeof formik.values.declaration_form)}
                                 {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
