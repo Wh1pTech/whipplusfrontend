@@ -84,6 +84,11 @@ const schema = yup.object().shape({
     declaration_form: yup.number().nullable(),
     declaration_name: yup.string().nullable(),
     product_item: yup.string().nullable(),
+    item_image: yup.mixed().when('declaration_form', {
+        is: 1,
+        then: () => yup.mixed().required('Item image is required when declaration form is enabled'),
+        otherwise: () => yup.mixed().nullable()
+    }),
 })
     .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
         const { delivery_type, ssm, ic } = values;
@@ -92,6 +97,18 @@ const schema = yup.object().shape({
                 return this.createError({
                     path: 'ssm', // You can also use 'ic' or a general form-level error key
                     message: 'Either SSM or IC is required when COD is enabled',
+                });
+            }
+        }
+        return true;
+    })
+    .test('item-image-required', 'Item image is required when declaration form is enabled', function (values) {
+        const { declaration_form, item_image } = values;
+        if (declaration_form === 1) {
+            if (!item_image) {
+                return this.createError({
+                    path: 'item_image',
+                    message: 'Item image is required when declaration form is enabled',
                 });
             }
         }
