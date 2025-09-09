@@ -691,9 +691,11 @@ const SendersDetail = () => {
 
     const handleDeclarationClose = () => {
         setShowDeclarationPopup(false);
-        if (!declarationAgreed) {
-            formik.setFieldValue('declaration_form', 0);
-        }
+        // if (!declarationAgreed) {
+        //     formik.setFieldValue('declaration_form', 0);
+        // }
+        formik.setFieldValue('declaration_agreed_at', '');
+
     };
 
     const handleFileChange = (event, fieldName) => {
@@ -1067,9 +1069,11 @@ const SendersDetail = () => {
                                                 
                                                 if (shouldEnableDeclaration) {
                                                     formik.setFieldValue('declaration_form', 1);
+                                                    formik.setFieldValue('declaration_agreed_at', '');
                                                     setShowDeclarationPopup(true);
                                                 } else {
                                                     formik.setFieldValue('declaration_form', 0);
+                                                    formik.setFieldValue('declaration_agreed_at', '');
                                                     setDeclarationAgreed(false);
                                                 }
                                                 
@@ -1096,7 +1100,7 @@ const SendersDetail = () => {
                                             onChange={(e) => {
                                                 formik.setFieldValue('country', e.value);
                                                 formik.setFieldValue('cod_collection_value', 0);
-                                            
+                                                formik.setFieldValue('declaration_agreed_at', '');
                                             }}
                                             isDisabled={showDeclarationPopup}
                                             options={CountryOptions}
