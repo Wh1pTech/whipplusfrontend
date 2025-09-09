@@ -248,8 +248,9 @@ const Menu = () => {
             {ordersData.map((order, index)=>
             {
                 if (currentCategory && currentCategory.includes('new-order')) {
-                   return <OrderDetailsCard details={addedItemsData} onOrderAdded={loadCartData} onEditLoading={(v)=> setReceiverLoading(v)} orderDetail={order} index={index} />
+                   return <OrderDetailsCard key={order.id || index} details={addedItemsData} onOrderAdded={loadCartData} onEditLoading={(v)=> setReceiverLoading(v)} orderDetail={order} index={index} />
                 }
+                return null;
             })}
 
             

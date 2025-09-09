@@ -207,22 +207,26 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                 <p className='fs-20 fw-bold mb-4'>Sender Details</p>
 
                                 {/* Name - full row */}
-                                <div className="mb-2 row g-2 align-items-center">
-                                    <label htmlFor="name" className="col-sm-1 col-form-label fs-16">Name</label>
-                                    <div className="col-sm-11">
-                                        <input readOnly={isReadOnly} type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
-                                        {formik.errors.name && formik.touched.name && (
-                                            <p className="text-danger">{formik.errors.name}</p>
-                                        )}
+                                <div className="mb-3 row g-3">
+                                    <div className="col-12">
+                                        <div className="row g-2">
+                                            <label htmlFor="name" className="col-2 col-form-label fs-16">Name</label>
+                                            <div className="col-10">
+                                                <input readOnly={isReadOnly} type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                                                {formik.errors.name && formik.touched.name && (
+                                                    <p className="text-danger">{formik.errors.name}</p>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* Mobile + Email */}
-                                <div className="mb-2 row align-items-start">
-                                    <div className="col-sm-6">
+                                <div className="mb-3 row g-3">
+                                    <div className="col-md-6">
                                         <div className="row g-2">
-                                            <label className="col-sm-2 col-form-label fs-16">Mobile</label>
-                                            <div className="col-sm-10">
+                                            <label className="col-4 col-form-label fs-16">Mobile</label>
+                                            <div className="col-8">
                                                 <input
                                                     readOnly={isReadOnly}
                                                     type="text"
@@ -249,10 +253,10 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                         </div>
                                     </div>
                                     
-                                    <div className="col-sm-6">
+                                    <div className="col-md-6">
                                         <div className='row g-2'>
-                                            <label htmlFor="email" className="col-sm-2 col-form-label fs-16">Email</label>
-                                            <div className="col-sm-10">
+                                            <label htmlFor="email" className="col-4 col-form-label fs-16">Email</label>
+                                            <div className="col-8">
                                                 <input readOnly={isReadOnly} type="email" name="email" value={formik.values.email} className={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Enter email" onChange={formik.handleChange} />
                                                 {formik.errors.email && formik.touched.email && (
                                                     <p className="text-danger">{formik.errors.email}</p>
@@ -260,38 +264,40 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                             </div>
                                         </div>
                                     </div>
-                                    
                                 </div>
 
                                 {/* Address - single field */}
-                                <div className="mb-2 row g-2 align-items-center">
-                                    <label htmlFor="street_name" className="col-sm-1 col-form-label fs-16">Address</label>
-                                    <div className="col-sm-11">
-                                        <input readOnly={isReadOnly} type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Enter address, starting with unit number, block, building etc." onChange={formik.handleChange} />
-                                        {formik.errors.street_name && formik.touched.street_name && (
-                                            <p className="text-danger">{formik.errors.street_name}</p>
-                                        )}
+                                <div className="mb-3 row g-3">
+                                    <div className="col-12">
+                                        <div className="row g-2">
+                                            <label htmlFor="street_name" className="col-2 col-form-label fs-16">Address</label>
+                                            <div className="col-10">
+                                                <input readOnly={isReadOnly} type="text" name="street_name" value={formik.values.street_name} className={`form-control p-2 ${formik.errors.street_name && formik.touched.street_name && "error"}`} id="street_name" placeholder="Enter address, starting with unit number, block, building etc." onChange={formik.handleChange} />
+                                                {formik.errors.street_name && formik.touched.street_name && (
+                                                    <p className="text-danger">{formik.errors.street_name}</p>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* City + Postcode */}
-                                <div className="mb-2 row align-items-start">
-                                    <div className='col-sm-6'>
-                                    <div className='row g-2'>
-                                        <label className="col-sm-2 col-form-label fs-16">City</label>
-                                        <div className="col-sm-10">
-                                            <input readOnly={isReadOnly} type="text" name="city" value={formik.values.city} className={`form-control p-2 ${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="City" onChange={formik.handleChange} />
-                                            {formik.errors.city && formik.touched.city && (
-                                                <p className="text-danger">{formik.errors.city}</p>
-                                            )}
-                                        </div>
+                                <div className="mb-3 row g-3">
+                                    <div className='col-md-6'>
+                                        <div className='row g-2'>
+                                            <label className="col-4 col-form-label fs-16">City</label>
+                                            <div className="col-8">
+                                                <input readOnly={isReadOnly} type="text" name="city" value={formik.values.city} className={`form-control p-2 ${formik.errors.city && formik.touched.city && "error"}`} id="city" placeholder="City" onChange={formik.handleChange} />
+                                                {formik.errors.city && formik.touched.city && (
+                                                    <p className="text-danger">{formik.errors.city}</p>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
-                                    <div className='col-sm-6'>
-                                    <div className='row g-2'>
-                                        <label className="col-sm-2 col-form-label fs-16">Postcode</label>
-                                        <div className="col-sm-10">
-                                          
+                                    <div className='col-md-6'>
+                                        <div className='row g-2'>
+                                            <label className="col-4 col-form-label fs-16">Postcode</label>
+                                            <div className="col-8">
                                                 <input readOnly={isReadOnly} type="text" name="postcode" value={formik.values.postcode} className={`form-control p-2 ${formik.errors.postcode && formik.touched.postcode && "error"}`} id="postcode" placeholder="Postcode" onChange={formik.handleChange} />
                                                 {formik.errors.postcode && formik.touched.postcode && (
                                                     <p className="text-danger">{formik.errors.postcode}</p>
@@ -302,12 +308,11 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                 </div>
 
                                 {/* Country + State */}
-                                <div className="mb-3 row align-items-start">
-                                    <div className='col-sm-6'>
+                                <div className="mb-3 row g-3">
+                                    <div className='col-md-6'>
                                         <div className='row g-2'>
-                                            <label className="col-sm-2 col-form-label fs-16">Country</label>
-                                            <div className="col-sm-10">
-                                                
+                                            <label className="col-4 col-form-label fs-16">Country</label>
+                                            <div className="col-8">
                                                 <Select
                                                     type="text"
                                                     styles={customStyles}
@@ -324,11 +329,10 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="col-sm-6">
+                                    <div className="col-md-6">
                                         <div className='row g-2'>
-                                            <label className="col-sm-2 col-form-label fs-16">State</label>
-                                            <div className="col-sm-10">
-                                                
+                                            <label className="col-4 col-form-label fs-16">State</label>
+                                            <div className="col-8">
                                                 <Select
                                                     type="text"
                                                     styles={customStyles}
