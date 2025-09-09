@@ -1071,11 +1071,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 id="country"
                                                                 placeholder="Select country"
                                                                 value={CountryOptions.filter(e => e.value == formik?.values?.country)}
-                                                                onChange={(e) => { formik.setFieldValue('country', e.value)
+                                                                onChange={(e) => {
+                                                                    formik.setFieldValue('country', e.value)
                                                                     formik.setFieldValue('declaration_form', 0);
                                                                     setDeclarationAgreed(false);
                                                                     formik.setFieldValue('declaration_agreed_at', '');
-                                                                 }}
+                                                                }}
                                                                 options={CountryOptions}
                                                             />
                                                         </div>
@@ -1094,14 +1095,14 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 id="state"
                                                                 placeholder="Select state"
                                                                 value={stateOptions.filter(e => e.value == formik?.values?.state)}
-                                                                onChange={(e) => { 
+                                                                onChange={(e) => {
                                                                     formik.setFieldValue('state', e.value)
                                                                     // Trigger validation when state changes
                                                                     const shouldEnableDeclaration = validatePostcodeForDeclaration(
                                                                         formik.values.country,
                                                                         e.value
                                                                     );
-                                                                    
+
                                                                     if (shouldEnableDeclaration) {
                                                                         console.log('Enabling declaration form after state change');
                                                                         formik.setFieldValue('declaration_form', 1);
@@ -1111,7 +1112,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         formik.setFieldValue('declaration_form', 0);
                                                                         setDeclarationAgreed(false);
                                                                     }
-                                                                
+
                                                                 }}
                                                                 options={stateOptions}
                                                             />
@@ -1467,22 +1468,22 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                         </div>
                                                     </div>
                                                     {((formik?.values?.country == 'SG') || (formik?.values?.country == 'PH')) && <div className='col-md-6'>
-                                                            <div className="row g-2 mb-3">
-                                                                <label className="col-4 col-form-label fs-16">Cod Collection Value</label>
-                                                                <div className="col-8">
-                                                                    <input
-                                                                        type="number"
-                                                                        className="form-control p-2"
-                                                                        name='cod_collection_value'
-                                                                        value={formik?.values?.cod_collection_value}
-                                                                        readOnly
-                                                                    />
-                                                                    {formik.errors.cod_price && formik.touched.cod_price && (
-                                                                        <p className="text-danger">{formik.errors.cod_price}</p>
-                                                                    )}
-                                                                </div>
+                                                        <div className="row g-2 mb-3">
+                                                            <label className="col-4 col-form-label fs-16">Cod Collection Value</label>
+                                                            <div className="col-8">
+                                                                <input
+                                                                    type="number"
+                                                                    className="form-control p-2"
+                                                                    name='cod_collection_value'
+                                                                    value={formik?.values?.cod_collection_value}
+                                                                    readOnly
+                                                                />
+                                                                {formik.errors.cod_price && formik.touched.cod_price && (
+                                                                    <p className="text-danger">{formik.errors.cod_price}</p>
+                                                                )}
                                                             </div>
-                                                        </div>}
+                                                        </div>
+                                                    </div>}
                                                 </>
                                             )}
                                             {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
@@ -1573,271 +1574,274 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </>)}
 
-                                                <div className="mb-3 row g-3">
-                                                    <div className="col-12">
-                                                        <div className="row g-2">
-                                                            <label htmlFor="street_name" className="col-2 col-form-label fs-16">Weekend Delivery</label>
-                                                            <div className="col-10 form-check form-switch">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    name="weekend_delivery"
-                                                                    className="form-check-input"
-                                                                    role="switch"
-                                                                    checked={formik.values.weekend_delivery === 1 || formik.values.weekend_delivery === true}
-                                                                    onChange={(e) => formik.setFieldValue('weekend_delivery', e.target.checked ? 1 : 0)}
-                                                                />
-                                                                {formik.errors.weekend_delivery && formik.touched.weekend_delivery && (
-                                                                    <p className="text-danger">{formik.errors.weekend_delivery}</p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div className="mb-3 row g-3">
-                                                    <div className="col-12">
-                                                        <div className="row g-2">
-                                                            <label htmlFor="street_name" className="col-2 col-form-label fs-16">Parcel Description</label>
-                                                            <div className="col-10">
-                                                                <textarea
-                                                                    type="text"
-                                                                    name="parcel_description"
-                                                                    value={formik.values.parcel_description}
-                                                                    className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`}
-                                                                    id="parcel_description"
-                                                                    placeholder="Insert short description"
-                                                                    onChange={formik.handleChange}
-                                                                />
-                                                                {formik.errors.parcel_description && formik.touched.parcel_description && (
-                                                                    <p className="text-danger">{formik.errors.parcel_description}</p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            <div className="mb-3 row g-3">
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Name</label>
-                                                        <div className="col-8">
-                                                            <input
-                                                                type="text"
-                                                                name="declaration_name"
-                                                                className={`form-control p-2 ${formik.errors.declaration_name && formik.touched.declaration_name && "error"}`}
-                                                                value={formik.values.declaration_name}
-                                                                onChange={formik.handleChange}
-                                                                placeholder="Enter name"
-                                                            />
-                                                            {formik.errors.declaration_name && formik.touched.declaration_name && (
-                                                                <p className="text-danger">{formik.errors.declaration_name}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Identification Number</label>
-                                                        <div className="col-8">
-                                                            <input
-                                                                type="text"
-                                                                name="identification_number"
-                                                                className={`form-control p-2 ${formik.errors.identification_number && formik.touched.identification_number && "error"}`}
-                                                                value={formik.values.identification_number}
-                                                                onChange={formik.handleChange}
-                                                                placeholder="Enter identification number"
-                                                            />
-                                                            {formik.errors.identification_number && formik.touched.identification_number && (
-                                                                <p className="text-danger">{formik.errors.identification_number}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="mb-3 row g-3">
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Product Item</label>
-                                                        <div className="col-8">
-                                                            <select
-                                                                name="product_item"
-                                                                className={`form-select p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
-                                                                value={formik.values.product_item || ''}
-                                                                onChange={(e) => {
-                                                                    console.log('Product item selected:', e.target.value);
-                                                                    formik.handleChange(e);
-                                                                }}
-                                                            >
-                                                                <option value="">Select Product Item</option>
-                                                                {renderProductCategories()}
-                                                            </select>
-                                                            {formik.errors.product_item && formik.touched.product_item && (
-                                                                <p className="text-danger">{formik.errors.product_item}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
                                             <div className="mb-3 row g-3">
                                                 <div className="col-12">
                                                     <div className="row g-2">
-                                                        <label htmlFor="street_name" className="col-2 col-form-label fs-16">Item Description</label>
+                                                        <label htmlFor="street_name" className="col-2 col-form-label fs-16">Weekend Delivery</label>
+                                                        <div className="col-10 form-check form-switch">
+                                                            <input
+                                                                type="checkbox"
+                                                                name="weekend_delivery"
+                                                                className="form-check-input"
+                                                                role="switch"
+                                                                checked={formik.values.weekend_delivery === 1 || formik.values.weekend_delivery === true}
+                                                                onChange={(e) => formik.setFieldValue('weekend_delivery', e.target.checked ? 1 : 0)}
+                                                            />
+                                                            {formik.errors.weekend_delivery && formik.touched.weekend_delivery && (
+                                                                <p className="text-danger">{formik.errors.weekend_delivery}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="mb-3 row g-3">
+                                                <div className="col-12">
+                                                    <div className="row g-2">
+                                                        <label htmlFor="street_name" className="col-2 col-form-label fs-16">Parcel Description</label>
                                                         <div className="col-10">
                                                             <textarea
-                                                                name="item_description"
-                                                                className={`form-control p-2 ${formik.errors.item_description && formik.touched.item_description && "error"}`}
-                                                                value={formik.values.item_description}
+                                                                type="text"
+                                                                name="parcel_description"
+                                                                value={formik.values.parcel_description}
+                                                                className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`}
+                                                                id="parcel_description"
+                                                                placeholder="Insert short description"
                                                                 onChange={formik.handleChange}
-                                                                placeholder="Enter item description"
-                                                                rows={3}
-                                                                style={{ resize: 'vertical' }}
                                                             />
-                                                            {formik.errors.item_description && formik.touched.item_description && (
-                                                                <p className="text-danger">{formik.errors.item_description}</p>
+                                                            {formik.errors.parcel_description && formik.touched.parcel_description && (
+                                                                <p className="text-danger">{formik.errors.parcel_description}</p>
                                                             )}
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="mb-3 row g-3">
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Item Quantity</label>
-                                                        <div className="col-8">
-                                                            <input
-                                                                type="number"
-                                                                name="item_quantity"
-                                                                className={`form-control p-2 ${formik.errors.item_quantity && formik.touched.item_quantity && "error"}`}
-                                                                value={formik.values.item_quantity}
-                                                                onChange={formik.handleChange}
-                                                                placeholder="Enter item quantity"
-                                                                min="1"
-                                                                step="1"
-                                                            />
-                                                            {formik.errors.item_quantity && formik.touched.item_quantity && (
-                                                                <p className="text-danger">{formik.errors.item_quantity}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Item Price</label>
-                                                        <div className="col-8">
-                                                            <input
-                                                                type="number"
-                                                                name="item_price"
-                                                                className={`form-control p-2 ${formik.errors.item_price && formik.touched.item_price && "error"}`}
-                                                                value={formik.values.item_price}
-                                                                onChange={formik.handleChange}
-                                                                placeholder="Enter item price"
-                                                                min="0"
-                                                                step="1"
-                                                            />
-                                                            {formik.errors.item_price && formik.touched.item_price && (
-                                                                <p className="text-danger">{formik.errors.item_price}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="mb-3 row g-3">
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Item Image</label>
-                                                        <div className="col-8">
-                                                            <input
-                                                                type="file"
-                                                                name="item_image"
-                                                                className={`form-control p-2 ${formik.errors.item_image && formik.touched.item_image && "error"}`}
-                                                                onChange={(event) => {
-                                                                    handleFileChange(event, 'item_image');
-                                                                    if (event.target.files && event.target.files[0]) {
-                                                                        setExistingFiles({
-                                                                            ...existingFiles,
-                                                                            item_image_url: URL.createObjectURL(event.target.files[0])
-                                                                        });
-                                                                    }
-                                                                }}
-                                                                accept="image/*"
-                                                            />
-                                                            {existingFiles.item_image_url && (
-                                                                <div className="mt-2">
-                                                                    <img
-                                                                        src={existingFiles.item_image_url}
-                                                                        alt="Item Image"
-                                                                        className="img-thumbnail mt-2"
-                                                                        style={{ maxHeight: '100px' }}
-                                                                        onError={(e) => {
-                                                                            console.error('Error loading item image:', e);
-                                                                            e.target.style.display = 'none';
-                                                                        }}
+                                            {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
+                                                <>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Name</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="text"
+                                                                        name="declaration_name"
+                                                                        className={`form-control p-2 ${formik.errors.declaration_name && formik.touched.declaration_name && "error"}`}
+                                                                        value={formik.values.declaration_name}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Enter name"
                                                                     />
-                                                                </div>
-                                                            )}
-                                                            {formik.errors.item_image && formik.touched.item_image && (
-                                                                <p className="text-danger">{formik.errors.item_image}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className='col-md-6'>
-                                                    <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">MSGS/ Commercial Invoice/ Packing List</label>
-                                                        <div className="col-8">
-                                                            <input
-                                                                type="file"
-                                                                name="authorize_letter"
-                                                                className={`form-control p-2 ${formik.errors.authorize_letter && formik.touched.authorize_letter && "error"}`}
-                                                                onChange={(event) => {
-                                                                    handleFileChange(event, 'authorize_letter');
-                                                                    if (event.target.files && event.target.files[0]) {
-                                                                        const file = event.target.files[0];
-                                                                        setExistingFiles({
-                                                                            ...existingFiles,
-                                                                            authorize_letter_url: URL.createObjectURL(file),
-                                                                            authorize_letter_type: file.type
-                                                                        });
-                                                                    }
-                                                                }}
-                                                                accept="image/*,.pdf,.doc,.docx"
-                                                            />
-                                                            {console.log('Rendering MSGS/ Commercial Invoice/ Packing List section, existingFiles:', existingFiles)}
-                                                            {existingFiles.authorize_letter_url && (
-                                                                <div className="mt-2">
-                                                                    {existingFiles.authorize_letter_type === 'application/pdf' ? (
-                                                                        <div className="d-flex align-items-center gap-2">
-                                                                            <i className="bi bi-file-pdf text-danger fs-4"></i>
-                                                                            <a
-                                                                                href={existingFiles.authorize_letter_url}
-                                                                                target="_blank"
-                                                                                rel="noopener noreferrer"
-                                                                                className="text-decoration-none"
-                                                                            >
-                                                                                View MSGS/ Commercial Invoice/ Packing List (PDF)
-                                                                            </a>
-                                                                        </div>
-                                                                    ) : (
-                                                                        <img
-                                                                            src={existingFiles.authorize_letter_url}
-                                                                            alt="MSGS/ Commercial Invoice/ Packing List"
-                                                                            className="img-thumbnail mt-2"
-                                                                            style={{ maxHeight: '100px' }}
-                                                                            onError={(e) => {
-                                                                                console.error('Error loading MSGS/ Commercial Invoice/ Packing List image:', e);
-                                                                                e.target.style.display = 'none';
-                                                                            }}
-                                                                        />
+                                                                    {formik.errors.declaration_name && formik.touched.declaration_name && (
+                                                                        <p className="text-danger">{formik.errors.declaration_name}</p>
                                                                     )}
                                                                 </div>
-                                                            )}
-                                                            {formik.errors.authorize_letter && formik.touched.authorize_letter && (
-                                                                <p className="text-danger">{formik.errors.authorize_letter}</p>
-                                                            )}
+                                                            </div>
+                                                        </div>
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Identification Number</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="text"
+                                                                        name="identification_number"
+                                                                        className={`form-control p-2 ${formik.errors.identification_number && formik.touched.identification_number && "error"}`}
+                                                                        value={formik.values.identification_number}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Enter identification number"
+                                                                    />
+                                                                    {formik.errors.identification_number && formik.touched.identification_number && (
+                                                                        <p className="text-danger">{formik.errors.identification_number}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </div>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Product Item</label>
+                                                                <div className="col-8">
+                                                                    <select
+                                                                        name="product_item"
+                                                                        className={`form-select p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                                        value={formik.values.product_item || ''}
+                                                                        onChange={(e) => {
+                                                                            console.log('Product item selected:', e.target.value);
+                                                                            formik.handleChange(e);
+                                                                        }}
+                                                                    >
+                                                                        <option value="">Select Product Item</option>
+                                                                        {renderProductCategories()}
+                                                                    </select>
+                                                                    {formik.errors.product_item && formik.touched.product_item && (
+                                                                        <p className="text-danger">{formik.errors.product_item}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-12">
+                                                            <div className="row g-2">
+                                                                <label htmlFor="street_name" className="col-2 col-form-label fs-16">Item Description</label>
+                                                                <div className="col-10">
+                                                                    <textarea
+                                                                        name="item_description"
+                                                                        className={`form-control p-2 ${formik.errors.item_description && formik.touched.item_description && "error"}`}
+                                                                        value={formik.values.item_description}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Enter item description"
+                                                                        rows={3}
+                                                                        style={{ resize: 'vertical' }}
+                                                                    />
+                                                                    {formik.errors.item_description && formik.touched.item_description && (
+                                                                        <p className="text-danger">{formik.errors.item_description}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Item Quantity</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="item_quantity"
+                                                                        className={`form-control p-2 ${formik.errors.item_quantity && formik.touched.item_quantity && "error"}`}
+                                                                        value={formik.values.item_quantity}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Enter item quantity"
+                                                                        min="1"
+                                                                        step="1"
+                                                                    />
+                                                                    {formik.errors.item_quantity && formik.touched.item_quantity && (
+                                                                        <p className="text-danger">{formik.errors.item_quantity}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Item Price</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="item_price"
+                                                                        className={`form-control p-2 ${formik.errors.item_price && formik.touched.item_price && "error"}`}
+                                                                        value={formik.values.item_price}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Enter item price"
+                                                                        min="0"
+                                                                        step="1"
+                                                                    />
+                                                                    {formik.errors.item_price && formik.touched.item_price && (
+                                                                        <p className="text-danger">{formik.errors.item_price}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Item Image</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="file"
+                                                                        name="item_image"
+                                                                        className={`form-control p-2 ${formik.errors.item_image && formik.touched.item_image && "error"}`}
+                                                                        onChange={(event) => {
+                                                                            handleFileChange(event, 'item_image');
+                                                                            if (event.target.files && event.target.files[0]) {
+                                                                                setExistingFiles({
+                                                                                    ...existingFiles,
+                                                                                    item_image_url: URL.createObjectURL(event.target.files[0])
+                                                                                });
+                                                                            }
+                                                                        }}
+                                                                        accept="image/*"
+                                                                    />
+                                                                    {existingFiles.item_image_url && (
+                                                                        <div className="mt-2">
+                                                                            <img
+                                                                                src={existingFiles.item_image_url}
+                                                                                alt="Item Image"
+                                                                                className="img-thumbnail mt-2"
+                                                                                style={{ maxHeight: '100px' }}
+                                                                                onError={(e) => {
+                                                                                    console.error('Error loading item image:', e);
+                                                                                    e.target.style.display = 'none';
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                    )}
+                                                                    {formik.errors.item_image && formik.touched.item_image && (
+                                                                        <p className="text-danger">{formik.errors.item_image}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className='col-md-6'>
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">MSGS/ Commercial Invoice/ Packing List</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="file"
+                                                                        name="authorize_letter"
+                                                                        className={`form-control p-2 ${formik.errors.authorize_letter && formik.touched.authorize_letter && "error"}`}
+                                                                        onChange={(event) => {
+                                                                            handleFileChange(event, 'authorize_letter');
+                                                                            if (event.target.files && event.target.files[0]) {
+                                                                                const file = event.target.files[0];
+                                                                                setExistingFiles({
+                                                                                    ...existingFiles,
+                                                                                    authorize_letter_url: URL.createObjectURL(file),
+                                                                                    authorize_letter_type: file.type
+                                                                                });
+                                                                            }
+                                                                        }}
+                                                                        accept="image/*,.pdf,.doc,.docx"
+                                                                    />
+                                                                    {console.log('Rendering MSGS/ Commercial Invoice/ Packing List section, existingFiles:', existingFiles)}
+                                                                    {existingFiles.authorize_letter_url && (
+                                                                        <div className="mt-2">
+                                                                            {existingFiles.authorize_letter_type === 'application/pdf' ? (
+                                                                                <div className="d-flex align-items-center gap-2">
+                                                                                    <i className="bi bi-file-pdf text-danger fs-4"></i>
+                                                                                    <a
+                                                                                        href={existingFiles.authorize_letter_url}
+                                                                                        target="_blank"
+                                                                                        rel="noopener noreferrer"
+                                                                                        className="text-decoration-none"
+                                                                                    >
+                                                                                        View MSGS/ Commercial Invoice/ Packing List (PDF)
+                                                                                    </a>
+                                                                                </div>
+                                                                            ) : (
+                                                                                <img
+                                                                                    src={existingFiles.authorize_letter_url}
+                                                                                    alt="MSGS/ Commercial Invoice/ Packing List"
+                                                                                    className="img-thumbnail mt-2"
+                                                                                    style={{ maxHeight: '100px' }}
+                                                                                    onError={(e) => {
+                                                                                        console.error('Error loading MSGS/ Commercial Invoice/ Packing List image:', e);
+                                                                                        e.target.style.display = 'none';
+                                                                                    }}
+                                                                                />
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+                                                                    {formik.errors.authorize_letter && formik.touched.authorize_letter && (
+                                                                        <p className="text-danger">{formik.errors.authorize_letter}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            )}
                                             {['PH', 'SG'].includes(formik.values.country) && (
                                                 <div className='row mt-2'>
                                                     {(formik.values.items || [{ item_name: '', quantity: '', value: '' }]).map((item, index) => (
