@@ -110,7 +110,7 @@ const schema = yup.object().shape({
     .test('item-image-required', 'Item image is required when declaration form is enabled', function (values) {
         const { declaration_form, item_image, item_image_url } = values;
         if (declaration_form === 1) {
-            if (!item_image || !item_image_url) {
+            if (!item_image && !item_image_url) {
                 return this.createError({
                     path: 'item_image',
                     message: 'Item image is required when declaration form is enabled',
@@ -121,7 +121,7 @@ const schema = yup.object().shape({
     });
 const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) => {
     const router = useRouter();
-    const categorySlug = router.query.category;
+    // const categorySlug = router.query.category;
     const [isDraft, setIsDraft] = useState(false);
     const [loading, setLoading] = useState(true);
     const [receivingAddress, setReceivingAddress] = useState({});
@@ -164,34 +164,23 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             return true;
         }
 
-        // West Malaysia states that should NOT show declaration form
-        const westMalaysiaStates = [
-            'Johor',
-            'Kedah',
-            'Kelantan',
-            'Malacca',
-            'Melaka',
-            'Negeri Sembilan',
-            'Pahang',
-            'Penang',
-            'Pulau Pinang',
-            'Perak',
-            'Perlis',
-            'Selangor',
-            'Terengganu'
+        // East Malaysia states that should show declaration form
+        const eastMalasiyaStates = [
+            'Sabah', 
+            'Sarawak'
         ];
 
         // Check if the state is in West Malaysia
-        const isWestMalaysiaState = westMalaysiaStates.includes(state);
-        console.log('Is West Malaysia state:', isWestMalaysiaState, 'State:', state);
+        const isEestMalaysiaState = eastMalasiyaStates.includes(state);
+        console.log('Is West Malaysia state:', isEestMalaysiaState, 'State:', state);
 
-        // If it's a West Malaysia state, don't show declaration form
-        if (isWestMalaysiaState) {
-            console.log('West Malaysia state detected, disabling declaration');
-            return false;
+        // If it's a East Malaysia state, show declaration form
+        if (isEestMalaysiaState) {
+            console.log('East Malaysia state detected, enabling declaration');
+            return true;
         }
-        console.log('Declaration form enabled');
-        return true;
+        console.log('Declaration form disabled');
+        return false;
     };
 
     const formik = useFormik({
@@ -457,96 +446,98 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         const token = localStorage.getItem('auth_token');
         if (token) {
             console.log('Fetching customer address summary...');
-            customerAddressSummaryAction((response, err) => {
-                if (response) {
-                    if (response.data.receiving_address) {
-                        setReceivingAddress(response.data.receiving_address);
-                        console.log('API Response - receiving_address:', response.data.receiving_address);
-                        console.log('API Response - product_item:', response.data.receiving_address.product_item);
-                        console.log('API Response - items:', response.data.receiving_address.items);
-                        console.log('API Response - media:', response.data.receiving_address.media);
-                        console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
-                        console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
+            let response = {};
+            response.data = {};
+            response.data.receiving_address = address;
+            if (response) {
+                if (response.data.receiving_address) {
+                    setReceivingAddress(response.data.receiving_address);
+                    console.log('API Response - receiving_address:', response.data.receiving_address);
+                    console.log('API Response - product_item:', response.data.receiving_address.product_item);
+                    console.log('API Response - items:', response.data.receiving_address.items);
+                    console.log('API Response - media:', response.data.receiving_address.media);
+                    console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
+                    console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
 
-                        // Check declaration form condition after API loads data
-                        if (response.data.receiving_address.state) {
-                            console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
-                            const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                                response.data.receiving_address.country,
-                                response.data.receiving_address.state
-                            );
+                    // Check declaration form condition after API loads data
+                    if (response.data.receiving_address.state) {
+                        console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
+                        const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                            response.data.receiving_address.country,
+                            response.data.receiving_address.state
+                        );
 
-                            if (shouldEnableDeclaration) {
-                                console.log('Enabling declaration form after API load');
-                                formik.setFieldValue('declaration_form', 1);
-                                // Check if declaration is already agreed to avoid showing popup
-                                if (response.data.receiving_address.declaration_agreed_at || response.data.receiving_address.declaration_form === 1) {
-                                    console.log('Declaration already agreed, not showing popup');
-                                    setDeclarationAgreed(true);
-                                } else {
-                                    console.log('Declaration not agreed, showing popup');
-                                    setShowDeclarationPopup(true);
-                                }
+                        if (shouldEnableDeclaration) {
+                            console.log('Enabling declaration form after API load');
+                            formik.setFieldValue('declaration_form', 1);
+                            // Check if declaration is already agreed to avoid showing popup
+                            if (response.data.receiving_address.declaration_agreed_at || response.data.receiving_address.declaration_form === 1) {
+                                console.log('Declaration already agreed, not showing popup');
+                                setDeclarationAgreed(true);
                             } else {
-                                console.log('Disabling declaration form after API load');
-                                formik.setFieldValue('declaration_form', 0);
-                                setDeclarationAgreed(false);
+                                console.log('Declaration not agreed, showing popup');
+                                setShowDeclarationPopup(true);
+                            }
+                        } else {
+                            console.log('Disabling declaration form after API load');
+                            formik.setFieldValue('declaration_form', 0);
+                            setDeclarationAgreed(false);
+                        }
+                    }
+
+                    // Handle existing files from API response
+                    if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
+                        let authorizeLetterType = '';
+
+                        // Determine file type from media array if available
+                        if (response.data.receiving_address.media && response.data.receiving_address.media.length > 0) {
+                            const authLetterMedia = response.data.receiving_address.media.find(
+                                media => media.collection_name === 'authorzie_letter_url'
+                            );
+                            if (authLetterMedia) {
+                                authorizeLetterType = authLetterMedia.mime_type;
                             }
                         }
 
-                        // Handle existing files from API response
-                        if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
-                            let authorizeLetterType = '';
-
-                            // Determine file type from media array if available
-                            if (response.data.receiving_address.media && response.data.receiving_address.media.length > 0) {
-                                const authLetterMedia = response.data.receiving_address.media.find(
-                                    media => media.collection_name === 'authorzie_letter_url'
-                                );
-                                if (authLetterMedia) {
-                                    authorizeLetterType = authLetterMedia.mime_type;
-                                }
-                            }
-
-                            // Fallback to URL extension if media info not available
-                            if (!authorizeLetterType && response.data.receiving_address.authorzie_letter_url) {
-                                authorizeLetterType = response.data.receiving_address.authorzie_letter_url.toLowerCase().includes('.pdf')
-                                    ? 'application/pdf'
-                                    : 'image';
-                            }
-
-                            const filesToSet = {
-                                item_image_url: response.data.receiving_address.item_image_url || '',
-                                authorize_letter_url: response.data.receiving_address.authorzie_letter_url || '',
-                                authorize_letter_type: authorizeLetterType
-                            };
-                            console.log('Setting existing files:', filesToSet);
-                            setExistingFiles(filesToSet);
+                        // Fallback to URL extension if media info not available
+                        if (!authorizeLetterType && response.data.receiving_address.authorzie_letter_url) {
+                            authorizeLetterType = response.data.receiving_address.authorzie_letter_url.toLowerCase().includes('.pdf')
+                                ? 'application/pdf'
+                                : 'image';
                         }
 
-                        // Handle items array if it exists
-                        if (response.data.receiving_address.items) {
-                            try {
-                                const itemsData = typeof response.data.receiving_address.items === 'string'
-                                    ? JSON.parse(response.data.receiving_address.items)
-                                    : response.data.receiving_address.items;
+                        const filesToSet = {
+                            item_image_url: response.data.receiving_address.item_image_url || '',
+                            authorize_letter_url: response.data.receiving_address.authorzie_letter_url || '',
+                            authorize_letter_type: authorizeLetterType
+                        };
+                        console.log('Setting existing files:', filesToSet);
+                        setExistingFiles(filesToSet);
+                    }
 
-                                if (Array.isArray(itemsData) && itemsData.length > 0) {
-                                    formik.setFieldValue('items', itemsData);
-                                }
-                            } catch (error) {
-                                console.error('Error parsing items data:', error);
+                    // Handle items array if it exists
+                    if (response.data.receiving_address.items) {
+                        try {
+                            const itemsData = typeof response.data.receiving_address.items === 'string'
+                                ? JSON.parse(response.data.receiving_address.items)
+                                : response.data.receiving_address.items;
+
+                            if (Array.isArray(itemsData) && itemsData.length > 0) {
+                                formik.setFieldValue('items', itemsData);
                             }
+                        } catch (error) {
+                            console.error('Error parsing items data:', error);
                         }
-                    } else {
-                        formik.setFieldValue('items', []);
                     }
                 } else {
-                    console.log('Disabling declaration form after API load');
-                    formik.setFieldValue('declaration_form', 0);
-                    setDeclarationAgreed(false);
+                    setReceivingAddress({});
+                    formik.setFieldValue('items', []);
                 }
-            });
+            } else {
+                console.log('Disabling declaration form after API load');
+                formik.setFieldValue('declaration_form', 0);
+                setDeclarationAgreed(false);
+            }
             // Handle existing files from API response
             if (address && (address.item_image_url || address.authorzie_letter_url)) {
                 let authorizeLetterType = '';
@@ -594,7 +585,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
         if (orders) {
             setOrderCount(orders.length);
-            setOrdersData(orders);
+            // setOrdersData(orders);
         }
         // if (token) {
         //     console.log('Fetching customer address summary...');

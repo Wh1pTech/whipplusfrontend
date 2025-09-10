@@ -90,10 +90,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
         })
 
         if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && (!activeOrderData?.rts_amount || activeOrderData?.rts_amount == '0.00' || activeOrderData?.rts_amount == '') && (upsellProducts.length !== cartData.length )) {
-            toast.error('Address not found. Please provide your shipping address.', {
+            toast.error('Address not found. Please provide your shipping and receiving address.', {
                 toastId: 'addressNotFound',
             });
-            Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
+            // Router.push(`/logistics/menu/${currentCategory || "new-order"}/sender-detail`);
         } else {
             // If payment type is cash, show cash balance modal first
             // if (paymentType === 'cash' && !cashBalanceConfirmed) {

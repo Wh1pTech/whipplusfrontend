@@ -16,6 +16,7 @@ import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
 import OrderDetailsCard from '@/components/cards/OrderDetailsCard';
+import { toast } from 'react-toastify';
 
 const Menu = () => {
     const router = useRouter();
@@ -126,6 +127,51 @@ const Menu = () => {
         }
     }, [currentCustomer, updateCart, token]);
 
+
+    const handleCheckout = () => {
+      
+        if(ordersData) {
+            let isAllOrderSaved = true;
+            let missingAddressOrderNumber = null;
+            let missingCartItem = null;
+            for(let order of ordersData) {
+                console.log('order', order);
+                if (order.carts && order.carts.length > 0) {
+                    missingCartItem = null;
+                } else {
+                    isAllOrderSaved = false;
+                    missingCartItem = order.order_number;
+                    break;
+                }
+                if (order.shipping_address && order.receiving_address) {
+                    isAllOrderSaved = true;
+                    missingAddressOrderNumber = null;
+                } else {
+                    isAllOrderSaved = false;
+                    missingAddressOrderNumber = order.order_number;
+                    break;
+                }
+            }
+            if (isAllOrderSaved) {
+                Router.push(`/logistics/menu/${categories[0]?.slug || 'new-order'}/products/checkout`);
+            } else {
+                if (missingCartItem) {
+                    toast.error(`Cart item not found for Order ${missingCartItem}. Please provide your cart item.`, {
+                        toastId: 'cartItemNotFound',
+                    });
+                }
+                if (missingAddressOrderNumber) {
+                    toast.error(`Address not found for Order ${missingAddressOrderNumber}. Please provide your shipping and receiving address.`, {
+                        toastId: 'addressNotFound',
+                    });
+                }
+            }
+
+        } else {
+            console.log('ordersData is not found');
+        }
+  
+    }
     const handleSaveOrder = (cat, order, type) => {
         let payload = {
             type: type
@@ -308,7 +354,7 @@ const Menu = () => {
                         />
                     ) : (
                         <OrderSummary
-                            title={addedItemsData?.order?.order_number ? `Order ${addedItemsData?.order?.order_number}` : 'Order'}
+                            title={'Order'}
                             trackingNumber={''}
                             details={addedItemsData}
                             items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax }))}
@@ -316,7 +362,7 @@ const Menu = () => {
                             summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
                             currency={'RM'}
                             onSave={() => {}}
-                            onCheckout={() => Router.push(`/logistics/menu/${categories[0]?.slug || 'new-order'}/products/checkout`)}
+                            onCheckout={handleCheckout}
                             onOrderAdded={loadCartData}
                         />
                     )

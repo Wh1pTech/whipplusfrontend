@@ -6,3 +6,4 @@ export * from './TransactionsActions';
 export * from './DiscountActions';
 export * from './CartActions';
 export * from './CustomerActions';
+export * from './TaxActions';

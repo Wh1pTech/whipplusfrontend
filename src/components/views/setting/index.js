@@ -5,6 +5,7 @@ import SecurityTab from "./tabs/security-tab";
 import UsersTab from "./tabs/users-tab";
 import Router, { useRouter } from "next/router";
 import RolesTab from "./tabs/role-tab";
+import TaxTab from "./tabs/tax-tab";
 import { useSelector } from "react-redux";
 import ShippingSettings from "../logistics/shipping-setting";
 
@@ -24,6 +25,8 @@ const UserSettings = () => {
             return <SecurityTab />
         } else if (activeTab === "user") {
             return <UsersTab />
+        } else if (activeTab === "tax") {
+            return <TaxTab />
         } else if (activeTab === "other-settings") {
             return <ShippingSettings />
         } else {
@@ -41,6 +44,8 @@ const UserSettings = () => {
                 setActiveTab("roles");
             } else if (router.query.tab === "billing" && user?.role !== 'super-admin') {
                 setActiveTab("billing");
+            } else if (router.query.tab === "tax" && user?.role !== 'super-admin') {
+                setActiveTab("tax");
             } else if (router.query.tab === "other-settings" && user?.role !== 'super-admin') {
                 setActiveTab("other-settings");
             } else {
@@ -76,6 +81,10 @@ const UserSettings = () => {
                 onClick={() => { setActiveTab("roles"); redirectUrl('roles'); }}>
                 <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab==="roles"&&"active"}`} >Roles</div>
             </li>} */}
+            {user?.role !== 'super-admin' && <li className="nav-item"
+                onClick={() => { setActiveTab("tax"); redirectUrl('tax'); }}>
+                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "tax" && "active"}`}>Tax Settings</div>
+            </li>}
             {user?.role !== 'super-admin' && <li className="nav-item"
                 onClick={() => { setActiveTab("other-settings"); redirectUrl('other-settings'); }}>
                 <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "other-settings" && "active"}`}>Other Settings</div>
