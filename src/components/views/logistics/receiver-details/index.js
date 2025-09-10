@@ -403,8 +403,9 @@ const SendersDetail = () => {
                     formik.setFieldValue('postcode', '');
                     formik.setFieldValue('city', '');
                     formik.setFieldValue('state', '');
-                    formik.setFieldValue('country', '');
-
+                    formik.setFieldValue('country', 'MY');
+                    formik.setFieldValue('declaration_form', 0);
+                    setDeclarationAgreed(false);
                 }
                 setLoading(false);
             } else {
@@ -1090,6 +1091,9 @@ const SendersDetail = () => {
                                                 formik.setFieldValue('country', e.value);
                                                 formik.setFieldValue('cod_collection_value', 0);
                                                 formik.setFieldValue('declaration_agreed_at', '');
+                                                formik.setFieldValue('declaration_form', 0);
+                                                setDeclarationAgreed(false);
+                                                formik.setFieldValue('state', '');
                                             }}
                                             isDisabled={showDeclarationPopup}
                                             options={CountryOptions}
