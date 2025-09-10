@@ -161,13 +161,13 @@ const SendersDetail = () => {
         const isEestMalaysiaState = eastMalasiyaStates.includes(state);
         console.log('Is West Malaysia state:', isEestMalaysiaState, 'State:', state);
 
-        // If it's a West Malaysia state, don't show declaration form
+        // If it's a East Malaysia state, show declaration form
         if (isEestMalaysiaState) {
-            console.log('West Malaysia state detected, disabling declaration');
-            return false;
+            console.log('East Malaysia state detected, enabling declaration');
+            return true;
         }
-        console.log('Declaration form enabled');
-        return true;
+        console.log('Declaration form disabled');
+        return false;
     };
 
     const formik = useFormik({
