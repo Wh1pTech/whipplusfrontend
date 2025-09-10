@@ -151,29 +151,18 @@ const SendersDetail = () => {
             return true;
         }
 
-        // West Malaysia states that should NOT show declaration form
-        const westMalaysiaStates = [
-            'Johor',
-            'Kedah', 
-            'Kelantan',
-            'Malacca',
-            'Melaka',
-            'Negeri Sembilan',
-            'Pahang',
-            'Penang',
-            'Pulau Pinang',
-            'Perak',
-            'Perlis',
-            'Selangor',
-            'Terengganu'
+        // East Malaysia states that should show declaration form
+        const eastMalasiyaStates = [
+            'Sabah', 
+            'Sarwak'
         ];
 
         // Check if the state is in West Malaysia
-        const isWestMalaysiaState = westMalaysiaStates.includes(state);
-        console.log('Is West Malaysia state:', isWestMalaysiaState, 'State:', state);
+        const isEestMalaysiaState = eastMalasiyaStates.includes(state);
+        console.log('Is West Malaysia state:', isEestMalaysiaState, 'State:', state);
 
         // If it's a West Malaysia state, don't show declaration form
-        if (isWestMalaysiaState) {
+        if (isEestMalaysiaState) {
             console.log('West Malaysia state detected, disabling declaration');
             return false;
         }
