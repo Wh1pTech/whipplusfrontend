@@ -154,7 +154,7 @@ const SendersDetail = () => {
         // East Malaysia states that should show declaration form
         const eastMalasiyaStates = [
             'Sabah', 
-            'Sarwak'
+            'Sarawak'
         ];
 
         // Check if the state is in West Malaysia
