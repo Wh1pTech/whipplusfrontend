@@ -21,6 +21,53 @@ const customStyles = {
         minHeight: '42px',
         borderColor: '#e5e5e5'
     }),
+    menu: (styles) => ({
+        ...styles,
+        zIndex: 9999,
+        position: 'absolute',
+        top: '100%',
+        left: 0,
+        right: 0,
+        marginTop: '4px',
+        backgroundColor: 'white',
+        border: '1px solid #e5e5e5',
+        borderRadius: '4px',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        maxHeight: '200px',
+        overflowY: 'auto'
+    }),
+    menuList: (styles) => ({
+        ...styles,
+        padding: '4px 0',
+        maxHeight: '192px',
+        overflowY: 'auto'
+    }),
+    option: (styles, { isFocused, isSelected }) => ({
+        ...styles,
+        padding: '8px 12px',
+        cursor: 'pointer',
+        color: isSelected ? 'white' : '#333',
+        backgroundColor: isSelected ? '#D61B44' : isFocused ? '#e3f2fd' : 'white',
+        border: 'none'
+    }),
+    placeholder: (styles) => ({
+        ...styles,
+        color: '#B3B4BA',
+        fontSize: '14px'
+    }),
+    singleValue: (styles) => ({
+        ...styles,
+        color: '#333',
+        fontSize: '14px'
+    }),
+    indicatorSeparator: (styles) => ({
+        ...styles,
+        backgroundColor: '#e5e5e5'
+    }),
+    dropdownIndicator: (styles) => ({
+        ...styles,
+        color: '#666'
+    })
 };
 const schema = yup.object().shape({
     mobile_number: yup.string()
@@ -130,7 +177,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const [stateOptions, setStateOptions] = useState([]);
     const [orderCount, setOrderCount] = useState(0);
     const [isAddOrder, setIsAddOrder] = useState(false);
-    const [ordersData, setOrdersData] = useState([]);
     const [codRate, setCodRate] = useState(null);
     const today = moment().format('DD-MM-YYYY');
     var nextThreeDays = moment(today, "DD-MM-YYYY").add(3, 'days').format('YYYY-MM-DD');
@@ -167,7 +213,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         // East Malaysia states that should show declaration form
         const eastMalasiyaStates = [
             'Sabah', 
-            'Sarawak'
+            'Sarawak',
+            'Labuan'
         ];
 
         // Check if the state is in West Malaysia
@@ -1069,6 +1116,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     formik.setFieldValue('declaration_agreed_at', '');
                                                                 }}
                                                                 options={CountryOptions}
+                                                                menuPortalTarget={document.body}
+                                                                menuPosition="fixed"
                                                             />
                                                         </div>
                                                     </div>
@@ -1106,6 +1155,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
                                                                 }}
                                                                 options={stateOptions}
+                                                                menuPortalTarget={document.body}
+                                                                menuPosition="fixed"
                                                             />
                                                         </div>
                                                     </div>
@@ -1516,7 +1567,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         value={bankNameOptions.find(option => option.value === formik.values.bank_name)}
                                                                         onChange={(e) => formik.setFieldValue('bank_name', e.value)}
                                                                         options={bankNameOptions}
-                                                                        placeholder="Select Bank Name"
+                                                                        placeholder="Select Bank Name"                                                                                
+                                                                        menuPortalTarget={document.body}
+                                                                        menuPosition="fixed"
                                                                     />
                                                                     {formik.errors.bank_name && formik.touched.bank_name && (
                                                                         <p className="text-danger">{formik.errors.bank_name}</p>
@@ -1609,6 +1662,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                             </div>
                                             {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
                                                 <>
+                                                    <div className="mb-4">
+                                                        <h5 className="fw-bold text-primary border-bottom pb-2">Declaration Form Details</h5>
+                                                    </div>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
                                                             <div className="row g-2">

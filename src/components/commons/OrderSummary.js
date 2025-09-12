@@ -1,6 +1,11 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { updateActiveOrderAction } from '../actions/CartActions'
+import DiscountPopup from '@/components/commons/DiscountPopup'
+import DeleteOrderModal from '@/components/modals/DeleteOrderModal'
+import { useDispatch, useSelector } from 'react-redux'
+import { setActiveOrderData } from '@/redux/auth/user.slice'
+import { payemntMethodsSelectAction, removeOrderAction } from '../actions/OrderActions'
 
 /**
  * OrderSummary
@@ -36,10 +41,72 @@ const OrderSummary = ({
     onOrderAdded = () => {},
     onEditLoading = () => {},
 }) => {
+    const [showDiscountModal, setShowDiscountModal] = useState(false)
+    const [showDeleteModal, setShowDeleteModal] = useState(false)
+    const [deleteOrderId, setDeleteOrderId] = useState(null)
+    const [deleteLoading, setDeleteLoading] = useState(false)
+    const [paymentType, setPaymentType] = useState('cash')
+    const [selectedEwallet, setSelectedEwallet] = useState('')
+    const dispatch = useDispatch()
+    const activeOrderData = useSelector(state => state.data.activeOrderData)
+    const user = useSelector(state => state.data.user)
 
     useEffect(()=>{
         console.log(items);
     }),[];
+
+    useEffect(() => {
+        if (activeOrderData?.payment_method) {
+            setPaymentType(activeOrderData?.payment_method)
+        } else {
+            setPaymentType('cash');
+        }
+    }, [activeOrderData?.payment_method]);
+
+    const handleSelectPaymentType = (type) => {
+        let payload = {
+            payment_method: type
+        }
+        setPaymentType(type);
+        dispatch(setActiveOrderData({ ...activeOrderData, payment_method: type }));
+        payemntMethodsSelectAction(payload, (response, err) => {
+            if (response) {
+                // Payment method updated successfully
+            }
+        });
+    };
+
+    const handleDeleteClick = (orderId) => {
+        setDeleteOrderId(orderId);
+        setShowDeleteModal(true);
+    };
+
+    const handleDeleteConfirm = () => {
+        if (!deleteOrderId) return;
+        
+        setDeleteLoading(true);
+        const payload = { order_id: deleteOrderId };
+        
+        removeOrderAction(payload, (response, error) => {
+            setDeleteLoading(false);
+            if (response) {
+                toast.success('Order deleted successfully');
+                setShowDeleteModal(false);
+                setDeleteOrderId(null);
+                onOrderAdded();
+              
+            } else if (error) {
+                toast.error('Failed to delete order');
+                console.error('Delete order error:', error);
+            }
+        });
+    };
+
+    const handleDeleteCancel = () => {
+        setShowDeleteModal(false);
+        setDeleteOrderId(null);
+        setDeleteLoading(false);
+    };
 
     // replicate OrderDetailsCard's edit flow when orderDetail is provided
     const isAddOrderDisabled = !details?.shipping_address || !details?.receiving_address || !details?.cart || !details?.cart?.length;
@@ -76,6 +143,7 @@ const OrderSummary = ({
         });
     }
     return (
+        <>
         <div className='border rounded-3 p-3 shadow-sm' style={{ backgroundColor: 'rgba(248, 248, 248, 1)' }}>
             <div className='fw-semibold mb-2'>Order Summary</div>
 
@@ -110,7 +178,7 @@ const OrderSummary = ({
                                 type='button'
                                 className='btn btn-sm btn-light rounded-circle d-inline-flex align-items-center justify-content-center'
                                 style={{ width: 28, height: 28 }}
-                                onClick={() => onDelete && onDelete(it.id)}
+                                onClick={() => handleDeleteClick(it.id)}
                             >
                                 <i className='bi bi-trash3-fill'></i>
                             </button>
@@ -118,15 +186,13 @@ const OrderSummary = ({
                     </div>
                 ))}
 
-                {discounts.length > 0 && (
-                    <div className='d-flex justify-content-between'>
-                        <span>Discount</span>
-                        <span>{currency}{Number(summary.discount || 0).toFixed(2)}</span>
-                    </div>
-                )}
                 <div className='d-flex justify-content-between'>
                     <span>{summary.subTotalLabel || 'Sub Total'}</span>
                     <span>{currency}{Number(summary.subTotal || 0).toFixed(2)}</span>
+                </div>
+                <div className='d-flex justify-content-between'>
+                    <span>Discount</span>
+                    <span>{currency}{Number(summary.discount || 0).toFixed(2)}</span>
                 </div>
                 <div className='d-flex justify-content-between'>
                     <span>{summary.taxLabel || 'SST'}</span>
@@ -139,12 +205,97 @@ const OrderSummary = ({
                     <span>{currency}{Number(summary.total || 0).toFixed(2)}</span>
                 </div>
 
+                {/* Add Discount Button */}
+                <div className='d-flex justify-content-center'>
+                    <button 
+                        onClick={() => setShowDiscountModal(true)} 
+                        className='border-0 py-2 w-100 bg-light rounded'
+                    >
+                        + Add Discount
+                    </button>
+                </div>
+
+                {/* Payment Method Selection */}
+                <div className='d-flex flex-column'>
+                    <span className='mb-2'>Payment Method</span>
+                    <div className='d-flex flex-row gap-2' style={{ overflowX: 'hidden', flexWrap: 'nowrap' }}>
+                        <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
+                            <div 
+                                className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${((paymentType == 'cash') || (paymentType == 'cod')) ? "bg-danger text-white" : "bg-white"}`} 
+                                style={{ 
+                                    width: '60px', 
+                                    height: '60px', 
+                                    border: ((paymentType == 'cash') || (paymentType == 'cod')) ? '2px solid #D61B44' : '1px solid #dee2e6'
+                                }}
+                                onClick={() => { handleSelectPaymentType('cash'); setSelectedEwallet("") }}
+                            >
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 1V23M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke={((paymentType == 'cash') || (paymentType == "cod")) ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </div>
+                            <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('cash'); setSelectedEwallet("") }}>Cash</span>
+                        </div>
+                        <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
+                            <div 
+                                className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${paymentType == 'card' ? "bg-danger text-white" : "bg-white"}`} 
+                                style={{ 
+                                    width: '60px', 
+                                    height: '60px', 
+                                    border: paymentType == 'card' ? '2px solid #D61B44' : '1px solid #dee2e6'
+                                }}
+                                onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}
+                            >
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1 10H23M3 4H21C22.1046 4 23 4.89543 23 6V18C23 19.1046 22.1046 20 21 20H3C1.89543 20 1 19.1046 1 18V6C1 4.89543 1.89543 4 3 4Z" stroke={paymentType == 'card' ? "white" : "#303030"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </div>
+                            <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}>Card</span>
+                        </div>
+                        <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
+                            <div 
+                                className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${paymentType == 'wallet' ? "bg-danger text-white" : "bg-white"}`} 
+                                style={{ 
+                                    width: '60px', 
+                                    height: '60px', 
+                                    border: paymentType == 'wallet' ? '2px solid #D61B44' : '1px solid #dee2e6'
+                                }}
+                                onClick={() => { handleSelectPaymentType('wallet') }}
+                            >
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fillRule="evenodd" clipRule="evenodd" d="M6 0C7.10457 0 8 0.895431 8 2V6C8 7.10457 7.10457 8 6 8H2C0.895431 8 0 7.10457 0 6V2C0 0.89543 0.895431 0 2 0H6ZM6 2H2V6H6V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
+                                    <path fillRule="evenodd" clipRule="evenodd" d="M16 0C17.1046 0 18 0.895431 18 2V6C18 7.10457 17.1046 8 16 8H12C10.8954 8 10 7.10457 10 6V2C10 0.89543 10.8954 0 12 0H16ZM16 2H12V6H16V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
+                                    <path d="M12 11C12 10.4477 11.5523 10 11 10C10.4477 10 10 10.4477 10 11V17C10 17.5523 10.4477 18 11 18C11.5523 18 12 17.5523 12 17V11Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
+                                    <path d="M15 11C15 10.4477 14.5523 10 14 10C13.4477 10 13 10.4477 13 11V12.5C13 13.0523 13.4477 13.5 14 13.5C14.5523 13.5 15 13.0523 15 12.5V11Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
+                                    <path d="M14 14.5C14.5523 14.5 15 14.9477 15 15.5V17C15 17.5523 14.5523 18 14 18C13.4477 18 13 17.5523 13 17V15.5C13 14.9477 13.4477 14.5 14 14.5Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
+                                    <path fillRule="evenodd" clipRule="evenodd" d="M6 10C7.10457 10 8 10.8954 8 12V16C8 17.1046 7.10457 18 6 18H2C0.895431 18 0 17.1046 0 16V12C0 10.8954 0.895431 10 2 10H6ZM6 12H2V16H6V12Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
+                                </svg>
+                            </div>
+                            <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('wallet') }}>E-Wallet</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div className='d-flex gap-3'>
                     <button type='button' className='btn btn-outline-danger bg-white rounded-pill flex-fill py-2' onClick={onSave}>Save</button>
                     <button type='button' className='btn btn-danger rounded-pill flex-fill py-2' onClick={onCheckout}>Checkout</button>
                 </div>
             </div>
         </div>
+        {showDiscountModal && (
+            <DiscountPopup 
+                showDiscountModal={showDiscountModal} 
+                setShowDiscountModal={setShowDiscountModal} 
+                setUpdateCart={() => onOrderAdded()} 
+            />
+        )}
+        <DeleteOrderModal
+            show={showDeleteModal}
+            onClose={handleDeleteCancel}
+            onConfirm={handleDeleteConfirm}
+            orderId={deleteOrderId}
+            loading={deleteLoading}
+        />
+        </>
     )
 }
 

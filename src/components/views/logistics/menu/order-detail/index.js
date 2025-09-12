@@ -206,7 +206,7 @@ const Product = ({ category, onOrderAdded, details }) => {
 
     return (
         <div className=' d-flex flex-row flex-wrap h-auto'>
-            <div className='pt-4 col-md-8 col-sm-6 col-12'>
+            <div className='pt-4 col-md-12 col-sm-6 col-12'>
             {slug?.match('rts') && <div className="w-100 ">
                     <div className=" col-md-6">
                         <div className="d-flex flex-row gap-3 mb-4">
@@ -265,7 +265,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
-                                                style={{ width: '90px', height: "90px", objectFit: 'cover' }}
+                                                style={{ width: '100%', height: "100%", objectFit: 'cover' }}
                                                 src="/assets/images/insurance.png"
                                                 alt="Insurance Fees"
                                                 className="img-fluid rounded"

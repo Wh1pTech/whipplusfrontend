@@ -1,8 +1,8 @@
 import axios from '../api/axios';
 
 // Tax API Actions
-export const getTaxesAction = (callback) => {
-    axios.get('/taxes')
+export const getTaxesAction = (callback, page = 1, perPage = 15) => {
+    axios.get(`/taxes?page=${page}&per_page=${perPage}`)
         .then(response => {
             callback(response, null);
         })
@@ -131,8 +131,8 @@ export const getAvailableCountriesAction = (callback) => {
         });
 };
 
-export const getDeletedTaxesAction = (callback) => {
-        axios.get('/taxes/deleted/list')
+export const getDeletedTaxesAction = (callback, page = 1, perPage = 15) => {
+        axios.get(`/taxes/deleted/list?page=${page}&per_page=${perPage}`)
         .then(response => {
             callback(response, null);
         })

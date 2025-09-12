@@ -235,8 +235,8 @@ const Menu = () => {
         }} className=' d-flex flex-row flex-wrap '>
             {/* Hello */}
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
-                <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
-                    {loading ? <div className="d-flex flex-row flex-wrap gap-3">
+                <div className='d-flex flex-row flex-wrap gap-3 mb-4' style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                    {loading ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', width: '100%' }}>
 
                         {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className=" p-3 rounded align-content-end fs-22 category-box d-flex flex-column gap-1 bg-light-subtle">
                             <ScheltonCategoryCard />
@@ -260,7 +260,7 @@ const Menu = () => {
                                     RTS
                                 </div>
                             </div>
-                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3 '>
+                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
                                 <div
                                     // onClick={() => Router.push('/logistics/menu/cold_chain')}
                                     onClick={() => setCurrentCategory("cold_chain")}
@@ -268,7 +268,7 @@ const Menu = () => {
                                     Cold Chain
                                 </div>
                             </div>}
-                            <div className='w-100'>
+                            {/* <div className='w-100'>
                                 {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'>
                                     <div
                                         onClick={() => Router.push(`/logistics/menu/${categories[0]?.slug || "new-order"}/products/checkout`)}
@@ -282,10 +282,10 @@ const Menu = () => {
                                     </div>
                                 </div>
                                 }
-                            </div>
+                            </div> */}
                         </>}
                 </div>
-            {currentCategory && <Product category={currentCategory} onOrderAdded={loadCartData} details={addedItemsData}/>}
+            {currentCategory && !currentCategory.includes('new-order') && <Product category={currentCategory} onOrderAdded={loadCartData} details={addedItemsData}/>}
             {currentCategory && currentCategory.includes('new-order') && <SenderDetail ref={senderFormRef} address={senderAddress} onSuccess={() => setSenderSaved(true)} />}
             {ordersData && ordersData.length ? <>
             
@@ -341,7 +341,19 @@ const Menu = () => {
        
             {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
-            <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
+            <div 
+                className='bg-theme p-3 col-md-4 col-sm-6 col-12'
+                style={{
+                    position: 'fixed',
+                    top: '20px',
+                    right: '0',
+                    width: 'calc(33.333% - 20px)',
+                    height: 'calc(100vh - 40px)',
+                    overflowY: 'auto',
+                    maxHeight: 'calc(100vh - 40px)',
+                    zIndex: 1000
+                }}
+            >
                 {loadOrder ? (
                     <ScheltonOrderLoading />
                 ) : (

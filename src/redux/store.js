@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit"
 import { userReducer } from "./auth/user.slice";
 import { reportReducer } from "./report/report.slice";
+import { taxReducer } from "./tax/tax.slice";
 import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
@@ -16,6 +17,7 @@ const store = configureStore({
     reducer: {
         data: persistedReducer, // Persist the `data` slice
         report: reportReducer, // Add report reducer
+        tax: taxReducer, // Add tax reducer
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({
@@ -29,9 +31,10 @@ const store = configureStore({
                     'persist/FLUSH',
                     'persist/PAUSE'
                 ], // Ignore persist-related actions
-                ignoredPaths: ['data', 'report'] // Added report to ignored paths
+                ignoredPaths: ['data', 'report', 'tax'] // Added tax to ignored paths
             },
         }),
+    devTools: process.env.NODE_ENV !== 'production',
 })
 
 const persistor = persistStore(store);

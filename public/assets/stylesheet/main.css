@@ -53,8 +53,8 @@
 }
 
 .category-box {
-    height: 191px;
-    width: 273px;
+    height: 150px;
+    width: 200px;
     cursor: pointer
 }
 
@@ -80,8 +80,8 @@
 }
 
 .card-width {
-    height: 260px;
-    width: 274px;
+    height: 200px;
+    width: 200px;
 }
 
 .product-card {
@@ -134,6 +134,7 @@
 .truncate-text-4 {
     display: -webkit-box;
     -webkit-line-clamp: 4;
+    line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -154,6 +155,105 @@
 
 .react-select__control {
     border-color: var(--input-border-color) !important;
+}
+
+/* React Select Dropdown Menu Styles */
+.react-select__menu {
+    z-index: 9999 !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin-top: 4px !important;
+    background: white !important;
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    max-height: 200px !important;
+    overflow-y: auto !important;
+}
+
+.react-select__menu-list {
+    padding: 4px 0 !important;
+    max-height: 192px !important;
+    overflow-y: auto !important;
+}
+
+.react-select__option {
+    padding: 8px 12px !important;
+    cursor: pointer !important;
+    color: #333 !important;
+    background: white !important;
+    border: none !important;
+}
+
+.react-select__option:hover {
+    background-color: #f8f9fa !important;
+    color: #333 !important;
+}
+
+.react-select__option--is-focused {
+    background-color: #e3f2fd !important;
+    color: #1976d2 !important;
+}
+
+.react-select__option--is-selected {
+    background-color: var(--default-color) !important;
+    color: white !important;
+}
+
+.react-select__placeholder {
+    color: var(--font-color-default) !important;
+    font-size: var(--font-size-14) !important;
+}
+
+.react-select__single-value {
+    color: #333 !important;
+    font-size: var(--font-size-14) !important;
+}
+
+.react-select__indicator-separator {
+    background-color: #e5e5e5 !important;
+}
+
+.react-select__dropdown-indicator {
+    color: #666 !important;
+}
+
+.react-select__dropdown-indicator:hover {
+    color: #333 !important;
+}
+
+/* Ensure dropdown containers don't clip the menu */
+.react-select__menu-portal {
+    z-index: 9999 !important;
+}
+
+/* Fix for dropdowns in scrollable containers */
+.react-select__menu {
+    position: fixed !important;
+    z-index: 9999 !important;
+}
+
+/* Ensure proper positioning in different contexts */
+.react-select-container {
+    position: relative !important;
+}
+
+/* Mobile responsiveness for dropdowns */
+@media (max-width: 768px) {
+    .react-select__menu {
+        max-height: 150px !important;
+    }
+    
+    .react-select__menu-list {
+        max-height: 142px !important;
+    }
+    
+    .react-select__option {
+        padding: 10px 12px !important;
+        font-size: 16px !important; /* Prevents zoom on iOS */
+    }
 }
 
 .form-control::placeholder {
@@ -911,4 +1011,24 @@
 
 .tooltip.bs-tooltip-top .tooltip-arrow::before {
     border-top-color: #000000;
+}
+
+/* Category Grid Layout */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+}
+
+/* Fixed Order Summary */
+.order-summary-fixed {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: calc(33.333% - 20px);
+    height: calc(100vh - 40px);
+    overflow-y: auto;
+    max-height: calc(100vh - 40px);
+    z-index: 1000;
 }

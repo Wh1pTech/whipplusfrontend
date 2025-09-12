@@ -13,8 +13,54 @@ const customStyles = {
         ...styles,
         minHeight: '42px',
         borderColor: '#e5e5e5'
-
     }),
+    menu: (styles) => ({
+        ...styles,
+        zIndex: 9999,
+        position: 'absolute',
+        top: '100%',
+        left: 0,
+        right: 0,
+        marginTop: '4px',
+        backgroundColor: 'white',
+        border: '1px solid #e5e5e5',
+        borderRadius: '4px',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        maxHeight: '200px',
+        overflowY: 'auto'
+    }),
+    menuList: (styles) => ({
+        ...styles,
+        padding: '4px 0',
+        maxHeight: '192px',
+        overflowY: 'auto'
+    }),
+    option: (styles, { isFocused, isSelected }) => ({
+        ...styles,
+        padding: '8px 12px',
+        cursor: 'pointer',
+        color: isSelected ? 'white' : '#333',
+        backgroundColor: isSelected ? '#D61B44' : isFocused ? '#e3f2fd' : 'white',
+        border: 'none'
+    }),
+    placeholder: (styles) => ({
+        ...styles,
+        color: '#B3B4BA',
+        fontSize: '14px'
+    }),
+    singleValue: (styles) => ({
+        ...styles,
+        color: '#333',
+        fontSize: '14px'
+    }),
+    indicatorSeparator: (styles) => ({
+        ...styles,
+        backgroundColor: '#e5e5e5'
+    }),
+    dropdownIndicator: (styles) => ({
+        ...styles,
+        color: '#666'
+    })
 };
 
 const schema = yup.object().shape({
@@ -188,13 +234,13 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
     return (
         <div style={{
             // height: 'calc(100vh - 100px)', 
-            overflow: 'hidden',
+            overflow: 'visible',
             position: 'relative',
             width: '100%'
         }}>
             <div style={{
                 // height: 'calc(100% - 60px)', 
-                overflow: 'auto',
+                overflow: 'visible',
                 width: '100%',
                 paddingRight: '17px', // Compensate for scrollbar width
                 boxSizing: 'content-box'
@@ -325,6 +371,8 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                                     value={CountryOptions.filter(e => e.value == formik?.values?.country)}
                                                     onChange={(e) => { formik.setFieldValue('country', e.value) }}
                                                     options={CountryOptions}
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
                                                 />
                                             </div>
                                         </div>
@@ -345,6 +393,8 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                                     value={stateOptions.filter(e => e.value == formik?.values?.state)}
                                                     onChange={(e) => { formik.setFieldValue('state', e.value) }}
                                                     options={stateOptions}
+                                                    menuPortalTarget={document.body}
+                                                    menuPosition="fixed"
                                                 />
                                             </div>
                                         </div>

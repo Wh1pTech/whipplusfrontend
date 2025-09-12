@@ -25,11 +25,14 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
             let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data?.id);
-            if (filteritem) {
+            if (filteritem && filteritem.quantity > 0) {
                 setQuantity(filteritem.quantity);
             } else {
                 setQuantity(1);
             }
+        } else {
+            // Set to 1 only when no cart data is available
+            setQuantity(1);
         }
     }, [cartItemsData?.cart, data]);
     const updateCartItems = () => {
@@ -44,6 +47,12 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     //     Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
     // }
     const addToCart = (slug) => {
+        // Only proceed if quantity is greater than 0 and slug is provided
+        if (!slug || quantity <= 0) {
+            console.warn('Cannot add to cart: invalid slug or quantity', { slug, quantity });
+            return;
+        }
+        
         setLoading(true);
         let payload = {
             quantity: quantity,
@@ -91,7 +100,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart) {
-            if (cartItemsData?.cart.find(item => (item?.product?.id === data?.id) && (item?.price === 0))) {
+            // Check if product exists in cart with quantity > 0 (not just price === 0)
+            const cartItem = cartItemsData?.cart.find(item => item?.product?.id === data?.id);
+            if (cartItem && cartItem.quantity > 0) {
                 setIsProductAdded(true);
             }
             else {
