@@ -188,7 +188,11 @@ const Menu = () => {
         })
     }
     const redirectToProduct = (cat, order) => {
-        localStorage.setItem('current_cat', cat.slug)
+        localStorage.setItem('current_cat', cat.slug);
+        if (cat.slug === "new-order") {
+            alert('Load Order');
+            loadCartData();
+        }
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,

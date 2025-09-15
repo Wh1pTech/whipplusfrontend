@@ -47,7 +47,7 @@ export const removeOrderAction = (payload, cb) => {
     axios.delete('/delete-pending-order', { data: payload })
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
+                // Toast removed to prevent duplicate notifications - handled in component
                 return cb(response.data);
             }
         })

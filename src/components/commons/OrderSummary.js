@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { updateActiveOrderAction } from '../actions/CartActions'
+import { updateActiveOrderAction, AddToCartAction } from '../actions/CartActions'
 import DiscountPopup from '@/components/commons/DiscountPopup'
 import DeleteOrderModal from '@/components/modals/DeleteOrderModal'
 import { useDispatch, useSelector } from 'react-redux'
@@ -40,6 +40,10 @@ const OrderSummary = ({
     orderDetail = null,
     onOrderAdded = () => {},
     onEditLoading = () => {},
+    // Cart items props
+    cartItemsData = {},
+    setUpdateCart = () => {},
+    updateCart = 0,
 }) => {
     const [showDiscountModal, setShowDiscountModal] = useState(false)
     const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -47,6 +51,9 @@ const OrderSummary = ({
     const [deleteLoading, setDeleteLoading] = useState(false)
     const [paymentType, setPaymentType] = useState('cash')
     const [selectedEwallet, setSelectedEwallet] = useState('')
+    const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : [])
+    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" })
+    const [showDetail, setShowDetail] = useState({ show: false, productId: '' })
     const dispatch = useDispatch()
     const activeOrderData = useSelector(state => state.data.activeOrderData)
     const user = useSelector(state => state.data.user)
@@ -62,6 +69,37 @@ const OrderSummary = ({
             setPaymentType('cash');
         }
     }, [activeOrderData?.payment_method]);
+
+    // Update cart data when cartItemsData changes
+    useEffect(() => {
+        setCartData(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
+    }, [cartItemsData]);
+
+    const handleAddQuantity = (payload) => {
+        setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
+    }
+
+    const handleRemoveQuantity = (payload) => {
+        if (payload.quantity > 0 && quantity.quantity > 0) {
+            setQuantity({ quantity: payload.quantity - 1, product_slug: payload.product_slug });
+        } else {
+            setQuantity({ quantity: 0, product_slug: payload.product_slug });
+        }
+    }
+
+    const deleteCartItem = (slug) => {
+        addToCart({ quantity: 0, product_slug: slug });
+    };
+
+    const addToCart = (payload) => {
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+                setUpdateCart(updateCart + 1);
+            } else {
+                console.log(err);
+            }
+        })
+    };
 
     const handleSelectPaymentType = (type) => {
         let payload = {
@@ -146,6 +184,91 @@ const OrderSummary = ({
         <>
         <div className='border rounded-3 p-3 shadow-sm' style={{ backgroundColor: 'rgba(248, 248, 248, 1)' }}>
             <div className='fw-semibold mb-2'>Order Summary</div>
+
+            {/* Cart Items Section */}
+            {cartData && cartData.length > 0 && (
+                <div className='mb-3'>
+                    <div className='fw-semibold mb-2'>Cart Items</div>
+                    {cartData.map((item, index) => {
+                        if (item.price > 0) {
+                            return <div key={index} className='cursor-pointer mt-3'
+                                onClick={() => {
+                                    setShowDetail({ show: true, productId: item?.product?.id })
+                                    setQuantity({ quantity: item.quantity, product_slug: item?.product?.slug });
+                                }}>
+
+                                {showDetail && (showDetail?.productId === item?.product?.id) && showDetail?.show ? <div>
+                                    <div className='p-3 d-flex flex-column quantity-add rounded' style={{ backgroundColor: 'rgba(255, 214, 223, 1)' }}>
+                                        <div className='d-flex flex-row align-items-center'>
+                                            <div className='flex-grow-1 fw-semibold'>{item?.product?.title}</div>
+                                            <button 
+                                                type="button"
+                                                className='btn btn-sm btn-light rounded-circle d-inline-flex align-items-center justify-content-center'
+                                                style={{ width: 28, height: 28 }}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    deleteCartItem(item?.product?.slug);
+                                                }}
+                                            >
+                                                <i className="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="d-flex flex-row my-3">
+                                        <div className="flex-grow-1 d-flex flex-row gap-3 justify-content-center align-items-center">
+                                            <button 
+                                                type="button" 
+                                                className="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
+                                                style={{ width: 32, height: 32 }}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    if (quantity.quantity > 0 && item.quantity > 1) {
+                                                        handleRemoveQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
+                                                    } else {
+                                                        setQuantity({ quantity: 0, product_slug: '' })
+                                                        deleteCartItem(item?.product?.slug);
+                                                    }
+                                                }}
+                                            >
+                                                <i className="bi bi-dash"></i>
+                                            </button>
+                                            <div className='fw-semibold' style={{ minWidth: '30px', textAlign: 'center' }}>{quantity.quantity || 0}</div>
+                                            <button 
+                                                type="button" 
+                                                className="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
+                                                style={{ width: 32, height: 32 }}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleAddQuantity({ quantity: quantity.quantity || item.quantity, product_slug: item?.product?.slug })
+                                                }}
+                                            >
+                                                <i className="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className='my-3' style={{ borderBottom: "1px dashed #D0D0D0" }} />
+                                    <button className='btn btn-primary w-100 py-2 rounded'
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            addToCart(quantity);
+                                            setShowDetail({ show: false, productId: item?.product?.id })
+                                        }}>Update</button>
+                                </div> : <div className='border p-3 bg-light d-flex justify-content-between align-items-center rounded'>
+                                    <div>
+                                        <div className='fw-semibold'>{item?.product?.title}</div>
+                                        <small className='text-muted'>x{item.quantity}</small>
+                                    </div>
+                                    <div className='fw-semibold'>RM {item.amount}</div>
+                                </div>}
+                            </div>
+                        } else {
+                            return false;
+                        }
+                    })}
+                </div>
+            )}
 
             <div className='d-flex flex-column gap-3' style={{ backgroundColor: 'rgba(239, 239, 239, 1)' }}>
                 {items.map((it) => (
