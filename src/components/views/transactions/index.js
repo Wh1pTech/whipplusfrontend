@@ -34,7 +34,10 @@ function Transaction() {
     const [perPage, setPerPage] = useState(20);
     const [tableState, setTableState] = useState({});
     const [timeFilter, setTimeFilter] = useState(null);
-    const [dateFilter, setDateFilter] = useState(null);
+    const [dateFilter, setDateFilter] = useState([
+        moment().subtract(7, 'days').startOf('day').toDate(),
+        moment().endOf('day').toDate()
+    ]);
     const [activeFilter, setActiveFilter] = useState('All');
     const [salesData, setSalesData] = useState({});
     const [paymentStatus, setPaymentStatus] = useState("All");
@@ -66,8 +69,8 @@ function Transaction() {
         }
 
         // Add sorting parameters
-        if (params.sortField === 'created_at') {
-            apiParams.sort_by = 'created_at';
+        if (params.sortField === 'updated_at') {
+            apiParams.sort_by = 'updated_at';
             apiParams.sort_order = params.sortOrder;
         } else if (params.sortField === 'amount') {
             apiParams.sort_by = 'amount';
@@ -482,14 +485,33 @@ function Transaction() {
                 status: paymentStatus,
                 page: 1,
                 sortOrder: 'desc',
-                sortField: 'created_at',
+                sortField: 'updated_at',
                 sizePerPage: perPage,
                 per_page: perPage,
-                sort_by: 'created_at',
+                sort_by: 'updated_at',
                 sort_order: 'desc'
             })
         }
     }, [paymentStatus]);
+
+    // Initial load with default date range
+    useEffect(() => {
+        if (dateFilter && dateFilter.length === 2) {
+            const newState = {
+                start_date: moment(dateFilter[0]).format('YYYY-MM-DD'),
+                end_date: moment(dateFilter[1]).format('YYYY-MM-DD'),
+                page: 1,
+                sortOrder: 'desc',
+                sortField: 'updated_at',
+                sizePerPage: perPage,
+                per_page: perPage,
+                sort_by: 'updated_at',
+                sort_order: 'desc'
+            };
+            setTableState(newState);
+            loadTransactions(newState);
+        }
+    }, []); // Empty dependency array to run only on mount
 
     useEffect(() => {
         if (timeFilter || dateFilter || selectedPartnerType) {
@@ -582,6 +604,7 @@ function Transaction() {
                     <div className="d-flex gap-2 justify-content-center align-items-center">
                         <span>Date:</span>
                         <DateRangePicker
+                            value={dateFilter}
                             onChange={(e) => {
                                 if (e === null) {
                                     setDateFilter(null);
@@ -645,7 +668,7 @@ function Transaction() {
                     filterPosition="top"
                     noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                     defaultSorted={[{
-                        dataField: 'created_at',
+                        dataField: 'updated_at',
                         order: 'desc'
                     }]}
                     onTableChange={onTableChange}
