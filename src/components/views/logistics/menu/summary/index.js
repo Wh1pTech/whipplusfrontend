@@ -62,7 +62,6 @@ const OrderSummary = () => {
             sender_city: senderAddress ? senderAddress.city : "",
             sender_state: senderAddress ? stateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
             sender_country: senderAddress ? CountryOptions?.find(item => item.value === senderAddress?.country)?.label : "",
-            parcel_type: receiverAddress ? receiverAddress.parcel_type : "",
             parcel_description: receiverAddress ? receiverAddress.parcel_description : "",
             parcel_weight: receiverAddress ? receiverAddress.parcel_weight : "",
             name: receiverAddress ? receiverAddress.name : "",

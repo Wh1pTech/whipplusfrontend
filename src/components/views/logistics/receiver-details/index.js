@@ -12,8 +12,13 @@ import moment from 'moment';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
-import axios from '@/components/api/axios';
 import { renderProductCategories } from '@/utils/productCategories';
+
+// Insurance country options from the existing insurance module
+const insuranceCountryOptions = [
+    { value: 'malaysia', label: 'Malaysia', percentage: 1.5 },
+    { value: 'singapore', label: 'Singapore', percentage: 1.2 }
+];
 
 const customStyles = {
     control: (styles) => ({
@@ -141,6 +146,22 @@ const schema = yup.object().shape({
         then: () => yup.mixed().required('Item image is required when declaration form is enabled'),
         otherwise: () => yup.mixed().nullable()
     }),
+    insurance_enabled: yup.boolean().nullable(),
+    insurance_value: yup.number().when('insurance_enabled', {
+        is: true,
+        then: () => yup.number().typeError('Insurance value must be a number').required('Insurance value is required').min(0, 'Insurance value must be non-negative'),
+        otherwise: () => yup.number().nullable()
+    }),
+    insurance_percentage: yup.number().when('insurance_enabled', {
+        is: true,
+        then: () => yup.number().required('Insurance percentage is required').min(0, 'Percentage must be non-negative'),
+        otherwise: () => yup.number().nullable()
+    }),
+    insurance_amount: yup.number().when('insurance_enabled', {
+        is: true,
+        then: () => yup.number().required('Insurance amount is required').min(0, 'Insurance amount must be non-negative'),
+        otherwise: () => yup.number().nullable()
+    }),
 })
     .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
         const { delivery_type, ssm, ic } = values;
@@ -212,7 +233,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
         // East Malaysia states that should show declaration form
         const eastMalasiyaStates = [
-            'Sabah', 
+            'Sabah',
             'Sarawak',
             'Labuan'
         ];
@@ -244,14 +265,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             state: receivingAddress && receivingAddress.state ? (receivingAddress.state || '') : '',
             country: receivingAddress && receivingAddress.country ? receivingAddress.country : 'MY',
             delivery_date: receivingAddress && receivingAddress.delivery_date ? receivingAddress.delivery_date : nextThreeDays,
-            parcel_type: receivingAddress && receivingAddress.parcel_type ? (receivingAddress.parcel_type || '') : '',
             parcel_size: receivingAddress && receivingAddress.parcel_size ? (receivingAddress.parcel_size || '') : '',
             order_number: orderData && orderData.order_number ? (orderData.order_number || '') : '',
             parcel_description: receivingAddress && receivingAddress.parcel_description ? (receivingAddress.parcel_description || '') : '',
             parcel_weight: receivingAddress && receivingAddress.parcel_weight ? parseFloat(receivingAddress.parcel_weight) : '',
             delivery_type: receivingAddress && receivingAddress.delivery_type ? (receivingAddress.delivery_type === 1 || receivingAddress.delivery_type === "1" || receivingAddress.delivery_type === true) ? 1 : 0 : 0,
             instructions: receivingAddress && receivingAddress.instructions ? (receivingAddress.instructions || '') : '',
-            weekend_delivery: receivingAddress && receivingAddress.weekend_delivery ? (receivingAddress.weekend_delivery === 1 || receivingAddress.weekend_delivery === "1" || receivingAddress.weekend_delivery === true) ? 1 : 0 : 0,
             is_dangerous: receivingAddress && receivingAddress.is_dangerous ? (receivingAddress.is_dangerous === 1 || receivingAddress.is_dangerous === "1" || receivingAddress.is_dangerous === true) ? 1 : 0 : 0,
             cod_price: receivingAddress && receivingAddress.cod_price ? receivingAddress.cod_price : 0,
             minimum_payable_amount: receivingAddress && receivingAddress.minimum_payable_amount ? receivingAddress.minimum_payable_amount : 0,
@@ -289,6 +308,10 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 console.log('Initial product_item value:', value, 'receivingAddress.product_item:', receivingAddress?.product_item);
                 return value;
             })(),
+            insurance_enabled: (receivingAddress && receivingAddress.insurance_enabled ? (receivingAddress.insurance_enabled === 1 || receivingAddress.insurance_enabled === "1" || receivingAddress.insurance_enabled === true) : false) || (orderData && orderData.insurance_value && parseFloat(orderData.insurance_value) > 0),
+            insurance_value: (receivingAddress && receivingAddress.insurance_value ? parseFloat(receivingAddress.insurance_value) : 0) || (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0),
+            insurance_percentage: receivingAddress && receivingAddress.insurance_percentage ? parseFloat(receivingAddress.insurance_percentage) : 1.5,
+            insurance_amount: receivingAddress && receivingAddress.insurance_amount ? parseFloat(receivingAddress.insurance_amount) : 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -318,6 +341,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 delete payload.cod_price;
                 delete payload.minimum_payable_amount;
                 delete payload.cod_collection_value;
+            }
+            // Remove insurance fields if insurance is disabled
+            if (!values.insurance_enabled) {
+                delete payload.insurance_value;
+                delete payload.insurance_percentage;
+                delete payload.insurance_amount;
             }
             // Items handling based on declaration and country (PH/SG)
             // if (!values.declaration_form) {
@@ -415,6 +444,67 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.handleSubmit();
         }
     }));
+
+    // Insurance calculation logic using existing country field
+    const updateInsurancePercentage = (country) => {
+        const selectedCountry = insuranceCountryOptions.find(option => option.value === country);
+        if (selectedCountry) {
+            formik.setFieldValue('insurance_percentage', selectedCountry.percentage);
+            // Recalculate insurance amount if value is already set
+            if (formik.values.insurance_value > 0) {
+                formik.setFieldValue('insurance_amount', (formik.values.insurance_value * selectedCountry.percentage) / 100);
+            }
+        }
+    };
+
+    const handleInsuranceValueChange = (value) => {
+        formik.setFieldValue('insurance_value', value);
+        if (formik.values.insurance_percentage) {
+            formik.setFieldValue('insurance_amount', (value * formik.values.insurance_percentage) / 100);
+        }
+    };
+
+    const handleInsurancePercentageChange = (value) => {
+        formik.setFieldValue('insurance_percentage', value);
+        if (formik.values.insurance_value > 0) {
+            formik.setFieldValue('insurance_amount', (formik.values.insurance_value * value) / 100);
+        }
+    };
+
+    // Update insurance fields when order data changes
+    useEffect(() => {
+        if (orderData && orderData.insurance_value !== undefined) {
+            console.log('Updating insurance fields from order data:', orderData.insurance_value);
+            const hasInsurance = parseFloat(orderData.insurance_value) > 0;
+            formik.setFieldValue('insurance_enabled', hasInsurance);
+            formik.setFieldValue('insurance_value', parseFloat(orderData.insurance_value) || 0);
+        }
+    }, [orderData]);
+
+    // Update insurance fields when order prop changes
+    useEffect(() => {
+        if (order && order.insurance_value !== undefined) {
+            console.log('Updating insurance fields from order prop:', order.insurance_value);
+            const hasInsurance = parseFloat(order.insurance_value) > 0;
+            setTimeout(() => {
+                formik.setFieldValue('insurance_enabled', hasInsurance);
+                formik.setFieldValue('insurance_value', parseFloat(order.insurance_value) || 0);
+                // Calculate insurance amount if insurance is enabled
+                if (hasInsurance && formik.values.insurance_percentage) {
+                    const calculatedAmount = (parseFloat(order.insurance_value) * formik.values.insurance_percentage) / 100;
+                    formik.setFieldValue('insurance_amount', calculatedAmount);
+                }
+            }, 100);
+        }
+    }, [order]);
+
+    // Auto-update insurance percentage when country changes
+    useEffect(() => {
+        if (formik.values.insurance_enabled && formik.values.country) {
+            updateInsurancePercentage(formik.values.country);
+        }
+    }, [formik.values.country, formik.values.insurance_enabled]);
+
     const triggerApiCall = (pastedValue) => {
         setLoading(true);
         let payload = {
@@ -437,11 +527,19 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         city: rest.city,
                         state: rest.state,
                         country: rest.country,
+                        declaration_form: rest.declaration_form,
+                        declaration_agreed_at: rest.declaration_agreed_at,
+                        declaration_name: rest.declaration_name,
+                        items: rest.items,
+                        product_item: rest.product_item,
+                        item_image_url: rest.item_image_url,
+                        authorzie_letter_url: rest.authorzie_letter_url,
+                        media: rest.media
                     }
                     setReceivingAddress(requiredfield);
                     // Check declaration form condition after API loads data
-                    if (rest.state) {
-                        console.log('API loaded state:', rest.state, 'checking declaration condition');
+                    if (rest.country) {
+                        console.log('API loaded country:', rest.country, 'state:', rest.state, 'checking declaration condition');
                         const shouldEnableDeclaration = validatePostcodeForDeclaration(
                             rest.country,
                             rest.state
@@ -490,8 +588,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     }
     useEffect(() => {
         setLoading(true);
-        const token = localStorage.getItem('auth_token');
-        if (token) {
+        if (address) {
             console.log('Fetching customer address summary...');
             let response = {};
             response.data = {};
@@ -507,8 +604,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
 
                     // Check declaration form condition after API loads data
-                    if (response.data.receiving_address.state) {
-                        console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
+                    if (response.data.receiving_address.country) {
+                        console.log('API loaded country:', response.data.receiving_address.country, 'state:', response.data.receiving_address.state, 'checking declaration condition');
                         const shouldEnableDeclaration = validatePostcodeForDeclaration(
                             response.data.receiving_address.country,
                             response.data.receiving_address.state
@@ -625,9 +722,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 }
             }
         } else {
-            setReceivingAddress(null);
+            setReceivingAddress({});
         }
         if (order) {
+            console.log('Fetching order data...');
+            console.log('Order data:', order);
+            console.log('Order insurance_value:', order.insurance_value);
             setOrderData(order);
         }
         if (orders) {
@@ -761,8 +861,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
-        if (receivingAddress && receivingAddress.state) {
-            console.log('Checking declaration condition for existing state:', receivingAddress.state);
+        if (receivingAddress && receivingAddress.country) {
+            console.log('Checking declaration condition for existing country:', receivingAddress.country, 'state:', receivingAddress.state);
             const shouldEnableDeclaration = validatePostcodeForDeclaration(
                 receivingAddress.country,
                 receivingAddress.state
@@ -784,7 +884,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 setDeclarationAgreed(false);
             }
         }
-    }, [receivingAddress.state, receivingAddress.country]);
+    }, [receivingAddress?.state, receivingAddress?.country]);
 
     // Handle declaration popup actions
     const handleDeclarationAgree = () => {
@@ -1410,13 +1510,25 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 </div>
                                             </div>
                                             <div className="mb-3 row g-3">
-                                                <div className="col-md-6">
+
+                                                <div className='col-md-6'>
                                                     <div className="row g-2">
-                                                        <label className="col-4 col-form-label fs-16">Parcel Type</label>
+                                                        <label className="col-4 col-form-label fs-16">Product Item</label>
                                                         <div className="col-8">
-                                                            <input type="text" name="parcel_type" value={formik.values.parcel_type} className={`form-control p-2 ${formik.errors.parcel_type && formik.touched.parcel_type && "error"}`} id="parcel_type" placeholder="Insert Product type" disabled={showDeclarationPopup} onChange={formik.handleChange} />
-                                                            {formik.errors.parcel_type && formik.touched.parcel_type && (
-                                                                <p className=" text-danger">{formik.errors.parcel_type}</p>
+                                                            <select
+                                                                name="product_item"
+                                                                className={`form-select p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                                value={formik.values.product_item || ''}
+                                                                onChange={(e) => {
+                                                                    console.log('Product item selected:', e.target.value);
+                                                                    formik.handleChange(e);
+                                                                }}
+                                                            >
+                                                                <option value="">Select Product Item</option>
+                                                                {renderProductCategories()}
+                                                            </select>
+                                                            {formik.errors.product_item && formik.touched.product_item && (
+                                                                <p className="text-danger">{formik.errors.product_item}</p>
                                                             )}
                                                         </div>
                                                     </div>
@@ -1471,6 +1583,101 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </div>
                                             </div>
+                                            <div className="mb-3 row g-3">
+                                                <div className="col-12">
+                                                    <div className="row g-2">
+                                                        <label htmlFor="insurance_enabled" className="col-2 col-form-label fs-16">Insurance</label>
+                                                        <div className="col-10 form-check form-switch">
+                                                            <input
+                                                                type="checkbox"
+                                                                name="insurance_enabled"
+                                                                className="form-check-input me-2"
+                                                                role="switch"
+                                                                checked={formik.values.insurance_enabled === true || formik.values.insurance_enabled === 1}
+                                                                disabled={showDeclarationPopup}
+                                                                onChange={(e) => {
+                                                                    formik.setFieldValue('insurance_enabled', e.target.checked);
+                                                                    if (!e.target.checked) {
+                                                                        formik.setFieldValue('insurance_value', 0);
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {formik.values.insurance_enabled && (
+                                                <>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Value (RM)</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="insurance_value"
+                                                                        className={`form-control p-2 ${formik.errors.insurance_value && formik.touched.insurance_value && "error"}`}
+                                                                        value={formik.values.insurance_value}
+                                                                        onChange={(e) => handleInsuranceValueChange(e.target.value)}
+                                                                        placeholder="RM 0.00"
+                                                                        min="0"
+                                                                        step="0.01"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    {formik.errors.insurance_value && formik.touched.insurance_value && (
+                                                                        <p className="text-danger">{formik.errors.insurance_value}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Percentage</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="insurance_percentage"
+                                                                        className={`form-control p-2 ${formik.errors.insurance_percentage && formik.touched.insurance_percentage && "error"}`}
+                                                                        value={formik.values.insurance_percentage}
+                                                                        onChange={(e) => handleInsurancePercentageChange(e.target.value)}
+                                                                        placeholder="1.5%"
+                                                                        min="0"
+                                                                        step="0.1"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    <small className="text-muted">
+                                                                        Based on {formik.values.country === 'MY' ? 'Malaysia' : formik.values.country === 'SG' ? 'Singapore' : 'Selected Country'}
+                                                                    </small>
+                                                                    {formik.errors.insurance_percentage && formik.touched.insurance_percentage && (
+                                                                        <p className="text-danger">{formik.errors.insurance_percentage}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Total Insured (RM)</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="insurance_amount"
+                                                                        className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`}
+                                                                        value={formik.values.insurance_amount}
+                                                                        readOnly
+                                                                        placeholder="Calculated amount"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    {formik.errors.insurance_amount && formik.touched.insurance_amount && (
+                                                                        <p className="text-danger">{formik.errors.insurance_amount}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            )}
                                             {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
@@ -1567,7 +1774,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         value={bankNameOptions.find(option => option.value === formik.values.bank_name)}
                                                                         onChange={(e) => formik.setFieldValue('bank_name', e.value)}
                                                                         options={bankNameOptions}
-                                                                        placeholder="Select Bank Name"                                                                                
+                                                                        placeholder="Select Bank Name"
                                                                         menuPortalTarget={document.body}
                                                                         menuPosition="fixed"
                                                                     />
@@ -1618,26 +1825,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </>)}
 
-                                            <div className="mb-3 row g-3">
-                                                <div className="col-12">
-                                                    <div className="row g-2">
-                                                        <label htmlFor="street_name" className="col-2 col-form-label fs-16">Weekend Delivery</label>
-                                                        <div className="col-10 form-check form-switch">
-                                                            <input
-                                                                type="checkbox"
-                                                                name="weekend_delivery"
-                                                                className="form-check-input"
-                                                                role="switch"
-                                                                checked={formik.values.weekend_delivery === 1 || formik.values.weekend_delivery === true}
-                                                                onChange={(e) => formik.setFieldValue('weekend_delivery', e.target.checked ? 1 : 0)}
-                                                            />
-                                                            {formik.errors.weekend_delivery && formik.touched.weekend_delivery && (
-                                                                <p className="text-danger">{formik.errors.weekend_delivery}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
 
                                             <div className="mb-3 row g-3">
                                                 <div className="col-12">
@@ -1887,122 +2074,120 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    <div className='row mt-2'>
+                                                        {(formik.values.items || [{ item_name: '', quantity: '', value: '' }]).map((item, index) => (
+                                                            <div key={index} className='row' >
+
+                                                                <div className='col-sm-4'>
+                                                                    <div className="row g-2">
+                                                                        <label className="col-sm-3 col-form-label fs-16">Item Name</label>
+                                                                        <div className="col-sm-9">
+                                                                            <input
+                                                                                type="text"
+                                                                                id={`item_name_${index}`}
+                                                                                className={`form-control p-2 ${formik.touched.items?.[index]?.item_name &&
+                                                                                    formik.errors.items?.[index]?.item_name ? 'is-invalid' : ''
+                                                                                    }`}
+                                                                                value={item.item_name}
+                                                                                onChange={(e) => {
+                                                                                    formik.setFieldValue(`items.${index}.item_name`, e.target.value);
+                                                                                }}
+                                                                                placeholder="Enter item name"
+                                                                            />
+                                                                            {formik.touched.items?.[index]?.item_name &&
+                                                                                formik.errors.items?.[index]?.item_name && (
+                                                                                    <div className="invalid-feedback">
+                                                                                        {formik.errors.items[index].item_name}
+                                                                                    </div>
+                                                                                )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className='col-sm-4'>
+                                                                    <div className="row g-2">
+                                                                        <label className="col-sm-3 col-form-label fs-16">Quantity</label>
+                                                                        <div className="col-sm-9">
+                                                                            <input
+                                                                                type="number"
+                                                                                id={`quantity_${index}`}
+                                                                                className={`form-control p-2 ${formik.touched.items?.[index]?.quantity &&
+                                                                                    formik.errors.items?.[index]?.quantity ? 'is-invalid' : ''
+                                                                                    }`}
+                                                                                value={item.quantity || ''}
+                                                                                onChange={(e) => {
+                                                                                    const value = e.target.value ? Math.round(Number(e.target.value)) : '';
+                                                                                    formik.setFieldValue(`items.${index}.quantity`, value);
+                                                                                }}
+                                                                                placeholder="Enter quantity"
+                                                                                min="1"
+                                                                                step="1"
+                                                                            />
+                                                                            {formik.touched.items?.[index]?.quantity &&
+                                                                                formik.errors.items?.[index]?.quantity && (
+                                                                                    <div className="invalid-feedback">
+                                                                                        {formik.errors.items[index].quantity}
+                                                                                    </div>
+                                                                                )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className='col-sm-4'>
+                                                                    <div className="row g-2">
+                                                                        <label className="col-sm-3 col-form-label fs-16">Value</label>
+                                                                        <div className="col-sm-9">
+                                                                            <input
+                                                                                type="number"
+                                                                                id={`value_${index}`}
+                                                                                className={`form-control p-2 ${formik.touched.items?.[index]?.value &&
+                                                                                    formik.errors.items?.[index]?.value ? 'is-invalid' : ''
+                                                                                    }`}
+                                                                                value={item.value || ''}
+                                                                                step="any"
+                                                                                onChange={(e) => {
+                                                                                    const value = e.target.value ? (Number(e.target.value)) : '';
+                                                                                    formik.setFieldValue(`items.${index}.value`, value);
+                                                                                }}
+                                                                                placeholder="Enter value"
+                                                                                min="0"
+                                                                            />
+                                                                            {formik.touched.items?.[index]?.value &&
+                                                                                formik.errors.items?.[index]?.value && (
+                                                                                    <div className="invalid-feedback">
+                                                                                        {formik.errors.items[index].value}
+                                                                                    </div>
+                                                                                )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="d-flex justify-content-end gap-2 me-5">
+                                                                    {index !== 0 && (
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn btn-sm btn-danger"
+                                                                            disabled={formik.isSubmitting || loading}
+                                                                            onClick={() => handleRemoveItem(index)}
+                                                                        >
+                                                                            <i className="bi bi-trash"></i>
+                                                                        </button>
+                                                                    )}
+                                                                    {index === ((formik.values.items || [{ item_name: '', quantity: '', value: '' }]).length - 1) && (
+                                                                        <button
+                                                                            type="button"
+                                                                            disabled={formik.isSubmitting || loading}
+                                                                            className="btn btn-sm btn-primary"
+                                                                            onClick={handleAddItem}
+                                                                        >
+                                                                            <i className="bi bi-plus"></i>
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
                                                 </>
-                                            )}
-                                            {['PH', 'SG'].includes(formik.values.country) && (
-                                                <div className='row mt-2'>
-                                                    {(formik.values.items || [{ item_name: '', quantity: '', value: '' }]).map((item, index) => (
-                                                        <div key={index} className='row' >
-
-                                                            <div className='col-sm-4'>
-                                                                <div className="row g-2">
-                                                                    <label className="col-sm-2 col-form-label fs-16">Item Name</label>
-                                                                    <div className="col-sm-10">
-                                                                        <input
-                                                                            type="text"
-                                                                            id={`item_name_${index}`}
-                                                                            className={`form-control p-2 ${formik.touched.items?.[index]?.item_name &&
-                                                                                formik.errors.items?.[index]?.item_name ? 'is-invalid' : ''
-                                                                                }`}
-                                                                            value={item.item_name}
-                                                                            onChange={(e) => {
-                                                                                formik.setFieldValue(`items.${index}.item_name`, e.target.value);
-                                                                            }}
-                                                                            placeholder="Enter item name"
-                                                                        />
-                                                                        {formik.touched.items?.[index]?.item_name &&
-                                                                            formik.errors.items?.[index]?.item_name && (
-                                                                                <div className="invalid-feedback">
-                                                                                    {formik.errors.items[index].item_name}
-                                                                                </div>
-                                                                            )}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className='col-sm-4'>
-                                                                <div className="row g-2">
-                                                                    <label className="col-sm-2 col-form-label fs-16">Quantity</label>
-                                                                    <div className="col-sm-10">
-                                                                        <input
-                                                                            type="number"
-                                                                            id={`quantity_${index}`}
-                                                                            className={`form-control p-2 ${formik.touched.items?.[index]?.quantity &&
-                                                                                formik.errors.items?.[index]?.quantity ? 'is-invalid' : ''
-                                                                                }`}
-                                                                            value={item.quantity || ''}
-                                                                            onChange={(e) => {
-                                                                                const value = e.target.value ? Math.round(Number(e.target.value)) : '';
-                                                                                formik.setFieldValue(`items.${index}.quantity`, value);
-                                                                            }}
-                                                                            placeholder="Enter quantity"
-                                                                            min="1"
-                                                                            step="1"
-                                                                        />
-                                                                        {formik.touched.items?.[index]?.quantity &&
-                                                                            formik.errors.items?.[index]?.quantity && (
-                                                                                <div className="invalid-feedback">
-                                                                                    {formik.errors.items[index].quantity}
-                                                                                </div>
-                                                                            )}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className='col-sm-4'>
-                                                                <div className="row g-2">
-                                                                    <label className="col-sm-2 col-form-label fs-16">Value</label>
-                                                                    <div className="col-sm-10">
-                                                                        <input
-                                                                            type="number"
-                                                                            id={`value_${index}`}
-                                                                            className={`form-control p-2 ${formik.touched.items?.[index]?.value &&
-                                                                                formik.errors.items?.[index]?.value ? 'is-invalid' : ''
-                                                                                }`}
-                                                                            value={item.value || ''}
-                                                                            step="any"
-                                                                            onChange={(e) => {
-                                                                                const value = e.target.value ? (Number(e.target.value)) : '';
-                                                                                formik.setFieldValue(`items.${index}.value`, value);
-                                                                            }}
-                                                                            placeholder="Enter value"
-                                                                            min="0"
-                                                                        />
-                                                                        {formik.touched.items?.[index]?.value &&
-                                                                            formik.errors.items?.[index]?.value && (
-                                                                                <div className="invalid-feedback">
-                                                                                    {formik.errors.items[index].value}
-                                                                                </div>
-                                                                            )}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="d-flex justify-content-end gap-2 me-5">
-                                                                {index !== 0 && (
-                                                                    <button
-                                                                        type="button"
-                                                                        className="btn btn-sm btn-danger"
-                                                                        disabled={formik.isSubmitting || loading}
-                                                                        onClick={() => handleRemoveItem(index)}
-                                                                    >
-                                                                        <i className="bi bi-trash"></i>
-                                                                    </button>
-                                                                )}
-                                                                {index === ((formik.values.items || [{ item_name: '', quantity: '', value: '' }]).length - 1) && (
-                                                                    <button
-                                                                        type="button"
-                                                                        disabled={formik.isSubmitting || loading}
-                                                                        className="btn btn-sm btn-primary"
-                                                                        onClick={handleAddItem}
-                                                                    >
-                                                                        <i className="bi bi-plus"></i>
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
                                             )}
                                         </div>
                                     </div>

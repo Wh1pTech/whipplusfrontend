@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react'
-import { toast } from 'react-toastify'
-import { updateActiveOrderAction, AddToCartAction } from '../actions/CartActions'
-import DiscountPopup from '@/components/commons/DiscountPopup'
-import DeleteOrderModal from '@/components/modals/DeleteOrderModal'
-import { useDispatch, useSelector } from 'react-redux'
-import { setActiveOrderData } from '@/redux/auth/user.slice'
-import { payemntMethodsSelectAction, removeOrderAction } from '../actions/OrderActions'
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import { updateActiveOrderAction, AddToCartAction } from '../actions/CartActions';
+import DiscountPopup from '@/components/commons/DiscountPopup';
+import DeleteOrderModal from '@/components/modals/DeleteOrderModal';
+import { useDispatch, useSelector } from 'react-redux';
+import { setActiveOrderData } from '@/redux/auth/user.slice';
+import { payemntMethodsSelectAction, removeOrderAction } from '../actions/OrderActions';
 
 /**
  * OrderSummary
@@ -45,26 +45,25 @@ const OrderSummary = ({
     setUpdateCart = () => {},
     updateCart = 0,
 }) => {
-    const [showDiscountModal, setShowDiscountModal] = useState(false)
-    const [showDeleteModal, setShowDeleteModal] = useState(false)
-    const [deleteOrderId, setDeleteOrderId] = useState(null)
-    const [deleteLoading, setDeleteLoading] = useState(false)
-    const [paymentType, setPaymentType] = useState('cash')
-    const [selectedEwallet, setSelectedEwallet] = useState('')
+    const [showDiscountModal, setShowDiscountModal] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleteOrderId, setDeleteOrderId] = useState(null);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [paymentType, setPaymentType] = useState('cash');
+    const [selectedEwallet, setSelectedEwallet] = useState('');
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : [])
-    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" })
-    const [showDetail, setShowDetail] = useState({ show: false, productId: '' })
-    const dispatch = useDispatch()
-    const activeOrderData = useSelector(state => state.data.activeOrderData)
-    const user = useSelector(state => state.data.user)
+    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
+    const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
+    const dispatch = useDispatch();
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
 
     useEffect(()=>{
         console.log(items);
-    }),[];
+    }, [items]);
 
     useEffect(() => {
         if (activeOrderData?.payment_method) {
-            setPaymentType(activeOrderData?.payment_method)
+            setPaymentType(activeOrderData?.payment_method);
         } else {
             setPaymentType('cash');
         }
@@ -73,10 +72,12 @@ const OrderSummary = ({
     // Update cart data when cartItemsData changes
     useEffect(() => {
         setCartData(cartItemsData && cartItemsData.cart ? cartItemsData.cart : []);
-    }, [cartItemsData]);
+        console.log(cartItemsData?.cart);
+    }, [cartItemsData?.cart]);
 
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
+        console.log(payload);
     }
 
     const handleRemoveQuantity = (payload) => {
@@ -85,10 +86,12 @@ const OrderSummary = ({
         } else {
             setQuantity({ quantity: 0, product_slug: payload.product_slug });
         }
+        console.log(payload);
     }
 
     const deleteCartItem = (slug) => {
         addToCart({ quantity: 0, product_slug: slug });
+        console.log(slug);
     };
 
     const addToCart = (payload) => {
@@ -97,6 +100,7 @@ const OrderSummary = ({
                 setUpdateCart(updateCart + 1);
             } else {
                 console.log(err);
+                console.log(payload);
             }
         })
     };
@@ -110,6 +114,8 @@ const OrderSummary = ({
         payemntMethodsSelectAction(payload, (response, err) => {
             if (response) {
                 // Payment method updated successfully
+                console.log(response);
+                console.log(payload);
             }
         });
     };
@@ -117,6 +123,7 @@ const OrderSummary = ({
     const handleDeleteClick = (orderId) => {
         setDeleteOrderId(orderId);
         setShowDeleteModal(true);
+        console.log(orderId);
     };
 
     const handleDeleteConfirm = () => {
@@ -144,6 +151,7 @@ const OrderSummary = ({
         setShowDeleteModal(false);
         setDeleteOrderId(null);
         setDeleteLoading(false);
+        console.log('Delete cancel');
     };
 
     // replicate OrderDetailsCard's edit flow when orderDetail is provided
@@ -176,6 +184,7 @@ const OrderSummary = ({
                 onOrderAdded();
             } else if (error) {
                 console.error('Error activating order for edit:', error);
+                console.log(payload);
             }
             onEditLoading(false);
         });

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { addNewOrderAction } from '../actions/OrderActions';
 import { updateActiveOrderAction } from '../actions/CartActions';
@@ -14,11 +14,30 @@ const OrderDetailsCard = ({
     editLabel = 'Edit',
     className = '',
     orderDetail,
-    index
+    index,
+    isExpanded: externalIsExpanded,
+    isControlled = false
 }) => {
+    const [internalIsExpanded, setInternalIsExpanded] = useState(true);
+    const [isAnimating, setIsAnimating] = useState(false);
+    
+    // Use external state if controlled, otherwise use internal state
+    const isExpanded = isControlled ? externalIsExpanded : internalIsExpanded;
+
     useEffect(() => {
         console.log('data', details, index);
     }, [details, orderDetail, index]);
+
+    const toggleExpanded = () => {
+        if (isControlled) {
+            // If controlled externally, don't allow individual toggling
+            return;
+        }
+        setIsAnimating(true);
+        setInternalIsExpanded(!internalIsExpanded);
+        // Reset animation state after animation completes
+        setTimeout(() => setIsAnimating(false), 300);
+    };
 
     const addOrderButton = () => {
         // Check if button is disabled
@@ -93,9 +112,39 @@ const OrderDetailsCard = ({
     const isAddOrderDisabled = !details.shipping_address || !details.receiving_address || !details.cart || !details.cart.length;
     
     return (
-        <div className={`rounded p-3 ${className} m-2 index-${index}`} style={{ backgroundColor: 'rgba(248, 248, 248, 1)' }}>
+        <div className={`rounded p-3 ${className} index-${index}`} style={{ backgroundColor: 'rgba(248, 248, 248, 1)', margin: '5px 25px 5px 25px' }}>
             <div className="d-flex align-items-center justify-content-between mb-2">
-                <div className="fw-semibold">{title}</div>
+                <div className="d-flex align-items-center gap-2">
+                    {!isControlled && (
+                        <button
+                            type="button"
+                            className="btn btn-sm p-0"
+                            style={{
+                                backgroundColor: 'transparent',
+                                border: 'none',
+                                color: '#666',
+                                fontSize: '16px',
+                                width: '24px',
+                                height: '24px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                transition: 'transform 0.3s ease'
+                            }}
+                            onClick={toggleExpanded}
+                            disabled={isAnimating}
+                        >
+                            <i 
+                                className={`bi ${isExpanded ? 'bi-chevron-up' : 'bi-chevron-down'}`}
+                                style={{
+                                    transform: isAnimating ? 'scale(0.8)' : 'scale(1)',
+                                    transition: 'transform 0.2s ease'
+                                }}
+                            />
+                        </button>
+                    )}
+                    <div className="fw-semibold">{title}</div>
+                </div>
                 <div className="d-flex gap-2">
                     {orderDetail?.id && details?.order?.id && (orderDetail.id !== details.order.id) && (
                         <button 
@@ -139,7 +188,16 @@ const OrderDetailsCard = ({
                 </div>
             </div>
 
-            <div className="mt-2">
+            <div 
+                className="mt-2"
+                style={{
+                    maxHeight: isExpanded ? '200px' : '0',
+                    overflow: 'hidden',
+                    opacity: isExpanded ? '1' : '0',
+                    transition: 'max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease',
+                    marginTop: isExpanded ? '8px' : '0'
+                }}
+            >
                 <ul className="list-unstyled mb-0">
                     <li key='row-1' className="mb-2">
                          <div className="text-muted small">Order-Number</div>

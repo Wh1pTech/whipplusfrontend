@@ -588,7 +588,7 @@ function TaxTab() {
                     <h3 className="fs-18">Tax Management</h3>
                     <p className="fs-14 text-lightgray mb-0">Manage tax rates for different countries.</p>
                 </div>
-                <div className="ms-auto">
+                {/* <div className="ms-auto">
                     <button 
                         className="btn btn-success me-2"
                         onClick={handleAddNew}
@@ -602,7 +602,7 @@ function TaxTab() {
                     >
                         {showDeleted ? 'Show Active' : 'Show Deleted'}
                     </button>
-                </div>
+                </div> */}
             </div>
 
             <hr className="py-2" />

@@ -46,6 +46,11 @@ const Menu = () => {
     const [receiverSaved, setReceiverSaved] = useState(false);
     const [receiverLoading, setReceiverLoading] = useState(false);
     const [upSellCategories, setUpSellCategories] = useState(null);
+    const [allOrdersExpanded, setAllOrdersExpanded] = useState(true);
+
+    const toggleAllOrders = () => {
+        setAllOrdersExpanded(!allOrdersExpanded);
+    };
 
     console.log('*******canEdit', canEdit);
     useEffect(() => {
@@ -295,13 +300,84 @@ const Menu = () => {
             
             
             </>: <></>}
-            {ordersData.map((order, index)=>
-            {
-                if (currentCategory && currentCategory.includes('new-order')) {
-                   return <OrderDetailsCard key={order.id || index} details={addedItemsData} onOrderAdded={loadCartData} onEditLoading={(v)=> setReceiverLoading(v)} orderDetail={order} index={index} />
-                }
-                return null;
-            })}
+            
+            {/* Master Toggle for All Orders */}
+            {currentCategory && currentCategory.includes('new-order') && ordersData && ordersData.length > 0 && (
+                <div 
+                    className="d-flex align-items-center justify-content-between p-3" 
+                    style={{ 
+                        backgroundColor: 'rgba(248, 248, 248, 1)', 
+                        borderRadius: '8px', 
+                        margin: '5px 25px 5px 25px',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s ease, transform 0.1s ease',
+                        userSelect: 'none'
+                    }}
+                    onClick={toggleAllOrders}
+                    onMouseEnter={(e) => {
+                        e.target.style.backgroundColor = 'rgba(240, 240, 240, 1)';
+                        e.target.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseLeave={(e) => {
+                        e.target.style.backgroundColor = 'rgba(248, 248, 248, 1)';
+                        e.target.style.transform = 'translateY(0)';
+                    }}
+                >
+                    <div className="d-flex align-items-center gap-2">
+                        <div
+                            style={{
+                                color: '#666',
+                                fontSize: '18px',
+                                width: '28px',
+                                height: '28px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                transition: 'transform 0.2s ease'
+                            }}
+                        >
+                            <i 
+                                className={`bi ${allOrdersExpanded ? 'bi-chevron-up' : 'bi-chevron-down'}`}
+                                style={{
+                                    transition: 'transform 0.2s ease'
+                                }}
+                            />
+                        </div>
+                        <div className="fw-semibold fs-16">All Orders ({ordersData.length})</div>
+                    </div>
+                    <div className="text-muted small">
+                        {allOrdersExpanded ? 'Click to hide all orders' : 'Click to show all orders'}
+                    </div>
+                </div>
+            )}
+            
+            <div 
+                style={{
+                    maxHeight: allOrdersExpanded ? '2000px' : '0',
+                    overflow: 'hidden',
+                    opacity: allOrdersExpanded ? '1' : '0',
+                    transition: 'max-height 0.4s ease, opacity 0.3s ease',
+                    transform: allOrdersExpanded ? 'translateY(0)' : 'translateY(-10px)',
+                    transitionProperty: 'max-height, opacity, transform'
+                }}
+            >
+                {ordersData.map((order, index)=>
+                {
+                    if (currentCategory && currentCategory.includes('new-order')) {
+                       return <OrderDetailsCard 
+                            key={order.id || index} 
+                            details={addedItemsData} 
+                            onOrderAdded={loadCartData} 
+                            onEditLoading={(v)=> setReceiverLoading(v)} 
+                            orderDetail={order} 
+                            index={index}
+                            isExpanded={true}
+                            isControlled={false}
+                        />
+                    }
+                    return null;
+                })}
+            </div>
 
             
             {currentCategory && currentCategory.includes('new-order') && (

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { AddToCartAction, CreateProductColdChainAction, CreateProductInsuranceAction, CreateProductRtsAction, } from '../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderData, setActiveOrderItems, setIsCashModalOpen, setOrders } from '@/redux/auth/user.slice';
-import Router, { useRouter } from 'next/router';
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from '@/redux/auth/user.slice';
+import { useRouter } from 'next/router';
 import { payemntMethodsSelectAction, removeShippingCostAction, saveOrderAction } from '../actions/OrderActions';
 import { toast } from 'react-toastify';
 import PaymentModal from '../modals/PaymentModal';
@@ -11,7 +11,6 @@ import CashReceiptModal from '../modals/CashReceiptModal';
 import EmailReceiptModal from '../modals/EmailReceiptModal';
 import EinvoiceReceiptModal from '../modals/EinvoiceReceiptModal';
 import DiscountPopup from '@/components/commons/DiscountPopup';
-import CashBalanceModal from '../modals/CashBalanceModal';
 import EwalletModal from '../modals/EwalletModal';
 
 const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
@@ -37,8 +36,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [customerData, setCustomerData] = useState(cartItemsData && cartItemsData.customer ? cartItemsData.customer : null);
     const [showDiscountModal, setShowDiscountModal] = useState(false);
     const [isSingleOrder, setIsSingleOrder] = useState(false);
-    const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
-    const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
+    // const [showCashBalanceModal, setShowCashBalanceModal] = useState(false);
+    // const [cashBalanceConfirmed, setCashBalanceConfirmed] = useState(false);
     const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
     const handleAddQuantity = (payload) => {
         setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
@@ -109,7 +108,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 return false;   
             }
                 setIsSingleOrder(true);
-                setShowCashBalanceModal(false);
+                // setShowCashBalanceModal(false);
                 let payload = {
                 payment_method: paymentType,
                 customer_id: customerData?.id || null,
@@ -119,10 +118,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
 
 
             setShowPaymentModal(true);
-            setCashBalanceConfirmed(false);
+            // setCashBalanceConfirmed(false);
 
             setCartLoading(true);
-            setShowCashBalanceModal(false);
+            // setShowCashBalanceModal(false);
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     dispatch(setActiveOrderData(response.data));
@@ -261,8 +260,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
 
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill' >Dine In</button>}
                         {!pathName.match('/logistics') && <button className='btn  px-2  px-3 py-2 rounded-pill'>Take-away</button>}
-                        {!!cartItemsData?.shipping_address && <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
-                            <i className="bi bi-pencil-fill"></i> Address</button>}
+                        {/* {!!cartItemsData?.shipping_address && <button className='px-3  btn btn-primary rounded-pill' onClick={() => Router.push(`/logistics/menu/${currentCategory || "up-sell"}/sender-detail`)}>
+                            <i className="bi bi-pencil-fill"></i> Address</button>} */}
                     </div>
 
 
@@ -411,11 +410,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span>RM {parseFloat(cartAmount?.discount_amount || 0).toFixed(2)}</span>
                         </div>
                         <div className='d-flex justify-content-between '>
-                            <span>Tax {user?.branch?.tax}%</span>
+                            <span>Tax {cartItemsData?.order?.tax_rate}%</span>
                             {(parseFloat(cartAmount?.payment_method_amount) > 0) ? <span>RM {parseFloat(cartAmount?.cod_tax || 0).toFixed(2)}</span> : <span>RM {parseFloat(cartAmount?.tax_amount || 0).toFixed(2)}</span>}
                         </div>
                         {cartItemsData?.order?.apply_sg_sst && <div className='d-flex justify-content-between'>
-                            <span>GST {user?.branch?.sg_tax}%</span>
+                            <span>GST {cartItemsData?.order?.tax_rate_other_country}%</span>
                             <span>RM {parseFloat(cartAmount?.sg_tax || 0).toFixed(2)}</span>
                         </div>}
 
