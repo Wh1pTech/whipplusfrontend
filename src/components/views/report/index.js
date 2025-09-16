@@ -80,8 +80,8 @@ const Report = () => {
         }
 
         // Add sorting parameters
-        if (params.sortField === 'created_at') {
-            apiParams.sort_by = 'created_at';
+        if (params.sortField === 'updated_at') {
+            apiParams.sort_by = 'updated_at';
             apiParams.sort_order = params.sortOrder;
         } else if (params.sortField === 'amount') {
             apiParams.sort_by = 'amount';
@@ -296,11 +296,11 @@ const Report = () => {
             })
         },
         {
-            dataField: 'created_at',
+            dataField: 'updated_at',
             text: 'Date',
             sort: true,
             formatter: (cell, row) => {
-                return moment(row?.created_at).format('DD/MM/YYYY')
+                return moment(row?.updated_at).format('DD/MM/YYYY')
             },
             sortFunc: (a, b, order) => {
                 if (order === 'asc') {
@@ -471,10 +471,10 @@ const Report = () => {
                 status: paymentStatus,
                 page: 1,
                 sortOrder: 'desc',
-                sortField: 'created_at',
+                sortField: 'updated_at',
                 sizePerPage: perPage,
                 per_page: perPage,
-                sort_by: 'created_at',
+                sort_by: 'updated_at',
                 sort_order: 'desc'
             })
         }
@@ -509,8 +509,8 @@ const Report = () => {
                 apiParams.order_number = params.filters.order_number.filterVal;
             }
 
-            if (params.sortField === 'created_at') {
-                apiParams.sort_by = 'created_at';
+                if (params.sortField === 'updated_at') {
+                apiParams.sort_by = 'updated_at';
                 apiParams.sort_order = params.sortOrder;
             } else if (params.sortField === 'amount') {
                 apiParams.sort_by = 'amount';
@@ -766,7 +766,7 @@ const Report = () => {
                         overlay={overlay}
                         noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
                         defaultSorted={[{
-                            dataField: 'created_at',
+                            dataField: 'updated_at',
                             order: 'desc'
                         }]}
                         onTableChange={onTableChange}
