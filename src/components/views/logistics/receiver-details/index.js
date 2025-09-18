@@ -1,5 +1,5 @@
 import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
@@ -138,6 +138,7 @@ const SendersDetail = () => {
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
+    const lastProcessedAddress = useRef(null);
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
@@ -220,7 +221,19 @@ const SendersDetail = () => {
                     })() :
                     receivingAddress.items) :
                 [{ item_name: '', quantity: '', value: '' }],
-            declaration_form: receivingAddress && receivingAddress.declaration_form ? (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true || receivingAddress.declaration_form === "true") ? 1 : 0 : 0,
+            declaration_form: (() => {
+                // If receivingAddress has declaration_form, use it
+                if (receivingAddress && receivingAddress.declaration_form) {
+                    return (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true || receivingAddress.declaration_form === "true") ? 1 : 0;
+                }
+                // Otherwise, check if we should enable declaration form based on country/state
+                if (receivingAddress && receivingAddress.country && receivingAddress.state) {
+                    const shouldEnableDeclaration = validatePostcodeForDeclaration(receivingAddress.country, receivingAddress.state);
+                    return shouldEnableDeclaration ? 1 : 0;
+                }
+                // Default to 0
+                return 0;
+            })(),
             declaration_name: receivingAddress && receivingAddress.declaration_name ? receivingAddress.declaration_name : '',
             declaration_agreed_at: receivingAddress && receivingAddress.declaration_agreed_at ? receivingAddress.declaration_agreed_at : '',
             product_item: (() => {
@@ -650,21 +663,40 @@ const SendersDetail = () => {
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
         if (receivingAddress && receivingAddress.state) {
-            console.log('Checking declaration condition for existing state:', receivingAddress.state);
+            const addressKey = `${receivingAddress.country}-${receivingAddress.state}`;
+            
+            // Skip if we've already processed this address
+            if (lastProcessedAddress.current === addressKey) {
+                console.log('Already processed this address, skipping declaration check');
+                return;
+            }
+            
+            console.log('Checking declaration condition for existing state:', receivingAddress.state, 'Current declaration_form:', formik.values.declaration_form);
             const shouldEnableDeclaration = validatePostcodeForDeclaration(
                 receivingAddress.country,
                 receivingAddress.state
             );
 
-            if (shouldEnableDeclaration && !formik.values.declaration_form) {
-                console.log('Enabling declaration form after zipcodes loaded');
-                formik.setFieldValue('declaration_form', 1);
-                setShowDeclarationPopup(true);
+            if (shouldEnableDeclaration) {
+                // Always enable declaration form for non-Malaysia countries
+                if (formik.values.declaration_form !== 1) {
+                    console.log('Enabling declaration form after zipcodes loaded');
+                    formik.setFieldValue('declaration_form', 1);
+                    setShowDeclarationPopup(true);
+                } else {
+                    console.log('Declaration form already enabled, skipping');
+                }
             } else if (!shouldEnableDeclaration && formik.values.declaration_form) {
-                console.log('Disabling declaration form after zipcodes loaded');
+                // Only disable if we're sure this is a Malaysia address that shouldn't have declaration
+                console.log('Disabling declaration form after zipcodes loaded - Malaysia address');
                 formik.setFieldValue('declaration_form', 0);
                 setDeclarationAgreed(false);
+            } else {
+                console.log('No change needed for declaration form');
             }
+            
+            // Mark this address as processed
+            lastProcessedAddress.current = addressKey;
         }
     }, [receivingAddress.state, receivingAddress.country]);
 
@@ -803,6 +835,7 @@ const SendersDetail = () => {
         }
     }, [formik.errors]);
 
+    // Monitor key formik values changes
     useEffect(() => {
         console.log('Formik product_item value changed:', formik.values.product_item);
     }, [formik.values.product_item]);
@@ -826,35 +859,22 @@ const SendersDetail = () => {
                     } catch (error) {
                         console.error('Error parsing items data:', error);
                     }
-                } else if (key !== 'media' && key !== 'id' && key !== 'user_id' && key !== 'customer_id' && key !== 'order_id' && key !== 'created_at' && key !== 'updated_at') {
-                    // Update other fields except system fields
-                    if (key === 'declaration_form') {
-                        console.log('Setting declaration_form:', receivingAddress[key], 'Type:', typeof receivingAddress[key]);
-                        // Convert boolean to number for checkbox compatibility
-                        const value = receivingAddress[key] === true || receivingAddress[key] === 1 || receivingAddress[key] === "1" || receivingAddress[key] === "true" ? 1 : 0;
-                        formik.setFieldValue(key, value);
-                    } else {
-                        formik.setFieldValue(key, receivingAddress[key]);
-                    }
+                } else if (key !== 'media' && key !== 'id' && key !== 'user_id' && key !== 'customer_id' && key !== 'order_id' && key !== 'created_at' && key !== 'updated_at' && key !== 'declaration_form') {
+                    // Update other fields except system fields and declaration_form (managed separately)
+                    // Ensure we don't set undefined or null values to avoid controlled/uncontrolled input warnings
+                    const value = receivingAddress[key] !== undefined && receivingAddress[key] !== null ? receivingAddress[key] : '';
+                    formik.setFieldValue(key, value);
                 }
             });
         }
     }, [receivingAddress]);
 
-    // Monitor existingFiles state changes
+    // Monitor form state changes
     useEffect(() => {
         console.log('Existing files state changed:', existingFiles);
-    }, [existingFiles]);
-
-    // Monitor form validation state
-    useEffect(() => {
         console.log('Form validation state changed - isValid:', formik.isValid, 'Errors:', formik.errors);
-    }, [formik.isValid, formik.errors]);
-
-    // Monitor Add Order button state
-    useEffect(() => {
         console.log('Add Order button state - isAddOrder:', isAddOrder, 'isSubmitting:', formik.isSubmitting, 'loading:', loading, 'showDeclarationPopup:', showDeclarationPopup);
-    }, [isAddOrder, formik.isSubmitting, loading, showDeclarationPopup]);
+    }, [existingFiles, formik.isValid, formik.errors, isAddOrder, formik.isSubmitting, loading, showDeclarationPopup]);
 
 
 
@@ -1092,8 +1112,21 @@ const SendersDetail = () => {
                                                 formik.setFieldValue('country', e.value);
                                                 formik.setFieldValue('cod_collection_value', 0);
                                                 formik.setFieldValue('declaration_agreed_at', '');
-                                                formik.setFieldValue('declaration_form', 0);
-                                                setDeclarationAgreed(false);
+                                                
+                                                // Check if declaration form should be enabled for the new country
+                                                const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                                                    e.value,
+                                                    formik.values.state
+                                                );
+                                                
+                                                if (shouldEnableDeclaration) {
+                                                    formik.setFieldValue('declaration_form', 1);
+                                                    setShowDeclarationPopup(true);
+                                                } else {
+                                                    formik.setFieldValue('declaration_form', 0);
+                                                    setDeclarationAgreed(false);
+                                                }
+                                                
                                                 formik.setFieldValue('state', '');
                                             }}
                                             isDisabled={showDeclarationPopup}
