@@ -53,21 +53,21 @@ const schema = yup.object().shape({
         is: 1,
         then: () => yup.string().required('Bank Account Name is required')
     }).nullable(),
-    identification_number: yup.string().when('is_dangerous', {
+    identification_number: yup.string().when('declaration_form', {
         is: 1,
         then: () => yup.string().required('Identification Number is required')
     }).nullable(),
-    item_description: yup.string().when('is_dangerous', {
+    item_description: yup.string().when('declaration_form', {
         is: 1,
         then: () => yup.string().required('Item Description is required')
     }).nullable(),
-    item_quantity: yup.number().typeError('Item Quantity must be a number').when('is_dangerous', {
+    item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
         is: 1,
-        then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1')
+        then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1').typeError('Item Quantity must be a number')
     }).nullable(),
-    item_price: yup.number().typeError('Item Price must be a number').when('is_dangerous', {
+    item_price: yup.number().typeError('Item Price must be a number').when('declaration_form', {
         is: 1,
-        then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
+        then: () => yup.number().required('Item Price is required').min(1, 'Price must be at least 1').typeError('Item Price must be a number')
     }).nullable(),
     items: yup.array().when('country', {
         is: (value) => { return ['PH', 'SG'].includes(value); },
@@ -82,11 +82,19 @@ const schema = yup.object().shape({
     ssm: yup.string().nullable(),
     ic: yup.string().nullable(),
     declaration_form: yup.number().nullable(),
-    declaration_name: yup.string().nullable(),
-    product_item: yup.string().nullable(),
+    declaration_name: yup.string().when('declaration_form', {
+        is: 1,
+        then: () => yup.string().required('Declaration Name is required.'),
+        otherwise: () => yup.string().nullable()
+    }),
+    product_item: yup.string().when('declaration_form', {
+        is: 1,
+        then: () => yup.string().required('Product Item is required.'),
+        otherwise: () => yup.string().nullable()
+    }),
     item_image: yup.mixed().when('declaration_form', {
         is: 1,
-        then: () => yup.mixed().required('Item image is required when declaration form is enabled'),
+        then: () => yup.mixed().required('Item image is required.'),
         otherwise: () => yup.mixed().nullable()
     }),
 })
@@ -102,13 +110,13 @@ const schema = yup.object().shape({
         }
         return true;
     })
-    .test('item-image-required', 'Item image is required when declaration form is enabled', function (values) {
+    .test('item-image-required', 'Item image is required.', function (values) {
         const { declaration_form, item_image } = values;
         if (declaration_form === 1) {
             if (!item_image) {
                 return this.createError({
                     path: 'item_image',
-                    message: 'Item image is required when declaration form is enabled',
+                    message: 'Item image is required.',
                 });
             }
         }
