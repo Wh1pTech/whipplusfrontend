@@ -1,5 +1,5 @@
 import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState, forwardRef, useImperativeHandle } from 'react';
+import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
@@ -13,12 +13,6 @@ import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
 import { renderProductCategories } from '@/utils/productCategories';
-
-// Insurance country options from the existing insurance module
-const insuranceCountryOptions = [
-    { value: 'malaysia', label: 'Malaysia', percentage: 1.5 },
-    { value: 'singapore', label: 'Singapore', percentage: 1.2 }
-];
 
 const customStyles = {
     control: (styles) => ({
@@ -106,21 +100,21 @@ const schema = yup.object().shape({
         is: 1,
         then: () => yup.string().required('Bank Account Name is required')
     }).nullable(),
-    identification_number: yup.string().when('is_dangerous', {
+    identification_number: yup.string().when('declaration_form', {
         is: 1,
         then: () => yup.string().required('Identification Number is required')
     }).nullable(),
-    item_description: yup.string().when('is_dangerous', {
+    item_description: yup.string().when('declaration_form', {
         is: 1,
         then: () => yup.string().required('Item Description is required')
     }).nullable(),
-    item_quantity: yup.number().typeError('Item Quantity must be a number').when('is_dangerous', {
+    item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
         is: 1,
-        then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1')
+        then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1').typeError('Item Quantity must be a number')
     }).nullable(),
-    item_price: yup.number().typeError('Item Price must be a number').when('is_dangerous', {
+    item_price: yup.number().typeError('Item Price must be a number').when('declaration_form', {
         is: 1,
-        then: () => yup.number().required('Item Price is required').min(0, 'Price must be non-negative')
+        then: () => yup.number().required('Item Price is required').min(1, 'Price must be at least 1').typeError('Item Price must be a number')
     }).nullable(),
     items: yup.mixed().when(['country', 'declaration_form'], {
         is: (country, declaration_form) => {
@@ -139,28 +133,20 @@ const schema = yup.object().shape({
     ssm: yup.string().nullable(),
     ic: yup.string().nullable(),
     declaration_form: yup.number().nullable(),
-    declaration_name: yup.string().nullable(),
-    product_item: yup.string().nullable(),
+    declaration_name: yup.string().when('declaration_form', {
+        is: 1,
+        then: () => yup.string().required('Declaration Name is required.'),
+        otherwise: () => yup.string().nullable()
+    }),
+    product_item: yup.string().when('declaration_form', {
+        is: 1,
+        then: () => yup.string().required('Product Item is required.'),
+        otherwise: () => yup.string().nullable()
+    }),
     item_image: yup.mixed().when('declaration_form', {
         is: 1,
-        then: () => yup.mixed().required('Item image is required when declaration form is enabled'),
+        then: () => yup.mixed().required('Item image is required.'),
         otherwise: () => yup.mixed().nullable()
-    }),
-    insurance_enabled: yup.boolean().nullable(),
-    insurance_value: yup.number().when('insurance_enabled', {
-        is: true,
-        then: () => yup.number().typeError('Insurance value must be a number').required('Insurance value is required').min(0, 'Insurance value must be non-negative'),
-        otherwise: () => yup.number().nullable()
-    }),
-    insurance_percentage: yup.number().when('insurance_enabled', {
-        is: true,
-        then: () => yup.number().required('Insurance percentage is required').min(0, 'Percentage must be non-negative'),
-        otherwise: () => yup.number().nullable()
-    }),
-    insurance_amount: yup.number().when('insurance_enabled', {
-        is: true,
-        then: () => yup.number().required('Insurance amount is required').min(0, 'Insurance amount must be non-negative'),
-        otherwise: () => yup.number().nullable()
     }),
 })
     .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
@@ -175,13 +161,13 @@ const schema = yup.object().shape({
         }
         return true;
     })
-    .test('item-image-required', 'Item image is required when declaration form is enabled', function (values) {
-        const { declaration_form, item_image, item_image_url } = values;
+    .test('item-image-required', 'Item image is required.', function (values) {
+        const { declaration_form, item_image } = values;
         if (declaration_form === 1) {
-            if (!item_image && !item_image_url) {
+            if (!item_image) {
                 return this.createError({
                     path: 'item_image',
-                    message: 'Item image is required when declaration form is enabled',
+                    message: 'Item image is required.',
                 });
             }
         }
@@ -189,7 +175,7 @@ const schema = yup.object().shape({
     });
 const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) => {
     const router = useRouter();
-    // const categorySlug = router.query.category;
+    const categorySlug = router.query.category;
     const [isDraft, setIsDraft] = useState(false);
     const [loading, setLoading] = useState(true);
     const [receivingAddress, setReceivingAddress] = useState({});
@@ -208,20 +194,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
-
-    // Initialize declarationAgreed state when receivingAddress is loaded
-    useEffect(() => {
-        if (receivingAddress && receivingAddress.declaration_agreed_at) {
-            console.log('Initializing declarationAgreed to true based on existing data');
-            setDeclarationAgreed(true);
-        } else {
-            setDeclarationAgreed(false);
-        }
-    }, [receivingAddress]);
+    const lastProcessedAddress = useRef(null);
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
-
+       
 
         console.log('Validating for country:', country, 'state:', state);
 
@@ -233,7 +210,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
         // East Malaysia states that should show declaration form
         const eastMalasiyaStates = [
-            'Sabah',
+            'Sabah', 
             'Sarawak',
             'Labuan'
         ];
@@ -298,8 +275,20 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     })() :
                     receivingAddress.items) :
                 [{ item_name: '', quantity: '', value: '' }],
-            declaration_form: receivingAddress && receivingAddress.declaration_form ? (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true || receivingAddress.declaration_form === "true") ? 1 : 0 : 0,
-            declaration_name: receivingAddress && receivingAddress.declaration_name ? (receivingAddress.declaration_name || '') : '',
+            declaration_form: (() => {
+                // If receivingAddress has declaration_form, use it
+                if (receivingAddress && receivingAddress.declaration_form) {
+                    return (receivingAddress.declaration_form === 1 || receivingAddress.declaration_form === "1" || receivingAddress.declaration_form === true || receivingAddress.declaration_form === "true") ? 1 : 0;
+                }
+                // Otherwise, check if we should enable declaration form based on country/state
+                if (receivingAddress && receivingAddress.country && receivingAddress.state) {
+                    const shouldEnableDeclaration = validatePostcodeForDeclaration(receivingAddress.country, receivingAddress.state);
+                    return shouldEnableDeclaration ? 1 : 0;
+                }
+                // Default to 0
+                return 0;
+            })(),
+            declaration_name: receivingAddress && receivingAddress.declaration_name ? receivingAddress.declaration_name : '',
             declaration_agreed_at: receivingAddress && receivingAddress.declaration_agreed_at ? receivingAddress.declaration_agreed_at : '',
             product_item: (() => {
                 let value = receivingAddress && receivingAddress.product_item ? (typeof receivingAddress.product_item === 'object' ? receivingAddress.product_item.value : receivingAddress.product_item) : '';
@@ -445,6 +434,29 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     }));
 
+    // Insurance country options with percentage values
+    const insuranceCountryOptions = [
+        { value: "ID", label: "Indonesia", percentage: 1.5 },
+        { value: "MY", label: "Malaysia", percentage: 1.5 },
+        { value: "PH", label: "Philippines", percentage: 1.5 },
+        { value: "SG", label: "Singapore", percentage: 1.2 },
+        { value: "TH", label: "Thailand", percentage: 1.5 },
+        { value: "VN", label: "Vietnam", percentage: 1.5 },
+        { value: "MM", label: "China", percentage: 1.5 },
+        { value: "CL", label: "Chile", percentage: 1.5 },
+        { value: "CO", label: "Colombia", percentage: 1.5 },
+        { value: "JP", label: "Japan", percentage: 1.2 },
+        { value: "MO", label: "Macau", percentage: 1.2 },
+        { value: "MX", label: "Mexico", percentage: 1.5 },
+        { value: "AE", label: "United Arab Emirates", percentage: 1.5 },
+        { value: "AU", label: "Australia", percentage: 1.5 },
+        { value: "HK", label: "Hong Kong", percentage: 1.2 },
+        { value: "NZ", label: "New Zealand", percentage: 1.5 },
+        { value: "US", label: "United States", percentage: 1.5 },
+        { value: "GB", label: "United Kingdom", percentage: 1.5 },
+        { value: "SA", label: "Saudi Arabia", percentage: 1.5 }
+    ];
+
     // Insurance calculation logic using existing country field
     const updateInsurancePercentage = (country) => {
         const selectedCountry = insuranceCountryOptions.find(option => option.value === country);
@@ -538,8 +550,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     }
                     setReceivingAddress(requiredfield);
                     // Check declaration form condition after API loads data
-                    if (rest.country) {
-                        console.log('API loaded country:', rest.country, 'state:', rest.state, 'checking declaration condition');
+                    if (rest.state) {
+                        console.log('API loaded state:', rest.state, 'checking declaration condition');
                         const shouldEnableDeclaration = validatePostcodeForDeclaration(
                             rest.country,
                             rest.state
@@ -561,12 +573,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                             setDeclarationAgreed(false);
                         }
                     }
-                    // if (response.data.item_image_url || response.data.authorize_letter_url) {
-                    //     setExistingFiles({
-                    //         item_image_url: response.data.item_image || '',
-                    //         authorize_letter_url: response.data.authorize_letter || ''
-                    //     });
-                    // }
+
+                    if (response.data.item_image_url || response.data.authorize_letter_url) {
+                        setExistingFiles({
+                            item_image_url: response.data.item_image || '',
+                            authorize_letter_url: response.data.authorize_letter || ''
+                        });
+                    }
                 } else {
                     setLoading(false);
                     formik.setFieldValue('name', '');
@@ -577,7 +590,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     formik.setFieldValue('postcode', '');
                     formik.setFieldValue('city', '');
                     formik.setFieldValue('state', '');
-                    formik.setFieldValue('country', '');
+                    formik.setFieldValue('country', 'MY');
+                    formik.setFieldValue('declaration_form', 0);
+                    setDeclarationAgreed(false);
                 }
                 setLoading(false);
             } else {
@@ -603,13 +618,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
                     console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
 
-                    // Check declaration form condition after API loads data
-                    if (response.data.receiving_address.country) {
-                        console.log('API loaded country:', response.data.receiving_address.country, 'state:', response.data.receiving_address.state, 'checking declaration condition');
-                        const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                            response.data.receiving_address.country,
-                            response.data.receiving_address.state
-                        );
+                        // Check declaration form condition after API loads data
+                        if (response.data.receiving_address.state) {
+                            console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
+                            const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                                response.data.receiving_address.country,
+                                response.data.receiving_address.state
+                            );
 
                         if (shouldEnableDeclaration) {
                             console.log('Enabling declaration form after API load');
@@ -859,32 +874,46 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setFieldValue('minimum_payable_amount', 0);
         }
     }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
+
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
-        if (receivingAddress && receivingAddress.country) {
-            console.log('Checking declaration condition for existing country:', receivingAddress.country, 'state:', receivingAddress.state);
+        if (receivingAddress && receivingAddress.state) {
+            const addressKey = `${receivingAddress.country}-${receivingAddress.state}`;
+            
+            // Skip if we've already processed this address
+            if (lastProcessedAddress.current === addressKey) {
+                console.log('Already processed this address, skipping declaration check');
+                return;
+            }
+            
+            console.log('Checking declaration condition for existing state:', receivingAddress.state, 'Current declaration_form:', formik.values.declaration_form);
             const shouldEnableDeclaration = validatePostcodeForDeclaration(
                 receivingAddress.country,
                 receivingAddress.state
             );
-            if (shouldEnableDeclaration && !formik.values.declaration_form) {
-                console.log('Enabling declaration form after zipcodes loaded');
-                formik.setFieldValue('declaration_form', 1);
-                // Check if declaration is already agreed to avoid showing popup
-                if (receivingAddress.declaration_agreed_at || receivingAddress.declaration_form === 1) {
-                    console.log('Declaration already agreed, not showing popup');
-                    setDeclarationAgreed(true);
-                } else {
-                    console.log('Declaration not agreed, showing popup');
+
+            if (shouldEnableDeclaration) {
+                // Always enable declaration form for non-Malaysia countries
+                if (formik.values.declaration_form !== 1) {
+                    console.log('Enabling declaration form after zipcodes loaded');
+                    formik.setFieldValue('declaration_form', 1);
                     setShowDeclarationPopup(true);
+                } else {
+                    console.log('Declaration form already enabled, skipping');
                 }
             } else if (!shouldEnableDeclaration && formik.values.declaration_form) {
-                console.log('Disabling declaration form after zipcodes loaded');
+                // Only disable if we're sure this is a Malaysia address that shouldn't have declaration
+                console.log('Disabling declaration form after zipcodes loaded - Malaysia address');
                 formik.setFieldValue('declaration_form', 0);
                 setDeclarationAgreed(false);
+            } else {
+                console.log('No change needed for declaration form');
             }
+            
+            // Mark this address as processed
+            lastProcessedAddress.current = addressKey;
         }
-    }, [receivingAddress?.state, receivingAddress?.country]);
+    }, [receivingAddress.state, receivingAddress.country]);
 
     // Handle declaration popup actions
     const handleDeclarationAgree = () => {
@@ -968,6 +997,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             setIsAddOrder(false);
         }
     }, [formik.errors]);
+
+    // Monitor key formik values changes
     useEffect(() => {
         console.log('Formik product_item value changed:', formik.values.product_item);
     }, [formik.values.product_item]);
@@ -988,34 +1019,27 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     } catch (error) {
                         console.error('Error parsing items data:', error);
                     }
-                } else if (key !== 'media' && key !== 'id' && key !== 'user_id' && key !== 'customer_id' && key !== 'order_id' && key !== 'created_at' && key !== 'updated_at') {
-                    // Update other fields except system fields
-                    if (key === 'declaration_form') {
-                        console.log('Setting declaration_form:', receivingAddress[key], 'Type:', typeof receivingAddress[key]);
-                        // Convert boolean to number for checkbox compatibility
-                        const value = receivingAddress[key] === true || receivingAddress[key] === 1 || receivingAddress[key] === "1" || receivingAddress[key] === "true" ? 1 : 0;
-                        formik.setFieldValue(key, value);
-                    } else {
-                        formik.setFieldValue(key, receivingAddress[key]);
-                    }
+                } else if (key !== 'media' && key !== 'id' && key !== 'user_id' && key !== 'customer_id' && key !== 'order_id' && key !== 'created_at' && key !== 'updated_at' && key !== 'declaration_form') {
+                    // Update other fields except system fields and declaration_form (managed separately)
+                    // Ensure we don't set undefined or null values to avoid controlled/uncontrolled input warnings
+                    const value = receivingAddress[key] !== undefined && receivingAddress[key] !== null ? receivingAddress[key] : '';
+                    formik.setFieldValue(key, value);
                 }
             });
         } else {
             formik.setFieldValue('items', []);
         }
     }, [receivingAddress]);
-    // Monitor existingFiles state changes
+
+    // Monitor form state changes
     useEffect(() => {
         console.log('Existing files state changed:', existingFiles);
-    }, [existingFiles]);
-    // Monitor form validation state
-    useEffect(() => {
         console.log('Form validation state changed - isValid:', formik.isValid, 'Errors:', formik.errors);
-    }, [formik.isValid, formik.errors]);
-    // Monitor Add Order button state
-    useEffect(() => {
         console.log('Add Order button state - isAddOrder:', isAddOrder, 'isSubmitting:', formik.isSubmitting, 'loading:', loading, 'showDeclarationPopup:', showDeclarationPopup);
-    }, [isAddOrder, formik.isSubmitting, loading, showDeclarationPopup]);
+    }, [existingFiles, formik.isValid, formik.errors, isAddOrder, formik.isSubmitting, loading, showDeclarationPopup]);
+
+
+
     return (
         <>
             <DeclarationPopup

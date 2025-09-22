@@ -195,7 +195,7 @@ const Menu = () => {
     const redirectToProduct = (cat, order) => {
         localStorage.setItem('current_cat', cat.slug);
         if (cat.slug === "new-order") {
-            alert('Load Order');
+            // alert('Load Order');
             loadCartData();
         }
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
