@@ -29,7 +29,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [paymentType, setPaymentType] = useState('cash');
     const dispatch = useDispatch();
     const router = useRouter();
-    const user = useSelector(state => state.data.user);
+    // const user = useSelector(state => state.data.user);
     const pathName = router.asPath;
     let slug = router.query.category;
     let currentCategory = localStorage.getItem('current_cat') || slug;

@@ -3,9 +3,15 @@ import { toast } from 'react-toastify';
 import { updateActiveOrderAction, AddToCartAction } from '../actions/CartActions';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import DeleteOrderModal from '@/components/modals/DeleteOrderModal';
+import PaymentModal from '../modals/PaymentModal';
+import PaymentReferenceModal from '../modals/PaymentReferenceModal';
+import CashReceiptModal from '../modals/CashReceiptModal';
+import EmailReceiptModal from '../modals/EmailReceiptModal';
+import EinvoiceReceiptModal from '../modals/EinvoiceReceiptModal';
+import EwalletModal from '../modals/EwalletModal';
 import { useDispatch, useSelector } from 'react-redux';
-import { setActiveOrderData } from '@/redux/auth/user.slice';
-import { payemntMethodsSelectAction, removeOrderAction } from '../actions/OrderActions';
+import { setActiveOrderData, setIsCashModalOpen, setOrders } from '@/redux/auth/user.slice';
+import { payemntMethodsSelectAction, removeOrderAction, saveOrderAction } from '../actions/OrderActions';
 
 /**
  * OrderSummary
@@ -54,8 +60,19 @@ const OrderSummary = ({
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : [])
     const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
+    
+    // Payment Modal States
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [emailReceiptModal, setEmailReceiptModal] = useState(false);
+    const [einvoiceReceiptModal, setEinvoiceReceiptModal] = useState(false);
+    const [showEwalletModal, setShowEwalletModal] = useState(false);
+    const [cartLoading, setCartLoading] = useState(false);
+    const [isSingleOrder, setIsSingleOrder] = useState(false);
+    
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
 
     useEffect(()=>{
         console.log(items);
@@ -153,6 +170,86 @@ const OrderSummary = ({
         setDeleteLoading(false);
         console.log('Delete cancel');
     };
+
+    // Payment Modal Handlers
+    const handleCheckout = () => {
+        console.log('Handle Checkout', details);
+        console.log(cartData);
+        if (details && details.cart && details.cart.length === 0) {
+            toast.error('Your Cart is Empty!', {
+                toastId: 'cartEmpty',
+            });
+            return false;
+        }
+
+        if (paymentType == 'wallet' && !selectedEwallet) { 
+            toast.error('Please select a wallet', {
+                toastId: 'walletNotSelected',
+            });
+            return false;   
+        }
+
+        let payload = {
+            payment_method: paymentType,
+            customer_id: cartItemsData?.customer?.id || null,
+            e_wallet_label: selectedEwallet
+        }
+
+        setShowPaymentModal(true);
+        setCartLoading(true);
+
+        saveOrderAction(payload, (response, err) => {
+            if (response) {
+                dispatch(setActiveOrderData(response.data));
+                if (response.orders) {
+                    dispatch(setOrders(response.orders));
+                }
+                localStorage.setItem('order_number', response?.data?.order_number);
+                setCartLoading(false);
+            } else {
+                setCartLoading(false);
+                console.log(err);
+            }
+        });
+    };
+
+    // Payment Modal Effects
+    useEffect(() => {
+        if (hidePaymentModal) {
+            setShowPaymentModal(false);
+
+            if (paymentType === "card") {
+                const modalReferenceElement = document.getElementById('paymentReferenceModal');
+                const referencemodal = new bootstrap.Modal(modalReferenceElement);
+                if (referencemodal) {
+                    referencemodal.show();
+                }
+            } else {
+                dispatch(setIsCashModalOpen(true));
+            }
+        }
+    }, [hidePaymentModal]);
+
+    useEffect(() => {
+        if (emailReceiptModal) {
+            setEmailReceiptModal(false);
+            dispatch(setIsCashModalOpen(false));
+            const modalReferenceElement = document.getElementById('emailReceiptModal');
+            const referencemodal = new bootstrap.Modal(modalReferenceElement);
+            if (referencemodal) {
+                referencemodal.show();
+            }
+        }
+        if (einvoiceReceiptModal) {
+            dispatch(setIsCashModalOpen(false));
+            setEinvoiceReceiptModal(false);
+            const modalReferenceElementeinvoice = document.getElementById('einvoiceReceiptModal');
+            const referencemodaleinvoice = new bootstrap.Modal(modalReferenceElementeinvoice);
+            if (referencemodaleinvoice) {
+                referencemodaleinvoice.show();
+            }   
+        }
+    }, [emailReceiptModal, einvoiceReceiptModal]);
 
     // replicate OrderDetailsCard's edit flow when orderDetail is provided
     const isAddOrderDisabled = !details?.shipping_address || !details?.receiving_address || !details?.cart || !details?.cart?.length;
@@ -391,7 +488,7 @@ const OrderSummary = ({
                                     height: '60px', 
                                     border: paymentType == 'wallet' ? '2px solid #D61B44' : '1px solid #dee2e6'
                                 }}
-                                onClick={() => { handleSelectPaymentType('wallet') }}
+                                onClick={() => { handleSelectPaymentType('wallet'); setShowEwalletModal(true) }}
                             >
                                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path fillRule="evenodd" clipRule="evenodd" d="M6 0C7.10457 0 8 0.895431 8 2V6C8 7.10457 7.10457 8 6 8H2C0.895431 8 0 7.10457 0 6V2C0 0.89543 0.895431 0 2 0H6ZM6 2H2V6H6V2Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
@@ -402,14 +499,16 @@ const OrderSummary = ({
                                     <path fillRule="evenodd" clipRule="evenodd" d="M6 10C7.10457 10 8 10.8954 8 12V16C8 17.1046 7.10457 18 6 18H2C0.895431 18 0 17.1046 0 16V12C0 10.8954 0.895431 10 2 10H6ZM6 12H2V16H6V12Z" fill={paymentType == 'wallet' ? "white" : "#303030"} />
                                 </svg>
                             </div>
-                            <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('wallet') }}>E-Wallet</span>
+                            <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('wallet'); setShowEwalletModal(true) }}>E-Wallet</span>
                         </div>
                     </div>
                 </div>
 
                 <div className='d-flex gap-3'>
                     <button type='button' className='btn btn-outline-danger bg-white rounded-pill flex-fill py-2' onClick={onSave}>Save</button>
-                    <button type='button' className='btn btn-danger rounded-pill flex-fill py-2' onClick={onCheckout}>Checkout</button>
+                    <button type='button' className='btn btn-danger rounded-pill flex-fill py-2' onClick={handleCheckout} disabled={cartLoading}>
+                        {cartLoading ? "Loading..." : "Checkout"}
+                    </button>
                 </div>
             </div>
         </div>
@@ -427,6 +526,45 @@ const OrderSummary = ({
             orderId={deleteOrderId}
             loading={deleteLoading}
         />
+        
+        {/* Payment Modals */}
+        {showPaymentModal && (
+            <PaymentModal 
+                // isSingleOrder={isSingleOrder} 
+                showPaymentModal={showPaymentModal} 
+                type={paymentType} 
+                setShowPaymentModal={(data) => setShowPaymentModal(data)} 
+                activeOrderData={details} 
+                setHidePaymentModal={(data) => setHidePaymentModal(data)} 
+                orderId={details?.order?.id} 
+            />
+        )}
+        
+        <PaymentReferenceModal />
+        
+        {isCashModalOpen && (
+            <CashReceiptModal 
+                isCashModalOpen={isCashModalOpen} 
+                setEmailReceiptModal={(data) => setEmailReceiptModal(data)} 
+                isSingleOrder={isSingleOrder} 
+                orders={[details]} 
+                setEinvoiceReceiptModal={(data) => setEinvoiceReceiptModal(data)} 
+            />
+        )}
+        
+        <EmailReceiptModal />
+        <EinvoiceReceiptModal />
+        
+        {showEwalletModal && (
+            <EwalletModal
+                show={showEwalletModal}
+                onclose={() => setShowEwalletModal(false)}
+                activeOrderData={details?.order}
+                orderId={details?.order?.id}
+                selectedEwallet={selectedEwallet}
+                onSelectEwallet={(data) => setSelectedEwallet(data)}
+            />
+        )}
         </>
     )
 }
