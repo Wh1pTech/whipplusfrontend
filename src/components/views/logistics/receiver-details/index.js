@@ -198,7 +198,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
-       
+
 
         console.log('Validating for country:', country, 'state:', state);
 
@@ -210,7 +210,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
         // East Malaysia states that should show declaration form
         const eastMalasiyaStates = [
-            'Sabah', 
+            'Sabah',
             'Sarawak',
             'Labuan'
         ];
@@ -297,10 +297,10 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 console.log('Initial product_item value:', value, 'receivingAddress.product_item:', receivingAddress?.product_item);
                 return value;
             })(),
-            insurance_enabled: (receivingAddress && receivingAddress.insurance_enabled ? (receivingAddress.insurance_enabled === 1 || receivingAddress.insurance_enabled === "1" || receivingAddress.insurance_enabled === true) : false) || (orderData && orderData.insurance_value && parseFloat(orderData.insurance_value) > 0),
-            insurance_value: (receivingAddress && receivingAddress.insurance_value ? parseFloat(receivingAddress.insurance_value) : 0) || (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0),
-            insurance_percentage: receivingAddress && receivingAddress.insurance_percentage ? parseFloat(receivingAddress.insurance_percentage) : 1.5,
-            insurance_amount: receivingAddress && receivingAddress.insurance_amount ? parseFloat(receivingAddress.insurance_amount) : 0,
+            insurance_enabled: (orderData && orderData.insurance_enabled ? (orderData.insurance_enabled === 1 || orderData.insurance_enabled === "1" || orderData.insurance_enabled === true) : false) || (orderData && orderData.insurance_value && parseFloat(orderData.insurance_value) > 0),
+            insurance_value: (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0) || (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0),
+            insurance_percentage: orderData && orderData.insurance_percentage ? parseFloat(orderData.insurance_percentage) : 1.5,
+            insurance_amount: orderData && orderData.insurance_amount ? parseFloat(orderData.insurance_amount) : 0,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -618,13 +618,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
                     console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
 
-                        // Check declaration form condition after API loads data
-                        if (response.data.receiving_address.state) {
-                            console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
-                            const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                                response.data.receiving_address.country,
-                                response.data.receiving_address.state
-                            );
+                    // Check declaration form condition after API loads data
+                    if (response.data.receiving_address.state) {
+                        console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
+                        const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                            response.data.receiving_address.country,
+                            response.data.receiving_address.state
+                        );
 
                         if (shouldEnableDeclaration) {
                             console.log('Enabling declaration form after API load');
@@ -879,13 +879,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     useEffect(() => {
         if (receivingAddress && receivingAddress.state) {
             const addressKey = `${receivingAddress.country}-${receivingAddress.state}`;
-            
+
             // Skip if we've already processed this address
             if (lastProcessedAddress.current === addressKey) {
                 console.log('Already processed this address, skipping declaration check');
                 return;
             }
-            
+
             console.log('Checking declaration condition for existing state:', receivingAddress.state, 'Current declaration_form:', formik.values.declaration_form);
             const shouldEnableDeclaration = validatePostcodeForDeclaration(
                 receivingAddress.country,
@@ -909,7 +909,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             } else {
                 console.log('No change needed for declaration form');
             }
-            
+
             // Mark this address as processed
             lastProcessedAddress.current = addressKey;
         }
@@ -1607,101 +1607,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="mb-3 row g-3">
-                                                <div className="col-12">
-                                                    <div className="row g-2">
-                                                        <label htmlFor="insurance_enabled" className="col-2 col-form-label fs-16">Insurance</label>
-                                                        <div className="col-10 form-check form-switch">
-                                                            <input
-                                                                type="checkbox"
-                                                                name="insurance_enabled"
-                                                                className="form-check-input me-2"
-                                                                role="switch"
-                                                                checked={formik.values.insurance_enabled === true || formik.values.insurance_enabled === 1}
-                                                                disabled={showDeclarationPopup}
-                                                                onChange={(e) => {
-                                                                    formik.setFieldValue('insurance_enabled', e.target.checked);
-                                                                    if (!e.target.checked) {
-                                                                        formik.setFieldValue('insurance_value', 0);
-                                                                    }
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            {formik.values.insurance_enabled && (
-                                                <>
-                                                    <div className="mb-3 row g-3">
-                                                        <div className="col-md-6">
-                                                            <div className="row g-2">
-                                                                <label className="col-4 col-form-label fs-16">Value (RM)</label>
-                                                                <div className="col-8">
-                                                                    <input
-                                                                        type="number"
-                                                                        name="insurance_value"
-                                                                        className={`form-control p-2 ${formik.errors.insurance_value && formik.touched.insurance_value && "error"}`}
-                                                                        value={formik.values.insurance_value}
-                                                                        onChange={(e) => handleInsuranceValueChange(e.target.value)}
-                                                                        placeholder="RM 0.00"
-                                                                        min="0"
-                                                                        step="0.01"
-                                                                        disabled={showDeclarationPopup}
-                                                                    />
-                                                                    {formik.errors.insurance_value && formik.touched.insurance_value && (
-                                                                        <p className="text-danger">{formik.errors.insurance_value}</p>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="col-md-6">
-                                                            <div className="row g-2">
-                                                                <label className="col-4 col-form-label fs-16">Percentage</label>
-                                                                <div className="col-8">
-                                                                    <input
-                                                                        type="number"
-                                                                        name="insurance_percentage"
-                                                                        className={`form-control p-2 ${formik.errors.insurance_percentage && formik.touched.insurance_percentage && "error"}`}
-                                                                        value={formik.values.insurance_percentage}
-                                                                        onChange={(e) => handleInsurancePercentageChange(e.target.value)}
-                                                                        placeholder="1.5%"
-                                                                        min="0"
-                                                                        step="0.1"
-                                                                        disabled={showDeclarationPopup}
-                                                                    />
-                                                                    <small className="text-muted">
-                                                                        Based on {formik.values.country === 'MY' ? 'Malaysia' : formik.values.country === 'SG' ? 'Singapore' : 'Selected Country'}
-                                                                    </small>
-                                                                    {formik.errors.insurance_percentage && formik.touched.insurance_percentage && (
-                                                                        <p className="text-danger">{formik.errors.insurance_percentage}</p>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="mb-3 row g-3">
-                                                        <div className="col-md-6">
-                                                            <div className="row g-2">
-                                                                <label className="col-4 col-form-label fs-16">Total Insured (RM)</label>
-                                                                <div className="col-8">
-                                                                    <input
-                                                                        type="number"
-                                                                        name="insurance_amount"
-                                                                        className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`}
-                                                                        value={formik.values.insurance_amount}
-                                                                        readOnly
-                                                                        placeholder="Calculated amount"
-                                                                        disabled={showDeclarationPopup}
-                                                                    />
-                                                                    {formik.errors.insurance_amount && formik.touched.insurance_amount && (
-                                                                        <p className="text-danger">{formik.errors.insurance_amount}</p>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </>
-                                            )}
                                             {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
@@ -1849,6 +1754,102 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </>)}
 
+                                            <div className="mb-3 row g-3">
+                                                <div className="col-12">
+                                                    <div className="row g-2">
+                                                        <label htmlFor="insurance_enabled" className="col-2 col-form-label fs-16">Insurance</label>
+                                                        <div className="col-10 form-check form-switch">
+                                                            <input
+                                                                type="checkbox"
+                                                                name="insurance_enabled"
+                                                                className="form-check-input me-2"
+                                                                role="switch"
+                                                                checked={formik.values.insurance_enabled === true || formik.values.insurance_enabled === 1}
+                                                                disabled={showDeclarationPopup}
+                                                                onChange={(e) => {
+                                                                    formik.setFieldValue('insurance_enabled', e.target.checked);
+                                                                    if (!e.target.checked) {
+                                                                        formik.setFieldValue('insurance_value', 0);
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {formik.values.insurance_enabled && (
+                                                <>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Value (RM)</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="insurance_value"
+                                                                        className={`form-control p-2 ${formik.errors.insurance_value && formik.touched.insurance_value && "error"}`}
+                                                                        value={formik.values.insurance_value}
+                                                                        onChange={(e) => handleInsuranceValueChange(e.target.value)}
+                                                                        placeholder="RM 0.00"
+                                                                        min="0"
+                                                                        step="0.01"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    {formik.errors.insurance_value && formik.touched.insurance_value && (
+                                                                        <p className="text-danger">{formik.errors.insurance_value}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Percentage</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="insurance_percentage"
+                                                                        className={`form-control p-2 ${formik.errors.insurance_percentage && formik.touched.insurance_percentage && "error"}`}
+                                                                        value={formik.values.insurance_percentage}
+                                                                        onChange={(e) => handleInsurancePercentageChange(e.target.value)}
+                                                                        placeholder="1.5%"
+                                                                        min="0"
+                                                                        step="0.1"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    <small className="text-muted">
+                                                                        Based on {formik.values.country === 'MY' ? 'Malaysia' : formik.values.country === 'SG' ? 'Singapore' : 'Selected Country'}
+                                                                    </small>
+                                                                    {formik.errors.insurance_percentage && formik.touched.insurance_percentage && (
+                                                                        <p className="text-danger">{formik.errors.insurance_percentage}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Total Insured (RM)</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="insurance_amount"
+                                                                        className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`}
+                                                                        value={formik.values.insurance_amount}
+                                                                        readOnly
+                                                                        placeholder="Calculated amount"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    {formik.errors.insurance_amount && formik.touched.insurance_amount && (
+                                                                        <p className="text-danger">{formik.errors.insurance_amount}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            )}
 
                                             <div className="mb-3 row g-3">
                                                 <div className="col-12">

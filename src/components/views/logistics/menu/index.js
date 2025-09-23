@@ -437,27 +437,20 @@ const Menu = () => {
                 {loadOrder ? (
                     <ScheltonOrderLoading />
                 ) : (
-                    ordersData && ordersData.length === 1 ? (
-                        <Order
-                            cartItemsData={addedItemsData}
-                            setUpdateCart={(data) => setUpdateCart(data)}
-                            updateCart={updateCart}
-                            ordersData={ordersData}
-                        />
-                    ) : (
-                        <OrderSummary
-                            title={'Order'}
-                            trackingNumber={''}
-                            details={addedItemsData}
-                            items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax }))}
-                            discounts={[]}
-                            summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
-                            currency={'RM'}
-                            onSave={() => {}}
-                            onCheckout={handleCheckout}
-                            onOrderAdded={loadCartData}
-                        />
-                    )
+                  
+                    <OrderSummary
+                        title={'Order'}
+                        trackingNumber={''}
+                        details={addedItemsData}
+                        items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax }))}
+                        discounts={[]}
+                        summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
+                        currency={'RM'}
+                        onSave={() => {}}
+                        onCheckout={handleCheckout}
+                        onOrderAdded={loadCartData}
+                    />
+                    
                 )}
             </div>
 

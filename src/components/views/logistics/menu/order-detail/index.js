@@ -1,4 +1,4 @@
-import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
+import { ViewProductCategoryAction } from "@/components/actions";
 import { addProductNote, CreateProductColdChainAction, CreateProductRtsAction, getProductNote } from "@/components/actions/ProductsActions";
 import ProductCard from "@/components/cards/ProductCard";
 import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
@@ -8,6 +8,68 @@ import React, { useState, useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import Select from "react-select";
+
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+    }),
+    menu: (styles) => ({
+        ...styles,
+        zIndex: 9999,
+        position: 'absolute',
+        top: '100%',
+        left: 0,
+        right: 0,
+        marginTop: '4px',
+        backgroundColor: 'white',
+        border: '1px solid #e5e5e5',
+        borderRadius: '4px',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        maxHeight: '200px',
+        overflowY: 'auto'
+    }),
+    menuList: (styles) => ({
+        ...styles,
+        padding: '4px 0',
+        maxHeight: '192px',
+        overflowY: 'auto'
+    }),
+    option: (styles, { isFocused, isSelected }) => ({
+        ...styles,
+        padding: '8px 12px',
+        cursor: 'pointer',
+        color: isSelected ? 'white' : '#333',
+        backgroundColor: isSelected ? '#D61B44' : isFocused ? '#e3f2fd' : 'white',
+        border: 'none'
+    }),
+    placeholder: (styles) => ({
+        ...styles,
+        color: '#B3B4BA',
+        fontSize: '14px'
+    }),
+    singleValue: (styles) => ({
+        ...styles,
+        color: '#333',
+        fontSize: '14px'
+    }),
+    indicatorSeparator: (styles) => ({
+        ...styles,
+        backgroundColor: '#e5e5e5'
+    }),
+    dropdownIndicator: (styles) => ({
+        ...styles,
+        color: '#666'
+    })
+};
+
+const temperatureOptions = [
+    { value: 'Chilled', label: 'Chilled' },
+    { value: 'Frozen', label: 'Frozen' },
+    { value: 'Cool', label: 'Cool' }
+];
 
 const Product = ({ category, onOrderAdded, details }) => {
     const router = useRouter();
@@ -207,35 +269,82 @@ const Product = ({ category, onOrderAdded, details }) => {
     return (
         <div className=' d-flex flex-row flex-wrap h-auto'>
             <div className='pt-4 col-md-12 col-sm-6 col-12'>
-            {slug?.match('rts') && <div className="w-100 ">
-                    <div className=" col-md-6">
-                        <div className="d-flex flex-row gap-3 mb-4">
-                            <label className="col-form-label fs-16"> Amount</label>
-                            <input type="number" className="form-control" placeholder="Enter Amount" min={0} value={rtsAmount} onChange={(e) => setRtsAmount(e.target.value)} />
+            {slug?.match('rts') && <div className="w-100 p-4">
+                    <div className="border rounded-3 p-4">
+                        <p className='fs-20 fw-bold mb-4'>RTS Details</p>
+                        
+                        <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Amount</label>
+                                    <div className="col-10">
+                                        <input 
+                                            type="number" 
+                                            className="form-control p-2" 
+                                            placeholder="Enter Amount" 
+                                            min={0} 
+                                            value={rtsAmount} 
+                                            onChange={(e) => setRtsAmount(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div className="text-end col-md-6">
-                        <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Next</button>
+                        
+                        <div className="text-end">
+                            <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Next</button>
+                        </div>
                     </div>
                 </div>
                 }
-                {slug?.match('cold_chain') && <div className="w-100 ">
-                    <div className=" col-md-6">
-                        <div className="d-flex flex-row gap-3 mb-4">
-                            <label className="col-form-label fs-16"> Amount</label>
-                            <input type="number" className="form-control" placeholder="Enter Amount" min={0} value={coldChainAmount} onChange={(e) => setColdChainAmount(e.target.value)} />
+                {slug?.match('cold_chain') && <div className="w-100 p-4">
+                    <div className="border rounded-3 p-4">
+                        <p className='fs-20 fw-bold mb-4'>Cold Chain Details</p>
+                        
+                        <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Amount</label>
+                                    <div className="col-10">
+                                        <input 
+                                            type="number" 
+                                            className="form-control p-2" 
+                                            placeholder="Enter Amount" 
+                                            min={0} 
+                                            value={coldChainAmount} 
+                                            onChange={(e) => setColdChainAmount(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div className="d-flex flex-row gap-3 mb-4">
-                            <label className="col-form-label fs-16"> Temperature Range</label>
-                            <select className="form-control" value={temperatureRange} onChange={(e) => setTemperatureRange(e.target.value)}>
-                                <option value="Chilled">Chilled</option>
-                                <option value="Frozen">Frozen</option>
-                                <option value="Cool">Cool</option>
-                            </select>
+                        
+                        <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Temperature Range</label>
+                                    <div className="col-10">
+                                        <Select
+                                            styles={customStyles}
+                                            name="temperatureRange"
+                                            className="w-100"
+                                            classNamePrefix="select"
+                                            id="temperatureRange"
+                                            placeholder="Select temperature range"
+                                            value={temperatureOptions.filter(e => e.value === temperatureRange)}
+                                            onChange={(e) => setTemperatureRange(e.value)}
+                                            options={temperatureOptions}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div className="text-end col-md-6">
-                        <button className="btn btn-primary px-5" disabled={loadColdChainAmount} onClick={() => handleSaveColdChainAmount()}>Next</button>
+                        
+                        <div className="text-end">
+                            <button className="btn btn-primary px-5" disabled={loadColdChainAmount} onClick={() => handleSaveColdChainAmount()}>Next</button>
+                        </div>
                     </div>
                 </div>
                 }
