@@ -276,12 +276,14 @@ const SendersDetail = () => {
 
             // Remove bank-related fields if COD is disabled
             if (!values.delivery_type) {
-                delete payload.bank_name;
-                delete payload.bank_account_number;
-                delete payload.bank_account_name;
-                delete payload.cod_price;
-                delete payload.minimum_payable_amount;
-                delete payload.cod_collection_value;
+                payload.bank_name = '';
+                payload.bank_account_number = '';
+                payload.bank_account_name = '';
+                payload.cod_price = 0;
+                payload.minimum_payable_amount = 0;
+                payload.cod_collection_value = 0;
+                payload.ssm = '';
+                payload.ic = '';
             }
 
             setLoading(true);
