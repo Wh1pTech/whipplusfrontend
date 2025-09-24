@@ -541,14 +541,14 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         city: rest.city,
                         state: rest.state,
                         country: rest.country,
-                        declaration_form: rest.declaration_form,
-                        declaration_agreed_at: rest.declaration_agreed_at,
-                        declaration_name: rest.declaration_name,
-                        items: rest.items,
-                        product_item: rest.product_item,
-                        item_image_url: rest.item_image_url,
-                        authorzie_letter_url: rest.authorzie_letter_url,
-                        media: rest.media
+                        // declaration_form: rest.declaration_form,
+                        // declaration_agreed_at: rest.declaration_agreed_at,
+                        // declaration_name: rest.declaration_name,
+                        // items: rest.items,
+                        // product_item: rest.product_item,
+                        // item_image_url: rest.item_image_url,
+                        // authorzie_letter_url: rest.authorzie_letter_url,
+                        // media: rest.media
                     }
                     setReceivingAddress(requiredfield);
                     // Check declaration form condition after API loads data
@@ -1777,7 +1777,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 </div>
                                             </div>
 
-                                            {formik.values.insurance_enabled && (
+                                            {formik.values.insurance_enabled === 1 || formik.values.insurance_enabled === true || formik.values.insurance_enabled === "1" && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className="col-md-6">

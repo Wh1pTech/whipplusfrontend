@@ -266,7 +266,8 @@ const Menu = () => {
         }} className=' d-flex flex-row flex-wrap '>
             {/* Hello */}
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
-                <div className='d-flex flex-row flex-wrap gap-3 mb-4' style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                <div className='d-flex flex-row flex-wrap gap-3' style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px',
+                        margin: '5px 25px 5px 25px' }}>
                     {loading ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', width: '100%' }}>
 
                         {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className=" p-3 rounded align-content-end fs-22 category-box d-flex flex-column gap-1 bg-light-subtle">
@@ -324,7 +325,7 @@ const Menu = () => {
             </>: <></>}
             
             {/* Master Toggle for All Orders */}
-            {currentCategory && currentCategory.includes('new-order') && ordersData && ordersData.length > 0 && (
+            {/* {currentCategory && currentCategory.includes('new-order') && ordersData && ordersData.length > 0 && (
                 <div 
                     className="d-flex align-items-center justify-content-between p-3" 
                     style={{ 
@@ -371,9 +372,9 @@ const Menu = () => {
                         {allOrdersExpanded ? 'Click to hide all orders' : 'Click to show all orders'}
                     </div>
                 </div>
-            )}
+            )} */}
             
-            <div 
+            {/* <div 
                 style={{
                     maxHeight: allOrdersExpanded ? '2000px' : '0',
                     overflow: 'hidden',
@@ -399,7 +400,7 @@ const Menu = () => {
                     }
                     return null;
                 })}
-            </div>
+            </div> */}
 
             
             {currentCategory && currentCategory.includes('new-order') && (
@@ -464,7 +465,7 @@ const Menu = () => {
                         title={'Order'}
                         trackingNumber={''}
                         details={addedItemsData}
-                        items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax }))}
+                        items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax, ...o }))}
                         discounts={[]}
                         summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
                         currency={'RM'}

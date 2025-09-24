@@ -267,9 +267,9 @@ const Product = ({ category, onOrderAdded, details }) => {
 
 
     return (
-        <div className=' d-flex flex-row flex-wrap h-auto'>
+        <div className=' d-flex flex-row flex-wrap h-auto' style={{ margin: '5px 25px 5px 25px' }}>
             <div className='pt-4 col-md-12 col-sm-6 col-12'>
-            {slug?.match('rts') && <div className="w-100 p-4">
+            {slug?.match('rts') && <div className="w-100">
                     <div className="border rounded-3 p-4">
                         <p className='fs-20 fw-bold mb-4'>RTS Details</p>
                         
@@ -297,7 +297,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                     </div>
                 </div>
                 }
-                {slug?.match('cold_chain') && <div className="w-100 p-4">
+                {slug?.match('cold_chain') && <div className="w-100">
                     <div className="border rounded-3 p-4">
                         <p className='fs-20 fw-bold mb-4'>Cold Chain Details</p>
                         

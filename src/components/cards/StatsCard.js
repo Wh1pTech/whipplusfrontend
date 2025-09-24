@@ -1,6 +1,15 @@
-import React from 'react'
+import React from 'react';
 
 const StatsCard = ({ title, amount }) => {
+    // Function to format number with commas and decimal places
+    const formatAmount = (value) => {
+        const num = parseFloat(value) || 0;
+        return num.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    };
+
     return (
         <div className="card border-0 bg-body-secondary shadow-sm h-100">
             <div className="card-body p-4">
@@ -11,7 +20,7 @@ const StatsCard = ({ title, amount }) => {
                     </div>
                     <div>
                         <p className="text-secondary mb-0">{title}</p>
-                        <p className="mb-0 fw-bold">RM {amount}</p>
+                        <p className="mb-0 fw-bold">RM {formatAmount(amount)}</p>
                     </div>
                 </div>
             </div>

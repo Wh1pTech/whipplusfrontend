@@ -117,47 +117,49 @@ const LogisticsSidebar = ({ userData }) => {
                                     </li>}
                                 </ul>}
                             </li>}
-                            { canAccess('access', 'view transactions')  && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {canAccess('access', 'view transactions') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/transaction')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/transaction') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
-                            </li>}
-                            {showMenuOptions() && canAccess('access', 'view branches') && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
-                                    <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
-                            </li>}
-                            {canAccess('access', 'invite users') && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                <span onClick={() => Router.push('/logistics/user_branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/user_branch') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
-                                    <div className="ms-1 my-auto  d-sm-inline">Invite User</div></span>
                             </li>}
                             {canAccess('access', 'view sales report') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/report')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/report') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Report</div></span>
                             </li>}
-                            {showMenuOptions() && canAccess('access', 'view products') && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
-                                    <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
-                            </li>
-                                {!notAccessibleMenu && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                    <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price') && "active"}`}>
-                                        <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
-                                        <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
-                                </li>}</>}
-                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-bell me-2"></i></div>
-                                    <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
-                            </li>
+                            {showMenuOptions() && canAccess('access', 'view branches') && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
+                                    <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
+                                    <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
+                            </li>}
                             {canAccess('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => { Router.push(`${router?.pathname}?loginAs=true`); handleShowLoginAsModal() }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.loginAs === "true") && "active"}`}>
                                     <div> <i className="fs-4 bi bi-key me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Switch Branch</div></span>
                             </li>}
+                            {canAccess('access', 'invite users') && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => Router.push('/logistics/user_branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/user_branch') && "active"}`}>
+                                    <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
+                                    <div className="ms-1 my-auto  d-sm-inline">Invite User</div></span>
+                            </li>}
+                      
+                            {showMenuOptions() && canAccess('access', 'view products') && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product') && "active"}`}>
+                                    <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
+                                    <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
+                            </li>
+                                {/* {!notAccessibleMenu && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                    <span onClick={() => Router.push('/logistics/price')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/price') && "active"}`}>
+                                        <div className="me-2" style={{ width: '24px', height: '24px' }}> <img className="fs-4" src="/assets/images/RM.png" /></div>
+                                        <div className="ms-1 my-auto  d-sm-inline">Pricing</div></span>
+                                </li>} */}
+                            </>}
+                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
+                                    <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                                    <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
+                            </li>
                             {canAccess('access', 'view settings') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-gear me-2"></i></div>
