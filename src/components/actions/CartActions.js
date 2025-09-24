@@ -138,3 +138,17 @@ export const ViewPosCashAmountsAction = (cb) => {
             return cb(null, err);
         })
 }
+
+export const addToCartNewOrderAction = (payload, cb) => {
+    axios.post('/add-to-cart-new-order', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message || 'New order added to cart successfully')
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}

@@ -3,7 +3,7 @@ import OrderSummary from '@/components/commons/OrderSummary';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState, useRef } from 'react'
 // import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction } from '@/components/actions';
+import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction, addToCartNewOrderAction } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
@@ -107,6 +107,11 @@ const Menu = () => {
         });
     }
 
+    const handleOrderDeleted = () => {
+        setCurrentCategory(null); // Clear category slug after deleting order
+        loadCartData();
+    }
+
     useEffect(() => {
         if (senderSaved && receiverSaved) {
             loadCartData();
@@ -122,6 +127,7 @@ const Menu = () => {
 
         removeOrderAction(payload, (response, err) => {
             if (response) {
+                setCurrentCategory(null); // Clear category slug after deleting order
                 loadCartData();
             }
         })
@@ -177,6 +183,23 @@ const Menu = () => {
         }
   
     }
+    const handleNewOrder = (cat) => {
+        let payload = {
+            category_slug: cat.slug,
+            quantity: 1
+        };
+        
+        addToCartNewOrderAction(payload, (response, err) => {
+            if (response) {
+                setCurrentCategory(cat.slug);
+                loadCartData();
+            } else {
+                setCurrentCategory(null);
+                console.log(err);
+            }
+        });
+    }
+
     const handleSaveOrder = (cat, order, type) => {
         let payload = {
             type: type
@@ -195,8 +218,7 @@ const Menu = () => {
     const redirectToProduct = (cat, order) => {
         localStorage.setItem('current_cat', cat.slug);
         if (cat.slug === "new-order") {
-            // alert('Load Order');
-            loadCartData();
+            handleNewOrder(cat);
         }
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
             confirmAlert({
@@ -448,7 +470,7 @@ const Menu = () => {
                         currency={'RM'}
                         onSave={() => {}}
                         onCheckout={handleCheckout}
-                        onOrderAdded={loadCartData}
+                        onOrderAdded={handleOrderDeleted}
                     />
                     
                 )}

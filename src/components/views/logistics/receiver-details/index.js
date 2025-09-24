@@ -324,18 +324,20 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             let payload = { ...values };
             // Remove bank-related fields if COD is disabled
             if (!values.delivery_type) {
-                delete payload.bank_name;
-                delete payload.bank_account_number;
-                delete payload.bank_account_name;
-                delete payload.cod_price;
-                delete payload.minimum_payable_amount;
-                delete payload.cod_collection_value;
+                payload.bank_name = '';
+                payload.bank_account_number = '';
+                payload.bank_account_name = '';
+                payload.cod_price = 0;
+                payload.minimum_payable_amount = 0;
+                payload.cod_collection_value = 0;
+                payload.ssm = '';
+                payload.ic = '';
             }
             // Remove insurance fields if insurance is disabled
             if (!values.insurance_enabled) {
-                delete payload.insurance_value;
-                delete payload.insurance_percentage;
-                delete payload.insurance_amount;
+                payload.insurance_value = 0;
+                payload.insurance_percentage = 0;
+                payload.insurance_amount = 0;
             }
             // Items handling based on declaration and country (PH/SG)
             // if (!values.declaration_form) {
@@ -348,10 +350,10 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             //     }
             // }
             if (!values.item_quantity) {
-                delete payload.item_quantity;
+                payload.item_quantity = 0;
             }
             if (!values.item_price) {
-                delete values.item_price;
+                payload.item_price = 0;
             }
             setLoading(true);
             //round parcel_weight value to 1 if it ranges from 0.6 to .9 and .1 to .4 then make it .5
@@ -879,13 +881,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     useEffect(() => {
         if (receivingAddress && receivingAddress.state) {
             const addressKey = `${receivingAddress.country}-${receivingAddress.state}`;
-
             // Skip if we've already processed this address
             if (lastProcessedAddress.current === addressKey) {
                 console.log('Already processed this address, skipping declaration check');
                 return;
             }
-
             console.log('Checking declaration condition for existing state:', receivingAddress.state, 'Current declaration_form:', formik.values.declaration_form);
             const shouldEnableDeclaration = validatePostcodeForDeclaration(
                 receivingAddress.country,
@@ -909,7 +909,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             } else {
                 console.log('No change needed for declaration form');
             }
-
             // Mark this address as processed
             lastProcessedAddress.current = addressKey;
         }
