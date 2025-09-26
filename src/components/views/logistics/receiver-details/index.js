@@ -1964,7 +1964,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 </>
                                             )}
 
-                                            <div className="mb-3 row g-3">
+                                            {/* <div className="mb-3 row g-3">
                                                 <div className="col-12">
                                                     <div className="row g-2">
                                                         <label htmlFor="street_name" className="col-2 col-form-label fs-16">Parcel Description</label>
@@ -1984,7 +1984,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </div> */}
                                             {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
                                                 <>
                                                     <div className="mb-4">

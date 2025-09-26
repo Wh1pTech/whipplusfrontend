@@ -370,7 +370,7 @@ const Product = ({ category, onOrderAdded, details }) => {
 
                             <div className="d-flex flex-row flex-wrap  gap-3" id="scrollableDiv"   >
                                 {/* insurance Product */}
-                                {!!categoryData?.is_upsell && <div className="card-width product-card p-2 d-flex flex-column gap-1">
+                                {/* {!!categoryData?.is_upsell && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
@@ -387,14 +387,13 @@ const Product = ({ category, onOrderAdded, details }) => {
                                         </div>
                                         <div>
                                             <div className="fs-16">Insurance Fees</div>
-                                            {/* <div className="text-primary fs-15">RM 200</div> */}
                                         </div>
                                     </div>
                                     <div className="text-center mt-auto mb-4">
                                         <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => Router.push(`/logistics/menu/${slug}/insurance`)}>Add</button>
                                     </div>
 
-                                </div>}
+                                </div>} */}
                                 {/* insurance Product */}
 
 

@@ -335,7 +335,7 @@ const OrderSummary = ({
                                              <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
                                          ) : null}
                                      </div>
-                                     <div className='fw-semibold'>{currency}{Number(it?.shipping_price || 0).toFixed(2)}</div>
+                                     <div className='text-end'>{currency}{Number(it?.shipping_price || 0).toFixed(2)}</div>
                                  </div>
                             )}
                             {it.carts && it.carts.length > 0 && (
@@ -360,7 +360,7 @@ const OrderSummary = ({
                                                         <div className='text-muted' style={{ fontSize: 12 }}>- {cart?.note}</div>
                                                     ) : null}
                                                 </div>
-                                                <div className='fw-semibold'>{currency}{Number(cart?.amount || 0).toFixed(2)}</div>
+                                                <div className='text-end'>{currency}{Number(cart?.amount || 0).toFixed(2)}</div>
                                             </div>
                                         )
                                     ))}

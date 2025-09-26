@@ -214,7 +214,7 @@ const Menu = () => {
     }
     const redirectToProduct = (cat, order) => {
         localStorage.setItem('current_cat', cat.slug);
-        if (cat.slug != "new-order") {
+        if (cat.slug != "new-order" && !router.query.order_id) {
             handleNewOrder(cat);
         }
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
@@ -245,7 +245,7 @@ const Menu = () => {
                     }
                 ]
             });
-        } else if (cat.slug == "new-order") {
+        } else if (cat.slug == "new-order" && !router.query.order_id) {
             handleNewOrder(cat);
         }
         else {
@@ -463,6 +463,23 @@ const Menu = () => {
                             if (receiverFormRef.current) {
                                 receiverFormRef.current.submit();
                             }
+                            router.push({
+                                pathname: router.pathname,
+                                query: {}
+                            });
+                        }}
+                    >
+                        Confirm
+                    </button>
+                </div>}
+                {console.log('currentCategory', currentCategory)}
+                {currentCategory && currentCategory.includes('up-sell') && <div className='text-end w-100 px-4 pb-4'>
+             
+                    <button
+                        type="button"
+                        className='btn btn-pill px-4'
+                        onClick={() => {
+                            setCurrentCategory(null);
                             router.push({
                                 pathname: router.pathname,
                                 query: {}
