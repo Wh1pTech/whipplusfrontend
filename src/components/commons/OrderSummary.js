@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useRouter } from 'next/router';
 import { updateActiveOrderAction, AddToCartAction } from '../actions/CartActions';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import DeleteOrderModal from '@/components/modals/DeleteOrderModal';
@@ -71,6 +72,7 @@ const OrderSummary = ({
     const [isSingleOrder, setIsSingleOrder] = useState(false);
 
     const dispatch = useDispatch();
+    const router = useRouter();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const isCashModalOpen = useSelector(state => state.data.isCashModalOpen);
 
@@ -92,24 +94,6 @@ const OrderSummary = ({
         console.log(cartItemsData?.cart);
     }, [cartItemsData?.cart]);
 
-    const handleAddQuantity = (payload) => {
-        setQuantity({ quantity: payload.quantity + 1, product_slug: payload.product_slug });
-        console.log(payload);
-    }
-
-    const handleRemoveQuantity = (payload) => {
-        if (payload.quantity > 0 && quantity.quantity > 0) {
-            setQuantity({ quantity: payload.quantity - 1, product_slug: payload.product_slug });
-        } else {
-            setQuantity({ quantity: 0, product_slug: payload.product_slug });
-        }
-        console.log(payload);
-    }
-
-    const deleteCartItem = (slug) => {
-        addToCart({ quantity: 0, product_slug: slug });
-        console.log(slug);
-    };
 
     const addToCart = (payload) => {
         AddToCartAction(payload, (response, err) => {
@@ -296,7 +280,12 @@ const OrderSummary = ({
         const payload = { order_id: id };
         onEditLoading(true);
         updateActiveOrderAction(payload, (response, error) => {
-            if (response) {
+            if (response) {      
+                // Set order ID as query parameter
+                router.push({
+                    pathname: router.pathname,
+                    query: { ...router.query, order_id: id }
+                });
                 onOrderAdded();
             } else if (error) {
                 console.error('Error activating order for edit:', error);

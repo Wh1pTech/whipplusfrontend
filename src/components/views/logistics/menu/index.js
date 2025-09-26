@@ -1,4 +1,4 @@
-import Order from '@/components/commons/Order';
+// import Order from '@/components/commons/Order';
 import OrderSummary from '@/components/commons/OrderSummary';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState, useRef } from 'react'
@@ -15,8 +15,8 @@ import canAccess from '@/components/store/can';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
-import OrderDetailsCard from '@/components/cards/OrderDetailsCard';
 import { toast } from 'react-toastify';
+
 
 const Menu = () => {
     const router = useRouter();
@@ -46,11 +46,7 @@ const Menu = () => {
     const [receiverSaved, setReceiverSaved] = useState(false);
     const [receiverLoading, setReceiverLoading] = useState(false);
     const [upSellCategories, setUpSellCategories] = useState(null);
-    const [allOrdersExpanded, setAllOrdersExpanded] = useState(true);
 
-    const toggleAllOrders = () => {
-        setAllOrdersExpanded(!allOrdersExpanded);
-    };
 
     console.log('*******canEdit', canEdit);
     useEffect(() => {
@@ -115,23 +111,24 @@ const Menu = () => {
     useEffect(() => {
         if (senderSaved && receiverSaved) {
             loadCartData();
+            setCurrentCategory(null); // Clear category slug when both forms submit successfully
             setSenderSaved(false);
             setReceiverSaved(false);
         }
     }, [senderSaved, receiverSaved]);
 
-    const handleDeleteOrder = (id) => {
-        let payload = {
-            order_id: id ? id : ''
-        }
+    // const handleDeleteOrder = (id) => {
+    //     let payload = {
+    //         order_id: id ? id : ''
+    //     }
 
-        removeOrderAction(payload, (response, err) => {
-            if (response) {
-                setCurrentCategory(null); // Clear category slug after deleting order
-                loadCartData();
-            }
-        })
-    }
+    //     removeOrderAction(payload, (response, err) => {
+    //         if (response) {
+    //             setCurrentCategory(null); // Clear category slug after deleting order
+    //             loadCartData();
+    //         }
+    //     })
+    // }
     useEffect(() => {
         if (token) {
             loadCartData();
@@ -140,12 +137,12 @@ const Menu = () => {
 
 
     const handleCheckout = () => {
-      
-        if(ordersData) {
+
+        if (ordersData) {
             let isAllOrderSaved = true;
             let missingAddressOrderNumber = null;
             let missingCartItem = null;
-            for(let order of ordersData) {
+            for (let order of ordersData) {
                 console.log('order', order);
                 if (order.carts && order.carts.length > 0) {
                     missingCartItem = null;
@@ -181,14 +178,14 @@ const Menu = () => {
         } else {
             console.log('ordersData is not found');
         }
-  
+
     }
     const handleNewOrder = (cat) => {
         let payload = {
             category_slug: cat.slug,
             quantity: 1
         };
-        
+
         addToCartNewOrderAction(payload, (response, err) => {
             if (response) {
                 setCurrentCategory(cat.slug);
@@ -217,7 +214,7 @@ const Menu = () => {
     }
     const redirectToProduct = (cat, order) => {
         localStorage.setItem('current_cat', cat.slug);
-        if (cat.slug === "new-order") {
+        if (cat.slug != "new-order") {
             handleNewOrder(cat);
         }
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
@@ -230,6 +227,9 @@ const Menu = () => {
                         label: 'Normal',
                         className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
                         onClick: () => {
+                            if (cat.slug == "new-order") {
+                                handleNewOrder(cat);
+                            }
                             handleSaveOrder(cat, order, "normal");
                         }
                     },
@@ -237,17 +237,42 @@ const Menu = () => {
                         label: 'Homeless',
                         className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
                         onClick: () => {
+                            if (cat.slug == "new-order") {
+                                handleNewOrder(cat);
+                            }
                             handleSaveOrder(cat, order, "homeless");
                         }
                     }
                 ]
             });
+        } else if (cat.slug == "new-order") {
+            handleNewOrder(cat);
         }
         else {
             setCurrentCategory(cat.slug);
             // Router.replace(`/logistics/menu/${cat.slug}`);
         }
     }
+
+
+    useEffect(() => {
+        if (router.query.order_id) {
+            loadCartData();
+            // const order = ordersData.find(order => order.id === router.query.order_id);
+            console.log('order', addedItemsData);
+            if (addedItemsData?.shipping_address) {
+                setCurrentCategory("new-order");
+                return;
+            }
+
+            if (addedItemsData?.cart?.length > 0) {
+                setCurrentCategory("upesll");
+                return;
+            }
+
+            // setCurrentCategory(router.query.order_id);
+        }
+    }, [router.query.order_id]);
 
     useEffect(() => {
         if (posState === "true") {
@@ -258,16 +283,18 @@ const Menu = () => {
     }, [posState]);
 
     return (
-        <div  style={{ 
+        <div style={{
             // height: 'calc(100vh - 100px)', 
-            overflow: 'hidden', 
+            overflow: 'hidden',
             position: 'relative',
             width: '100%'
         }} className=' d-flex flex-row flex-wrap '>
             {/* Hello */}
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
-                <div className='d-flex flex-row flex-wrap gap-3' style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px',
-                        margin: '5px 25px 5px 25px' }}>
+                <div className='d-flex flex-row flex-wrap gap-3' style={{
+                    display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px',
+                    margin: '5px 25px 5px 25px'
+                }}>
                     {loading ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', width: '100%' }}>
 
                         {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className=" p-3 rounded align-content-end fs-22 category-box d-flex flex-column gap-1 bg-light-subtle">
@@ -292,14 +319,14 @@ const Menu = () => {
                                     RTS
                                 </div>
                             </div>
-                            {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
+                            {/* {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
                                 <div
                                     // onClick={() => Router.push('/logistics/menu/cold_chain')}
                                     onClick={() => setCurrentCategory("cold_chain")}
                                     className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "cold_chain" && "active"} `}>
                                     Cold Chain
                                 </div>
-                            </div>}
+                            </div>} */}
                             {/* <div className='w-100'>
                                 {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'>
                                     <div
@@ -317,15 +344,15 @@ const Menu = () => {
                             </div> */}
                         </>}
                 </div>
-            {currentCategory && !currentCategory.includes('new-order') && <Product category={currentCategory} onOrderAdded={loadCartData} details={addedItemsData}/>}
-            {currentCategory && currentCategory.includes('new-order') && <SenderDetail ref={senderFormRef} address={senderAddress} onSuccess={() => setSenderSaved(true)} />}
-            {ordersData && ordersData.length ? <>
-            
-            
-            </>: <></>}
-            
-            {/* Master Toggle for All Orders */}
-            {/* {currentCategory && currentCategory.includes('new-order') && ordersData && ordersData.length > 0 && (
+                {currentCategory && !currentCategory.includes('new-order') && <Product category={currentCategory} onOrderAdded={loadCartData} details={addedItemsData} />}
+                {currentCategory && currentCategory.includes('new-order') && <SenderDetail ref={senderFormRef} address={senderAddress} onSuccess={() => setSenderSaved(true)} />}
+                {ordersData && ordersData.length ? <>
+
+
+                </> : <></>}
+
+                {/* Master Toggle for All Orders */}
+                {/* {currentCategory && currentCategory.includes('new-order') && ordersData && ordersData.length > 0 && (
                 <div 
                     className="d-flex align-items-center justify-content-between p-3" 
                     style={{ 
@@ -373,8 +400,8 @@ const Menu = () => {
                     </div>
                 </div>
             )} */}
-            
-            {/* <div 
+
+                {/* <div 
                 style={{
                     maxHeight: allOrdersExpanded ? '2000px' : '0',
                     overflow: 'hidden',
@@ -402,49 +429,54 @@ const Menu = () => {
                 })}
             </div> */}
 
-            
-            {currentCategory && currentCategory.includes('new-order') && (
-                <div style={{ position: 'relative' }}>
-                    {receiverLoading && (
-                        <div style={{
-                            position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.6)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2
-                        }}>
-                            <div className="spinner-border text-primary" role="status" aria-label="Loading receiver details"></div>
-                        </div>
-                    )}
-                    <ReceicersDetail ref={receiverFormRef} address={receiverAddress} order={addedItemsData?.order} orders={addedItemsData?.orders} onSuccess={() => setReceiverSaved(true)} />
-                </div>
-            )}
-            {/* Example parent submit button to trigger child form */}
-            {currentCategory && currentCategory.includes('new-order') && <div className='text-end w-100 px-4 pb-4'>
-                {upSellCategories && <button
-                    type="button"
-                    className='btn btn-pill px-4 me-2'
-                    onClick={() => setCurrentCategory(`${upSellCategories.slug}`)}
-                >
-                    Upsell
-                </button>}
-                <button
-                    type="button"
-                    className='btn btn-pill px-4'
-                    onClick={() => {
-                        if (senderFormRef.current) {
-                            senderFormRef.current.submit();
-                        }
-                        if (receiverFormRef.current) {
-                            receiverFormRef.current.submit();
-                        } 
-                    }}
-                >
-                    Confirm
-                </button>
-            </div>}
+
+                {currentCategory && currentCategory.includes('new-order') && (
+                    <div style={{ position: 'relative' }}>
+                        {receiverLoading && (
+                            <div style={{
+                                position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.6)',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2
+                            }}>
+                                <div className="spinner-border text-primary" role="status" aria-label="Loading receiver details"></div>
+                            </div>
+                        )}
+                        <ReceicersDetail ref={receiverFormRef} address={receiverAddress} order={addedItemsData?.order} orders={addedItemsData?.orders} onSuccess={() => setReceiverSaved(true)} />
+                    </div>
+                )}
+                {/* Example parent submit button to trigger child form */}
+                {currentCategory && currentCategory.includes('new-order') && <div className='text-end w-100 px-4 pb-4'>
+                    {upSellCategories && <button
+                        type="button"
+                        className='btn btn-pill px-4 me-2'
+                        onClick={() => setCurrentCategory(`${upSellCategories.slug}`)}
+                    >
+                        Upsell
+                    </button>}
+                    <button
+                        type="button"
+                        className='btn btn-pill px-4'
+                        onClick={() => {
+                        
+                            if (senderFormRef.current) {
+                                senderFormRef.current.submit();
+                            }
+                            if (receiverFormRef.current) {
+                                receiverFormRef.current.submit();
+                            }
+                            router.push({
+                                pathname: router.pathname,
+                                query: {}
+                            });
+                        }}
+                    >
+                        Confirm
+                    </button>
+                </div>}
             </div>
-       
-            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
+
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
-            <div 
+            <div
                 className='bg-theme p-3 col-md-4 col-sm-6 col-12'
                 style={{
                     position: 'fixed',
@@ -460,7 +492,7 @@ const Menu = () => {
                 {loadOrder ? (
                     <ScheltonOrderLoading />
                 ) : (
-                  
+
                     <OrderSummary
                         title={'Order'}
                         trackingNumber={''}
@@ -469,11 +501,11 @@ const Menu = () => {
                         discounts={[]}
                         summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
                         currency={'RM'}
-                        onSave={() => {}}
+                        onSave={() => { }}
                         onCheckout={handleCheckout}
                         onOrderAdded={handleOrderDeleted}
                     />
-                    
+
                 )}
             </div>
 

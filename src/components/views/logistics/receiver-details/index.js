@@ -174,8 +174,7 @@ const schema = yup.object().shape({
         return true;
     });
 const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) => {
-    const router = useRouter();
-    const categorySlug = router.query.category;
+    const user = useSelector(state => state.data.user);
     const [isDraft, setIsDraft] = useState(false);
     const [loading, setLoading] = useState(true);
     const [receivingAddress, setReceivingAddress] = useState({});
@@ -194,6 +193,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
+    const [temperatureRange, setTemperatureRange] = useState('');
     const lastProcessedAddress = useRef(null);
 
     // Function to validate postcode and auto-enable declaration form
@@ -301,6 +301,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             insurance_value: (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0) || (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0),
             insurance_percentage: orderData && orderData.insurance_percentage ? parseFloat(orderData.insurance_percentage) : 1.5,
             insurance_amount: orderData && orderData.insurance_amount ? parseFloat(orderData.insurance_amount) : 0,
+            cold_chain_enabled: (orderData && orderData.cold_chain_enabled ? (orderData.cold_chain_enabled === 1 || orderData.cold_chain_enabled === "1" || orderData.cold_chain_enabled === true) : false) || (orderData && orderData.cold_chain_value && parseFloat(orderData.cold_chain_value) > 0),
+            cold_chain_value: (orderData && orderData.cold_chain_value ? parseFloat(orderData.cold_chain_value) : 0) || (orderData && orderData.cold_chain_value ? parseFloat(orderData.cold_chain_value) : 0),
+            temperature_range: orderData && orderData.temperature_range ? orderData.temperature_range : '',
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -338,6 +341,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 payload.insurance_value = 0;
                 payload.insurance_percentage = 0;
                 payload.insurance_amount = 0;
+            }
+
+            if (!values.cold_chain_enabled) {
+                payload.cold_chain_value = 0;
+                payload.temperature_range = '';
             }
             // Items handling based on declaration and country (PH/SG)
             // if (!values.declaration_form) {
@@ -436,6 +444,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     }));
 
+    const temperatureOptions = [
+        { value: 'Chilled', label: 'Chilled' },
+        { value: 'Frozen', label: 'Frozen' },
+        { value: 'Cool', label: 'Cool' }
+    ];
+
     // Insurance country options with percentage values
     const insuranceCountryOptions = [
         { value: "ID", label: "Indonesia", percentage: 1.5 },
@@ -472,19 +486,25 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     };
 
     const handleInsuranceValueChange = (value) => {
-        formik.setFieldValue('insurance_value', value);
+        const numericValue = parseFloat(value) || 0;
+        formik.setFieldValue('insurance_value', numericValue);
         if (formik.values.insurance_percentage) {
-            formik.setFieldValue('insurance_amount', (value * formik.values.insurance_percentage) / 100);
+            formik.setFieldValue('insurance_amount', (numericValue * formik.values.insurance_percentage) / 100);
         }
     };
 
     const handleInsurancePercentageChange = (value) => {
-        formik.setFieldValue('insurance_percentage', value);
+        const numericValue = parseFloat(value) || 0;
+        formik.setFieldValue('insurance_percentage', numericValue);
         if (formik.values.insurance_value > 0) {
-            formik.setFieldValue('insurance_amount', (formik.values.insurance_value * value) / 100);
+            formik.setFieldValue('insurance_amount', (formik.values.insurance_value * numericValue) / 100);
         }
     };
 
+    const handleColdChainValueChange = (value) => {
+        const numericValue = parseFloat(value) || 0;
+        formik.setFieldValue('cold_chain_value', numericValue);
+    };
     // Update insurance fields when order data changes
     useEffect(() => {
         if (orderData && orderData.insurance_value !== undefined) {
@@ -492,6 +512,14 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             const hasInsurance = parseFloat(orderData.insurance_value) > 0;
             formik.setFieldValue('insurance_enabled', hasInsurance);
             formik.setFieldValue('insurance_value', parseFloat(orderData.insurance_value) || 0);
+        }
+
+        if (orderData && orderData.cold_chain_value !== undefined) {
+            console.log('Updating cold chain fields from order data:', orderData.cold_chain_value);
+            const hasColdChain = parseFloat(orderData.cold_chain_value) > 0;
+            formik.setFieldValue('cold_chain_enabled', hasColdChain);
+            formik.setFieldValue('cold_chain_value', parseFloat(orderData.cold_chain_value) || 0);
+            formik.setFieldValue('temperature_range', orderData.temperature_range);
         }
     }, [orderData]);
 
@@ -510,7 +538,18 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 }
             }, 100);
         }
+
+        if (order && order.cold_chain_value !== undefined) {
+            console.log('Updating cold chain fields from order prop:', order.cold_chain_value);
+            const hasColdChain = parseFloat(order.cold_chain_value) > 0;
+            formik.setFieldValue('cold_chain_enabled', hasColdChain);
+            setTimeout(() => {
+                formik.setFieldValue('cold_chain_value', parseFloat(order.cold_chain_value) || 0);
+                formik.setFieldValue('temperature_range', order.temperature_range);
+            }, 100);
+        }
     }, [order]);
+    
 
     // Auto-update insurance percentage when country changes
     useEffect(() => {
@@ -745,6 +784,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             console.log('Fetching order data...');
             console.log('Order data:', order);
             console.log('Order insurance_value:', order.insurance_value);
+            console.log('Order cold_chain_value:', order.cold_chain_value);
             setOrderData(order);
         }
         if (orders) {
@@ -975,6 +1015,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }]);
         }
     };
+
+    
     const handleRemoveItem = (index) => {
         if (formik.values.items.length > 1) {
             const newItems = formik.values.items.filter((_, i) => i !== index);
@@ -1777,7 +1819,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 </div>
                                             </div>
 
-                                            {formik.values.insurance_enabled === 1 || formik.values.insurance_enabled === true || formik.values.insurance_enabled === "1" && (
+                                            {(formik.values.insurance_enabled === 1 || formik.values.insurance_enabled === true || formik.values.insurance_enabled === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className="col-md-6">
@@ -1843,6 +1885,78 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     {formik.errors.insurance_amount && formik.touched.insurance_amount && (
                                                                         <p className="text-danger">{formik.errors.insurance_amount}</p>
                                                                     )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            )}
+
+                                            {(user?.branch.is_cold_chain == 1) && <div className="mb-3 row g-3">
+                                                <div className="col-12">
+                                                    <div className="row g-2">
+                                                        <label htmlFor="cold_chain_enabled" className="col-2 col-form-label fs-16">Cold Chain</label>
+                                                        <div className="col-10 form-check form-switch">
+                                                            <input
+                                                                type="checkbox"
+                                                                name="cold_chain_enabled"
+                                                                className="form-check-input me-2"
+                                                                role="switch"
+                                                                checked={formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1}
+                                                                disabled={showDeclarationPopup}
+                                                                onChange={(e) => {
+                                                                    formik.setFieldValue('cold_chain_enabled', e.target.checked);
+                                                                    if (!e.target.checked) {
+                                                                        formik.setFieldValue('cold_chain_value', 0);
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>}
+
+                                            {(user?.branch.is_cold_chain == 1 && (formik.values.cold_chain_enabled === 1 || formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === "1")) && (
+                                                <>
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Value (RM)</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="number"
+                                                                        name="cold_chain_value"
+                                                                        className={`form-control p-2 ${formik.errors.cold_chain_value && formik.touched.cold_chain_value && "error"}`}
+                                                                        value={formik.values.cold_chain_value}
+                                                                        onChange={(e) => handleColdChainValueChange(e.target.value)}
+                                                                        placeholder="RM 0.00"
+                                                                        min="0"
+                                                                        step="0.01"
+                                                                        disabled={showDeclarationPopup}
+                                                                    />
+                                                                    {formik.errors.cold_chain_value && formik.touched.cold_chain_value && (
+                                                                        <p className="text-danger">{formik.errors.cold_chain_value}</p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-2 col-form-label fs-16">Temperature Range</label>
+                                                                <div className="col-10">
+                                                                    <Select
+                                                                        styles={customStyles}
+                                                                        name="temperatureRange"
+                                                                        className="w-100"
+                                                                        classNamePrefix="select"
+                                                                        id="temperatureRange"
+                                                                        placeholder="Select temperature range"
+                                                                        value={temperatureOptions.filter(e => e.value === temperatureRange)}
+                                                                        onChange={(e) => setTemperatureRange(e.value)}
+                                                                        options={temperatureOptions}
+                                                                        menuPortalTarget={document.body}
+                                                                        menuPosition="fixed"
+                                                                    />
                                                                 </div>
                                                             </div>
                                                         </div>
