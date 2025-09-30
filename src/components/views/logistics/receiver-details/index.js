@@ -411,12 +411,12 @@ const SendersDetail = () => {
                         }
                     }
 
-                    if (response.data.item_image_url || response.data.authorize_letter_url) {
-                        setExistingFiles({
-                            item_image_url: response.data.item_image || '',
-                            authorize_letter_url: response.data.authorize_letter || ''
-                        });
-                    }
+                    // if (response.data.item_image_url || response.data.authorize_letter_url) {
+                    //     setExistingFiles({
+                    //         item_image_url: response.data.item_image || '',
+                    //         authorize_letter_url: response.data.authorize_letter || ''
+                    //     });
+                    // }
                 } else {
                     setLoading(false);
                     formik.setFieldValue('name', '');
@@ -488,34 +488,34 @@ const SendersDetail = () => {
                         }
 
                         // Handle existing files from API response
-                        if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
-                            let authorizeLetterType = '';
+                        // if (response.data.receiving_address.item_image_url || response.data.receiving_address.authorzie_letter_url) {
+                        //     let authorizeLetterType = '';
 
-                            // Determine file type from media array if available
-                            if (response.data.receiving_address.media && response.data.receiving_address.media.length > 0) {
-                                const authLetterMedia = response.data.receiving_address.media.find(
-                                    media => media.collection_name === 'authorzie_letter_url'
-                                );
-                                if (authLetterMedia) {
-                                    authorizeLetterType = authLetterMedia.mime_type;
-                                }
-                            }
+                        //     // Determine file type from media array if available
+                        //     if (response.data.receiving_address.media && response.data.receiving_address.media.length > 0) {
+                        //         const authLetterMedia = response.data.receiving_address.media.find(
+                        //             media => media.collection_name === 'authorzie_letter_url'
+                        //         );
+                        //         if (authLetterMedia) {
+                        //             authorizeLetterType = authLetterMedia.mime_type;
+                        //         }
+                        //     }
 
-                            // Fallback to URL extension if media info not available
-                            if (!authorizeLetterType && response.data.receiving_address.authorzie_letter_url) {
-                                authorizeLetterType = response.data.receiving_address.authorzie_letter_url.toLowerCase().includes('.pdf')
-                                    ? 'application/pdf'
-                                    : 'image';
-                            }
+                        //     // Fallback to URL extension if media info not available
+                        //     if (!authorizeLetterType && response.data.receiving_address.authorzie_letter_url) {
+                        //         authorizeLetterType = response.data.receiving_address.authorzie_letter_url.toLowerCase().includes('.pdf')
+                        //             ? 'application/pdf'
+                        //             : 'image';
+                        //     }
 
-                            const filesToSet = {
-                                item_image_url: response.data.receiving_address.item_image_url || '',
-                                authorize_letter_url: response.data.receiving_address.authorzie_letter_url || '',
-                                authorize_letter_type: authorizeLetterType
-                            };
-                            console.log('Setting existing files:', filesToSet);
-                            setExistingFiles(filesToSet);
-                        }
+                        //     const filesToSet = {
+                        //         item_image_url: response.data.receiving_address.item_image_url || '',
+                        //         authorize_letter_url: response.data.receiving_address.authorzie_letter_url || '',
+                        //         authorize_letter_type: authorizeLetterType
+                        //     };
+                        //     console.log('Setting existing files:', filesToSet);
+                        //     setExistingFiles(filesToSet);
+                        // }
 
                         // Handle items array if it exists
                         if (response.data.receiving_address.items) {
