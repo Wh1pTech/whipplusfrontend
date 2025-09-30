@@ -46,6 +46,9 @@ const Menu = () => {
     const [receiverSaved, setReceiverSaved] = useState(false);
     const [receiverLoading, setReceiverLoading] = useState(false);
     const [upSellCategories, setUpSellCategories] = useState(null);
+    const [isCategoryDisabled, setIsCategoryDisabled] = useState(false);
+    const [pendingCategoryChange, setPendingCategoryChange] = useState(null);
+    const [pendingTimeout, setPendingTimeout] = useState(null);
 
 
     console.log('*******canEdit', canEdit);
@@ -105,17 +108,34 @@ const Menu = () => {
 
     const handleOrderDeleted = () => {
         setCurrentCategory(null); // Clear category slug after deleting order
+        setIsCategoryDisabled(false); // Re-enable category selection
+        setPendingCategoryChange(null); // Clear any pending category change
         loadCartData();
     }
 
     useEffect(() => {
         if (senderSaved && receiverSaved) {
             loadCartData();
-            setCurrentCategory(null); // Clear category slug when both forms submit successfully
+            
+            // Clear any pending timeout
+            if (pendingTimeout) {
+                clearTimeout(pendingTimeout);
+                setPendingTimeout(null);
+            }
+            
+            // If there's a pending category change, apply it now
+            if (pendingCategoryChange) {
+                setCurrentCategory(pendingCategoryChange);
+                setPendingCategoryChange(null);
+            } else {
+                setCurrentCategory(null); // Clear category slug when both forms submit successfully
+                setIsCategoryDisabled(false); // Re-enable category selection
+            }
+            
             setSenderSaved(false);
             setReceiverSaved(false);
         }
-    }, [senderSaved, receiverSaved]);
+    }, [senderSaved, receiverSaved, pendingCategoryChange, pendingTimeout]);
 
     // const handleDeleteOrder = (id) => {
     //     let payload = {
@@ -213,8 +233,15 @@ const Menu = () => {
         })
     }
     const redirectToProduct = (cat, order) => {
+        // Don't allow category selection if already disabled
+        if (isCategoryDisabled) {
+            return;
+        }
+        
         localStorage.setItem('current_cat', cat.slug);
-        if (cat.slug != "new-order" && !router.query.order_id) {
+        setIsCategoryDisabled(true); // Disable category selection when a category is selected
+        
+        if (!cat.slug.match("new-order") && !router.query.order_id) {
             handleNewOrder(cat);
         }
         if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
@@ -245,7 +272,7 @@ const Menu = () => {
                     }
                 ]
             });
-        } else if (cat.slug == "new-order" && !router.query.order_id) {
+        } else if (cat.slug.match("new-order") && !router.query.order_id) {
             handleNewOrder(cat);
         }
         else {
@@ -282,6 +309,15 @@ const Menu = () => {
         }
     }, [posState]);
 
+    // Cleanup timeout on component unmount
+    useEffect(() => {
+        return () => {
+            if (pendingTimeout) {
+                clearTimeout(pendingTimeout);
+            }
+        };
+    }, [pendingTimeout]);
+
     return (
         <div style={{
             // height: 'calc(100vh - 100px)', 
@@ -305,7 +341,12 @@ const Menu = () => {
                             return (
                                 <div key={index}
                                     onClick={() => redirectToProduct(cat, addedItemsData?.order)}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${(cat.slug === slug || currentCategory === cat.slug) && "active"}`} >
+                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${(cat.slug === slug || currentCategory === cat.slug) && "active"} ${isCategoryDisabled && currentCategory !== cat.slug ? "disabled" : ""}`}
+                                    style={{
+                                        cursor: isCategoryDisabled && currentCategory !== cat.slug ? 'not-allowed' : 'pointer',
+                                        opacity: isCategoryDisabled && currentCategory !== cat.slug ? 0.5 : 1,
+                                        pointerEvents: isCategoryDisabled && currentCategory !== cat.slug ? 'none' : 'auto'
+                                    }} >
                                     {cat.title}
                                 </div>
                             )
@@ -314,8 +355,18 @@ const Menu = () => {
                             <div className='d-flex flex-row flex-wrap gap-3'>
                                 <div
                                     // onClick={() => Router.push('/logistics/menu/rts')}
-                                    onClick={() => setCurrentCategory("rts")}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "rts" && "active"} `}>
+                                    onClick={() => {
+                                        if (!isCategoryDisabled) {
+                                            setCurrentCategory("rts");
+                                            setIsCategoryDisabled(true);
+                                        }
+                                    }}
+                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "rts" && "active"} ${isCategoryDisabled && currentCategory !== "rts" ? "disabled" : ""}`}
+                                    style={{
+                                        cursor: isCategoryDisabled && currentCategory !== "rts" ? 'not-allowed' : 'pointer',
+                                        opacity: isCategoryDisabled && currentCategory !== "rts" ? 0.5 : 1,
+                                        pointerEvents: isCategoryDisabled && currentCategory !== "rts" ? 'none' : 'auto'
+                                    }}>
                                     RTS
                                 </div>
                             </div>
@@ -448,7 +499,24 @@ const Menu = () => {
                     {upSellCategories && <button
                         type="button"
                         className='btn btn-pill px-4 me-2'
-                        onClick={() => setCurrentCategory(`${upSellCategories.slug}`)}
+                        onClick={() => {
+                            // Set pending category change to be applied after successful API responses
+                            setPendingCategoryChange(`${upSellCategories.slug}`);
+                            
+                            // Set a timeout to clear pending category change if forms take too long (30 seconds)
+                            const timeout = setTimeout(() => {
+                                setPendingCategoryChange(null);
+                                setPendingTimeout(null);
+                            }, 30000);
+                            setPendingTimeout(timeout);
+                            
+                            if (senderFormRef.current) {
+                                senderFormRef.current.submit();
+                            }
+                            if (receiverFormRef.current) {
+                                receiverFormRef.current.submit();
+                            }
+                        }}
                     >
                         Upsell
                     </button>}
@@ -463,6 +531,7 @@ const Menu = () => {
                             if (receiverFormRef.current) {
                                 receiverFormRef.current.submit();
                             }
+                            setIsCategoryDisabled(false); // Re-enable category selection after confirmation
                             router.push({
                                 pathname: router.pathname,
                                 query: {}
@@ -480,6 +549,7 @@ const Menu = () => {
                         className='btn btn-pill px-4'
                         onClick={() => {
                             setCurrentCategory(null);
+                            setIsCategoryDisabled(false); // Re-enable category selection after confirmation
                             router.push({
                                 pathname: router.pathname,
                                 query: {}
