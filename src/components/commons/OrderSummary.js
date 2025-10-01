@@ -23,6 +23,8 @@ import { payemntMethodsSelectAction, removeOrderAction, saveOrderAction } from '
  * - trackingNumber: string
  * - items: Array<{ id: string|number, name: string, note?: string, price: number, quantity?: number }>
  * - discounts: Array<{ id: string|number, label: string }>
+ * - selectedCategory: string|null
+ * - setSelectedCategory: (category: string) => void
  * - summary: { discount: number, taxLabel?: string, tax: number, total: number }
  * - currency: string (default: 'RM')
  * - onEdit: (id) => void
@@ -36,6 +38,8 @@ const OrderSummary = ({
     trackingNumber = '',
     items = [],
     discounts = [],
+    selectedCategory = null,
+    setSelectedCategory = () => { },
     summary = { discount: 0, taxLabel: 'SST', tax: 0, total: 0 },
     currency = 'RM',
     onEdit,
@@ -159,38 +163,41 @@ const OrderSummary = ({
     const handleCheckout = () => {
         console.log('Handle Checkout', details);
         console.log(cartData);
-        if (details && details.cart && details.cart.length === 0) {
-            toast.error('Your Cart is Empty!', {
-                toastId: 'cartEmpty',
-            });
-            return false;
-        }
-
-        const hasUpsellZero = details.cart.some(item =>
-            item.product?.categories?.some(cat => cat.is_upsell === 0)
-        );
-
-        if (hasUpsellZero) {
-            if (!details.shipping_address) {
-                toast.error('Please fill in the shipping address', {
-                    toastId: 'addressNotFilled',
+        if (selectedCategory) {
+            if (details && details.cart && details.cart.length === 0) {
+                toast.error('Your Cart is Empty!', {
+                    toastId: 'cartEmpty',
                 });
                 return false;
             }
 
-            if (!details.receiving_address) {
-                toast.error('Please fill in the receiving address', {
-                    toastId: 'addressNotFilled',
+            const hasUpsellZero = details.cart.some(item =>
+                item.product?.categories?.some(cat => cat.is_upsell === 0)
+            );
+
+            if (hasUpsellZero) {
+                if (!details.shipping_address) {
+                    toast.error('Please fill in the shipping address', {
+                        toastId: 'addressNotFilled',
+                    });
+                    return false;
+                }
+
+                if (!details.receiving_address) {
+                    toast.error('Please fill in the receiving address', {
+                        toastId: 'addressNotFilled',
+                    });
+                    return false;
+                }
+            }
+            if (paymentType == 'wallet' && !selectedEwallet) {
+                toast.error('Please select a wallet', {
+                    toastId: 'walletNotSelected',
                 });
                 return false;
             }
         }
-        if (paymentType == 'wallet' && !selectedEwallet) {
-            toast.error('Please select a wallet', {
-                toastId: 'walletNotSelected',
-            });
-            return false;
-        }
+
 
         let payload = {
             payment_method: paymentType,
@@ -258,29 +265,38 @@ const OrderSummary = ({
     const isAddOrderDisabled = !details?.shipping_address || !details?.receiving_address || !details?.cart || !details?.cart?.length;
 
     const handleEditLikeDetailsCard = (id) => {
+        console.log(details);
         if (isAddOrderDisabled) {
             const missingItems = [];
             if (!details?.shipping_address) missingItems.push('shipping address');
             if (!details?.receiving_address) missingItems.push('receiving address');
             if (!details?.cart || !details?.cart?.length) missingItems.push('cart items');
-            toast.warning(`Cannot edit order. Missing: ${missingItems.join(', ')}`, {
-                position: 'top-right',
-                autoClose: 5000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-            });
-            return;
+            console.log(details?.cart?.find(item => item.product?.categories?.some(cat => cat.is_upsell === 1))?.product?.categories[0]?.slug);
+            if (details?.cart?.length > 0 && details?.cart?.some(item => item.product?.categories?.some(cat => cat.is_upsell === 1))) {
+                setSelectedCategory(details?.cart?.find(item => item.product?.categories?.some(cat => cat.is_upsell === 1))?.product?.categories[0]?.slug);
+            } else {
+                setSelectedCategory(null);
+                toast.warning(`Cannot edit order. Missing: ${missingItems.join(', ')}`, {
+                    position: 'top-right',
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                });
+                return;
+            }
+            if (!id) {
+                toast.warning('No order selected to edit');
+                return;
+            }
         }
-        if (!id) {
-            toast.warning('No order selected to edit');
-            return;
-        }
+
+
         const payload = { order_id: id };
         onEditLoading(true);
         updateActiveOrderAction(payload, (response, error) => {
-            if (response) {      
+            if (response) {
                 // Set order ID as query parameter
                 router.push({
                     pathname: router.pathname,
@@ -316,54 +332,99 @@ const OrderSummary = ({
                                         <div className='text-muted' style={{ fontSize: 12 }}>- {it.note}</div>
                                     ) : null}
                                 </div>
-                                <div className='fw-semibold'>{currency}{Number(it.price || 0).toFixed(2)}</div>
+                                <div className='fw-semibold'>{currency}{Number(it.payment_method_amount > 0 ? it.cod_actual_order_amount : it.total_amount || 0).toFixed(2)}</div>
                             </div>
                             {it.shipping_price > 0 && (
-                                     <div className='d-flex justify-content-between' >
-                                     <div>
-                                         <div className='d-flex align-items-center gap-2'>
-                                             <span className='rounded-pill px-2 py-1'>Shipping Price
-                                             </span>
-                                            
-                                             <div className='text-muted' style={{ fontSize: 12 }}>
-                                                 {/* {cart?.size && `Size: ${cart.size}`} */}
-                                                    
-                                             </div>
-                                         </div>
-
-                                         {it?.note ? (
-                                             <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
-                                         ) : null}
-                                     </div>
-                                     <div className='text-end'>{currency}{Number(it?.shipping_price || 0).toFixed(2)}</div>
-                                 </div>
-                            )}
-                            {it.carts && it.carts.length > 0 && (
-                                <div className='d-flex flex-column gap-2'>
-                                    {it.carts.map((cart) => (
-                                        cart.amount > 0 && (
-                                            <div className='d-flex justify-content-between' key={cart.id}>
-                                                <div>
-                                                    <div className='d-flex align-items-center gap-2'>
-                                                        <span className='rounded-pill px-2 py-1'>{cart?.product_name || cart?.product?.title}
-                                                        </span>
-                                                        {cart?.product?.categories?.[0]?.title && (
-                                                            <span className='badge bg-primary'>{cart.product.categories[0].title}</span>
-                                                        )}
-                                                        <div className='text-muted' style={{ fontSize: 12 }}>
-                                                            {/* {cart?.size && `Size: ${cart.size}`} */}
-                                                            {cart?.quantity ? ` x${cart?.quantity}` : ''}
-                                                        </div>
-                                                    </div>
-
-                                                    {cart?.note ? (
-                                                        <div className='text-muted' style={{ fontSize: 12 }}>- {cart?.note}</div>
-                                                    ) : null}
-                                                </div>
-                                                <div className='text-end'>{currency}{Number(cart?.amount || 0).toFixed(2)}</div>
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Shipping Price</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
                                             </div>
-                                        )
-                                    ))}
+                                        </div>
+                                        {it?.note ? (
+                                            <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
+                                        ) : null}
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.shipping_price || 0).toFixed(2)}</div>
+                                </div>
+                            )}
+                            {it.carts.map((cart) => (
+                                cart.amount > 0 && (
+                                    <div className='d-flex flex-column gap-2 mt-2'>
+
+                                        <div className='d-flex justify-content-between' key={cart.id}>
+                                            <div className='ms-3'>
+                                                <div className='d-flex align-items-center gap-2'>
+                                                    <span className='rounded-pill px-2 py-1'>{cart?.product_name || cart?.product?.title}</span>
+                                                    {/* {cart?.product?.categories?.[0]?.title && (
+                                                            <span className='badge bg-primary'>{cart.product.categories[0].title}</span>
+                                                        )} */}
+                                                    <div className='text-muted' style={{ fontSize: 12 }}>
+                                                        {/* {cart?.size && `Size: ${cart.size}`} */}
+                                                        {cart?.quantity ? ` x${cart?.quantity}` : ''}
+                                                    </div>
+                                                </div>
+                                                {cart?.note ? (
+                                                    <div className='text-muted' style={{ fontSize: 12 }}>- {cart?.note}</div>
+                                                ) : null}
+                                            </div>
+                                            <div className='text-end'>{currency}{Number(cart?.amount || 0).toFixed(2)}</div>
+                                        </div>
+
+                                    </div>
+
+                                )
+                            ))}
+                            {it?.payment_method_amount > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>COD Amount</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                            </div>
+                                        </div>
+                                        {it?.note ? (
+                                            <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
+                                        ) : null}
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.payment_method_amount || 0).toFixed(2)}</div>
+                                </div>
+                            )}
+
+                            {it?.insurance_amount > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Insurance Amount</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                            </div>
+                                        </div>
+                                        {it?.note ? (
+                                            <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
+                                        ) : null}
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.insurance_amount || 0).toFixed(2)}</div>
+                                </div>
+                            )}
+
+                            {it.cold_chain_amount > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Cold Chain Amount</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                            </div>
+                                        </div>
+                                        {it?.note ? (
+                                            <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
+                                        ) : null}
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.cold_chain_amount || 0).toFixed(2)}</div>
                                 </div>
                             )}
                             <div className='d-flex gap-2 mt-2'>
@@ -519,7 +580,7 @@ const OrderSummary = ({
                     isCashModalOpen={isCashModalOpen}
                     setEmailReceiptModal={(data) => setEmailReceiptModal(data)}
                     isSingleOrder={isSingleOrder}
-                    orders={[details]}
+                    orders={details.orders?.map((el => el.id))}
                     setEinvoiceReceiptModal={(data) => setEinvoiceReceiptModal(data)}
                 />
             )}

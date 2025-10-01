@@ -1,8 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { AddToCartAction, ViewAddedCartAction } from "../actions";
 // import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
 // import { useDispatch } from "react-redux";
 import Router, { useRouter } from "next/router";
+
+// Debounce utility function
+const debounce = (func, delay) => {
+    let timeoutId;
+    return (...args) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => func.apply(null, args), delay);
+    };
+};
 
 const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart, onOrderAdded }) => {
     const [quantity, setQuantity] = useState(1);
@@ -12,14 +21,63 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     let catSlug = router.query.category;
     const [isProductAdded, setIsProductAdded] = useState(false);
 
+    // Function to update cart with new quantity
+    const updateCartQuantity = useCallback((newQuantity, productSlug) => {
+        if (!productSlug) return;
+        
+        setLoading(true);
+        let payload = {
+            quantity: newQuantity,
+            product_slug: productSlug
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+                updateCartItems();
+                if (newQuantity === 0) {
+                    setUpdateCart(Number(updateCart) - 1);
+                } else {
+                    setUpdateCart(Number(updateCart) + 1);
+                }
+                if (typeof onOrderAdded === 'function') {
+                    onOrderAdded();
+                }
+                setLoading(false);
+            } else {
+                setLoading(false);
+                console.log(err);
+            }
+        })
+    }, [updateCart, onOrderAdded]);
+
+    // Debounced version of updateCartQuantity
+    const debouncedUpdateCart = useRef(
+        debounce((newQuantity, productSlug) => {
+            updateCartQuantity(newQuantity, productSlug);
+        }, 500) // 500ms delay
+    ).current;
+
     const handleAddQuantity = (data) => {
-        setQuantity(quantity + 1);
+        const newQuantity = quantity + 1;
+        setQuantity(newQuantity);
+        
+        // If product is already added to cart, update cart with new quantity (debounced)
+        if (isProductAdded && data?.slug) {
+            debouncedUpdateCart(newQuantity, data.slug);
+        }
     }
     const handleRemoveQuantity = (data) => {
+        let newQuantity;
         if (quantity > 0) {
-            setQuantity(quantity - 1);
+            newQuantity = quantity - 1;
+            setQuantity(newQuantity);
         } else {
+            newQuantity = 0;
             setQuantity(0);
+        }
+        
+        // If product is already added to cart, update cart with new quantity (debounced)
+        if (isProductAdded && data?.slug) {
+            debouncedUpdateCart(newQuantity, data.slug);
         }
     }
     useEffect(() => {
@@ -144,9 +202,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             </div> */}
             <div className="d-flex flex-row my-2 my-auto">
                 <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
-                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(quantity - 1)}>-</div>
+                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(data)}>-</div>
                     <div>{quantity}</div>
-                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
+                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(data)}>+</div>
                 </div>
                 <div className="col-4">
                     <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => {

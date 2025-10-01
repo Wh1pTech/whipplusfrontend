@@ -26,11 +26,11 @@ const Menu = () => {
     const [addedItemsData, setAddedItems] = useState({});
     const [senderAddress, setSenderAddress] = useState(null);
     const [receiverAddress, setReceiverAddress] = useState(null);
-    const [updateCart, setUpdateCart] = useState(0);
+    // const [updateCart, setUpdateCart] = useState(0);
     const [loadOrder, setLoadOrder] = useState(true);
     // const [confirmCustomer, setConfirmCustomer] = useState(false);
     const dispatch = useDispatch();
-    const [currentCustomer, setCurrentCustomer] = useState(null);
+    // const [currentCustomer, setCurrentCustomer] = useState(null);
     let token = localStorage.getItem('auth_token') || "";
     // const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const [ordersData, setOrdersData] = useState([]);
@@ -153,7 +153,7 @@ const Menu = () => {
         if (token) {
             loadCartData();
         }
-    }, [currentCustomer, updateCart, token]);
+    }, [token]);
 
 
     const handleCheckout = () => {
@@ -244,7 +244,7 @@ const Menu = () => {
         if (!cat.slug.match("new-order") && !router.query.order_id) {
             handleNewOrder(cat);
         }
-        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
+        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')  && !router.query.order_id) {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,
                 closeOnEscape: true,
@@ -286,7 +286,7 @@ const Menu = () => {
         if (router.query.order_id) {
             loadCartData();
             // const order = ordersData.find(order => order.id === router.query.order_id);
-            console.log('order', addedItemsData);
+            console.log('order', addedItemsData, categories);
             if (addedItemsData?.shipping_address) {
                 setCurrentCategory("new-order");
                 return;
@@ -588,9 +588,11 @@ const Menu = () => {
                         discounts={[]}
                         summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
                         currency={'RM'}
+                        setSelectedCategory={setCurrentCategory}
                         onSave={() => { }}
                         onCheckout={handleCheckout}
                         onOrderAdded={handleOrderDeleted}
+                        selectedCategory={currentCategory}
                     />
 
                 )}

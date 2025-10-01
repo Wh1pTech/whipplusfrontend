@@ -7,7 +7,7 @@ import Modal from "react-bootstrap/Modal";
 import { printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
 
-const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder,orders, setEinvoiceReceiptModal }) => {
+const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder, orders, setEinvoiceReceiptModal }) => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
@@ -187,6 +187,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
     }
     const thermalPrintInvoicemulti = () => {
         setLoading(true);
+        console.log(orders);
         const payload = {
             order_ids: orders || [],
         }
@@ -260,7 +261,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                 <div className="p-3  text-center my-auto">
                     <div className="modal-body mb-3 px-5">
                         <i className="bi bi-check2-circle  check-icon"></i>
-                        <p className="fs-2">Payment Done  {loading == true ? "loading" : "done"}</p>
+                        <p className="fs-2">Payment {loading == true ? "loading" : "Done"}</p>
                     </div>
                     {!isSingleOrder && ordersList.length > 1 && <>
                         <div className="d-flex flex-row flex-wrap justify-content-center align-items-center mb-4">

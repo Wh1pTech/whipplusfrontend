@@ -301,8 +301,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             insurance_value: (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0) || (orderData && orderData.insurance_value ? parseFloat(orderData.insurance_value) : 0),
             insurance_percentage: orderData && orderData.insurance_percentage ? parseFloat(orderData.insurance_percentage) : 1.5,
             insurance_amount: orderData && orderData.insurance_amount ? parseFloat(orderData.insurance_amount) : 0,
-            cold_chain_enabled: (orderData && orderData.cold_chain_enabled ? (orderData.cold_chain_enabled === 1 || orderData.cold_chain_enabled === "1" || orderData.cold_chain_enabled === true) : false) || (orderData && orderData.cold_chain_value && parseFloat(orderData.cold_chain_value) > 0),
-            cold_chain_value: (orderData && orderData.cold_chain_value ? parseFloat(orderData.cold_chain_value) : 0) || (orderData && orderData.cold_chain_value ? parseFloat(orderData.cold_chain_value) : 0),
+            cold_chain_enabled: (orderData && orderData.cold_chain_enabled ? (orderData.cold_chain_enabled === 1 || orderData.cold_chain_enabled === "1" || orderData.cold_chain_enabled === true) : false) || (orderData && orderData.cold_chain_amount && parseFloat(orderData.cold_chain_amount) > 0),
+            cold_chain_amount: (orderData && orderData.cold_chain_amount ? parseFloat(orderData.cold_chain_amount) : 0) || (orderData && orderData.cold_chain_amount ? parseFloat(orderData.cold_chain_amount) : 0),
             temperature_range: orderData && orderData.temperature_range ? orderData.temperature_range : '',
         },
         enableReinitialize: true,
@@ -344,7 +344,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
 
             if (!values.cold_chain_enabled) {
-                payload.cold_chain_value = 0;
+                payload.cold_chain_amount = 0;
                 payload.temperature_range = '';
             }
             // Items handling based on declaration and country (PH/SG)
@@ -503,7 +503,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
     const handleColdChainValueChange = (value) => {
         const numericValue = parseFloat(value) || 0;
-        formik.setFieldValue('cold_chain_value', numericValue);
+        formik.setFieldValue('cold_chain_amount', numericValue);
     };
     // Update insurance fields when order data changes
     useEffect(() => {
@@ -514,11 +514,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setFieldValue('insurance_value', parseFloat(orderData.insurance_value) || 0);
         }
 
-        if (orderData && orderData.cold_chain_value !== undefined) {
-            console.log('Updating cold chain fields from order data:', orderData.cold_chain_value);
-            const hasColdChain = parseFloat(orderData.cold_chain_value) > 0;
+        if (orderData && orderData.cold_chain_amount !== undefined) {
+            console.log('Updating cold chain fields from order data:', orderData.cold_chain_amount);
+            const hasColdChain = parseFloat(orderData.cold_chain_amount) > 0;
             formik.setFieldValue('cold_chain_enabled', hasColdChain);
-            formik.setFieldValue('cold_chain_value', parseFloat(orderData.cold_chain_value) || 0);
+            formik.setFieldValue('cold_chain_amount', parseFloat(orderData.cold_chain_amount) || 0);
             formik.setFieldValue('temperature_range', orderData.temperature_range);
         }
     }, [orderData]);
@@ -539,12 +539,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }, 100);
         }
 
-        if (order && order.cold_chain_value !== undefined) {
-            console.log('Updating cold chain fields from order prop:', order.cold_chain_value);
-            const hasColdChain = parseFloat(order.cold_chain_value) > 0;
+        if (order && order.cold_chain_amount !== undefined) {
+            console.log('Updating cold chain fields from order prop:', order.cold_chain_amount);
+            const hasColdChain = parseFloat(order.cold_chain_amount) > 0;
             formik.setFieldValue('cold_chain_enabled', hasColdChain);
             setTimeout(() => {
-                formik.setFieldValue('cold_chain_value', parseFloat(order.cold_chain_value) || 0);
+                formik.setFieldValue('cold_chain_amount', parseFloat(order.cold_chain_amount) || 0);
                 formik.setFieldValue('temperature_range', order.temperature_range);
             }, 100);
         }
@@ -784,7 +784,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             console.log('Fetching order data...');
             console.log('Order data:', order);
             console.log('Order insurance_value:', order.insurance_value);
-            console.log('Order cold_chain_value:', order.cold_chain_value);
+            console.log('Order cold_chain_amount:', order.cold_chain_amount);
             setOrderData(order);
         }
         if (orders) {
@@ -1907,7 +1907,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 onChange={(e) => {
                                                                     formik.setFieldValue('cold_chain_enabled', e.target.checked);
                                                                     if (!e.target.checked) {
-                                                                        formik.setFieldValue('cold_chain_value', 0);
+                                                                        formik.setFieldValue('cold_chain_amount', 0);
                                                                     }
                                                                 }}
                                                             />
@@ -1925,17 +1925,17 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
-                                                                        name="cold_chain_value"
-                                                                        className={`form-control p-2 ${formik.errors.cold_chain_value && formik.touched.cold_chain_value && "error"}`}
-                                                                        value={formik.values.cold_chain_value}
+                                                                        name="cold_chain_amount"
+                                                                        className={`form-control p-2 ${formik.errors.cold_chain_amount && formik.touched.cold_chain_amount && "error"}`}
+                                                                        value={formik.values.cold_chain_amount}
                                                                         onChange={(e) => handleColdChainValueChange(e.target.value)}
                                                                         placeholder="RM 0.00"
                                                                         min="0"
                                                                         step="0.01"
                                                                         disabled={showDeclarationPopup}
                                                                     />
-                                                                    {formik.errors.cold_chain_value && formik.touched.cold_chain_value && (
-                                                                        <p className="text-danger">{formik.errors.cold_chain_value}</p>
+                                                                    {formik.errors.cold_chain_amount && formik.touched.cold_chain_amount && (
+                                                                        <p className="text-danger">{formik.errors.cold_chain_amount}</p>
                                                                     )}
                                                                 </div>
                                                             </div>
