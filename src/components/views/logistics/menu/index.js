@@ -233,18 +233,36 @@ const Menu = () => {
         })
     }
     const redirectToProduct = (cat, order) => {
+        console.log('cat', cat);
+        console.log('isCategoryDisabled', isCategoryDisabled);
+        console.log('router.query.order_id', router.query.order_id);
         // Don't allow category selection if already disabled
         if (isCategoryDisabled) {
+            return;
+        }
+        if (router.query.order_id) {
+            const activeOrder = ordersData.find(order => order.id == router.query.order_id);
+            if (activeOrder) {
+                if (activeOrder.rts_amount) {
+                    cat = {slug: "rts"};
+                }else if (activeOrder.shipping_address) {
+                    cat = {slug: "new-order"};
+                } else {
+                    cat = {slug: "up-sell"};
+                }
+                setCurrentCategory(cat.slug);
+            }
+            console.log('activeOrder', activeOrder, ordersData);
             return;
         }
         
         localStorage.setItem('current_cat', cat.slug);
         setIsCategoryDisabled(true); // Disable category selection when a category is selected
-        
-        if (!cat.slug.match("new-order") && !router.query.order_id) {
+ 
+        if (!cat.slug.match("new-order")) {
             handleNewOrder(cat);
         }
-        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')  && !router.query.order_id) {
+        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,
                 closeOnEscape: true,
@@ -254,7 +272,7 @@ const Menu = () => {
                         label: 'Normal',
                         className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
                         onClick: () => {
-                            if (cat.slug == "new-order") {
+                            if (cat.slug.match("new-order")) {
                                 handleNewOrder(cat);
                             }
                             handleSaveOrder(cat, order, "normal");
@@ -264,7 +282,7 @@ const Menu = () => {
                         label: 'Homeless',
                         className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
                         onClick: () => {
-                            if (cat.slug == "new-order") {
+                            if (cat.slug.match("new-order")) {
                                 handleNewOrder(cat);
                             }
                             handleSaveOrder(cat, order, "homeless");
@@ -272,7 +290,7 @@ const Menu = () => {
                     }
                 ]
             });
-        } else if (cat.slug.match("new-order") && !router.query.order_id) {
+        } else if (cat.slug.match("new-order")) {
             handleNewOrder(cat);
         }
         else {
@@ -357,8 +375,7 @@ const Menu = () => {
                                     // onClick={() => Router.push('/logistics/menu/rts')}
                                     onClick={() => {
                                         if (!isCategoryDisabled) {
-                                            setCurrentCategory("rts");
-                                            setIsCategoryDisabled(true);
+                                            redirectToProduct({slug: "rts"}, addedItemsData?.order);
                                         }
                                     }}
                                     className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "rts" && "active"} ${isCategoryDisabled && currentCategory !== "rts" ? "disabled" : ""}`}
@@ -542,7 +559,7 @@ const Menu = () => {
                     </button>
                 </div>}
                 {console.log('currentCategory', currentCategory)}
-                {currentCategory && currentCategory.includes('up-sell') && <div className='text-end w-100 px-4 pb-4'>
+                {currentCategory && (currentCategory.includes('up-sell') || currentCategory.includes('rts')) && <div className='text-end w-100 px-4 pb-4'>
              
                     <button
                         type="button"

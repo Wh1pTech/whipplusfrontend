@@ -4,7 +4,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
+import { bankNameOptions, CountryOptions, getPhoneValidation } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
@@ -68,10 +68,14 @@ const customStyles = {
         color: '#666'
     })
 };
-const schema = yup.object().shape({
-    mobile_number: yup.string()
-        .required('Mobile Number is required')
-        .matches(/^\+?\d{9,15}$/, 'Please enter a valid phone number'),
+const createValidationSchema = (country) => {
+    const phoneRules = getPhoneValidation(country);
+    return yup.object().shape({
+        mobile_number: yup.string()
+            .required('Mobile Number is required')
+            .matches(phoneRules.pattern, `Please enter a valid ${phoneRules.description}`)
+            .min(phoneRules.min, `Phone number must be at least ${phoneRules.min} digits`)
+            .max(phoneRules.max, `Phone number must be at most ${phoneRules.max} digits`),
     name: yup.string().required('Name is  required '),
     email: yup.string().email('Invalid email'),
     street_name: yup.string().required("Address 1 is required"),
@@ -148,14 +152,14 @@ const schema = yup.object().shape({
         then: () => yup.mixed().required('Item image is required.'),
         otherwise: () => yup.mixed().nullable()
     }),
-})
+    })
     .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
         const { delivery_type, ssm, ic } = values;
         if (delivery_type === 1) {
             if (!ssm && !ic) {
                 return this.createError({
-                    path: 'ssm', // You can also use 'ic' or a general form-level error key
                     message: 'Either SSM or IC is required when COD is enabled',
+                    path: 'ssm'
                 });
             }
         }
@@ -173,6 +177,8 @@ const schema = yup.object().shape({
         }
         return true;
     });
+};
+
 const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) => {
     const user = useSelector(state => state.data.user);
     const [isDraft, setIsDraft] = useState(false);
@@ -306,7 +312,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             temperature_range: orderData && orderData.temperature_range ? orderData.temperature_range : '',
         },
         enableReinitialize: true,
-        validationSchema: schema,
+        validationSchema: createValidationSchema(receivingAddress?.country || 'MY'),
         onSubmit: (values, actions) => {
             console.log('Form submission started with values:', values);
             console.log('Form errors:', formik.errors);
@@ -807,8 +813,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         // Ensure loader turns off after syncing initial data
         setLoading(false);
     }, [address, order, orders]);
+    
     const handlePhoneNumberPaste = (event, type) => {
         setLoading(true);
+        const country = formik.values.country || 'MY';
+        const phoneRules = getPhoneValidation(country);
+        const minLength = phoneRules.min;
+        
         if (type == "blur") {
             let pastedValue = event.target.value.replace(/[^0-9+]/g, '');
             // Only add + if it was present in the original input
@@ -816,7 +827,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 pastedValue = pastedValue.replace(/\+/g, '');
                 pastedValue = '+' + pastedValue;
             }
-            if (pastedValue.length >= 11) { // Minimum 11 digits
+            if (pastedValue.length >= minLength) { // Dynamic minimum length based on country
                 formik.setFieldValue('mobile_number', pastedValue);
                 triggerApiCall(pastedValue);
             }
@@ -829,7 +840,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 pastedValue = pastedValue.replace(/\+/g, '');
                 pastedValue = '+' + pastedValue;
             }
-            if (pastedValue.length >= 11) { // Minimum 11 digits
+            if (pastedValue.length >= minLength) { // Dynamic minimum length based on country
                 //    formik.setFieldValue('mobile_number', pastedValue);
                 triggerApiCall(pastedValue);
             } else {
@@ -856,6 +867,15 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             });
         }
     }, [formik.values.country]);
+
+    // Update validation schema when country changes
+    useEffect(() => {
+        if (formik.values.country) {
+            const newSchema = createValidationSchema(formik.values.country);
+            formik.setFieldValue('validationSchema', newSchema);
+        }
+    }, [formik.values.country]);
+
     const handlePaymentMethodSelection = (type) => {
         let paylaod = {
             payment_method: type == "cod" ? 'cod' : activeOrderData.payment_method == "cod" ? 'cash' : activeOrderData.payment_method || "cash",

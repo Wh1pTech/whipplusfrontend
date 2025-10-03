@@ -164,7 +164,7 @@ const OrderSummary = ({
         console.log('Handle Checkout', details);
         console.log(cartData);
         if (selectedCategory) {
-            if (details && details.cart && details.cart.length === 0) {
+            if (details && details.cart && details.cart.length === 0 && !details.order.rts_amount) {
                 toast.error('Your Cart is Empty!', {
                     toastId: 'cartEmpty',
                 });
@@ -265,15 +265,17 @@ const OrderSummary = ({
     const isAddOrderDisabled = !details?.shipping_address || !details?.receiving_address || !details?.cart || !details?.cart?.length;
 
     const handleEditLikeDetailsCard = (id) => {
-        console.log(details);
+        console.log('details', details, id);
         if (isAddOrderDisabled) {
             const missingItems = [];
-            if (!details?.shipping_address) missingItems.push('shipping address');
-            if (!details?.receiving_address) missingItems.push('receiving address');
+            if (!details?.order?.shipping_address) missingItems.push('shipping address');
+            if (!details?.order?.receiving_address) missingItems.push('receiving address');
             if (!details?.cart || !details?.cart?.length) missingItems.push('cart items');
             console.log(details?.cart?.find(item => item.product?.categories?.some(cat => cat.is_upsell === 1))?.product?.categories[0]?.slug);
             if (details?.cart?.length > 0 && details?.cart?.some(item => item.product?.categories?.some(cat => cat.is_upsell === 1))) {
                 setSelectedCategory(details?.cart?.find(item => item.product?.categories?.some(cat => cat.is_upsell === 1))?.product?.categories[0]?.slug);
+            } else if (details?.order?.rts_amount) {
+                setSelectedCategory("rts");
             } else {
                 setSelectedCategory(null);
                 toast.warning(`Cannot edit order. Missing: ${missingItems.join(', ')}`, {
@@ -427,6 +429,22 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.cold_chain_amount || 0).toFixed(2)}</div>
                                 </div>
                             )}
+                             {it.rts_amount > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>RTS Amount</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                            </div>
+                                        </div>
+                                        {it?.note ? (
+                                            <div className='text-muted' style={{ fontSize: 12 }}>- {it?.note}</div>
+                                        ) : null}
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.rts_amount || 0).toFixed(2)}</div>
+                                </div>
+                            )}
                             <div className='d-flex gap-2 mt-2'>
                                 <button
                                     type='button'
@@ -479,7 +497,7 @@ const OrderSummary = ({
 
                     {/* Payment Method Selection */}
                     <div className='d-flex flex-column'>
-                        <span className='mb-2'>Payment Method</span>
+                        <span className='mb-2 text-center'>Payment Method</span>
                         <div className='d-flex flex-row gap-2' style={{ overflowX: 'hidden', flexWrap: 'nowrap' }}>
                             <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
                                 <div

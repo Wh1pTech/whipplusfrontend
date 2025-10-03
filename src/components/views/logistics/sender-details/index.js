@@ -3,7 +3,7 @@ import React, { useEffect, useState, forwardRef, useImperativeHandle } from 'rea
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction } from '@/components/actions';
-import { CountryOptions } from '@/components/constants/AppConstant';
+import { CountryOptions, getPhoneValidation } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { GetState } from 'react-country-state-city';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
@@ -63,10 +63,14 @@ const customStyles = {
     })
 };
 
-const schema = yup.object().shape({
-    mobile_number: yup.string()
-        .required('Mobile Number is required')
-        .matches(/^\+?\d{9,15}$/, 'Please enter a valid phone number'),
+const createValidationSchema = (country) => {
+    const phoneRules = getPhoneValidation(country);
+    return yup.object().shape({
+        mobile_number: yup.string()
+            .required('Mobile Number is required')
+            .matches(phoneRules.pattern, `Please enter a valid ${phoneRules.description}`)
+            .min(phoneRules.min, `Phone number must be at least ${phoneRules.min} digits`)
+            .max(phoneRules.max, `Phone number must be at most ${phoneRules.max} digits`),
     name: yup.string().required('Name is  required '),
     email: yup.string().email('Invalid email').required('Email is  required '),
     street_name: yup.string().required("Address 1 is required"),
@@ -74,7 +78,8 @@ const schema = yup.object().shape({
     city: yup.string().required('City is  required '),
     state: yup.string().required('State is  required '),
     country: yup.string().required('Country is  required ')
-});
+    });
+};
 
 const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
     const router = useRouter();
@@ -98,7 +103,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
             country: shippingAddress ? shippingAddress.country : "MY",
         },
         enableReinitialize: true,
-        validationSchema: schema,
+        validationSchema: createValidationSchema(shippingAddress?.country || 'MY'),
         onSubmit: (values, actions) => {
             setLoading(true);
             let payload = values;
@@ -183,6 +188,10 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
     }
 
     const handlePhoneNumberPaste = (event, type) => {
+        const country = formik.values.country || 'MY';
+        const phoneRules = getPhoneValidation(country);
+        const minLength = phoneRules.min;
+        
         if (type == "blur") {
             let pastedValue = event.target.value.replace(/[^0-9+]/g, '');
 
@@ -192,7 +201,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                 pastedValue = '+' + pastedValue;
             }
 
-            if (pastedValue.length >= 11) { // Minimum 11 digits
+            if (pastedValue.length >= minLength) { // Dynamic minimum length based on country
                 triggerApiCall(pastedValue);
             }
         } else {
@@ -204,7 +213,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                 pastedValue = '+' + pastedValue;
             }
 
-            if (pastedValue.length >= 11) { // Minimum 11 digits
+            if (pastedValue.length >= minLength) { // Dynamic minimum length based on country
                 triggerApiCall(pastedValue);
             }
         }
@@ -228,6 +237,14 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                 setStateOptions(states);
                 setLoading(false);
             });
+        }
+    }, [formik.values.country]);
+
+    // Update validation schema when country changes
+    useEffect(() => {
+        if (formik.values.country) {
+            const newSchema = createValidationSchema(formik.values.country);
+            formik.setFieldValue('validationSchema', newSchema);
         }
     }, [formik.values.country]);
 

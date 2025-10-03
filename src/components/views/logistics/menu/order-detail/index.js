@@ -159,14 +159,15 @@ const Product = ({ category, onOrderAdded, details }) => {
         setLoadOrder(true);
         if (details) {
             setAddedItems(details);
+            console.log('details', details);
             setLoadOrder(false);
             setOrdersData(details.orders);
             localStorage.setItem('order_number', details.order.order_number);
-            setRtsAmount(details.rts_amount || 0);
-            setColdChainAmount(details.cold_chain_amount || 0);
-            dispatch(setActiveOrderItems(details.order.quantity));
-            dispatch(setActiveOrderData(details.order));
-            dispatch(setOrders(details.orders));
+            setRtsAmount(details?.order?.rts_amount || 0);
+            setColdChainAmount(details?.order?.cold_chain_amount || 0);
+            dispatch(setActiveOrderItems(details?.order?.quantity || 0));
+            dispatch(setActiveOrderData(details?.order));
+            dispatch(setOrders(details?.orders));
 
         }
         // ViewAddedCartAction((response, err) => {
@@ -292,7 +293,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                         </div>
                         
                         <div className="text-end">
-                            <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Next</button>
+                            <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Add</button>
                         </div>
                     </div>
                 </div>

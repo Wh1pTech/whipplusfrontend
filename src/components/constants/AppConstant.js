@@ -26,6 +26,158 @@ export const CountryOptions = [
     { label: "United Kingdom", value: "GB", id: '232' },
     { label: "Saudi Arabia", value: "SA", id: '194' }
 ];
+
+// Phone number validation rules by country
+export const phoneValidationRules = {
+    'ID': { 
+        min: 10, 
+        max: 13, 
+        pattern: /^\+?62\d{9,12}$/,
+        countryCode: '+62',
+        description: 'Indonesian mobile numbers (10-13 digits)'
+    },
+    'MY': { 
+        min: 10, 
+        max: 11, 
+        pattern: /^\+?60\d{9,10}$/,
+        countryCode: '+60',
+        description: 'Malaysian mobile numbers (10-11 digits)'
+    },
+    'PH': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^\+?63\d{9}$/,
+        countryCode: '+63',
+        description: 'Philippine mobile numbers (10 digits)'
+    },
+    'SG': { 
+        min: 8, 
+        max: 8, 
+        pattern: /^\+?65\d{7}$/,
+        countryCode: '+65',
+        description: 'Singapore mobile numbers (8 digits)'
+    },
+    'TH': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^\+?66\d{8}$/,
+        countryCode: '+66',
+        description: 'Thai mobile numbers (9 digits)'
+    },
+    'VN': { 
+        min: 9, 
+        max: 10, 
+        pattern: /^\+?84\d{8,9}$/,
+        countryCode: '+84',
+        description: 'Vietnamese mobile numbers (9-10 digits)'
+    },
+    'MM': { 
+        min: 11, 
+        max: 11, 
+        pattern: /^\+?86\d{10}$/,
+        countryCode: '+86',
+        description: 'Chinese mobile numbers (11 digits)'
+    },
+    'CL': { 
+        min: 8, 
+        max: 9, 
+        pattern: /^\+?56\d{7,8}$/,
+        countryCode: '+56',
+        description: 'Chilean mobile numbers (8-9 digits)'
+    },
+    'CO': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^\+?57\d{9}$/,
+        countryCode: '+57',
+        description: 'Colombian mobile numbers (10 digits)'
+    },
+    'JP': { 
+        min: 10, 
+        max: 11, 
+        pattern: /^\+?81\d{9,10}$/,
+        countryCode: '+81',
+        description: 'Japanese mobile numbers (10-11 digits)'
+    },
+    'MO': { 
+        min: 8, 
+        max: 8, 
+        pattern: /^\+?853\d{7}$/,
+        countryCode: '+853',
+        description: 'Macau mobile numbers (8 digits)'
+    },
+    'MX': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^\+?52\d{9}$/,
+        countryCode: '+52',
+        description: 'Mexican mobile numbers (10 digits)'
+    },
+    'AE': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^\+?971\d{8}$/,
+        countryCode: '+971',
+        description: 'UAE mobile numbers (9 digits)'
+    },
+    'AU': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^\+?61\d{8}$/,
+        countryCode: '+61',
+        description: 'Australian mobile numbers (9 digits)'
+    },
+    'HK': { 
+        min: 8, 
+        max: 8, 
+        pattern: /^\+?852\d{7}$/,
+        countryCode: '+852',
+        description: 'Hong Kong mobile numbers (8 digits)'
+    },
+    'NZ': { 
+        min: 8, 
+        max: 9, 
+        pattern: /^\+?64\d{7,8}$/,
+        countryCode: '+64',
+        description: 'New Zealand mobile numbers (8-9 digits)'
+    },
+    'US': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^\+?1\d{10}$/,
+        countryCode: '+1',
+        description: 'US mobile numbers (10 digits)'
+    },
+    'GB': { 
+        min: 10, 
+        max: 11, 
+        pattern: /^\+?44\d{9,10}$/,
+        countryCode: '+44',
+        description: 'UK mobile numbers (10-11 digits)'
+    },
+    'SA': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^\+?966\d{8}$/,
+        countryCode: '+966',
+        description: 'Saudi mobile numbers (9 digits)'
+    }
+};
+
+// Helper function to get phone validation for a specific country
+export const getPhoneValidation = (country) => {
+    const rules = phoneValidationRules[country];
+    if (!rules) {
+        return {
+            min: 9,
+            max: 15,
+            pattern: /^\+?\d{9,15}$/,
+            countryCode: '',
+            description: 'International mobile numbers (9-15 digits)'
+        };
+    }
+    return rules;
+};
 export const StateOptions = [
     { label: "Johor", value: "1" },
     { label: "Kedah", value: "2" },
