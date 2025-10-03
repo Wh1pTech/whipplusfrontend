@@ -69,6 +69,7 @@ const PosCashModal = ({ show, onclose, data }) => {
                                 <label htmlFor="opening_amount" className="form-label">Cash Opening</label>
                                 <input
                                     type="number"
+                                    onWheel={(e) => e.preventDefault()} // scroll disable
                                     className={`form-control ${formik.errors.opening_amount && formik.touched.opening_amount ? 'is-invalid' : ''}`}
                                     id="opening_amount"
                                     min={0}

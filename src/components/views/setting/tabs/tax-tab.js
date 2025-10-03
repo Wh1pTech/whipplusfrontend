@@ -668,6 +668,12 @@ function TaxTab() {
                                             <label className="form-label">Tax Percentage</label>
                                             <input
                                                 type="number"
+                                                onWheel={(e) => e.preventDefault()} // scroll disable
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                        e.preventDefault();
+                                                    }
+                                                }} // prevent arrow key changes
                                                 step="0.01"
                                                 min="0"
                                                 max="100"

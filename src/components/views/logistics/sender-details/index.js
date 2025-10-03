@@ -269,20 +269,6 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                             <div className="border rounded-3 p-4">
                                 <p className='fs-20 fw-bold mb-4'>Sender Details</p>
 
-                                {/* Name - full row */}
-                                <div className="mb-3 row g-3">
-                                    <div className="col-12">
-                                        <div className="row g-2">
-                                            <label htmlFor="name" className="col-2 col-form-label fs-16">Name</label>
-                                            <div className="col-10">
-                                                <input readOnly={isReadOnly} type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
-                                                {formik.errors.name && formik.touched.name && (
-                                                    <p className="text-danger">{formik.errors.name}</p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
                                 {/* Mobile + Email */}
                                 <div className="mb-3 row g-3">
@@ -323,6 +309,21 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                                 <input readOnly={isReadOnly} type="email" name="email" value={formik.values.email} className={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Enter email" onChange={formik.handleChange} />
                                                 {formik.errors.email && formik.touched.email && (
                                                     <p className="text-danger">{formik.errors.email}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Name - full row */}
+                                <div className="mb-3 row g-3">
+                                    <div className="col-12">
+                                        <div className="row g-2">
+                                            <label htmlFor="name" className="col-2 col-form-label fs-16">Name</label>
+                                            <div className="col-10">
+                                                <input readOnly={isReadOnly} type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                                                {formik.errors.name && formik.touched.name && (
+                                                    <p className="text-danger">{formik.errors.name}</p>
                                                 )}
                                             </div>
                                         </div>

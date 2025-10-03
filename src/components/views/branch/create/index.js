@@ -280,7 +280,9 @@ const Create = ({
                         <div className=' row col-7 mx-auto mt-3'>
                             <label htmlFor="number_of_staff" className='col-4  d-flex justify-content-start align-items-center'>No of Staff</label>
                             <div className='col-8'>
-                                <input type="number" name="number_of_staff" className={`form-control p-2  col-1${formik.errors.number_of_staff && formik.touched.number_of_staff && "error"}`} id="number_of_staff" placeholder="Enter no of staff" onChange={formik.handleChange} value={formik.values.number_of_staff} />
+                                <input type="number" 
+                                 onWheel={(e) => e.preventDefault()} // scroll disable
+                                 name="number_of_staff" className={`form-control p-2  col-1${formik.errors.number_of_staff && formik.touched.number_of_staff && "error"}`} id="number_of_staff" placeholder="Enter no of staff" onChange={formik.handleChange} value={formik.values.number_of_staff} />
 
                                 {formik.errors.number_of_staff && formik.touched.number_of_staff && (
                                     <p className="text-danger">{formik.errors.number_of_staff}</p>

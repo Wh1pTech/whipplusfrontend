@@ -281,6 +281,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                                     <div className="col-10">
                                         <input 
                                             type="number" 
+                                            onWheel={(e) => e.preventDefault()} // scroll disable
                                             className="form-control p-2" 
                                             placeholder="Enter Amount" 
                                             min={0} 
@@ -309,6 +310,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                                     <div className="col-10">
                                         <input 
                                             type="number" 
+                                            onWheel={(e) => e.preventDefault()} // scroll disable
                                             className="form-control p-2" 
                                             placeholder="Enter Amount" 
                                             min={0} 

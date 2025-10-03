@@ -69,114 +69,110 @@ const customStyles = {
     })
 };
 const createValidationSchema = (country) => {
-    const phoneRules = getPhoneValidation(country);
     return yup.object().shape({
         mobile_number: yup.string()
-            .required('Mobile Number is required')
-            .matches(phoneRules.pattern, `Please enter a valid ${phoneRules.description}`)
-            .min(phoneRules.min, `Phone number must be at least ${phoneRules.min} digits`)
-            .max(phoneRules.max, `Phone number must be at most ${phoneRules.max} digits`),
-    name: yup.string().required('Name is  required '),
-    email: yup.string().email('Invalid email'),
-    street_name: yup.string().required("Address 1 is required"),
-    postcode: yup.string().required("Post Code is required"),
-    city: yup.string().required('City is  required '),
-    state: yup.string().required('State is  required '),
-    country: yup.string().required('Country is  required '),
-    parcel_weight: yup.number().typeError('Weight must be a number').required('Weight is  required '),
-    cod_price: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Price is required')
-    }),
-    minimum_payable_amount: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Minimum Payable Amount is required')
-    }),
-    bank_name: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Bank Name is required')
-    }).nullable(),
-    bank_account_number: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Bank Account Number is required')
-    }).nullable(),
-    bank_account_name: yup.string().when('delivery_type', {
-        is: 1,
-        then: () => yup.string().required('Bank Account Name is required')
-    }).nullable(),
-    identification_number: yup.string().when('declaration_form', {
-        is: 1,
-        then: () => yup.string().required('Identification Number is required')
-    }).nullable(),
-    item_description: yup.string().when('declaration_form', {
-        is: 1,
-        then: () => yup.string().required('Item Description is required')
-    }).nullable(),
-    item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
-        is: 1,
-        then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1').typeError('Item Quantity must be a number')
-    }).nullable(),
-    item_price: yup.number().typeError('Item Price must be a number').when('declaration_form', {
-        is: 1,
-        then: () => yup.number().required('Item Price is required').min(1, 'Price must be at least 1').typeError('Item Price must be a number')
-    }).nullable(),
-    items: yup.mixed().when(['country', 'declaration_form'], {
-        is: (country, declaration_form) => {
-            return Boolean(declaration_form) && ['PH', 'SG'].includes(country);
-        },
-        then: () =>
-            yup.array().of(
-                yup.object().shape({
-                    item_name: yup.string().required('Item Name is required'),
-                    quantity: yup.number().required('Quantity is required'),
-                    value: yup.number().required('Value is required')
-                })
-            ),
-        otherwise: () => yup.mixed().nullable().notRequired(),
-    }),
-    ssm: yup.string().nullable(),
-    ic: yup.string().nullable(),
-    declaration_form: yup.number().nullable(),
-    declaration_name: yup.string().when('declaration_form', {
-        is: 1,
-        then: () => yup.string().required('Declaration Name is required.'),
-        otherwise: () => yup.string().nullable()
-    }),
-    product_item: yup.string().when('declaration_form', {
-        is: 1,
-        then: () => yup.string().required('Product Item is required.'),
-        otherwise: () => yup.string().nullable()
-    }),
-    item_image: yup.mixed().when('declaration_form', {
-        is: 1,
-        then: () => yup.mixed().required('Item image is required.'),
-        otherwise: () => yup.mixed().nullable()
-    }),
+            .required('Mobile Number is required'),
+        name: yup.string().required('Name is  required '),
+        email: yup.string().email('Invalid email'),
+        street_name: yup.string().required("Address 1 is required"),
+        postcode: yup.string().required("Post Code is required"),
+        city: yup.string().required('City is  required '),
+        state: yup.string().required('State is  required '),
+        country: yup.string().required('Country is  required '),
+        parcel_weight: yup.number().typeError('Weight must be a number').required('Weight is  required '),
+        cod_price: yup.string().when('delivery_type', {
+            is: 1,
+            then: () => yup.string().required('Price is required')
+        }),
+        minimum_payable_amount: yup.string().when('delivery_type', {
+            is: 1,
+            then: () => yup.string().required('Minimum Payable Amount is required')
+        }),
+        bank_name: yup.string().when('delivery_type', {
+            is: 1,
+            then: () => yup.string().required('Bank Name is required')
+        }).nullable(),
+        bank_account_number: yup.string().when('delivery_type', {
+            is: 1,
+            then: () => yup.string().required('Bank Account Number is required')
+        }).nullable(),
+        bank_account_name: yup.string().when('delivery_type', {
+            is: 1,
+            then: () => yup.string().required('Bank Account Name is required')
+        }).nullable(),
+        identification_number: yup.string().when('declaration_form', {
+            is: 1,
+            then: () => yup.string().required('Identification Number is required')
+        }).nullable(),
+        item_description: yup.string().when('declaration_form', {
+            is: 1,
+            then: () => yup.string().required('Item Description is required')
+        }).nullable(),
+        item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
+            is: 1,
+            then: () => yup.number().required('Item Quantity is required').min(1, 'Quantity must be at least 1').typeError('Item Quantity must be a number')
+        }).nullable(),
+        item_price: yup.number().typeError('Item Price must be a number').when('declaration_form', {
+            is: 1,
+            then: () => yup.number().required('Item Price is required').min(1, 'Price must be at least 1').typeError('Item Price must be a number')
+        }).nullable(),
+        items: yup.mixed().when(['country', 'declaration_form'], {
+            is: (country, declaration_form) => {
+                return Boolean(declaration_form) && ['PH', 'SG'].includes(country);
+            },
+            then: () =>
+                yup.array().of(
+                    yup.object().shape({
+                        item_name: yup.string().required('Item Name is required'),
+                        quantity: yup.number().required('Quantity is required'),
+                        value: yup.number().required('Value is required')
+                    })
+                ),
+            otherwise: () => yup.mixed().nullable().notRequired(),
+        }),
+        ssm: yup.string().nullable(),
+        ic: yup.string().nullable(),
+        declaration_form: yup.number().nullable(),
+        declaration_name: yup.string().when('declaration_form', {
+            is: 1,
+            then: () => yup.string().required('Declaration Name is required.'),
+            otherwise: () => yup.string().nullable()
+        }),
+        product_item: yup.string().when('declaration_form', {
+            is: 1,
+            then: () => yup.string().required('Product Item is required.'),
+            otherwise: () => yup.string().nullable()
+        }),
+        item_image: yup.mixed().when('declaration_form', {
+            is: 1,
+            then: () => yup.mixed().required('Item image is required.'),
+            otherwise: () => yup.mixed().nullable()
+        }),
     })
-    .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
-        const { delivery_type, ssm, ic } = values;
-        if (delivery_type === 1) {
-            if (!ssm && !ic) {
-                return this.createError({
-                    message: 'Either SSM or IC is required when COD is enabled',
-                    path: 'ssm'
-                });
+        .test('ssm-or-ic-if-cod', 'Either SSM or IC is required when COD is enabled', function (values) {
+            const { delivery_type, ssm, ic } = values;
+            if (delivery_type === 1) {
+                if (!ssm && !ic) {
+                    return this.createError({
+                        message: 'Either SSM or IC is required when COD is enabled',
+                        path: 'ssm'
+                    });
+                }
             }
-        }
-        return true;
-    })
-    .test('item-image-required', 'Item image is required.', function (values) {
-        const { declaration_form, item_image } = values;
-        if (declaration_form === 1) {
-            if (!item_image) {
-                return this.createError({
-                    path: 'item_image',
-                    message: 'Item image is required.',
-                });
+            return true;
+        })
+        .test('item-image-required', 'Item image is required.', function (values) {
+            const { declaration_form, item_image } = values;
+            if (declaration_form === 1) {
+                if (!item_image) {
+                    return this.createError({
+                        path: 'item_image',
+                        message: 'Item image is required.',
+                    });
+                }
             }
-        }
-        return true;
-    });
+            return true;
+        });
 };
 
 const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) => {
@@ -555,7 +551,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }, 100);
         }
     }, [order]);
-    
+
 
     // Auto-update insurance percentage when country changes
     useEffect(() => {
@@ -813,13 +809,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         // Ensure loader turns off after syncing initial data
         setLoading(false);
     }, [address, order, orders]);
-    
+
     const handlePhoneNumberPaste = (event, type) => {
         setLoading(true);
         const country = formik.values.country || 'MY';
-        const phoneRules = getPhoneValidation(country);
-        const minLength = phoneRules.min;
-        
+        const minLength = 7;
+
         if (type == "blur") {
             let pastedValue = event.target.value.replace(/[^0-9+]/g, '');
             // Only add + if it was present in the original input
@@ -1036,7 +1031,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     };
 
-    
+
     const handleRemoveItem = (index) => {
         if (formik.values.items.length > 1) {
             const newItems = formik.values.items.filter((_, i) => i !== index);
@@ -1150,20 +1145,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                     <div className='row g-2'>
                                         <div className='col-sm-12 border rounded-3 p-4'>
                                             <p className='fs-20 fw-bold'>Receiver Details</p>
-                                            {/* Name - full row */}
-                                            <div className="mb-3 row g-3">
-                                                <div className="col-12">
-                                                    <div className="row g-2">
-                                                        <label htmlFor="name" className="col-2 col-form-label fs-16">Name</label>
-                                                        <div className="col-10">
-                                                            <input type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
-                                                            {formik.errors.name && formik.touched.name && (
-                                                                <p className="text-danger">{formik.errors.name}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
                                             {/* Mobile + Email */}
                                             <div className="mb-3 row g-3">
                                                 <div className="col-md-6">
@@ -1201,6 +1182,20 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             <input type="email" name="email" value={formik.values.email} className={`form-control p-2 ${formik.errors.email && formik.touched.email && "error"}`} id="email" placeholder="Enter email" onChange={formik.handleChange} />
                                                             {formik.errors.email && formik.touched.email && (
                                                                 <p className="text-danger">{formik.errors.email}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {/* Name - full row */}
+                                            <div className="mb-3 row g-3">
+                                                <div className="col-12">
+                                                    <div className="row g-2">
+                                                        <label htmlFor="name" className="col-2 col-form-label fs-16">Name</label>
+                                                        <div className="col-10">
+                                                            <input type="text" name="name" value={formik.values.name} className={`form-control p-2 ${formik.errors.name && formik.touched.name && "error"}`} id="name" placeholder="Enter name" onChange={formik.handleChange} />
+                                                            {formik.errors.name && formik.touched.name && (
+                                                                <p className="text-danger">{formik.errors.name}</p>
                                                             )}
                                                         </div>
                                                     </div>
@@ -1561,6 +1556,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                         <div className="col-8">
                                                             <input
                                                                 type="number"
+                                                                onWheel={(e) => e.preventDefault()} // scroll disable
                                                                 name="parcel_weight"
                                                                 value={formik.values.parcel_weight}
                                                                 className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
@@ -1677,6 +1673,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
+                                                                        onKeyDown={(e) => {
+                                                                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                                                e.preventDefault();
+                                                                            }
+                                                                        }} // prevent arrow key changes
                                                                         name="cod_price"
                                                                         className={`form-control p-2 ${formik.errors.cod_price && formik.touched.cod_price && "error"}`}
                                                                         value={formik.values.cod_price}
@@ -1697,6 +1699,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
                                                                         className="form-control p-2"
                                                                         name='minimum_payable_amount'
                                                                         value={formik?.values?.minimum_payable_amount}
@@ -1712,6 +1715,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             <div className="col-8">
                                                                 <input
                                                                     type="number"
+                                                                    onWheel={(e) => e.preventDefault()} // scroll disable
                                                                     className="form-control p-2"
                                                                     name='cod_collection_value'
                                                                     value={formik?.values?.cod_collection_value}
@@ -1848,6 +1852,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
+                                                                        onKeyDown={(e) => {
+                                                                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                                                e.preventDefault();
+                                                                            }
+                                                                        }} // prevent arrow key changes
                                                                         name="insurance_value"
                                                                         className={`form-control p-2 ${formik.errors.insurance_value && formik.touched.insurance_value && "error"}`}
                                                                         value={formik.values.insurance_value}
@@ -1869,6 +1879,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
                                                                         name="insurance_percentage"
                                                                         className={`form-control p-2 ${formik.errors.insurance_percentage && formik.touched.insurance_percentage && "error"}`}
                                                                         value={formik.values.insurance_percentage}
@@ -1895,6 +1906,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
                                                                         name="insurance_amount"
                                                                         className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`}
                                                                         value={formik.values.insurance_amount}
@@ -1945,6 +1957,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
                                                                         name="cold_chain_amount"
                                                                         className={`form-control p-2 ${formik.errors.cold_chain_amount && formik.touched.cold_chain_amount && "error"}`}
                                                                         value={formik.values.cold_chain_amount}
@@ -1960,14 +1973,16 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 </div>
                                                             </div>
                                                         </div>
+
                                                         <div className="col-md-6">
-                                                            <div className="row g-2">
-                                                                <label className="col-2 col-form-label fs-16">Temperature Range</label>
-                                                                <div className="col-10">
+                                                            <div className='row g-2'>
+                                                                <label className="col-4 col-form-label fs-16">Temperature</label>
+                                                                <div className="col-8">
                                                                     <Select
+                                                                        type="text"
                                                                         styles={customStyles}
                                                                         name="temperatureRange"
-                                                                        className="w-100"
+                                                                        className={`w-100 ${formik.errors.temperatureRange && formik.touched.temperatureRange && "error"}`}
                                                                         classNamePrefix="select"
                                                                         id="temperatureRange"
                                                                         placeholder="Select temperature range"
@@ -2100,6 +2115,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
                                                                         name="item_quantity"
                                                                         className={`form-control p-2 ${formik.errors.item_quantity && formik.touched.item_quantity && "error"}`}
                                                                         value={formik.values.item_quantity}
@@ -2120,6 +2136,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <div className="col-8">
                                                                     <input
                                                                         type="number"
+                                                                        onWheel={(e) => e.preventDefault()} // scroll disable
                                                                         name="item_price"
                                                                         className={`form-control p-2 ${formik.errors.item_price && formik.touched.item_price && "error"}`}
                                                                         value={formik.values.item_price}
@@ -2268,6 +2285,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         <div className="col-sm-9">
                                                                             <input
                                                                                 type="number"
+                                                                                onWheel={(e) => e.preventDefault()} // scroll disable
+                                                                                onKeyDown={(e) => {
+                                                                                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                                                        e.preventDefault();
+                                                                                    }
+                                                                                }} // prevent arrow key changes
                                                                                 id={`quantity_${index}`}
                                                                                 className={`form-control p-2 ${formik.touched.items?.[index]?.quantity &&
                                                                                     formik.errors.items?.[index]?.quantity ? 'is-invalid' : ''
@@ -2297,6 +2320,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         <div className="col-sm-9">
                                                                             <input
                                                                                 type="number"
+                                                                                onWheel={(e) => e.preventDefault()} // scroll disable
+                                                                                onKeyDown={(e) => {
+                                                                                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                                                        e.preventDefault();
+                                                                                    }
+                                                                                }} // prevent arrow key changes
                                                                                 id={`value_${index}`}
                                                                                 className={`form-control p-2 ${formik.touched.items?.[index]?.value &&
                                                                                     formik.errors.items?.[index]?.value ? 'is-invalid' : ''

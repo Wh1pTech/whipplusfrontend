@@ -63,6 +63,7 @@ const PosClosingCashModal = ({ show, onClose, data }) => {
                             <label htmlFor="closing_amount" className="form-label">Clock out & Cash Closing</label>
                             <input
                                 type="number"
+                                onWheel={(e) => e.preventDefault()} // scroll disable
                                 className={`form-control ${formik.errors.closing_amount && formik.touched.closing_amount ? 'is-invalid' : ''}`}
                                 id="closing_amount"
                                 min={0}

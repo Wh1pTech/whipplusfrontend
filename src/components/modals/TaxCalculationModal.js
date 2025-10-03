@@ -95,6 +95,7 @@ const TaxCalculationModal = ({ isOpen, onClose, onApplyTax, initialPrice = 0, in
                                 <label className="form-label">Price</label>
                                 <input
                                     type="number"
+                                    onWheel={(e) => e.preventDefault()} // scroll disable
                                     step="0.01"
                                     min="0"
                                     className="form-control"

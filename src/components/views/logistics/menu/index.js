@@ -262,7 +262,7 @@ const Menu = () => {
         if (!cat.slug.match("new-order")) {
             handleNewOrder(cat);
         }
-        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title.toUpperCase().match('NEW ORDER')) {
+        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title && cat.title.toUpperCase().match('NEW ORDER')) {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,
                 closeOnEscape: true,
@@ -578,7 +578,7 @@ const Menu = () => {
                 </div>}
             </div>
 
-            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
+            {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div
                 className='bg-theme p-3 col-md-4 col-sm-6 col-12'

@@ -129,13 +129,27 @@ function ShippingTab() {
           <div className="col-sm-6">
             <div className="d-flex flex-row gap-3">
               <div className="">
-                <input type="number" readOnly={isReadonly} name="first_item_weight" value={Math.ceil(formik.values.first_item_weight)} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.first_item_weight && formik.touched.first_item_weight && "error"}`} id="first_item_weight" placeholder="1 Kg" />
+                <input type="number"
+                  onWheel={(e) => e.preventDefault()} // scroll disable
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                    }
+                  }} // prevent arrow key changes
+                  readOnly={isReadonly} name="first_item_weight" value={Math.ceil(formik.values.first_item_weight)} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.first_item_weight && formik.touched.first_item_weight && "error"}`} id="first_item_weight" placeholder="1 Kg" />
                 {formik.errors.first_item_weight && formik.touched.first_item_weight && (
                   <p className=" text-danger">{formik.errors.first_item_weight}</p>
                 )}
               </div>
               <div className="">
-                <input type="number" name="first_item_price" value={Math.ceil(formik.values.first_item_price)} className={`form-control p-2 price-field ${formik.errors.first_item_price && formik.touched.first_item_price && "error"}`} id="first_item_price" placeholder="Insert price" onChange={formik.handleChange} />
+                <input type="number"
+                  onWheel={(e) => e.preventDefault()} // scroll disable
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                    }
+                  }} // prevent arrow key changes
+                  name="first_item_price" value={Math.ceil(formik.values.first_item_price)} className={`form-control p-2 price-field ${formik.errors.first_item_price && formik.touched.first_item_price && "error"}`} id="first_item_price" placeholder="Insert price" onChange={formik.handleChange} />
                 <span className="selected-flag  country">RM</span>
                 {formik.errors.first_item_price && formik.touched.first_item_price && (
                   <p className=" text-danger">{formik.errors.first_item_price}</p>
@@ -149,13 +163,28 @@ function ShippingTab() {
           <div className="col-sm-6">
             <div className="d-flex flex-row gap-3">
               <div className="">
-                <input type="number" readOnly={isReadonly} name="other_item_weight" value={Math.ceil(formik.values.other_item_weight)} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.other_item_weight && formik.touched.other_item_weight && "error"}`} id="other_item_weight" placeholder="1 Kg" />
+                <input type="number"
+                  onWheel={(e) => e.preventDefault()} // scroll disable
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                    }
+                  }} // prevent arrow key changes
+                  readOnly={isReadonly} name="other_item_weight" value={Math.ceil(formik.values.other_item_weight)} onChange={formik.handleChange} className={`form-control p-2 ${formik.errors.other_item_weight && formik.touched.other_item_weight && "error"}`} id="other_item_weight" placeholder="1 Kg" />
                 {formik.errors.other_item_weight && formik.touched.other_item_weight && (
                   <p className=" text-danger">{formik.errors.other_item_weight}</p>
                 )}
               </div>
               <div className="">
-                <input type="number" name="other_item_price" value={Math.ceil(formik.values.other_item_price)} className={`form-control p-2 price-field ${formik.errors.other_item_price && formik.touched.other_item_price && "error"}`} id="other_item_price" placeholder="Insert price" onChange={formik.handleChange} />
+                <input
+                  type="number"
+                  onWheel={(e) => e.preventDefault()} // scroll disable
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                    }
+                  }} // prevent arrow key changes
+                  name="other_item_price" value={Math.ceil(formik.values.other_item_price)} className={`form-control p-2 price-field ${formik.errors.other_item_price && formik.touched.other_item_price && "error"}`} id="other_item_price" placeholder="Insert price" onChange={formik.handleChange} />
                 <span className="selected-flag  country">RM</span>
                 {formik.errors.other_item_price && formik.touched.other_item_price && (
                   <p className=" text-danger">{formik.errors.other_item_price}</p>

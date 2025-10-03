@@ -120,7 +120,14 @@ const DiscountAdd = () => {
                 <div className="d-flex flex-column gap-2">
                   <label htmlFor="value">Discount</label>
                   <div>
-                    <input placeholder='Discount' type="number" className="form-control" id="value" name="value" onChange={formik.handleChange} value={formik.values.value} />
+                    <input placeholder='Discount'
+                    onWheel={(e) => e.preventDefault()} // scroll disable
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                      }
+                    }} // prevent arrow key changes
+                    type="number" className="form-control" id="value" name="value" onChange={formik.handleChange} value={formik.values.value} />
                     {formik.errors.value && formik.touched.value && (
                       <span className=" text-danger">{formik.errors
                         .value}</span>

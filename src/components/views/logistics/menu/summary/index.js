@@ -296,7 +296,9 @@ const OrderSummary = () => {
                         <div className="mb-3 row">
                             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                             <div className="col-sm-8">
-                                <input readOnly type="number" name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
+                                <input readOnly type="number" 
+                                 onWheel={(e) => e.preventDefault()} // scroll disable
+                                name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className=" text-danger">{formik.errors.parcel_weight}</p>
                                 )}

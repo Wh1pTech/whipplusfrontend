@@ -72,7 +72,14 @@ function Cash() {
                 <div className="mb-3 row ">
                     <label htmlFor="opening_amount" className="col-sm-4 col-form-label  fs-16">Opening Amount</label>
                     <div className="col-sm-8">
-                        <input type="number" name="opening_amount" value={formik.values.opening_amount} className={`form-control p-2 ${formik.errors.opening_amount && formik.touched.opening_amount && "error"}`} id="opening_amount" placeholder="Insert Opening Amount" onChange={formik.handleChange} />
+                        <input type="number"
+                        onWheel={(e) => e.preventDefault()} // scroll disable
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                            }
+                        }} // prevent arrow key changes
+                        name="opening_amount" value={formik.values.opening_amount} className={`form-control p-2 ${formik.errors.opening_amount && formik.touched.opening_amount && "error"}`} id="opening_amount" placeholder="Insert Opening Amount" onChange={formik.handleChange} />
                         {formik.errors.opening_amount && formik.touched.opening_amount && (
                             <p className=" text-danger">{formik.errors.opening_amount}</p>
                         )}
@@ -81,7 +88,14 @@ function Cash() {
                 <div className="mb-3 row ">
                     <label htmlFor="closing_amount" className="col-sm-4 col-form-label  fs-16">Closing Amount</label>
                     <div className="col-sm-8">
-                        <input type="number" name="closing_amount" value={Math.ceil(formik.values.closing_amount)} className={`form-control p-2 ${formik.errors.closing_amount && formik.touched.closing_amount && "error"}`} id="closing_amount" placeholder="Insert Closing Amount" onChange={formik.handleChange} />
+                        <input type="number"
+                        onWheel={(e) => e.preventDefault()} // scroll disable
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                            }
+                        }} // prevent arrow key changes
+                        name="closing_amount" value={Math.ceil(formik.values.closing_amount)} className={`form-control p-2 ${formik.errors.closing_amount && formik.touched.closing_amount && "error"}`} id="closing_amount" placeholder="Insert Closing Amount" onChange={formik.handleChange} />
                         {formik.errors.closing_amount && formik.touched.closing_amount && (
                             <p className=" text-danger">{formik.errors.closing_amount}</p>
                         )}
