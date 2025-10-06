@@ -87,7 +87,7 @@ const Menu = () => {
         }
     }, [slug]);
 
-    const loadCartData = () => {
+    const loadCartData = (callback) => {
         setLoadOrder(true);
         ViewAddedCartAction((response, err) => {
             if (response) {
@@ -100,17 +100,51 @@ const Menu = () => {
                 dispatch(setActiveOrderData(response.data.order));
                 dispatch(setOrders(response.data.orders));
                 setOrdersData(response.data.orders);
+                
+                // Execute callback with the loaded data if provided
+                if (callback && typeof callback === 'function') {
+                    callback(response.data);
+                }
             } else {
                 console.log(err);
+                setLoadOrder(false);
+                
+                // Execute callback with null data if there's an error
+                if (callback && typeof callback === 'function') {
+                    callback(null);
+                }
             }
         });
     }
 
     const handleOrderDeleted = () => {
+        loadCartData();        
         setCurrentCategory(null); // Clear category slug after deleting order
         setIsCategoryDisabled(false); // Re-enable category selection
+        setPendingCategoryChange(null); // Clear any pending category change        
+    }
+
+    const handleOrderAdded = () => {
+        setCurrentCategory(null);
+        setIsCategoryDisabled(false); // Re-enable category selection
         setPendingCategoryChange(null); // Clear any pending category change
-        loadCartData();
+        loadCartData((loadedData) => {
+            if (loadedData) {
+                console.log('addedItemsData', loadedData, categories);
+                const upSell = categories.find(item => item.is_upsell === 1);
+                const newOrder = categories.find(item => item.is_upsell === 0);
+                if (loadedData.shipping_address) {
+                    setCurrentCategory(newOrder?.slug);
+                } else if (loadedData.cart.length > 0) {
+                    setCurrentCategory(upSell?.slug)
+                } else {
+                    setCurrentCategory('rts');
+                }
+                // setCurrentCategory(null); // Clear category slug after deleting order
+                setIsCategoryDisabled(true); // Re-enable category selection
+                setPendingCategoryChange(null); // Clear any pending category change
+            }
+        });
     }
 
     useEffect(() => {
@@ -608,7 +642,8 @@ const Menu = () => {
                         setSelectedCategory={setCurrentCategory}
                         onSave={() => { }}
                         onCheckout={handleCheckout}
-                        onOrderAdded={handleOrderDeleted}
+                        onOrderAdded={handleOrderAdded}
+                        onOrderDeleted={handleOrderDeleted}
                         selectedCategory={currentCategory}
                     />
 

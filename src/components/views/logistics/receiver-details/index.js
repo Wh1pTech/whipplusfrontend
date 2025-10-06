@@ -195,7 +195,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
-    const [temperatureRange, setTemperatureRange] = useState('');
     const lastProcessedAddress = useRef(null);
 
     // Function to validate postcode and auto-enable declaration form
@@ -1981,13 +1980,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     <Select
                                                                         type="text"
                                                                         styles={customStyles}
-                                                                        name="temperatureRange"
-                                                                        className={`w-100 ${formik.errors.temperatureRange && formik.touched.temperatureRange && "error"}`}
+                                                                        name="temperature_range"
+                                                                        className={`w-100 ${formik.errors.temperature_range && formik.touched.temperature_range && "error"}`}
                                                                         classNamePrefix="select"
-                                                                        id="temperatureRange"
+                                                                        id="temperature_range"
                                                                         placeholder="Select temperature range"
-                                                                        value={temperatureOptions.filter(e => e.value === temperatureRange)}
-                                                                        onChange={(e) => setTemperatureRange(e.value)}
+                                                                        value={temperatureOptions.filter(e => e.value === formik.values.temperature_range)}
+                                                                        onChange={(e) => formik.setFieldValue('temperature_range', e.value)}
                                                                         options={temperatureOptions}
                                                                         menuPortalTarget={document.body}
                                                                         menuPosition="fixed"

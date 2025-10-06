@@ -50,6 +50,7 @@ const OrderSummary = ({
     details = {},
     orderDetail = null,
     onOrderAdded = () => { },
+    onOrderDeleted = () => { },
     onEditLoading = () => { },
     // Cart items props
     cartItemsData = {},
@@ -143,7 +144,7 @@ const OrderSummary = ({
                 toast.success('Order deleted successfully');
                 setShowDeleteModal(false);
                 setDeleteOrderId(null);
-                onOrderAdded();
+                onOrderDeleted();
 
             } else if (error) {
                 toast.error('Failed to delete order');
