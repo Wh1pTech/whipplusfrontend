@@ -88,6 +88,7 @@ const Menu = () => {
     }, [slug]);
 
     const loadCartData = (callback) => {
+        console.log('call');
         setLoadOrder(true);
         ViewAddedCartAction((response, err) => {
             if (response) {
@@ -640,7 +641,7 @@ const Menu = () => {
                         summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
                         currency={'RM'}
                         setSelectedCategory={setCurrentCategory}
-                        onSave={() => { }}
+                        onSave={() => {loadCartData }}
                         onCheckout={handleCheckout}
                         onOrderAdded={handleOrderAdded}
                         onOrderDeleted={handleOrderDeleted}

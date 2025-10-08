@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
-import { updateActiveOrderAction, AddToCartAction } from '../actions/CartActions';
+import { updateActiveOrderAction, AddToCartAction, SaveOrderAsDraftAction } from '../actions/CartActions';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import DeleteOrderModal from '@/components/modals/DeleteOrderModal';
 import PaymentModal from '../modals/PaymentModal';
@@ -44,7 +44,7 @@ const OrderSummary = ({
     currency = 'RM',
     onEdit,
     onDelete,
-    onSave,
+    onSave = () => {},
     onCheckout,
     // The following props enable matching OrderDetailsCard edit flow
     details = {},
@@ -158,6 +158,31 @@ const OrderSummary = ({
         setDeleteOrderId(null);
         setDeleteLoading(false);
         console.log('Delete cancel');
+    };
+
+    const handleSaveAsDraft = () => {
+        if (details.orders.length) {
+            console.log((details.order.rts_amount > 0) || (details.cart && details.cart.length) || (details.shipping_address && details.receiving_address));
+            console.log((details.shipping_address && details.receiving_address));
+            console.log(details.order.rts_amount );
+            console.log(details.cart);
+            // return;
+            if ((details.order.rts_amount > 0) || details.cart.length || (details.shipping_address && details.receiving_address)){
+                SaveOrderAsDraftAction((response, err) => {
+                    if (response) {
+                        console.log('Order saved as draft successfully:', response);
+                       
+                        onOrderDeleted();
+                    } else if (err) {
+                        console.error('Error saving order as draft:', err);
+                    }
+                });
+            } else {
+                toast.warning(
+                    'Please make order first'
+                )
+            }
+        }
     };
 
     // Payment Modal Handlers
@@ -557,7 +582,7 @@ const OrderSummary = ({
                     </div>
 
                     <div className='d-flex gap-3'>
-                        <button type='button' className='btn btn-outline-danger bg-white rounded-pill flex-fill py-2' onClick={onSave}>Save</button>
+                        <button type='button' className='btn btn-outline-danger bg-white rounded-pill flex-fill py-2' onClick={handleSaveAsDraft}>Save</button>
                         <button type='button' className='btn btn-danger rounded-pill flex-fill py-2' onClick={handleCheckout} disabled={cartLoading}>
                             {cartLoading ? "Loading..." : "Checkout"}
                         </button>
