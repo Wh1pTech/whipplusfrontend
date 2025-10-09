@@ -33,6 +33,8 @@ const Menu = () => {
     // const [currentCustomer, setCurrentCustomer] = useState(null);
     let token = localStorage.getItem('auth_token') || "";
     // const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+    const activeOrderData = useSelector(state => state.data.activeOrderData);
+
     const [ordersData, setOrdersData] = useState([]);
     const user = useSelector(state => state.data.user);
     const [showPosModal, setShowPosModal] = useState(false);
@@ -49,6 +51,7 @@ const Menu = () => {
     const [isCategoryDisabled, setIsCategoryDisabled] = useState(false);
     const [pendingCategoryChange, setPendingCategoryChange] = useState(null);
     const [pendingTimeout, setPendingTimeout] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
 
     console.log('*******canEdit', canEdit);
@@ -101,7 +104,7 @@ const Menu = () => {
                 dispatch(setActiveOrderData(response.data.order));
                 dispatch(setOrders(response.data.orders));
                 setOrdersData(response.data.orders);
-                
+
                 // Execute callback with the loaded data if provided
                 if (callback && typeof callback === 'function') {
                     callback(response.data);
@@ -109,7 +112,7 @@ const Menu = () => {
             } else {
                 console.log(err);
                 setLoadOrder(false);
-                
+
                 // Execute callback with null data if there's an error
                 if (callback && typeof callback === 'function') {
                     callback(null);
@@ -119,10 +122,50 @@ const Menu = () => {
     }
 
     const handleOrderDeleted = () => {
-        loadCartData();        
+        loadCartData();
         setCurrentCategory(null); // Clear category slug after deleting order
         setIsCategoryDisabled(false); // Re-enable category selection
         setPendingCategoryChange(null); // Clear any pending category change        
+    }
+
+    const getActiveOrderId = () => {
+        if (router.query.order_id) return router.query.order_id;
+        if (addedItemsData?.order?.id) return addedItemsData.order.id;
+        if (ordersData && ordersData.length) return ordersData[0].id;
+        return null;
+    }
+
+    const handleCancelOrder = () => {
+        const orderId = getActiveOrderId();
+        confirmAlert({
+            title: 'Cancel Order',
+            message: 'Are you sure you want to cancel this order?',
+            buttons: [
+                {
+                    label: 'Yes',
+                    onClick: () => {
+                        if (!orderId || isDeleting) return;
+                        setIsDeleting(true);
+                        removeOrderAction({ order_id: orderId }, (response, error) => {
+                            setIsDeleting(false);
+                            if (response) {
+                                toast.success('Order cancelled successfully');
+                                setIsCategoryDisabled(false);
+                                handleOrderDeleted();
+                                router.push({ pathname: router.pathname, query: {} });
+                            } else {
+                                toast.error('Failed to cancel order');
+                                console.error('Cancel order error:', error);
+                            }
+                        });
+                    }
+                },
+                {
+                    label: 'No',
+                    onClick: () => {}
+                }
+            ]
+        });
     }
 
     const handleOrderAdded = () => {
@@ -151,13 +194,13 @@ const Menu = () => {
     useEffect(() => {
         if (senderSaved && receiverSaved) {
             loadCartData();
-            
+
             // Clear any pending timeout
             if (pendingTimeout) {
                 clearTimeout(pendingTimeout);
                 setPendingTimeout(null);
             }
-            
+
             // If there's a pending category change, apply it now
             if (pendingCategoryChange) {
                 setCurrentCategory(pendingCategoryChange);
@@ -166,7 +209,7 @@ const Menu = () => {
                 setCurrentCategory(null); // Clear category slug when both forms submit successfully
                 setIsCategoryDisabled(false); // Re-enable category selection
             }
-            
+
             setSenderSaved(false);
             setReceiverSaved(false);
         }
@@ -236,21 +279,26 @@ const Menu = () => {
 
     }
     const handleNewOrder = (cat) => {
-        let payload = {
-            category_slug: cat.slug,
-            quantity: 1
-        };
-
-        addToCartNewOrderAction(payload, (response, err) => {
-            if (response) {
-                setCurrentCategory(cat.slug);
-                loadCartData();
-            } else {
-                setCurrentCategory(null);
-                console.log(err);
-            }
+        return new Promise((resolve, reject) => {
+            let payload = {
+                category_slug: cat.slug,
+                quantity: 1
+            };
+    
+            addToCartNewOrderAction(payload, (response, err) => {
+                if (response) {
+                    setCurrentCategory(cat.slug);
+                    loadCartData();
+                    resolve(response); // ✅ resolve when done
+                } else {
+                    setCurrentCategory(null);
+                    console.log(err);
+                    reject(err); // ❌ reject if error
+                }
+            });
         });
-    }
+    };
+    
 
     const handleSaveOrder = (cat, order, type) => {
         let payload = {
@@ -279,21 +327,21 @@ const Menu = () => {
             const activeOrder = ordersData.find(order => order.id == router.query.order_id);
             if (activeOrder) {
                 if (activeOrder.rts_amount) {
-                    cat = {slug: "rts"};
-                }else if (activeOrder.shipping_address) {
-                    cat = {slug: "new-order"};
+                    cat = { slug: "rts" };
+                } else if (activeOrder.shipping_address) {
+                    cat = { slug: "new-order" };
                 } else {
-                    cat = {slug: "up-sell"};
+                    cat = { slug: "up-sell" };
                 }
                 setCurrentCategory(cat.slug);
             }
             console.log('activeOrder', activeOrder, ordersData);
             return;
         }
-        
+
         localStorage.setItem('current_cat', cat.slug);
         setIsCategoryDisabled(true); // Disable category selection when a category is selected
- 
+
         if (!cat.slug.match("new-order")) {
             handleNewOrder(cat);
         }
@@ -307,20 +355,18 @@ const Menu = () => {
                         label: 'Normal',
                         className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
                         onClick: () => {
-                            if (cat.slug.match("new-order")) {
-                                handleNewOrder(cat);
-                            }
-                            handleSaveOrder(cat, order, "normal");
+                            handleNewOrder(cat).then(()=>{
+                                handleSaveOrder(cat, activeOrderData, "normal");
+                            });
                         }
                     },
                     {
                         label: 'Homeless',
                         className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
                         onClick: () => {
-                            if (cat.slug.match("new-order")) {
-                                handleNewOrder(cat);
-                            }
-                            handleSaveOrder(cat, order, "homeless");
+                            handleNewOrder(cat).then(()=>{
+                                handleSaveOrder(cat, activeOrderData, "homeless");
+                            });
                         }
                     }
                 ]
@@ -410,7 +456,7 @@ const Menu = () => {
                                     // onClick={() => Router.push('/logistics/menu/rts')}
                                     onClick={() => {
                                         if (!isCategoryDisabled) {
-                                            redirectToProduct({slug: "rts"}, addedItemsData?.order);
+                                            redirectToProduct({ slug: "rts" }, addedItemsData?.order);
                                         }
                                     }}
                                     className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "rts" && "active"} ${isCategoryDisabled && currentCategory !== "rts" ? "disabled" : ""}`}
@@ -550,18 +596,18 @@ const Menu = () => {
                 {currentCategory && currentCategory.includes('new-order') && <div className='text-end w-100 px-4 pb-4'>
                     {upSellCategories && <button
                         type="button"
-                        className='btn btn-pill px-4 me-2'
+                        className='btn btn-pill px-4 me-2 bg-primary text-white'
                         onClick={() => {
                             // Set pending category change to be applied after successful API responses
                             setPendingCategoryChange(`${upSellCategories.slug}`);
-                            
+
                             // Set a timeout to clear pending category change if forms take too long (30 seconds)
                             const timeout = setTimeout(() => {
                                 setPendingCategoryChange(null);
                                 setPendingTimeout(null);
                             }, 30000);
                             setPendingTimeout(timeout);
-                            
+
                             if (senderFormRef.current) {
                                 senderFormRef.current.submit();
                             }
@@ -574,9 +620,16 @@ const Menu = () => {
                     </button>}
                     <button
                         type="button"
+                        className='btn btn-pill px-4 me-2'
+                        onClick={handleCancelOrder}
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
                         className='btn btn-pill px-4'
                         onClick={() => {
-                        
+
                             if (senderFormRef.current) {
                                 senderFormRef.current.submit();
                             }
@@ -595,7 +648,13 @@ const Menu = () => {
                 </div>}
                 {console.log('currentCategory', currentCategory)}
                 {currentCategory && (currentCategory.includes('up-sell') || currentCategory.includes('rts')) && <div className='text-end w-100 px-4 pb-4'>
-             
+                    <button
+                        type="button"
+                        className='btn btn-pill px-4 me-2'
+                        onClick={handleCancelOrder}
+                    >
+                        Cancel
+                    </button>
                     <button
                         type="button"
                         className='btn btn-pill px-4'
@@ -638,10 +697,10 @@ const Menu = () => {
                         details={addedItemsData}
                         items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax, ...o }))}
                         discounts={[]}
-                        summary={{ discount: 0, taxLabel: 'SST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
+                        summary={{ discount: 0, taxLabel: 'SST', gstTaxLabel: 'GST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, gstTax: addedItemsData.sg_tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
                         currency={'RM'}
                         setSelectedCategory={setCurrentCategory}
-                        onSave={() => {loadCartData }}
+                        onSave={() => { loadCartData }}
                         onCheckout={handleCheckout}
                         onOrderAdded={handleOrderAdded}
                         onOrderDeleted={handleOrderDeleted}

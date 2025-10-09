@@ -1,5 +1,5 @@
-import Router from "next/router";
 import React, { useState } from "react";
+import ReactDOM from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { useFormik } from "formik";
@@ -67,8 +67,10 @@ const PaymentReferenceModal = () => {
         }
     });
 
-    return (
-        <div className="modal fade modal-xl" id="paymentReferenceModal" tabIndex="-1" aria-labelledby="paymentModalLabel">
+    if (typeof window === 'undefined') return null;
+
+    return ReactDOM.createPortal(
+        <div className="modal fade modal-xl" id="paymentReferenceModal" tabIndex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
             <div className="modal-dialog">
                 <div className="modal-content p-3 text-center">
                     <form onSubmit={formik.handleSubmit}>
@@ -80,8 +82,7 @@ const PaymentReferenceModal = () => {
                                     type="text"
                                     id="reference_number"
                                     name="reference_number"
-                                    className={`form-control w-100 payment-key-box fs-4 ${formik.errors.reference_number && formik.touched.reference_number ? 'is-invalid' : ''
-                                        }`}
+                                    className={`form-control w-100 payment-key-box fs-4 ${formik.errors.reference_number && formik.touched.reference_number ? 'is-invalid' : ''}`}
                                     style={{ maxWidth: "100%", textAlign: 'center' }}
                                     value={formik.values.reference_number}
                                     onChange={formik.handleChange}
@@ -161,7 +162,8 @@ const PaymentReferenceModal = () => {
                     </form>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

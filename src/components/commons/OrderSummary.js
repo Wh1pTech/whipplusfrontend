@@ -504,6 +504,10 @@ const OrderSummary = ({
                         <span>{summary.taxLabel || 'SST'}</span>
                         <span>{currency}{Number(summary.tax || 0).toFixed(2)}</span>
                     </div>
+                   { summary && summary.gstTax && <div className='d-flex justify-content-between'>
+                        <span>{summary?.gstTaxLabel || 'GST'}</span>
+                        <span>{currency}{Number(summary.gstTax || 0).toFixed(2)}</span>
+                    </div>}
 
                     <div className='' style={{ borderBottom: '1px dashed #D0D0D0' }} />
                     <div className='d-flex justify-content-between fw-semibold'>

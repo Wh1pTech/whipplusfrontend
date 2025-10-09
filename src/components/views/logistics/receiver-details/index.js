@@ -1556,8 +1556,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             <input
                                                                 type="number"
                                                                 onWheel={(e) => e.preventDefault()} // scroll disable
+                                                                onFocus={(e) => {
+                                                                    if (formik.values.parcel_weight === 0 || e.target.value === '0') {
+                                                                        formik.setFieldValue('parcel_weight', '');
+                                                                    }
+                                                                }}
                                                                 name="parcel_weight"
-                                                                value={formik.values.parcel_weight}
+                                                                value={formik.values.parcel_weight === 0 ? '' : formik.values.parcel_weight}
                                                                 className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`}
                                                                 id="parcel_weight"
                                                                 placeholder="Insert weight"
@@ -1832,9 +1837,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 disabled={showDeclarationPopup}
                                                                 onChange={(e) => {
                                                                     formik.setFieldValue('insurance_enabled', e.target.checked);
-                                                                    if (!e.target.checked) {
-                                                                        formik.setFieldValue('insurance_value', 0);
-                                                                    }
+                                                                    // if (!e.target.checked) {
+                                                                    //     formik.setFieldValue('insurance_value', 0);
+                                                                    // }
                                                                 }}
                                                             />
                                                         </div>
@@ -1886,7 +1891,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         placeholder="1.5%"
                                                                         min="0"
                                                                         step="0.1"
-                                                                        disabled={showDeclarationPopup}
+                                                                        disabled={showDeclarationPopup || (formik.values && (formik.values.country === 'MY' || formik.values.country === 'SG'))}
                                                                     />
                                                                     <small className="text-muted">
                                                                         Based on {formik.values.country === 'MY' ? 'Malaysia' : formik.values.country === 'SG' ? 'Singapore' : 'Selected Country'}
