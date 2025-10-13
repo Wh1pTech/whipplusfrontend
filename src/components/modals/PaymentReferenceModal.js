@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -28,6 +28,31 @@ const PaymentReferenceModal = () => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
     const activeOrderData = useSelector(state => state.data.activeOrderData);
+
+    // Handle modal accessibility and state management
+    useEffect(() => {
+        const modalElement = document.getElementById('paymentReferenceModal');
+        if (modalElement) {
+            const handleModalShow = () => {
+                modalElement.removeAttribute('aria-hidden');
+            };
+            const handleModalHide = () => {
+                console.log("🔍 [PAYMENT FLOW DEBUG] PaymentReferenceModal hidden event triggered");
+                modalElement.setAttribute('aria-hidden', 'true');
+                // Reset form when modal is hidden
+                formik.resetForm();
+                console.log("🔍 [PAYMENT FLOW DEBUG] PaymentReferenceModal form reset");
+            };
+
+            modalElement.addEventListener('shown.bs.modal', handleModalShow);
+            modalElement.addEventListener('hidden.bs.modal', handleModalHide);
+
+            return () => {
+                modalElement.removeEventListener('shown.bs.modal', handleModalShow);
+                modalElement.removeEventListener('hidden.bs.modal', handleModalHide);
+            };
+        }
+    }, []);
 
     const formik = useFormik({
         initialValues: {
@@ -70,7 +95,7 @@ const PaymentReferenceModal = () => {
     if (typeof window === 'undefined') return null;
 
     return ReactDOM.createPortal(
-        <div className="modal fade modal-xl" id="paymentReferenceModal" tabIndex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div className="modal fade modal-xl" id="paymentReferenceModal" tabIndex="-1" aria-labelledby="paymentModalLabel" data-bs-backdrop="static" data-bs-keyboard="false">
             <div className="modal-dialog">
                 <div className="modal-content p-3 text-center">
                     <form onSubmit={formik.handleSubmit}>
@@ -146,7 +171,10 @@ const PaymentReferenceModal = () => {
                                     id="cancelPaymentRef"
                                     className="btn btn-light bg-white px-5 py-3 border border-light-subtle"
                                     data-bs-dismiss="modal"
-                                    onClick={() => formik.resetForm()}
+                                    onClick={() => {
+                                        console.log("🔍 [PAYMENT FLOW DEBUG] Cancel button clicked in PaymentReferenceModal");
+                                        formik.resetForm();
+                                    }}
                                 >
                                     Cancel
                                 </button>

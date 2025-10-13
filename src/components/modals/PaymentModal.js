@@ -5,7 +5,7 @@ import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Modal from 'react-bootstrap/Modal';
 
-const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentModal, setHidePaymentModal, activeOrderData, orderId }) => {
+const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentModal, setHidePaymentModal, setPaymentModalTrigger, activeOrderData, orderId }) => {
     const [display, setDisplay] = useState("");
     const [cartLoading, setCartLoading] = useState(false);
     const [total, setTotal] = useState(0);
@@ -66,8 +66,11 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
 
 
     const createPayment = () => {
+        console.log("🔍 [PAYMENT FLOW DEBUG] createPayment called in PaymentModal");
+        console.log("🔍 [PAYMENT FLOW DEBUG] Payment type:", type);
         setCartLoading(true);
         if (type === 'card') {
+            console.log("🔍 [PAYMENT FLOW DEBUG] Processing card payment");
             const payload = {
                 payment_method: type,
             }
@@ -76,11 +79,13 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
             // }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
+                    console.log("🔍 [PAYMENT FLOW DEBUG] Card payment API success, setting hidePaymentModal to true");
                     dispatch(setActiveOrderData(response.data));
                     if (response.orders) {
                         dispatch(setOrders(response.orders));
                     }
-                    setHidePaymentModal(true)
+                    setHidePaymentModal(true);
+                    setPaymentModalTrigger(prev => prev + 1);
                     setCartLoading(false);
                 } else {
                     setCartLoading(false);
@@ -89,6 +94,7 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
             }
             )
         } else {
+            console.log("🔍 [PAYMENT FLOW DEBUG] Processing non-card payment (cash/wallet)");
             const payload = {
                 payment_status: "paid",
                 payment_method: type,
@@ -101,11 +107,13 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
             // }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
+                    console.log("🔍 [PAYMENT FLOW DEBUG] Non-card payment API success, setting hidePaymentModal to true");
                     dispatch(setActiveOrderData(response.data));
                     if (response.orders) {
                         dispatch(setOrders(response.orders));
                     }
-                    setHidePaymentModal(true)
+                    setHidePaymentModal(true);
+                    setPaymentModalTrigger(prev => prev + 1);
                     setCartLoading(false);
                 } else {
                     setCartLoading(false);

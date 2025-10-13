@@ -177,55 +177,107 @@ const TransactionDetails = () => {
 
 
     return (
-        <div className=" mt-4">
-            <div className='d-flex flex-row justify-content-between'>
-                <div className="d-flex align-items-center mb-4">
-                    <button
-                        className="btn btn-danger me-2"
-                        onClick={() => router.back()}>
-                        <i className="bi bi-arrow-left mx-1"></i>Back
-                    </button>
-                    <h2 className="fs-22 fw-bold mb-0">Transaction Details</h2>
-                </div>
-                <div>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => printOrderInvoice(orderId)}>
-                        <i className="bi bi-printer mx-1"></i>Print Invoice
-                    </button>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => thermalPrintInvoice(orderId)}>
-                        <i className="bi bi-printer mx-1"></i>Print Thermal Invoice
-                    </button>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => airwayInvoicePrintInvoice(orderId)}>
-                        <i className="bi bi-printer mx-1"></i>Print Airway Invoice
-                    </button>
-                    {can("access", "update orders") && <>
-                        <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => {
-                            if (editTransaction) {
-                                formik1.handleSubmit();
-                            } else {
-                                setEditTransaction(true);
-                            }
-                        }} >
-                            {editTransaction ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editTransaction ? "Edit Transaction" : "Transaction"}
-                        </button>
+        <div className="bg-theme min-vh-100">
+            {/* Header Section */}
+            <div className="bg-white shadow-sm border-bottom">
+                <div className="container-fluid py-3">
+                    <div className='d-flex flex-row justify-content-between align-items-center'>
+                        <div className="d-flex align-items-center">
+                            <button
+                                className="btn btn-outline-primary me-3 d-flex align-items-center"
+                                onClick={() => router.back()}
+                                style={{ 
+                                    borderColor: 'var(--default-color)', 
+                                    color: 'var(--default-color)',
+                                    borderRadius: '8px',
+                                    padding: '8px 16px'
+                                }}>
+                                <i className="bi bi-arrow-left me-2"></i>Back
+                            </button>
+                            <div>
+                                <h1 className="fs-22 fw-bold mb-0 text-dark">Kedai Logistic</h1>
+                                <h2 className="fs-18 fw-semibold mb-0 text-secondary">Transaction Details</h2>
+                            </div>
+                        </div>
+                        <div className="d-flex flex-wrap gap-2">
+                            <button 
+                                className='btn btn-primary d-flex align-items-center' 
+                                disabled={loading} 
+                                onClick={() => printOrderInvoice(orderId)}
+                                style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                <i className="bi bi-printer me-2"></i>Print Invoice
+                            </button>
+                            <button 
+                                className='btn btn-primary d-flex align-items-center' 
+                                disabled={loading} 
+                                onClick={() => thermalPrintInvoice(orderId)}
+                                style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                <i className="bi bi-printer me-2"></i>Print Thermal Invoice
+                            </button>
+                            <button 
+                                className='btn btn-primary d-flex align-items-center' 
+                                disabled={loading} 
+                                onClick={() => airwayInvoicePrintInvoice(orderId)}
+                                style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                <i className="bi bi-printer me-2"></i>Print Airway Invoice
+                            </button>
+                            {can("access", "update orders") && <>
+                                <button 
+                                    className='btn btn-outline-primary d-flex align-items-center' 
+                                    disabled={loading} 
+                                    onClick={() => {
+                                        if (editTransaction) {
+                                            formik1.handleSubmit();
+                                        } else {
+                                            setEditTransaction(true);
+                                        }
+                                    }}
+                                    style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                    {editTransaction ? <i className="bi bi-pencil me-2"></i> : <i className="bi bi-lock-fill me-2"></i>} 
+                                    {editTransaction ? "Edit Transaction" : "Transaction"}
+                                </button>
 
-                        {showAddress && <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setEditAddress(!editAddress)} >
-                            {editAddress ? <i className="bi bi-pencil"></i> : <i className="bi bi-lock-fill"></i>} {editAddress ? "Address" : "Address"}
-                        </button>}
-                        <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowAddress(!showAddress)} >
-                            {showAddress ? "Address" : "Address"} {showAddress ? <i className="bi bi-eye-slash mx-1"></i> : <i className="bi bi-eye mx-1"></i>}
-                        </button>
-                    </>}
-                    <button className='btn btn-danger me-2 ' disabled={loading} onClick={() => setShowEmailModal(true)}>
-                        <i className="bi bi-envelope mx-1"></i>Email
-                    </button>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={() => printContent()}>
-                        <i className="bi bi-printer mx-1"></i>Print
-                    </button>
-                    <button className='btn btn-danger me-2' disabled={loading} onClick={handleDownloadPDF}>
-                        <i className="bi bi-download mx-1"></i>Download
-                    </button>
+                                {showAddress && <button 
+                                    className='btn btn-outline-primary d-flex align-items-center' 
+                                    disabled={loading} 
+                                    onClick={() => setEditAddress(!editAddress)}
+                                    style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                    {editAddress ? <i className="bi bi-pencil me-2"></i> : <i className="bi bi-lock-fill me-2"></i>} 
+                                    Address
+                                </button>}
+                                <button 
+                                    className='btn btn-outline-primary d-flex align-items-center' 
+                                    disabled={loading} 
+                                    onClick={() => setShowAddress(!showAddress)}
+                                    style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                    {showAddress ? <i className="bi bi-eye-slash me-2"></i> : <i className="bi bi-eye me-2"></i>}
+                                    Address
+                                </button>
+                            </>}
+                            <button 
+                                className='btn btn-outline-primary d-flex align-items-center' 
+                                disabled={loading} 
+                                onClick={() => setShowEmailModal(true)}
+                                style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                <i className="bi bi-envelope me-2"></i>Email
+                            </button>
+                            <button 
+                                className='btn btn-outline-primary d-flex align-items-center' 
+                                disabled={loading} 
+                                onClick={() => printContent()}
+                                style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                <i className="bi bi-printer me-2"></i>Print
+                            </button>
+                            <button 
+                                className='btn btn-outline-primary d-flex align-items-center' 
+                                disabled={loading} 
+                                onClick={handleDownloadPDF}
+                                style={{ borderRadius: '8px', padding: '8px 16px' }}>
+                                <i className="bi bi-download me-2"></i>Download
+                            </button>
+                        </div>
+                    </div>
                 </div>
-
             </div>
             <div className='container py-3' ref={contentRef}>
                 {loading ? (

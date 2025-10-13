@@ -20,6 +20,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const [cartAmount, setCartAmount] = useState(cartItemsData && cartItemsData.order ? cartItemsData.order : {});
     const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
+    const [paymentModalTrigger, setPaymentModalTrigger] = useState(0);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const [einvoiceReceiptModal, setEinvoiceReceiptModal] = useState(false);
@@ -61,6 +62,15 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
         }
     }, [activeOrderData?.payment_method]);
 
+    // Reset hidePaymentModal when payment type changes
+    useEffect(() => {
+        console.log("🔍 [PAYMENT FLOW DEBUG] Payment type changed useEffect triggered");
+        console.log("🔍 [PAYMENT FLOW DEBUG] New paymentType:", paymentType);
+        console.log("🔍 [PAYMENT FLOW DEBUG] Current hidePaymentModal before reset:", hidePaymentModal);
+        console.log("🔍 [PAYMENT FLOW DEBUG] Resetting hidePaymentModal to false due to payment type change");
+        setHidePaymentModal(false);
+    }, [paymentType]);
+
     const addToCart = (payload) => {
         AddToCartAction(payload, (response, err) => {
             if (response) {
@@ -72,6 +82,10 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     };
 
     const handleSaveOrder = () => {
+        console.log("🔍 [PAYMENT FLOW DEBUG] handleSaveOrder called");
+        console.log("🔍 [PAYMENT FLOW DEBUG] Current paymentType:", paymentType);
+        console.log("🔍 [PAYMENT FLOW DEBUG] Current hidePaymentModal:", hidePaymentModal);
+        console.log("🔍 [PAYMENT FLOW DEBUG] Current isCashModalOpen:", isCashModalOpen);
 
         console.log("activeOrderData", activeOrderData?.rts_amount);
         if (cartData && cartData.length === 0 && (!activeOrderData?.rts_amount || activeOrderData?.rts_amount == '0.00' || activeOrderData?.rts_amount == '')) {
@@ -117,6 +131,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             }
 
 
+            console.log("🔍 [PAYMENT FLOW DEBUG] Setting showPaymentModal to true");
             setShowPaymentModal(true);
             // setCashBalanceConfirmed(false);
 
@@ -139,39 +154,68 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
         }
     };
     useEffect(() => {
+        console.log("🔍 [PAYMENT FLOW DEBUG] hidePaymentModal useEffect triggered");
+        console.log("🔍 [PAYMENT FLOW DEBUG] hidePaymentModal:", hidePaymentModal);
+        console.log("🔍 [PAYMENT FLOW DEBUG] paymentType:", paymentType);
+        console.log("🔍 [PAYMENT FLOW DEBUG] isCashModalOpen:", isCashModalOpen);
+        console.log("🔍 [PAYMENT FLOW DEBUG] paymentModalTrigger:", paymentModalTrigger);
+        
         if (hidePaymentModal) {
+            console.log("🔍 [PAYMENT FLOW DEBUG] hidePaymentModal is true, processing payment flow");
             // Get the modal instance
-
             setShowPaymentModal(false);
+            console.log("🔍 [PAYMENT FLOW DEBUG] setShowPaymentModal(false) called");
 
             if (paymentType === "card") {
+                console.log("🔍 [PAYMENT FLOW DEBUG] Payment type is CARD, showing reference modal");
                 const modalReferenceElement = document.getElementById('paymentReferenceModal');
-                const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-                if (referencemodal) {
-                    referencemodal.show();
+                console.log("🔍 [PAYMENT FLOW DEBUG] modalReferenceElement found:", !!modalReferenceElement);
+                if (modalReferenceElement) {
+                    // Remove aria-hidden before showing modal
+                    modalReferenceElement.removeAttribute('aria-hidden');
+                    const referencemodal = new bootstrap.Modal(modalReferenceElement);
+                    if (referencemodal) {
+                        console.log("🔍 [PAYMENT FLOW DEBUG] Showing reference modal");
+                        referencemodal.show();
+                    }
                 }
             } else {
+                console.log("🔍 [PAYMENT FLOW DEBUG] Payment type is NOT card, showing cash modal");
+                console.log("🔍 [PAYMENT FLOW DEBUG] Calling dispatch(setIsCashModalOpen(true))");
                 dispatch(setIsCashModalOpen(true));
+                console.log("🔍 [PAYMENT FLOW DEBUG] dispatch(setIsCashModalOpen(true)) completed");
             }
+            
+            // Reset hidePaymentModal state after processing
+            console.log("🔍 [PAYMENT FLOW DEBUG] Resetting hidePaymentModal to false");
+            setHidePaymentModal(false);
         }
-    }, [hidePaymentModal]);
+    }, [hidePaymentModal, paymentType, paymentModalTrigger]);
     useEffect(() => {
         if (emailReceiptModal) {
             setEmailReceiptModal(false);
             dispatch(setIsCashModalOpen(false));
             const modalReferenceElement = document.getElementById('emailReceiptModal');
-            const referencemodal = new bootstrap.Modal(modalReferenceElement);// Retrieve the modal instance
-            if (referencemodal) {
-                referencemodal.show();
+            if (modalReferenceElement) {
+                // Remove aria-hidden before showing modal
+                modalReferenceElement.removeAttribute('aria-hidden');
+                const referencemodal = new bootstrap.Modal(modalReferenceElement);
+                if (referencemodal) {
+                    referencemodal.show();
+                }
             }
         }
         if (einvoiceReceiptModal) {
             dispatch(setIsCashModalOpen(false));
             setEinvoiceReceiptModal(false);
             const modalReferenceElementeinvoice = document.getElementById('einvoiceReceiptModal');
-            const referencemodaleinvoice = new bootstrap.Modal(modalReferenceElementeinvoice);// Retrieve the modal instance
-            if (referencemodaleinvoice) {
-                referencemodaleinvoice.show();
+            if (modalReferenceElementeinvoice) {
+                // Remove aria-hidden before showing modal
+                modalReferenceElementeinvoice.removeAttribute('aria-hidden');
+                const referencemodaleinvoice = new bootstrap.Modal(modalReferenceElementeinvoice);
+                if (referencemodaleinvoice) {
+                    referencemodaleinvoice.show();
+                }
             }   
         }
     }, [emailReceiptModal, einvoiceReceiptModal]);
@@ -200,6 +244,9 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     }
 
     const handleSelectPaymentType = (type) => {
+        console.log("🔍 [PAYMENT FLOW DEBUG] handleSelectPaymentType called with type:", type);
+        console.log("🔍 [PAYMENT FLOW DEBUG] Current paymentType before change:", paymentType);
+        
         // if (activeOrderData?.payment_method == 'cod') {
         //     setPaymentType('cod');
         //     return false;
@@ -208,6 +255,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             payment_method: type
         }
         setPaymentType(type);
+        console.log("🔍 [PAYMENT FLOW DEBUG] setPaymentType called with:", type);
         dispatch(setActiveOrderData({ ...activeOrderData, payment_method: type }));
         payemntMethodsSelectAction(paylaod, (response, err) => {
             if (response) {
@@ -505,7 +553,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 </div>
             </div >
             {showDiscountModal && <DiscountPopup showDiscountModal={showDiscountModal} setShowDiscountModal={setShowDiscountModal} setUpdateCart={() => setUpdateCart(updateCart + 1)} />}
-            {showPaymentModal && <PaymentModal isSingleOrder={true} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={cartItemsData?.order?.id} />}
+            {showPaymentModal && <PaymentModal isSingleOrder={true} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={cartItemsData} setHidePaymentModal={(data) => setHidePaymentModal(data)} setPaymentModalTrigger={setPaymentModalTrigger} orderId={cartItemsData?.order?.id} />}
             <PaymentReferenceModal />
             {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={[ordersData]} setEinvoiceReceiptModal={(data) => setEinvoiceReceiptModal(data)} />}
             <EmailReceiptModal />
