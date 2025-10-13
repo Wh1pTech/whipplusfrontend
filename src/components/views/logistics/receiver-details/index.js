@@ -1557,7 +1557,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     <div className="row g-2">
                                                         <label className="col-4 col-form-label fs-16">Order No.</label>
                                                         <div className="col-8">
-                                                            <input type="text" name="parcel_size" value={formik.values.order_number} className={`form-control p-2 ${formik.errors.order_number && formik.touched.order_number && "error"}`} id="order_number" placeholder="Insert Order number" onChange={formik.handleChange} />
+                                                            <input type="text" name="order_number" value={formik.values.order_number} className={`form-control p-2 ${formik.errors.order_number && formik.touched.order_number && "error"}`} id="order_number" placeholder="Insert Order number" onChange={formik.handleChange} />
                                                             {formik.errors.order_number && formik.touched.order_number && (
                                                                 <p className=" text-danger">{formik.errors.order_number}</p>
                                                             )}
