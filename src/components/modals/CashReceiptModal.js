@@ -292,14 +292,14 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                         )}
                     </div>
                     {!loading && <><div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
-                        <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => printOrderInvoice()}>Print Receipt</button>
-                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoicemulti()}>All order Thermal Print</button>}
-                        <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoice()}>Thermal Print</button>
+                        <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => printOrderInvoice()}>A4 Receipt</button>
+                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoicemulti()}>80MM Receipt (All)</button>}
+                        <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} onClick={() => thermalPrintInvoice()}>80MM Receipt</button>
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
                         <button type="button" disabled={loading} className="btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} data-bs-dismiss="modal" onClick={() => confirmCheckout()}>Email Receipt</button>
-                        {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway Invoice</button>}
-                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoicemulti()}>All Airway Invoices</button>}
+                        {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway</button>}
+                        {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoicemulti()}>Airway (All)</button>}
                     </div>
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
 

@@ -852,6 +852,84 @@ const TransactionDetails = () => {
                             </div>
                         )}
                     </div> : null}
+
+                    {/* Upsell Items Section */}
+                    {transaction?.order?.carts && transaction.order.carts.length > 0 && (
+                        <div className='mt-4 mb-4'>
+                            <div className="card">
+                                <div className="card-header bg-primary text-white">
+                                    <h5 className='mb-0'>
+                                        <i className="bi bi-tags me-2"></i>
+                                        Upsell Items
+                                    </h5>
+                                </div>
+                                <div className="card-body">
+                                    <div className="table-responsive">
+                                        <table className="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Product Name</th>
+                                                    <th>Quantity</th>
+                                                    <th>Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {transaction.order.carts
+                                                    .filter(cart => 
+                                                        cart.product && 
+                                                        cart.product.categories && 
+                                                        cart.product.categories.some(category => category.is_upsell === 1)
+                                                    )
+                                                    .map((cart, index) => (
+                                                        <tr key={index}>
+                                                            <td>
+                                                                <div className="d-flex align-items-center">
+                                                                    <div>
+                                                                        <strong>{cart.product_name || cart.product?.title}</strong>
+                                                                        {cart.note && (
+                                                                            <div className="text-muted small">
+                                                                                <i className="bi bi-chat-text me-1"></i>
+                                                                                {cart.note}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <span className="badge bg-primary">
+                                                                    {cart.quantity}
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <strong className="text-danger">
+                                                                    RM {cart.amount}
+                                                                </strong>
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                            
+                                    
+                                    {/* Show message if no upsell items */}
+                                    {transaction.order.carts
+                                        .filter(cart => 
+                                            cart.product && 
+                                            cart.product.categories && 
+                                            cart.product.categories.some(category => category.is_upsell === 1)
+                                        ).length === 0 && (
+                                        <div className="text-center py-4">
+                                            <i className="bi bi-tags text-muted" style={{ fontSize: '3rem' }}></i>
+                                            <p className="text-muted mt-2">No upsell items found in this transaction</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
                 )}
             </div>

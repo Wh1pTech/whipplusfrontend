@@ -596,7 +596,21 @@ const Menu = () => {
                 {currentCategory && currentCategory.includes('new-order') && <div className='text-end w-100 px-4 pb-4'>
                     {upSellCategories && <button
                         type="button"
-                        className='btn btn-pill px-4 me-2 bg-primary text-white'
+                        className='btn btn-pill px-4 me-2'
+                        style={{
+                            backgroundColor: 'var(--default-color)',
+                            color: 'var(--font-color-white)',
+                            border: '1px solid var(--default-color)',
+                            transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.backgroundColor = 'var(--default-color-100)';
+                            e.target.style.borderColor = 'var(--default-color-100)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.backgroundColor = 'var(--default-color)';
+                            e.target.style.borderColor = 'var(--default-color)';
+                        }}
                         onClick={() => {
                             // Set pending category change to be applied after successful API responses
                             setPendingCategoryChange(`${upSellCategories.slug}`);
@@ -621,6 +635,20 @@ const Menu = () => {
                     <button
                         type="button"
                         className='btn btn-pill px-4 me-2'
+                        style={{
+                            backgroundColor: 'var(--color-light-red-50)',
+                            color: 'var(--font-color-black)',
+                            border: '1px solid var(--default-color)',
+                            transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.backgroundColor = '#ffc7d2';
+                            e.target.style.borderColor = 'var(--default-color-100)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.backgroundColor = 'var(--color-light-red-50)';
+                            e.target.style.borderColor = 'var(--default-color)';
+                        }}
                         onClick={handleCancelOrder}
                     >
                         Cancel
@@ -628,6 +656,20 @@ const Menu = () => {
                     <button
                         type="button"
                         className='btn btn-pill px-4'
+                        style={{
+                            backgroundColor: '#FFF0F0',
+                            color: 'var(--font-color-black)',
+                            border: '1px solid var(--default-color)',
+                            transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.backgroundColor = '#ffe8e8';
+                            e.target.style.borderColor = 'var(--default-color-100)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.backgroundColor = '#FFF0F0';
+                            e.target.style.borderColor = 'var(--default-color)';
+                        }}
                         onClick={() => {
 
                             if (senderFormRef.current) {
@@ -651,6 +693,20 @@ const Menu = () => {
                     <button
                         type="button"
                         className='btn btn-pill px-4 me-2'
+                        style={{
+                            backgroundColor: 'var(--color-light-red-50)',
+                            color: 'var(--font-color-black)',
+                            border: '1px solid var(--default-color)',
+                            transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.backgroundColor = '#ffc7d2';
+                            e.target.style.borderColor = 'var(--default-color-100)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.backgroundColor = 'var(--color-light-red-50)';
+                            e.target.style.borderColor = 'var(--default-color)';
+                        }}
                         onClick={handleCancelOrder}
                     >
                         Cancel
@@ -658,6 +714,20 @@ const Menu = () => {
                     <button
                         type="button"
                         className='btn btn-pill px-4'
+                        style={{
+                            backgroundColor: '#FFF0F0',
+                            color: 'var(--font-color-black)',
+                            border: '1px solid var(--default-color)',
+                            transition: 'all 0.2s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.backgroundColor = '#ffe8e8';
+                            e.target.style.borderColor = 'var(--default-color-100)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.backgroundColor = '#FFF0F0';
+                            e.target.style.borderColor = 'var(--default-color)';
+                        }}
                         onClick={() => {
                             setCurrentCategory(null);
                             setIsCategoryDisabled(false); // Re-enable category selection after confirmation
