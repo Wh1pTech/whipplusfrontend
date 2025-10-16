@@ -689,9 +689,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     // Handle declaration form logic
                     if (address.state) {
                         const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                            address.postcode,
+                            address.country,
                             address.state,
-                            address.country
                         );
                         if (shouldEnableDeclaration) {
                             formUpdates.declaration_form = 1;
@@ -1978,7 +1977,10 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 </>
                                             )}
 
-                                            {(user?.branch.is_cold_chain == 1) && <div className="mb-3 row g-3">
+                                            {(user?.branch.is_cold_chain == 1 &&  !validatePostcodeForDeclaration(
+                                                                        formik.values.country,
+                                                                        formik.values.state
+                                                                    )) && <div className="mb-3 row g-3">
                                                 <div className="col-12">
                                                     <div className="row g-2">
                                                         <label htmlFor="cold_chain_enabled" className="col-2 col-form-label fs-16">Cold Chain</label>
@@ -2005,7 +2007,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                             {(user?.branch.is_cold_chain == 1 && (formik.values.cold_chain_enabled === 1 || formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === "1")) && (
                                                 <>
                                                     <div className="mb-3 row g-3">
-                                                        <div className="col-md-6">
+                                                        {/* <div className="col-md-6">
                                                             <div className="row g-2">
                                                                 <label className="col-4 col-form-label fs-16">Value (RM)</label>
                                                                 <div className="col-8">
@@ -2031,7 +2033,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     )}
                                                                 </div>
                                                             </div>
-                                                        </div>
+                                                        </div> */}
 
                                                         <div className="col-md-6">
                                                             <div className='row g-2'>
