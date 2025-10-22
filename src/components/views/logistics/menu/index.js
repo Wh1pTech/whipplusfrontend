@@ -670,14 +670,19 @@ const Menu = () => {
                             e.target.style.backgroundColor = '#FFF0F0';
                             e.target.style.borderColor = 'var(--default-color)';
                         }}
-                        onClick={() => {
-
+                        onClick={async () => {
+                            // Submit sender form first
                             if (senderFormRef.current) {
                                 senderFormRef.current.submit();
+                                // Wait a bit to ensure sender form submission completes
+                                await new Promise(resolve => setTimeout(resolve, 100));
                             }
+                            
+                            // Then submit receiver form
                             if (receiverFormRef.current) {
                                 receiverFormRef.current.submit();
                             }
+                            
                             setIsCategoryDisabled(false); // Re-enable category selection after confirmation
                             router.push({
                                 pathname: router.pathname,

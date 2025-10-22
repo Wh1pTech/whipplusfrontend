@@ -4,11 +4,18 @@
     animation: skeleton-loading 1s linear infinite alternate;
 }
 
+.skeleton-text {
+    background: #e0e0e0;
+    border-radius: 4px;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
 .skeleton-title {
     height: 24px;
     width: 200px;
     border-radius: 4px;
     background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
 }
 
 .skeleton-label {
@@ -17,6 +24,48 @@
     border-radius: 4px;
     background: #e0e0e0;
     margin-bottom: 8px;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-value {
+    height: 20px;
+    width: 80px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-large-value {
+    height: 28px;
+    width: 100px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    margin-bottom: 4px;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-small {
+    height: 12px;
+    width: 150px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-badge {
+    height: 24px;
+    width: 60px;
+    border-radius: 12px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-button {
+    height: 38px;
+    width: 80px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
 }
 
 .skeleton-input {
@@ -24,6 +73,15 @@
     width: 100%;
     border-radius: 4px;
     background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-alert {
+    height: 60px;
+    width: 100%;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
 }
 
 @keyframes skeleton-loading {
