@@ -396,7 +396,7 @@ const OrderSummary = ({
                                 </div>
                             )}
                             {it.carts.map((cart) => (
-                                cart.amount > 0 && (
+                                
                                     <div className='d-flex flex-column gap-2 mt-2'>
 
                                         <div className='d-flex justify-content-between' key={cart.id}>
@@ -420,7 +420,7 @@ const OrderSummary = ({
 
                                     </div>
 
-                                )
+                                
                             ))}
                             {it?.payment_method_amount > 0 && (
                                 <div className='d-flex justify-content-between mt-2'>
