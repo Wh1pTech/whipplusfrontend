@@ -697,6 +697,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         }
                     }
 
+                    if (address.declaration_agreed_at) {
+                        formUpdates.declaration_agreed_at = address.declaration_agreed_at;
+                        setDeclarationAgreed(true);
+                    } else {
+                        formUpdates.declaration_agreed_at = '';
+                        setDeclarationAgreed(false);
+                    }
                     // Handle existing files
                     if (address.item_image_url) {
                         formUpdates.item_image_url = address.item_image_url;
