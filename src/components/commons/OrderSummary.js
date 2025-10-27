@@ -414,7 +414,7 @@ const OrderSummary = ({
                                                     <div className='text-muted' style={{ fontSize: 12 }}>- {cart?.note}</div>
                                                 ) : null}
                                             </div>
-                                            <div className='text-end'>{currency}{Number(cart?.price || 0).toFixed(2)}</div>
+                                            <div className='text-end'>{currency}{Number(cart?.amount || 0).toFixed(2)}</div>
                                         </div>
 
                                     </div>
