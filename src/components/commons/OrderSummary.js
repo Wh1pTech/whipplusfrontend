@@ -377,7 +377,7 @@ const OrderSummary = ({
                                         <div className='text-muted' style={{ fontSize: 12 }}>- {it.note}</div>
                                     ) : null}
                                 </div>
-                                <div className='fw-semibold'>{currency}{Number(it.payment_method_amount > 0 ? it.cod_actual_order_amount : it.total_amount || 0).toFixed(2)}</div>
+                                <div className='fw-semibold'>{currency}{Number(it.payment_method_amount > 0 ? it.cod_total_amount : it.total_amount || 0).toFixed(2)}</div>
                             </div>
                             {it.shipping_price > 0 && (
                                 <div className='d-flex justify-content-between mt-2'>
@@ -414,7 +414,7 @@ const OrderSummary = ({
                                                     <div className='text-muted' style={{ fontSize: 12 }}>- {cart?.note}</div>
                                                 ) : null}
                                             </div>
-                                            <div className='text-end'>{currency}{Number(cart?.amount || 0).toFixed(2)}</div>
+                                            <div className='text-end'>{currency}{Number(cart?.price || 0).toFixed(2)}</div>
                                         </div>
 
                                     </div>
