@@ -190,7 +190,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
                 <div>
                     <div className="fs-16">{data?.title}</div>
-                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {data?.price}</div>}
+                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {Number(data?.price).toFixed(2)}</div>}
                     <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 

@@ -229,7 +229,7 @@ function Products() {
             dataField: null, text: 'Amount', formatter: (cellContent, row) => {
                 return (
                     <div>
-                        RM{row.price}
+                        RM{Number(row.price).toFixed(2)}
                     </div>
                 );
             }

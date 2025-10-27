@@ -89,7 +89,7 @@ const ProductListWithRedux = ({ viewType = 'grid' }) => {
                                     </p>
                                     <div className="mt-auto">
                                         <div className="d-flex justify-content-between align-items-center">
-                                            <span className="h5 text-primary">RM {product.price}</span>
+                                            <span className="h5 text-primary">RM {Number(product.price).toFixed(2)}</span>
                                             <span className={`badge ${product.status === 'active' ? 'bg-success' : 'bg-secondary'}`}>
                                                 {product.status}
                                             </span>
@@ -134,7 +134,7 @@ const ProductListWithRedux = ({ viewType = 'grid' }) => {
                                     <td>
                                         {product.categories?.map(cat => cat.title).join(', ')}
                                     </td>
-                                    <td>RM {product.price}</td>
+                                    <td>RM {Number(product.price).toFixed(2)}</td>
                                     <td>
                                         <span className={`badge ${product.status === 'active' ? 'bg-success' : 'bg-secondary'}`}>
                                             {product.status}
