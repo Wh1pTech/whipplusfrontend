@@ -33,7 +33,7 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
 
   useEffect(() => {
     if (token) {
-      getDiscounts({}, (response, err) => {
+      getDiscounts({ isProductDiscount: 0, is_active: 1 }, (response, err) => {
         if (response) {
           setDiscounts(response?.data);
         } else {
