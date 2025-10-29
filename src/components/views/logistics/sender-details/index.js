@@ -64,20 +64,16 @@ const customStyles = {
 };
 
 const createValidationSchema = (country) => {
-    const phoneRules = getPhoneValidation(country);
     return yup.object().shape({
         mobile_number: yup.string()
-            .required('Mobile Number is required')
-            .matches(phoneRules.pattern, `Please enter a valid ${phoneRules.description}`)
-            .min(phoneRules.min, `Phone number must be at least ${phoneRules.min} digits`)
-            .max(phoneRules.max, `Phone number must be at most ${phoneRules.max} digits`),
-    name: yup.string().required('Name is  required '),
-    email: yup.string().email('Invalid email').required('Email is  required '),
-    street_name: yup.string().required("Address 1 is required"),
-    postcode: yup.string().required("Post Code is required"),
-    city: yup.string().required('City is  required '),
-    state: yup.string().required('State is  required '),
-    country: yup.string().required('Country is  required ')
+            .required('Mobile Number is required'),
+        name: yup.string().required('Name is  required '),
+        email: yup.string().email('Invalid email').required('Email is  required '),
+        street_name: yup.string().required("Address 1 is required"),
+        postcode: yup.string().required("Post Code is required"),
+        city: yup.string().required('City is  required '),
+        state: yup.string().required('State is  required '),
+        country: yup.string().required('Country is  required ')
     });
 };
 
@@ -191,7 +187,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
         const country = formik.values.country || 'MY';
         const phoneRules = getPhoneValidation(country);
         const minLength = phoneRules.min;
-        
+
         if (type == "blur") {
             let pastedValue = event.target.value.replace(/[^0-9+]/g, '');
 
@@ -301,7 +297,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <div className="col-md-6">
                                         <div className='row g-2'>
                                             <label htmlFor="email" className="col-4 col-form-label fs-16">Email</label>

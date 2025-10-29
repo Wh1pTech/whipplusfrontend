@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { AddToCartAction, ViewAddedCartAction, getProductDiscounts } from "../actions";
 // import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
 // import { useDispatch } from "react-redux";
-import Router, { useRouter } from "next/router";
+import { useRouter } from "next/router";
 import DiscountProductPopup from "../commons/DiscountProductPopup";
 // Debounce utility function
 const debounce = (func, delay) => {
@@ -23,6 +23,8 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     const [showDiscountModal, setShowDiscountModal] = useState(false);
     const [discountData, setDiscountData] = useState([]);
     const [slug, setSlug] = useState('');
+    const [productPrice, setProductPrice] = useState(0);
+    const [productDiscount, setProductDiscount] = useState(0);
     // Function to update cart with new quantity
     const updateCartQuantity = useCallback((newQuantity, productSlug) => {
         if (!productSlug) return;
@@ -75,6 +77,8 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
         } else {
             newQuantity = 0;
             setQuantity(0);
+            setProductPrice(0);
+            setProductDiscount(0);
         }
         
         // If product is already added to cart, update cart with new quantity (debounced)
@@ -85,14 +89,26 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
             let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data?.id);
-            if (filteritem && filteritem.quantity > 0) {
-                setQuantity(filteritem.quantity);
+
+            if (filteritem) {
+                console.log('filteritem', filteritem);
+                setProductPrice(filteritem?.product?.price);
+                setProductDiscount(filteritem.price);
+                if (filteritem.quantity > 0) {
+                    setQuantity(filteritem.quantity);
+                } else {
+                    setQuantity(1);
+                }
             } else {
                 setQuantity(1);
+                setProductPrice(0);
+                setProductDiscount(0);
             }
         } else {
             // Set to 1 only when no cart data is available
             setQuantity(1);
+            setProductPrice(0);
+            setProductDiscount(0);
         }
     }, [cartItemsData?.cart, data]);
     const updateCartItems = () => {
@@ -199,7 +215,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
     return (
         <>
-        {showDiscountModal && <DiscountProductPopup setShowDiscountModal={setShowDiscountModal} discountData={discountData} addToCart={addToCart} slug={slug} />}
+        {showDiscountModal && <DiscountProductPopup setShowDiscountModal={setShowDiscountModal} discountData={discountData} addToCart={addToCart} slug={slug} productPrice={data?.price} />}
         <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
             <div className="d-flex  flex-row gap-4 ">
                 <div>
@@ -217,7 +233,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
                 <div>
                     <div className="fs-16">{data?.title}</div>
-                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {Number(data?.price).toFixed(2)}</div>}
+                    {productPrice > 0 ? <div className={ (productDiscount > 0 && productDiscount != productPrice) ? "text-decoration-line-through text-muted fs-15" : "text-primary fs-15"}>RM {Number(productPrice).toFixed(2)}</div>:data && data?.price > 0 && <div className="text-primary fs-15">RM {Number(data?.price).toFixed(2)}</div>}
+                    {((productDiscount > 0) && (productDiscount != productPrice) ) && <div className="text-danger fs-15">RM {Number(productDiscount).toFixed(2)}</div>}
+                    
                     <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 
