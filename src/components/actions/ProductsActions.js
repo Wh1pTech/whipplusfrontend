@@ -39,14 +39,20 @@ export const CreateProductAction = (payload, file, cb) => {
 };
 
 export const ViewProductsAction = (payload, cb) => {
+    console.log('🌐 ViewProductsAction API call started with payload:', payload);
     axios.get('/products', { params: payload })
         .then((response) => {
+            console.log('✅ ViewProductsAction API response received:', {
+                status: response.status,
+                hasData: !!response.data,
+                dataKeys: response.data ? Object.keys(response.data) : null
+            });
             if (response) {
                 return cb(response.data);
             }
         })
         .catch(err => {
-            console.log("err ", err);
+            console.log("❌ ViewProductsAction API error:", err);
             return cb(null, err);
         })
 }

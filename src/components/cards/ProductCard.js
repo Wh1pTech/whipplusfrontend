@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { AddToCartAction, ViewAddedCartAction } from "../actions";
+import { AddToCartAction, ViewAddedCartAction, getProductDiscounts } from "../actions";
 // import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
 // import { useDispatch } from "react-redux";
 import Router, { useRouter } from "next/router";
-
+import DiscountProductPopup from "../commons/DiscountProductPopup";
 // Debounce utility function
 const debounce = (func, delay) => {
     let timeoutId;
@@ -20,7 +20,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     const router = useRouter();
     let catSlug = router.query.category;
     const [isProductAdded, setIsProductAdded] = useState(false);
-
+    const [showDiscountModal, setShowDiscountModal] = useState(false);
+    const [discountData, setDiscountData] = useState([]);
+    const [slug, setSlug] = useState('');
     // Function to update cart with new quantity
     const updateCartQuantity = useCallback((newQuantity, productSlug) => {
         if (!productSlug) return;
@@ -104,7 +106,29 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     // const redirectUrl = () => {
     //     Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
     // }
-    const addToCart = (slug) => {
+
+    const handleProductDiscounts = (id, slug) => {
+        setSlug(slug);
+        if (id) {
+            getProductDiscounts(id, (response, err) => {
+                if (response) {
+                    console.log(response);
+                    if (response.length > 0) {
+                        setShowDiscountModal(true);
+                        setDiscountData(response);
+                    } else {
+                        addToCart(id, slug, 0);
+                        return;
+                    }
+                } else {
+                    console.log(err);
+                    return;
+                }
+            })
+        }
+    }
+    const addToCart = (id, slug, discountId) => {
+        setSlug(slug);
         // Only proceed if quantity is greater than 0 and slug is provided
         if (!slug || quantity <= 0) {
             console.warn('Cannot add to cart: invalid slug or quantity', { slug, quantity });
@@ -114,7 +138,8 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
         setLoading(true);
         let payload = {
             quantity: quantity,
-            product_slug: slug
+            product_slug: slug,
+            discount_id: discountId
         }
         AddToCartAction(payload, (response, err) => {
             setUpdateCart(Number(updateCart) + 1);
@@ -173,6 +198,8 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
 
     return (
+        <>
+        {showDiscountModal && <DiscountProductPopup setShowDiscountModal={setShowDiscountModal} discountData={discountData} addToCart={addToCart} slug={slug} />}
         <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
             <div className="d-flex  flex-row gap-4 ">
                 <div>
@@ -190,7 +217,7 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 </div>
                 <div>
                     <div className="fs-16">{data?.title}</div>
-                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {data?.price}</div>}
+                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {Number(data?.price).toFixed(2)}</div>}
                     <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 
@@ -216,12 +243,12 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             </div>
             <div className="text-center mt-auto mb-4">
                 {isProductAdded ? <button disabled={loading} className='btn  border border-1 border-danger rounded-pill' style={{ background: "#FFD6DF", paddingBlock: "6px", paddingInline: "33px" }} onClick={() => removeToCart(data?.slug)}>{loading ? "Removing..." : "Remove"}</button> :
-                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data?.slug)}>{loading ? "Adding..." : "Add"}</button>
+                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => handleProductDiscounts(data?.id, data?.slug)}>{loading ? "Adding..." : "Add"}</button>
                 }
 
             </div>
-
         </div>
+        </>
     )
 }
 export default ProductCard

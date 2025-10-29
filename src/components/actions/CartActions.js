@@ -16,6 +16,19 @@ export const AddToCartAction = (payload, cb) => {
         })
 };
 
+export const getProductDiscounts = (id, cb) => {
+    axios.get(`/products/${id}/discounts`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
 export const applyDiscount = (payload, cb) => {
 
     axios.post('/discount-apply', payload)
