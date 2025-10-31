@@ -35,6 +35,10 @@ const customStyles = {
         maxHeight: '200px',
         overflowY: 'auto'
     }),
+    menuPortal: (styles) => ({
+        ...styles,
+        zIndex: 99999
+    }),
     menuList: (styles) => ({
         ...styles,
         padding: '4px 0',
@@ -2054,11 +2058,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         classNamePrefix="select"
                                                                         id="temperature_range"
                                                                         placeholder="Select temperature range"
-                                                                        value={temperatureOptions.filter(e => e.value === formik.values.temperature_range)}
+                                                                        value={temperatureOptions.find(e => e.value === formik.values.temperature_range)}
                                                                         onChange={(e) => formik.setFieldValue('temperature_range', e.value)}
                                                                         options={temperatureOptions}
                                                                         menuPortalTarget={document.body}
-                                                                        menuPosition="fixed"
+                                                                        menuPosition="absolute"
                                                                     />
                                                                 </div>
                                                             </div>
