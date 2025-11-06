@@ -2349,7 +2349,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                     {(formik.values.country !== 'MY') &&
                                                         <div className='row mt-2'>
-                                                            {(formik.values.items || [{ item_name: '', quantity: '', value: '' }]).map((item, index) => (
+                                                            {((formik.values.items && formik.values.items.length > 0) ? formik.values.items : [{ item_name: '', quantity: '', value: '' }]).map((item, index) => (
                                                                 <div key={index} className='row' >
 
                                                                     <div className='col-sm-4'>

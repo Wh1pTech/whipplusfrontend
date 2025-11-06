@@ -772,7 +772,7 @@ const Menu = () => {
                         details={addedItemsData}
                         items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax, ...o }))}
                         discounts={[]}
-                        summary={{ discount_amount: addedItemsData.discount_amount, taxLabel: 'SST', gstTaxLabel: 'GST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, gstTax: addedItemsData.sg_tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off }}
+                        summary={{ discount_amount: addedItemsData.discount_amount, taxLabel: 'SST', gstTaxLabel: 'GST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, gstTax: addedItemsData.sg_tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off, roundOffLabel: 'Round Off' }}
                         currency={'RM'}
                         setSelectedCategory={setCurrentCategory}
                         onSave={() => { loadCartData }}

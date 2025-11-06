@@ -44,7 +44,7 @@ const OrderSummary = ({
     currency = 'RM',
     onEdit,
     onDelete,
-    onSave = () => {},
+    onSave = () => { },
     onCheckout,
     // The following props enable matching OrderDetailsCard edit flow
     details = {},
@@ -165,14 +165,14 @@ const OrderSummary = ({
         if (details.orders.length) {
             console.log((details.order.rts_amount > 0) || (details.cart && details.cart.length) || (details.shipping_address && details.receiving_address));
             console.log((details.shipping_address && details.receiving_address));
-            console.log(details.order.rts_amount );
+            console.log(details.order.rts_amount);
             console.log(details.cart);
             // return;
-            if ((details.order.rts_amount > 0) || details.cart.length || (details.shipping_address && details.receiving_address)){
+            if ((details.order.rts_amount > 0) || details.cart.length || (details.shipping_address && details.receiving_address)) {
                 SaveOrderAsDraftAction((response, err) => {
                     if (response) {
                         console.log('Order saved as draft successfully:', response);
-                       
+
                         onOrderDeleted();
                     } else if (err) {
                         console.error('Error saving order as draft:', err);
@@ -256,7 +256,7 @@ const OrderSummary = ({
         console.log("🔍 [PAYMENT FLOW DEBUG] hidePaymentModal:", hidePaymentModal);
         console.log("🔍 [PAYMENT FLOW DEBUG] paymentType:", paymentType);
         console.log("🔍 [PAYMENT FLOW DEBUG] paymentModalTrigger:", paymentModalTrigger);
-        
+
         if (hidePaymentModal) {
             console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary hidePaymentModal is true, processing payment flow");
             setShowPaymentModal(false);
@@ -276,7 +276,7 @@ const OrderSummary = ({
                 console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Payment type is NOT card, showing cash modal");
                 dispatch(setIsCashModalOpen(true));
             }
-            
+
             // Reset hidePaymentModal state after processing
             console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Resetting hidePaymentModal to false");
             setHidePaymentModal(false);
@@ -377,7 +377,7 @@ const OrderSummary = ({
                                         <div className='text-muted' style={{ fontSize: 12 }}>- {it.note}</div>
                                     ) : null}
                                 </div>
-                                <div className='fw-semibold'>{currency}{Number(it.payment_method_amount > 0 ? it.cod_total_amount : it.total_amount || 0).toFixed(2)}</div>
+                                <div className='fw-semibold'>{currency}{Number(it.payment_method_amount > 0 ? it.cod_total_amount : it.total_amount_with_tax || 0).toFixed(2)}</div>
                             </div>
                             {it.shipping_price > 0 && (
                                 <div className='d-flex justify-content-between mt-2'>
@@ -471,7 +471,7 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.cold_chain_amount || 0).toFixed(2)}</div>
                                 </div>
                             )}
-                             {it.rts_amount > 0 && (
+                            {it.rts_amount > 0 && (
                                 <div className='d-flex justify-content-between mt-2'>
                                     <div className='ms-3'>
                                         <div className='d-flex align-items-center gap-2'>
@@ -487,6 +487,61 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.rts_amount || 0).toFixed(2)}</div>
                                 </div>
                             )}
+
+
+                            <div className='d-flex justify-content-between mt-2'>
+                                <div className='ms-3'>
+                                    <div className='d-flex align-items-center gap-2'>
+                                        <span className='rounded-pill px-2 py-1'>Sub Total</span>
+                                        <div className='text-muted' style={{ fontSize: 12 }}>
+                                            {/* {cart?.size && `Size: ${cart.size}`} */}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className='text-end'>{currency}{it?.payment_method_amount > 0 ? Number(it?.cod_actual_order_amount || 0).toFixed(2) : Number(it?.total_amount || 0).toFixed(2)}</div>
+                            </div>
+                        
+                            <div className='d-flex justify-content-between mt-2'>
+                                <div className='ms-3'>
+                                    <div className='d-flex align-items-center gap-2'>
+                                        <span className='rounded-pill px-2 py-1'>SST</span>
+                                        <div className='text-muted' style={{ fontSize: 12 }}>
+                                            {/* {cart?.size && `Size: ${cart.size}`} */}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className='text-end'>{currency}{it?.payment_method_amount > 0 ? Number(it?.cod_tax || 0).toFixed(2) : Number(it?.tax_amount || 0).toFixed(2)}</div>
+                            </div>
+                            {it?.sg_tax > 0 &&
+
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>GST</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.sg_tax || 0).toFixed(2)}</div>
+                                </div>
+                            }
+
+                            {it?.round_off &&
+
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Round Off</span>
+                                            <div className='text-muted' style={{ fontSize: 12 }}>
+                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className='text-end'>{currency}{it?.payment_method_amount > 0 ? Number(it?.cod_round_off || 0).toFixed(2) : Number(it?.round_off || 0).toFixed(2)}</div>
+                                </div>
+                            }
+
                             <div className='d-flex gap-2 mt-2'>
                                 <button
                                     type='button'
@@ -520,11 +575,17 @@ const OrderSummary = ({
                         <span>{summary.taxLabel || 'SST'}</span>
                         <span>{currency}{Number(summary.tax || 0).toFixed(2)}</span>
                     </div>
-                   { (summary && summary?.gstTax) ? <div className='d-flex justify-content-between'>
+                    {(summary && summary?.gstTax) ? <div className='d-flex justify-content-between'>
                         <span>{summary?.gstTaxLabel || 'GST'}</span>
                         <span>{currency}{Number(summary?.gstTax || 0).toFixed(2)}</span>
                     </div> : null}
-
+                    {(summary && summary?.roundOffLabel) ? <div className='d-flex justify-content-between'>
+                        <span>{summary?.roundOffLabel || 'Round Off'}</span>
+                    
+                        <span>{currency}{Number((items || []).reduce((acc, item) => {
+                            return acc + Number(item?.payment_method_amount > 0 ? item?.cod_round_off : item?.round_off || 0);
+                        }, 0)).toFixed(2)}</span>
+                    </div> : null}
                     <div className='' style={{ borderBottom: '1px dashed #D0D0D0' }} />
                     <div className='d-flex justify-content-between fw-semibold'>
                         <span className='text-uppercase'>Total</span>
