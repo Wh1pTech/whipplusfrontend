@@ -171,7 +171,7 @@ const DiscountProductPopup = ({ setShowDiscountModal, discountData, addToCart, s
                               color: isSelected ? '#dc2626' : '#1f2937'
                             }}
                           >
-                            {formatPrice(discountPrice)}
+                            {productPrice > 0 && formatPrice(discountPrice)}
                           </div>
                         </div>
                       </div>
@@ -263,7 +263,7 @@ const DiscountProductPopup = ({ setShowDiscountModal, discountData, addToCart, s
                           color: selectedDiscount === 0 ? '#dc2626' : '#1f2937'
                         }}
                       >
-                        {formatPrice(productPrice)}
+                        {productPrice > 0 && formatPrice(productPrice)}
                       </div>
                     </div>
                   </div>

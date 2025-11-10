@@ -3,11 +3,11 @@ import OrderSummary from '@/components/commons/OrderSummary';
 import Router, { useRouter } from 'next/router';
 import React, { useEffect, useState, useRef } from 'react'
 // import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction, addToCartNewOrderAction } from '@/components/actions';
+import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction, addToCartNewOrderAction, getProductDiscounts } from '@/components/actions';
 import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
-import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/OrderActions';
+import { removeOrderAction, saveOrderDiscountAction, saveOrderTypeAction } from '@/components/actions/OrderActions';
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
@@ -16,6 +16,7 @@ import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
 import { toast } from 'react-toastify';
+import DiscountProductPopup from '@/components/commons/DiscountProductPopup';
 
 
 const Menu = () => {
@@ -52,6 +53,8 @@ const Menu = () => {
     const [pendingCategoryChange, setPendingCategoryChange] = useState(null);
     const [pendingTimeout, setPendingTimeout] = useState(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [showDiscountPopup, setShowDiscountPopup] = useState(false);
+    const [discountData, setDiscountData] = useState([]);
 
 
     console.log('*******canEdit', canEdit);
@@ -304,7 +307,29 @@ const Menu = () => {
             });
         });
     };
-    
+    const addToCart = (id, slug, discountId) => {
+        // setSlug(slug);
+        // // Only proceed if quantity is greater than 0 and slug is provided
+        // if (!slug || quantity <= 0) {
+        //     console.warn('Cannot add to cart: invalid slug or quantity', { slug, quantity });
+        //     return;
+        // }
+        
+        // setLoading(true);
+        let payload = {
+            discount_id: discountId,
+            order_id: activeOrderData?.id
+        }
+
+        saveOrderDiscountAction(payload, (response, err) => {
+            if (response) {
+                console.log('response', response);
+            } else {
+                console.log(err);
+            }
+        });
+        
+    };
 
     const handleSaveOrder = (cat, order, type) => {
         return new Promise((resolve, reject) => {
@@ -335,73 +360,183 @@ const Menu = () => {
             
         });
     }
-    const redirectToProduct = (cat, order) => {
-        console.log('cat', cat);
-        console.log('isCategoryDisabled', isCategoryDisabled);
-        console.log('router.query.order_id', router.query.order_id);
-        // Don't allow category selection if already disabled
-        if (isCategoryDisabled) {
-            return;
-        }
-        if (router.query.order_id) {
-            const activeOrder = ordersData.find(order => order.id == router.query.order_id);
-            if (activeOrder) {
-                if (activeOrder.rts_amount) {
-                    cat = { slug: "rts" };
-                } else if (activeOrder.shipping_address) {
-                    cat = { slug: "new-order" };
-                } else {
-                    cat = { slug: "up-sell" };
+    
+    const redirectToProduct = async (cat, order) => {
+        return new Promise((resolve, reject) => {
+            try {
+                console.log('cat', cat);
+                console.log('isCategoryDisabled', isCategoryDisabled);
+                console.log('router.query.order_id', router.query.order_id);
+                
+                // Don't allow category selection if already disabled
+                if (isCategoryDisabled) {
+                    resolve({ skipped: true, reason: 'Category selection is disabled' });
+                    return;
                 }
-                setCurrentCategory(cat.slug);
-            }
-            console.log('activeOrder', activeOrder, ordersData);
-            return;
-        }
 
-        localStorage.setItem('current_cat', cat.slug);
-        setIsCategoryDisabled(true); // Disable category selection when a category is selected
-
-        if (!cat.slug.match("new-order")) {
-            handleNewOrder(cat);
-        }
-        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title && cat.title.toUpperCase().match('NEW ORDER')) {
-            confirmAlert({
-                title: <p className='fs-4'>Select Order Type</p>,
-                closeOnEscape: true,
-                closeOnClickOutside: true,
-                buttons: [
-                    {
-                        label: 'Normal',
-                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
-                        onClick: () => {
-                            handleNewOrder(cat).then(() => {
-                                return handleSaveOrder(cat, activeOrderData, "normal");
-                            }).catch((err) => {
-                                console.error('Error saving order:', err);
-                            });
+                // Handle existing order_id case
+                if (router.query.order_id) {
+                    const activeOrder = ordersData.find(order => order.id == router.query.order_id);
+                    if (activeOrder) {
+                        if (activeOrder.rts_amount) {
+                            cat = { slug: "rts" };
+                        } else if (activeOrder.shipping_address) {
+                            cat = { slug: "new-order" };
+                        } else {
+                            cat = { slug: "up-sell" };
                         }
-                    },
-                    {
-                        label: 'Homeless',
-                        className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
-                        onClick: () => {
-                            handleNewOrder(cat).then(() => {
-                                return handleSaveOrder(cat, activeOrderData, "homeless");
-                            }).catch((err) => {
-                                console.error('Error saving order:', err);
-                            });
-                        }
+                        setCurrentCategory(cat.slug);
                     }
-                ]
-            });
-        } else if (cat.slug.match("new-order")) {
-            handleNewOrder(cat);
-        }
-        else {
-            setCurrentCategory(cat.slug);
-            // Router.replace(`/logistics/menu/${cat.slug}`);
-        }
+                    console.log('activeOrder', activeOrder, ordersData);
+                    resolve({ success: true, category: cat.slug, reason: 'Order ID found' });
+                    return;
+                }
+
+                localStorage.setItem('current_cat', cat.slug);
+                setIsCategoryDisabled(true); // Disable category selection when a category is selected
+
+                // Handle non-new-order categories
+                if (!cat.slug.match("new-order")) {
+                    handleNewOrder(cat)
+                        .then((response) => {
+                            resolve({ success: true, response, category: cat.slug });
+                        })
+                        .catch((err) => {
+                            console.error('Error in handleNewOrder:', err);
+                            reject(err);
+                        });
+                    return;
+                }
+
+                // Handle partner type 2 with NEW ORDER category
+                if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title && cat.title.toUpperCase().match('NEW ORDER')) {
+                    confirmAlert({
+                        title: <p className='fs-4'>Select Order Type</p>,
+                        closeOnEscape: true,
+                        closeOnClickOutside: true,
+                        buttons: [
+                            {
+                                label: 'Normal',
+                                className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
+                                onClick: async () => {
+                                    try {
+                                        await handleNewOrder(cat);
+                                        const result = await handleSaveOrder(cat, activeOrderData, "normal");
+                                        loadCartData().then((data) => {
+                                            console.log('result of loadCartData', data);
+                                            if (data?.cart?.length > 0) {
+                                                getProductDiscounts(data?.cart[0]?.product_id, (response, err) => {
+                                                    if (response) {
+                                                        console.log(response);
+                                                        if (response.length > 0) {
+                                                            setShowDiscountPopup(true);
+                                                            setDiscountData(response);
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    } else {
+                                                        console.log(err);
+                                                        return;
+                                                    }
+                                                })
+                                            }
+                                        }).catch((err) => {
+                                            console.error('Error loading cart data:', err);
+                                        });
+                                      
+                                        resolve({ success: true, result, orderType: "normal", category: cat.slug });
+                                    } catch (err) {
+                                        console.error('Error saving normal order:', err);
+                                        reject(err);
+                                    }
+                                }
+                            },
+                            {
+                                label: 'Homeless',
+                                className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
+                                onClick: async () => {
+                                    try {
+                                        await handleNewOrder(cat);
+                                        const result = await handleSaveOrder(cat, activeOrderData, "homeless");
+                                        loadCartData().then((data) => {
+                                            console.log('result of loadCartData', data);
+                                            if (data?.cart?.length > 0) {
+                                            getProductDiscounts(data?.cart[0]?.product_id, (response, err) => {
+                                                if (response) {
+                                                    console.log(response);
+                                                    if (response.length > 0) {
+                                                        setShowDiscountPopup(true);
+                                                        setDiscountData(response);
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    console.log(err);
+                                                    return;
+                                                    }
+                                                })
+                                            }
+                                        }).catch((err) => {
+                                            console.error('Error loading cart data:', err);
+                                        });
+                                        resolve({ success: true, result, orderType: "homeless", category: cat.slug });
+                                    } catch (err) {
+                                        console.error('Error saving homeless order:', err);
+                                        reject(err);
+                                    }
+                                }
+                            }
+                        ]
+                    });
+                    // Return early as confirmAlert handles the promise resolution
+                    return;
+                }
+
+                // Handle new-order category
+                if (cat.slug.match("new-order")) {
+                    handleNewOrder(cat)
+                        .then((response) => {
+                            console.log('response', response);
+                            setShowDiscountPopup(true);
+                            loadCartData().then((data) => {
+                                console.log('result of loadCartData', data);
+                                if (data?.cart?.length > 0) {
+                                    getProductDiscounts(data?.cart[0]?.product_id, (response, err) => {
+                                    if (response) {
+                                        console.log(response);
+                                        if (response.length > 0) {
+                                            setShowDiscountPopup(true);
+                                            setDiscountData(response);
+                                        } else {
+                                            return;
+                                        }
+                                    } else {
+                                        console.log(err);
+                                        return;
+                                    }
+                                })
+                                }
+                            }).catch((err) => {
+                                console.error('Error loading cart data:', err);
+                            });
+                            resolve({ success: true, response, category: cat.slug });
+                        })
+                        .catch((err) => {
+                            console.error('Error in handleNewOrder:', err);
+                            reject(err);
+                        });
+                    return;
+                }
+
+                // Default case - just set category
+                setCurrentCategory(cat.slug);
+                resolve({ success: true, category: cat.slug });
+                // Router.replace(`/logistics/menu/${cat.slug}`);
+            } catch (error) {
+                console.error('Error in redirectToProduct:', error);
+                reject(error);
+            }
+        });
     }
 
 
@@ -448,6 +583,7 @@ const Menu = () => {
             position: 'relative',
             width: '100%'
         }} className=' d-flex flex-row flex-wrap '>
+        {showDiscountPopup && <DiscountProductPopup setShowDiscountModal={setShowDiscountPopup} discountData={discountData} addToCart={addToCart} slug={slug} productPrice={0} />}
             {/* Hello */}
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3' style={{
