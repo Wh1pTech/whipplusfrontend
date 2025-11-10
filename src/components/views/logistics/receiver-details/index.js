@@ -1312,7 +1312,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 classNamePrefix="select"
                                                                 id="country"
                                                                 placeholder="Select country"
-                                                                value={CountryOptions.filter(e => e.value == formik?.values?.country)}
+                                                                value={CountryOptions.find(e => e.value == formik?.values?.country)}
                                                                 onChange={(e) => {
                                                                     formik.setFieldValue('country', e.value)
                                                                     formik.setFieldValue('declaration_form', 0);
@@ -1338,7 +1338,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 classNamePrefix="select"
                                                                 id="state"
                                                                 placeholder="Select state"
-                                                                value={stateOptions.filter(e => e.value == formik?.values?.state)}
+                                                                value={stateOptions.find(e => e.value == formik?.values?.state)}
                                                                 onChange={(e) => {
                                                                     formik.setFieldValue('state', e.value)
                                                                     // Trigger validation when state changes

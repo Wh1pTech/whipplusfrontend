@@ -382,7 +382,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                                     classNamePrefix="select"
                                                     id="country"
                                                     placeholder="Select country"
-                                                    value={CountryOptions.filter(e => e.value == formik?.values?.country)}
+                                                    value={CountryOptions.find(e => e.value == formik?.values?.country)}
                                                     onChange={(e) => { formik.setFieldValue('country', e.value) }}
                                                     options={CountryOptions}
                                                     menuPortalTarget={document.body}
@@ -404,7 +404,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                                     classNamePrefix="select"
                                                     id="state"
                                                     placeholder="Select state"
-                                                    value={stateOptions.filter(e => e.value == formik?.values?.state)}
+                                                    value={stateOptions.find(e => e.value == formik?.values?.state)}
                                                     onChange={(e) => { formik.setFieldValue('state', e.value) }}
                                                     options={stateOptions}
                                                     menuPortalTarget={document.body}

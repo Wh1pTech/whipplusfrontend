@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from 'react'
-import { applyDiscount, getDiscounts } from '../actions';
-import { toast } from 'react-toastify';
+import React, { useState } from 'react';
 
 const DiscountProductPopup = ({ setShowDiscountModal, discountData, addToCart, slug, productPrice }) => {
   const [loading, setLoading] = useState(false);

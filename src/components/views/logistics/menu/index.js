@@ -91,33 +91,39 @@ const Menu = () => {
     }, [slug]);
 
     const loadCartData = (callback) => {
-        console.log('call');
-        setLoadOrder(true);
-        ViewAddedCartAction((response, err) => {
-            if (response) {
-                console.log('Load Order', response.data);
-                setAddedItems(response.data);
-                setSenderAddress(response.data.shipping_address);
-                setReceiverAddress(response.data.receiving_address);
-                setLoadOrder(false);
-                dispatch(setActiveOrderItems(response.data.order.quantity));
-                dispatch(setActiveOrderData(response.data.order));
-                dispatch(setOrders(response.data.orders));
-                setOrdersData(response.data.orders);
+        return new Promise((resolve, reject) => {
+            console.log('call');
+            setLoadOrder(true);
+            ViewAddedCartAction((response, err) => {
+                if (response) {
+                    console.log('Load Order', response.data);
+                    setAddedItems(response.data);
+                    setSenderAddress(response.data.shipping_address);
+                    setReceiverAddress(response.data.receiving_address);
+                    setLoadOrder(false);
+                    dispatch(setActiveOrderItems(response.data.order.quantity));
+                    dispatch(setActiveOrderData(response.data.order));
+                    dispatch(setOrders(response.data.orders));
+                    setOrdersData(response.data.orders);
 
-                // Execute callback with the loaded data if provided
-                if (callback && typeof callback === 'function') {
-                    callback(response.data);
-                }
-            } else {
-                console.log(err);
-                setLoadOrder(false);
+                    // Execute callback with the loaded data if provided (backward compatibility)
+                    if (callback && typeof callback === 'function') {
+                        callback(response.data);
+                    }
+                    
+                    resolve(response.data); // ✅ resolve when done
+                } else {
+                    console.log(err);
+                    setLoadOrder(false);
 
-                // Execute callback with null data if there's an error
-                if (callback && typeof callback === 'function') {
-                    callback(null);
+                    // Execute callback with null data if there's an error (backward compatibility)
+                    if (callback && typeof callback === 'function') {
+                        callback(null);
+                    }
+                    
+                    reject(err); // ❌ reject if error
                 }
-            }
+            });
         });
     }
 
@@ -301,19 +307,33 @@ const Menu = () => {
     
 
     const handleSaveOrder = (cat, order, type) => {
-        let payload = {
-            type: type
-        };
-        saveOrderTypeAction(order.id, payload, (response, err) => {
-            if (response) {
-                setCurrentCategory(cat.slug);
-                loadCartData();
-                // Router.push(`/logistics/menu/${cat.slug}`)
-            } else {
-                setCurrentCategory(null);
-                console.log(err);
-            }
-        })
+        return new Promise((resolve, reject) => {
+            let payload = {
+                type: type
+            };
+            loadCartData((loadedData) => {
+                if (loadedData) {
+                    console.log('loadedData', loadedData);
+                    saveOrderTypeAction(loadedData.order.id, payload, (response, err) => {
+                        if (response) {
+                            setCurrentCategory(cat.slug);
+                            loadCartData();
+                            // Router.push(`/logistics/menu/${cat.slug}`)
+                            resolve(response); // ✅ resolve when done
+                        } else {
+                            setCurrentCategory(null);
+                            console.log(err);
+                            reject(err); // ❌ reject if error
+                        }
+                    });
+                } else {
+                    setCurrentCategory(null);
+                    console.log(err);
+                    reject(err); // ❌ reject if error
+                }
+            });
+            
+        });
     }
     const redirectToProduct = (cat, order) => {
         console.log('cat', cat);
@@ -355,8 +375,10 @@ const Menu = () => {
                         label: 'Normal',
                         className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
                         onClick: () => {
-                            handleNewOrder(cat).then(()=>{
-                                handleSaveOrder(cat, activeOrderData, "normal");
+                            handleNewOrder(cat).then(() => {
+                                return handleSaveOrder(cat, activeOrderData, "normal");
+                            }).catch((err) => {
+                                console.error('Error saving order:', err);
                             });
                         }
                     },
@@ -364,8 +386,10 @@ const Menu = () => {
                         label: 'Homeless',
                         className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
                         onClick: () => {
-                            handleNewOrder(cat).then(()=>{
-                                handleSaveOrder(cat, activeOrderData, "homeless");
+                            handleNewOrder(cat).then(() => {
+                                return handleSaveOrder(cat, activeOrderData, "homeless");
+                            }).catch((err) => {
+                                console.error('Error saving order:', err);
                             });
                         }
                     }
