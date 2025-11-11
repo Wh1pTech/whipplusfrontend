@@ -385,7 +385,12 @@ const OrderSummary = ({
                                         <div className='d-flex align-items-center gap-2'>
                                             <span className='rounded-pill px-2 py-1'>Shipping Price</span>
                                             <div className='text-muted' style={{ fontSize: 12 }}>
-                                                {/* {cart?.size && `Size: ${cart.size}`} */}
+                                                {it?.discount_id && 
+                                            (<>
+                                            <span className='rounded-pill px-2 py-1'>(Discount</span>
+                                            <span className='text-muted' style={{ fontSize: 12 }}>{currency}{Number(it?.discount_value || 0).toFixed(2)})</span>
+                                            </>
+                                            )}
                                             </div>
                                         </div>
                                         {it?.note ? (
@@ -409,6 +414,11 @@ const OrderSummary = ({
                                                         {/* {cart?.size && `Size: ${cart.size}`} */}
                                                         {cart?.quantity ? ` x${cart?.quantity}` : ''}
                                                     </div>
+                                                    {(cart.product?.price * cart.quantity )!= cart?.amount &&
+                                                    (<div className='text-muted' style={{ fontSize: 12 }}>
+                                                            (Discount {currency}{Number(cart.product?.price * cart.quantity - cart?.amount || 0).toFixed(2)})
+
+                                                    </div>)}
                                                 </div>
                                                 {cart?.note ? (
                                                     <div className='text-muted' style={{ fontSize: 12 }}>- {cart?.note}</div>
@@ -567,10 +577,12 @@ const OrderSummary = ({
                         <span>{summary.subTotalLabel || 'Sub Total'}</span>
                         <span>{currency}{Number(summary.subTotal || 0).toFixed(2)}</span>
                     </div>
-                    <div className='d-flex justify-content-between'>
-                        <span>Discount</span>
-                        <span>{currency}{Number(summary.discount_amount || 0).toFixed(2)}</span>
-                    </div>
+                    {(summary?.discount_amount > 0) && (
+                        <div className='d-flex justify-content-between'>
+                            <span>Discount</span>
+                            <span>{currency}{Number(summary.discount_amount || 0).toFixed(2)}</span>
+                        </div>
+                    )}
                     <div className='d-flex justify-content-between'>
                         <span>{summary.taxLabel || 'SST'}</span>
                         <span>{currency}{Number(summary.tax || 0).toFixed(2)}</span>
