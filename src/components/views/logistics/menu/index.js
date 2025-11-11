@@ -583,7 +583,7 @@ const Menu = () => {
             position: 'relative',
             width: '100%'
         }} className=' d-flex flex-row flex-wrap '>
-        {showDiscountPopup && <DiscountProductPopup setShowDiscountModal={setShowDiscountPopup} discountData={discountData} addToCart={addToCart} slug={slug} productPrice={0} />}
+        {(showDiscountPopup && discountData?.length > 0) && <DiscountProductPopup setShowDiscountModal={setShowDiscountPopup} discountData={discountData} addToCart={addToCart} slug={slug} productPrice={0} />}
             {/* Hello */}
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 <div className='d-flex flex-row flex-wrap gap-3' style={{
