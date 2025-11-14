@@ -83,14 +83,23 @@ const createValidationSchema = (country) => {
         city: yup.string().required('City is  required '),
         state: yup.string().required('State is  required '),
         country: yup.string().required('Country is  required '),
-        parcel_weight: yup.number().typeError('Weight must be a number').required('Weight is  required '),
-        cod_price: yup.string().when('delivery_type', {
+        parcel_weight: yup.number()
+            .typeError('Weight must be a number')
+            .positive('Weight must be greater than zero')
+            .required('Weight is  required '),
+        cod_price: yup.number().when('delivery_type', {
             is: 1,
-            then: () => yup.string().required('Price is required')
+            then: () => yup.number()
+                .typeError('Price must be a number')
+                .positive('Price must be greater than zero')
+                .required('Price is required')
         }),
         minimum_payable_amount: yup.string().when('delivery_type', {
             is: 1,
-            then: () => yup.string().required('Minimum Payable Amount is required')
+            then: () => yup.number()
+                .typeError('Minimum Payable Amount must be a number')
+                .positive('Minimum Payable Amount must be greater than zero')
+                .required('Minimum Payable Amount is required')
         }),
         bank_name: yup.string().when('delivery_type', {
             is: 1,
