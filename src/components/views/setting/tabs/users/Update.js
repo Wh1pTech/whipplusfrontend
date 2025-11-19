@@ -6,6 +6,7 @@ import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
 import parsePhoneNumber from 'libphonenumber-js'
 import { AdminPermission, BranchPermission, FinancePermission, SupervisorPermission, userRole } from "@/components/constants/AppConstant";
+import { useSelector } from "react-redux";
 
 const countryInitials = {
     us: 'US',
@@ -31,6 +32,7 @@ const customStyles = {
 function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const phoneInputRef = useRef(null);
     const token = localStorage.getItem('auth_token');
+    const user = useSelector(state => state.data.user);
     const [userData, setUserData] = useState({});
     const [rolesData, setRolesData] = useState([]);
     const [countryCode, setCountryCode] = useState({
@@ -44,6 +46,14 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const [loading, setLoading] = useState(false);
     const [allPermissions, setAllPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
+    
+    // Attendance permissions to hide when partner_type is 2
+    const attendancePermissions = ['access attendance', 'switch attendance on off', 'view branch attendance'];
+    
+    // Filter permissions based on partner_type
+    const filteredPermissions = user?.branch?.partner_type == 2 
+        ? allPermissions.filter(perm => !attendancePermissions.includes(perm.name))
+        : allPermissions;
 
     async function loadData(data) {
         setLoading(true);
@@ -51,7 +61,12 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
 
             if (response) {
                 console.log(response.data);
-                setAllPermissions(response.data);
+                // Handle paginated response - permissions array is in response.data.data
+                // If response.data is an array, use it directly, otherwise use response.data.data
+                const permissions = Array.isArray(response.data) 
+                    ? response.data 
+                    : (response.data?.data || response.data || []);
+                setAllPermissions(permissions);
                 // setSelectedPermissions(currentBranch?.user?.all_permissions);
                 setLoading(false);
             } else {
@@ -132,9 +147,14 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     }, [token]);
     useEffect(() => {
         if (selectedPermissions) {
-          formik.setFieldValue("permissions", selectedPermissions);
+          // Filter out attendance permissions if partner_type is 2
+          let filtered = selectedPermissions;
+          if (user?.branch?.partner_type == 2) {
+            filtered = selectedPermissions.filter(perm => !attendancePermissions.includes(perm));
+          }
+          formik.setFieldValue("permissions", filtered);
         }
-      }, [selectedPermissions]);
+      }, [selectedPermissions, user?.branch?.partner_type]);
       
     const formik = useFormik({
         initialValues: {
@@ -149,7 +169,13 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
-            let payload = values;
+            let payload = { ...values };
+            // Filter out attendance permissions if partner_type is 2
+            if (user?.branch?.partner_type == 2) {
+                payload.permissions = (payload.permissions || []).filter(
+                    perm => !attendancePermissions.includes(perm)
+                );
+            }
             actions.setSubmitting(true);
             UpdateAdminUserAction(userId, payload, (response, err) => {
                 if (response) {
@@ -316,7 +342,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     <h4 className="mb-3">Assign Permissions</h4>
                     <div className="row mx-auto mt-3">
                         <div className='row'>
-                            {allPermissions.map((perm) => (
+                            {filteredPermissions.map((perm) => (
                                 <div className="col-4 permission-item mt-2" key={perm.name}>
                                     <div className='form-check'>
                                         <input

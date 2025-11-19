@@ -83,6 +83,24 @@ export const profile = (cb) => {
         })
 }
 export const LogoutAction = (dispatch = null) => {
+    // Call logout API to record attendance signout
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+        // Try main logout endpoint first
+        axios.post('/attendance/logout')
+        .then(() => {
+            performLogout(dispatch);
+        })
+        .catch(() => {
+            // Even if both fail, continue with logout
+            performLogout(dispatch);
+        });
+    } else {
+        performLogout(dispatch);
+    }
+}
+
+const performLogout = (dispatch) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     localStorage.removeItem('permissions');
@@ -99,7 +117,6 @@ export const LogoutAction = (dispatch = null) => {
         dispatch(setUser(null));
         dispatch(logout());
     }
-
 }
 
 

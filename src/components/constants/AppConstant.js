@@ -130,6 +130,11 @@ export const AdminPermission = [
     'view settings',  'edit settings',
     'close your day',
     'open your day',
+
+    // Attendance
+    'access attendance',
+    'switch attendance on off',
+    'view branch attendance',
 ];
 
 
@@ -186,6 +191,7 @@ export const SupervisorPermission = [
 export const BranchPermission = [
     'view branches',
     'manage branches',
+    'access attendance',
 ];
 
 
