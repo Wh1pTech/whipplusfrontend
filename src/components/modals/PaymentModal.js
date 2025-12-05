@@ -130,6 +130,7 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
             size="xl"
             aria-labelledby="contained-modal-title-vcenter"
             centered
+            backdrop="static"
         >
             <div  >
                 <div >
