@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { QRCodeSVG } from "qrcode.react";
 import { useSelector } from 'react-redux';
-import { getDeviceIP, getAttendanceStatus } from '../actions/AttendanceActions';
+import { getAttendanceStatus } from '../actions/AttendanceActions';
 import can from '@/components/store/can';
 import CONSTANT from '@/components/api/constants';
+import { getDeviceId, getDeviceFingerprint, hasDeviceId } from '@/utils/deviceId';
 
 const AttendanceQRModal = ({ show, onClose }) => {
     const user = useSelector(state => state.data.user);
@@ -14,6 +15,7 @@ const AttendanceQRModal = ({ show, onClose }) => {
     const [expirationTime, setExpirationTime] = useState(null);
     const [isEligible, setIsEligible] = useState(false);
     const [isSignedIn, setIsSignedIn] = useState(false);
+    const [qrError, setQrError] = useState(null);
     const attendanceCheckIntervalRef = useRef(null);
 
     // Helper function to check if user is eligible for QR code
@@ -44,43 +46,61 @@ const AttendanceQRModal = ({ show, onClose }) => {
 
     // Generate QR code data
     const generateQRCodeData = useCallback((networkIP, branchId, userId, serverUrl = null) => {
-        if (!networkIP || !branchId || !userId) return null;
+        if (!branchId || !userId) return null;
         
         const now = Date.now();
         // QR code expires after 1 minute (60 seconds)
         const expiresIn = 60 * 1000; // 60 seconds in milliseconds
         const expirationTimestamp = now + expiresIn;
         
-        // Create QR code data with user_id, branch_id, network_ip, unique nonce, and expiration
+        // Create QR code data with user_id, branch_id, unique nonce, and expiration
+        // network_ip is optional (no longer required for validation)
         const qrData = {
             user_id: userId,
             branch_id: branchId,
-            network_ip: networkIP,
             timestamp: now,
             expiration_timestamp: expirationTimestamp,
             nonce: Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
         };
         
+        // Include network_ip if available (for backward compatibility, but not required)
+        if (networkIP) {
+            qrData.network_ip = networkIP;
+        }
+        
         // Base64 encode the JSON data
         const token = btoa(JSON.stringify(qrData));
         
-        // Use server URL from API response if available, otherwise fallback to CONSTANT or localhost
-        let apiBaseUrl = CONSTANT.API_BASE_URL;
-        // if (serverUrl) {
-        //     apiBaseUrl = serverUrl;
-        // } else {
-        //     apiBaseUrl = CONSTANT.API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
-        // }
+        // Always use API_BASE_URL from constants (which comes from .env file)
+        // This ensures QR code URLs always use the correct server URL
+        let apiBaseUrl = CONSTANT.API_BASE_URL || 'http://127.0.0.1:8000';
         
-        // Ensure it ends with /api/v1 or similar API path
+        // Remove trailing slash if present
+        apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
+        
+        // Ensure it ends with /api/v1
         if (!apiBaseUrl.endsWith('/api/v1')) {
-            apiBaseUrl = apiBaseUrl.replace(/\/$/, '') + '/api/v1';
+            // Remove /api/v1 if it exists, then add it properly
+            apiBaseUrl = apiBaseUrl.replace(/\/api\/v1.*$/, '');
+            apiBaseUrl = apiBaseUrl + '/api/v1';
         }
         
-        const checkinUrl = `${apiBaseUrl}/attendance/checkin/${token}`;
+        // Use admin-set device_id from localStorage (set by backend after login)
+        const deviceId = getDeviceId();
+        const deviceFingerprint = getDeviceFingerprint();
+        if (!deviceId) {
+            // Device ID not set - device limit reached or not registered
+            setQrError('This is not your registered device.');
+            return null;
+        }
+        
+        // Clear any previous errors
+        setQrError(null);
+        const checkinUrl = `${apiBaseUrl}/attendance/checkin/${token}?device_id=${deviceId}&device_fingerprint=${deviceFingerprint}`;
         
         setQrCodeString(checkinUrl);
         setExpirationTime(expirationTimestamp);
+        setQrCodeTimeRemaining(Math.max(0, Math.floor((expirationTimestamp - Date.now()) / 1000)));
         return checkinUrl;
     }, []);
 
@@ -117,23 +137,19 @@ const AttendanceQRModal = ({ show, onClose }) => {
 
             setLoading(true);
             setQrCodeString(null);
+            setQrError(null);
             
-            // Get network IP first, then generate QR code URL
-            getDeviceIP((response, err) => {
-                if (response && response.success) {
-                    const networkIP = response.data.network_ip || response.data.ip_address;
-                    const branchId = response.data.branch_id || user?.branch_id;
-                    const userId = user?.id;
-                    const serverUrl = response.data.server_url || null;
-                    setDeviceIP(networkIP);
-                    
-                    generateQRCodeData(networkIP, branchId, userId, serverUrl);
-                    setLoading(false);
-                } else if (err) {
-                    console.error('Failed to get network IP:', err);
-                    setLoading(false);
-                }
-            });
+            // Generate QR without IP (device_id only)
+            const branchId = user?.branch_id;
+            const userId = user?.id;
+            setDeviceIP(null);
+            const qrUrl = generateQRCodeData(null, branchId, userId, null);
+            if (!qrUrl) {
+                // QR generation failed - error message already set in generateQRCodeData
+                setLoading(false);
+                return;
+            }
+            setLoading(false);
 
             // Poll attendance status every 2 seconds to detect when attendance is recorded
             attendanceCheckIntervalRef.current = setInterval(() => {
@@ -164,6 +180,8 @@ const AttendanceQRModal = ({ show, onClose }) => {
     }, [show, user?.branch_id, user?.id, user?.branch, generateQRCodeData, checkAttendanceStatus]);
 
     // Countdown timer for QR code expiration
+    const qrRefreshInProgressRef = useRef(false);
+
     useEffect(() => {
         if (!expirationTime || !show) {
             setQrCodeTimeRemaining(null);
@@ -175,20 +193,26 @@ const AttendanceQRModal = ({ show, onClose }) => {
             const remaining = Math.max(0, Math.floor((expirationTime - now) / 1000));
             setQrCodeTimeRemaining(remaining);
 
-            if (remaining <= 0) {
-                // QR code expired, regenerate
+            if (remaining <= 0 && !qrRefreshInProgressRef.current) {
+                // QR code expired, regenerate once per expiration
+                qrRefreshInProgressRef.current = true;
                 const eligibility = checkEligibility();
                 if (eligibility.isEligible) {
-                    getDeviceIP((response, err) => {
-                        if (response && response.success) {
-                            const networkIP = response.data.network_ip || response.data.ip_address;
-                            const branchId = response.data.branch_id || user?.branch_id;
-                            const userId = user?.id;
-                            const serverUrl = response.data.server_url || null;
-                            setDeviceIP(networkIP);
-                            generateQRCodeData(networkIP, branchId, userId, serverUrl);
-                        }
-                    });
+                    const branchId = user?.branch_id;
+                    const userId = user?.id;
+                    if (branchId && userId) {
+                        setDeviceIP(null);
+                        // Generate new QR code - this will set new expirationTime and qrCodeString
+                        const newQrUrl = generateQRCodeData(null, branchId, userId, null);
+                        // Reset the ref after a short delay to allow regeneration
+                        setTimeout(() => {
+                            qrRefreshInProgressRef.current = false;
+                        }, 100);
+                    } else {
+                        qrRefreshInProgressRef.current = false;
+                    }
+                } else {
+                    qrRefreshInProgressRef.current = false;
                 }
             }
         };
@@ -196,7 +220,10 @@ const AttendanceQRModal = ({ show, onClose }) => {
         updateCountdown();
         const interval = setInterval(updateCountdown, 1000);
 
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            qrRefreshInProgressRef.current = false;
+        };
     }, [expirationTime, show, user?.branch_id, user?.id, user?.branch, generateQRCodeData]);
 
     if (!show) return null;
@@ -286,7 +313,11 @@ const AttendanceQRModal = ({ show, onClose }) => {
                                     </>
                                 ) : (
                                     <div className="text-center p-4">
-                                        <p className="text-muted">Failed to generate QR code. Please try again.</p>
+                                        {qrError ? (
+                                            <p className="text-danger fw-bold">{qrError}</p>
+                                        ) : (
+                                            <p className="text-muted">Failed to generate QR code. Please try again.</p>
+                                        )}
                                     </div>
                                 )}
                             </div>

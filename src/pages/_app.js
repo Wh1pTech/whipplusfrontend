@@ -22,6 +22,9 @@ import { ROLE } from '@/components/constants/AppConstant';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../redux/auth/user.slice';
 import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
+import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
+import can from '@/components/store/can';
+import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
 
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
@@ -39,6 +42,7 @@ function AppContent({ Component, pageProps }) {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
+  const [showQRModal, setShowQRModal] = useState(false);
   const user = useSelector(state => state.data.user);
   const authToken = localStorage.getItem('auth_token');
 
@@ -110,6 +114,63 @@ function AppContent({ Component, pageProps }) {
     setLoading(false);
   }, [authToken]);
 
+  // Check if user should see QR code modal on any page (global check)
+  // Only show once per login session
+  useEffect(() => {
+    // Don't show on auth pages
+    if (router.pathname.includes('/login') || router.pathname.includes('/signup') || 
+        router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || 
+        router.pathname.includes('/logistics/branch/request') || router.pathname.includes('/auto-login') || 
+        router.pathname.includes('/ninjavan/auth/')) {
+      setShowQRModal(false);
+      return;
+    }
+
+    // Only check if user is logged in and modal is not already shown
+    if (!user || !authToken || showQRModal || loading) return;
+
+    // Check if QR modal has already been shown in this session
+    const qrModalShown = sessionStorage.getItem('qr_modal_shown');
+    if (qrModalShown === 'true') {
+      return; // Don't show again in this session
+    }
+
+    // Wait a bit for permissions to be set in localStorage
+    const checkQRCodeEligibility = setTimeout(() => {
+      try {
+        const hasAccessAttendance = can('access', 'access attendance');
+        const hasViewBranchAttendance = can('access', 'view branch attendance');
+        const hasSwitchAttendance = can('access', 'switch attendance on off');
+        const branchAttendanceEnabled = user?.branch?.attendance_enabled ?? true;
+        const isAdminUser = hasSwitchAttendance && hasViewBranchAttendance;
+        
+        if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
+          // Check if user is already signed in - if yes, don't show the modal
+          getAttendanceStatus((response, err) => {
+            if (response && response.success) {
+              const attendanceData = response.data;
+              const isSignedIn = attendanceData?.is_signed_in || false;
+              
+              // Only show QR modal if user is NOT already signed in
+              if (!isSignedIn) {
+                setShowQRModal(true);
+                sessionStorage.setItem('qr_modal_shown', 'true'); // Mark as shown
+              }
+            } else {
+              // If status check fails, still show the modal (let the modal handle it)
+              setShowQRModal(true);
+              sessionStorage.setItem('qr_modal_shown', 'true'); // Mark as shown
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Error checking QR code eligibility:', error);
+      }
+    }, 500); // Slightly longer delay to ensure permissions are loaded
+    
+    return () => clearTimeout(checkQRCodeEligibility);
+  }, [user, authToken, router.pathname, showQRModal, loading]);
+
 
   const WithSideBar = useCallback(() => {
     if (loading || !user) {
@@ -155,9 +216,25 @@ function AppContent({ Component, pageProps }) {
   }, [router.pathname, user, loading])
 
   if (router.pathname.includes('/login') || router.pathname.includes('/signup') || router.pathname.includes('/forgot-password') || router.pathname.includes('/reset-password') || router.pathname.includes('/logistics/branch/request')||router.pathname.includes('/auto-login') || router.pathname.includes('/ninjavan/auth/')) {
-    return <Component />;
+    return (
+      <>
+        <Component />
+        <AttendanceQRModal 
+          show={showQRModal} 
+          onClose={() => setShowQRModal(false)} 
+        />
+      </>
+    );
   }
-  return <WithSideBar />;
+  return (
+    <>
+      <WithSideBar />
+      <AttendanceQRModal 
+        show={showQRModal} 
+        onClose={() => setShowQRModal(false)} 
+      />
+    </>
+  );
 }
 
 function RootLayout({ Component, pageProps }) {
