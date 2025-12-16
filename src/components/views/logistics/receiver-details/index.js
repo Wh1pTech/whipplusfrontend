@@ -217,6 +217,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
+
+
         console.log('Validating for country:', country, 'state:', state);
 
         // For all countries except Malaysia (MY), enable declaration form
@@ -235,6 +237,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         // Check if the state is in West Malaysia
         const isEestMalaysiaState = eastMalasiyaStates.includes(state);
         console.log('Is West Malaysia state:', isEestMalaysiaState, 'State:', state);
+
         // If it's a East Malaysia state, show declaration form
         if (isEestMalaysiaState) {
             console.log('East Malaysia state detected, enabling declaration');
@@ -687,56 +690,60 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         setLoading(true);
         if (address) {
             console.log('Fetching customer address summary...');
-            customerAddressSummaryAction((response, err) => {
-                if (response) {
-                    if (response.data.receiving_address) {
-                        setReceivingAddress(response.data.receiving_address);
-                        console.log('API Response - receiving_address:', response.data.receiving_address);
-                        console.log('API Response - product_item:', response.data.receiving_address.product_item);
-                        console.log('API Response - items:', response.data.receiving_address.items);
-                        console.log('API Response - media:', response.data.receiving_address.media);
-                        console.log('API Response - authorzie_letter_url:', response.data.receiving_address.authorzie_letter_url);
-                        console.log('API Response - item_image_url:', response.data.receiving_address.item_image_url);
+            let response = {};
+            response.data = {};
+            response.data.receiving_address = address;
+            if (response) {
+                if (response.data.receiving_address) {
+                    setReceivingAddress(response.data.receiving_address);
+                    const address = response.data.receiving_address;
+                    let formUpdates = {};
 
-                        // Check declaration form condition after API loads data
-                        if (response.data.receiving_address.state) {
-                            console.log('API loaded:', response.data.receiving_address.state, 'checking declaration condition');
-                            const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                                response.data.receiving_address.country,
-                                response.data.receiving_address.state
-                            );
+                    // Handle declaration form logic
+                    if (address.state) {
+                        const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                            address.country,
+                            address.state,
+                        );
+                        if (shouldEnableDeclaration) {
+                            formUpdates.declaration_form = 1;
+                        }
+                    }
 
-                            if (shouldEnableDeclaration) {
-                                console.log('Enabling declaration form after API load');
-                                formik.setFieldValue('declaration_form', 1);
-                                setShowDeclarationPopup(true);
-                            } else {
-                                console.log('Disabling declaration form after API load');
-                                formik.setFieldValue('declaration_form', 0);
-                                setDeclarationAgreed(false);
-                            }
-                            
-                            // Handle declaration_agreed_at
-                            if (response.data.receiving_address.declaration_agreed_at) {
-                                formik.setFieldValue('declaration_agreed_at', response.data.receiving_address.declaration_agreed_at);
-                                setDeclarationAgreed(true);
-                            } else {
-                                formik.setFieldValue('declaration_agreed_at', '');
-                                setDeclarationAgreed(false);
-                            }
-                            
-                            // Handle existing files
-                            if (response.data.receiving_address.item_image_url) {
-                                formik.setFieldValue('item_image_url', response.data.receiving_address.item_image_url);
-                                setExistingFiles(prev => ({ ...prev, item_image_url: response.data.receiving_address.item_image_url }));
-                            } else {
-                                setExistingFiles(prev => ({ ...prev, item_image_url: '' }));
-                            }
-                            if (response.data.receiving_address.authorzie_letter_url) {
-                                setExistingFiles(prev => ({ ...prev, authorize_letter_url: response.data.receiving_address.authorzie_letter_url }));
-                            } else {
-                                setExistingFiles(prev => ({ ...prev, authorize_letter_url: '' }));
-                            }
+                    if (address.declaration_agreed_at) {
+                        formUpdates.declaration_agreed_at = address.declaration_agreed_at;
+                        setDeclarationAgreed(true);
+                    } else {
+                        formUpdates.declaration_agreed_at = '';
+                        setDeclarationAgreed(false);
+                    }
+                    // Handle existing files
+                    if (address.item_image_url) {
+                        formUpdates.item_image_url = address.item_image_url;
+                        setExistingFiles(prev => ({ ...prev, item_image_url: address.item_image_url }));
+                    } else {
+                        // Clear item_image_url when no file is selected
+                        setExistingFiles({
+                            ...existingFiles,
+                            item_image_url: ''
+                        });
+                    }
+                    if (address.authorzie_letter_url) {
+                        setExistingFiles(prev => ({ ...prev, authorize_letter_url: address.authorzie_letter_url }));
+                    } else {
+                        // Clear authorize_letter_url when no file is selected
+                        setExistingFiles({
+                            ...existingFiles,
+                            authorize_letter_url: ''
+                        });
+                    }
+
+                    // Batch update formik values
+                    Object.keys(formUpdates).forEach(key => {
+                        formik.setFieldValue(key, formUpdates[key], false); // aintain validation off for now
+                    });
+
+                    formik.validateForm(); // Manually trigger validation
 
                 } else {
                     setReceivingAddress({});
@@ -1116,13 +1123,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setFieldValue('items', []);
         }
     }, [receivingAddress]);
-
-    // Monitor form state changes
-    useEffect(() => {
-        console.log('Existing files state changed:', existingFiles);
-        console.log('Form validation state changed - isValid:', formik.isValid, 'Errors:', formik.errors);
-        console.log('Add Order button state - isAddOrder:', isAddOrder, 'isSubmitting:', formik.isSubmitting, 'loading:', loading, 'showDeclarationPopup:', showDeclarationPopup);
-    }, [existingFiles, formik.isValid, formik.errors, isAddOrder, formik.isSubmitting, loading, showDeclarationPopup]);
 
     // Temporary debug useEffect to monitor formik values
     useEffect(() => {
@@ -1559,22 +1559,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 formik.setFieldValue('country', e.value);
                                                 formik.setFieldValue('cod_collection_value', 0);
                                                 formik.setFieldValue('declaration_agreed_at', '');
-                                                
-                                                // Check if declaration form should be enabled for the new country
-                                                const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                                                    e.value,
-                                                    formik.values.state
-                                                );
-                                                
-                                                if (shouldEnableDeclaration) {
-                                                    formik.setFieldValue('declaration_form', 1);
-                                                    setShowDeclarationPopup(true);
-                                                } else {
-                                                    formik.setFieldValue('declaration_form', 0);
-                                                    setDeclarationAgreed(false);
-                                                }
-                                                
-                                                formik.setFieldValue('state', '');
                                             }}
                                             isDisabled={showDeclarationPopup}
                                             options={CountryOptions}
@@ -1584,457 +1568,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                         )}
                                     </div>
                                 </div> */}
-                                        </div>
-                                        <div className="mb-3 row gap-0 column-gap-2">
-                                            <label className="col-sm-4 col-form-label fs-16">Bank Account Number</label>
-                                            <div className="col-sm-7">
-                                                <input
-                                                    type="text"
-                                                    name="bank_account_number"
-                                                    className={`form-control p-2 ${formik.errors.bank_account_number && formik.touched.bank_account_number && "error"}`}
-                                                    value={formik.values.bank_account_number}
-                                                    onChange={formik.handleChange}
-                                                    placeholder="Enter bank account number"
-                                                />
-                                                {formik.errors.bank_account_number && formik.touched.bank_account_number && (
-                                                    <p className="text-danger">{formik.errors.bank_account_number}</p>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label className="col-sm-4 col-form-label fs-16">Weekend Delivery</label>
-                                    <div className="col-sm-7">
-                                        <div className="form-check form-switch">
-                                            <input
-                                                type="checkbox"
-                                                name="weekend_delivery"
-                                                className="form-check-input"
-                                                role="switch"
-                                                checked={formik.values.weekend_delivery === 1 || formik.values.weekend_delivery === true}
-                                                onChange={(e) => formik.setFieldValue('weekend_delivery', e.target.checked ? 1 : 0)}
-                                            />
-                                        </div>
-                                        {formik.errors.weekend_delivery && formik.touched.weekend_delivery && (
-                                            <p className="text-danger">{formik.errors.weekend_delivery}</p>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="mb-3 row gap-0 column-gap-2">
-                                    <label htmlFor="parcel_description" className="col-sm-4 col-form-label fs-16">Parcel Description</label>
-                                    <div className="col-sm-7">
-                                        <textarea
-                                            type="text"
-                                            name="parcel_description"
-                                            value={formik.values.parcel_description}
-                                            className={`form-control p-2 ${formik.errors.parcel_description && formik.touched.parcel_description && "error"}`}
-                                            id="parcel_description"
-                                            placeholder="Insert short description"
-                                            onChange={formik.handleChange}
-                                        />
-                                        {formik.errors.parcel_description && formik.touched.parcel_description && (
-                                            <p className="text-danger">{formik.errors.parcel_description}</p>
-                                        )}
-                                    </div>
-                                </div>
-                                {/* Declaration form is auto-enabled based on postcode - no UI toggle needed */}
-                                {/* {isLoadingZipcodes && (
-                                    <div className="mb-3 row gap-0 column-gap-2">
-                                        <div className="col-sm-7 ms-auto">
-                                            <div className="d-flex align-items-center">
-                                                <div className="spinner-border spinner-border-sm me-2" role="status">
-                                                    <span className="visually-hidden">Loading...</span>
-                                                </div>
-                                                <small className="text-muted">Loading zipcode data...</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )} */}
-
-                                {console.log('Declaration form value:', formik.values.declaration_form, 'Type:', typeof formik.values.declaration_form)}
-                                {(formik.values.declaration_form === 1 || formik.values.declaration_form === true || formik.values.declaration_form === "1") && (
-                                    <>
-                                        <div className="mb-3 row gap-0 column-gap-2">
-                                            <label className="col-sm-4 col-form-label fs-16">Name</label>
-                                            <div className="col-sm-7">
-                                                <input
-                                                    type="text"
-                                                    name="declaration_name"
-                                                    className={`form-control p-2 ${formik.errors.declaration_name && formik.touched.declaration_name && "error"}`}
-                                                    value={formik.values.declaration_name}
-                                                    onChange={formik.handleChange}
-                                                    placeholder="Enter name"
-                                                />
-                                                {formik.errors.declaration_name && formik.touched.declaration_name && (
-                                                    <p className="text-danger">{formik.errors.declaration_name}</p>
-                                                )}
-                                            </div>
-                                        </div>
-                                        <div className="mb-3 row gap-0 column-gap-2">
-                                            <label className="col-sm-4 col-form-label fs-16">Identification Number</label>
-                                            <div className="col-sm-7">
-                                                <input
-                                                    type="text"
-                                                    name="identification_number"
-                                                    className={`form-control p-2 ${formik.errors.identification_number && formik.touched.identification_number && "error"}`}
-                                                    value={formik.values.identification_number}
-                                                    onChange={formik.handleChange}
-                                                    placeholder="Enter identification number"
-                                                />
-                                                {formik.errors.identification_number && formik.touched.identification_number && (
-                                                    <p className="text-danger">{formik.errors.identification_number}</p>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="mb-3 row gap-0 column-gap-2">
-                                            <label className="col-sm-4 col-form-label fs-16">Product Item</label>
-                                            <div className="col-sm-7">
-                                                <select
-                                                    name="product_item"
-                                                    className={`form-select p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
-                                                    value={formik.values.product_item || ''}
-                                                    onChange={(e) => {
-                                                        console.log('Product item selected:', e.target.value);
-                                                        formik.handleChange(e);
-                                                    }}
-                                                >
-                                                    <option value="">Select Product Item</option>
-
-                                                    {/* Apparel & Fashion */}
-                                                    <optgroup label="Apparel & Fashion">
-                                                        <option value="Men's Fashion">Men's Fashion</option>
-                                                        <option value="Women's Fashion">Women's Fashion</option>
-                                                        <option value="Muslimah Fashion">Muslimah Fashion</option>
-                                                        <option value="Kids & Baby Apparel">Kids & Baby Apparel</option>
-                                                        <option value="Luxury Fashion">Luxury Fashion</option>
-                                                        <option value="Accessories & Costume Jewellery">Accessories & Costume Jewellery</option>
-                                                        <option value="Footwear">Footwear</option>
-                                                        <option value="Bags & Wallets">Bags & Wallets</option>
-                                                        <option value="Traditional & Cultural Wear">Traditional & Cultural Wear</option>
-                                                    </optgroup>
-
-                                                    {/* Food & Beverages */}
-                                                    <optgroup label="Food & Beverages">
-                                                        <option value="Packaged & Processed Food">Packaged & Processed Food</option>
-                                                        <option value="Snacks & Confectionery">Snacks & Confectionery</option>
-                                                        <option value="Instant & Ready-to-Eat Meals">Instant & Ready-to-Eat Meals</option>
-                                                        <option value="Cooking Ingredients & Condiments">Cooking Ingredients & Condiments</option>
-                                                        <option value="Beverages (Non-alcoholic)">Beverages (Non-alcoholic)</option>
-                                                        <option value="Organic & Health Food">Organic & Health Food</option>
-                                                    </optgroup>
-
-                                                    {/* Home & Living */}
-                                                    <optgroup label="Home & Living">
-                                                        <option value="Furniture">Furniture</option>
-                                                        <option value="Home Decor">Home Decor</option>
-                                                        <option value="Lighting">Lighting</option>
-                                                        <option value="Bedding & Mattresses">Bedding & Mattresses</option>
-                                                        <option value="Bathroom Essentials">Bathroom Essentials</option>
-                                                        <option value="Cleaning Tools & Supplies">Cleaning Tools & Supplies</option>
-                                                    </optgroup>
-
-                                                    {/* Kitchen & Dining */}
-                                                    <optgroup label="Kitchen & Dining">
-                                                        <option value="Cookware & Bakeware">Cookware & Bakeware</option>
-                                                        <option value="Tableware & Cutlery">Tableware & Cutlery</option>
-                                                        <option value="Kitchen Appliances">Kitchen Appliances</option>
-                                                        <option value="Storage & Organisers">Storage & Organisers</option>
-                                                    </optgroup>
-
-                                                    {/* Mother & Baby */}
-                                                    <optgroup label="Mother & Baby">
-                                                        <option value="Maternity Wear">Maternity Wear</option>
-                                                        <option value="Baby Apparel">Baby Apparel</option>
-                                                        <option value="Baby Food & Formula">Baby Food & Formula</option>
-                                                        <option value="Diapers & Baby Toiletries">Diapers & Baby Toiletries</option>
-                                                        <option value="Baby Gear (Strollers, Carriers, etc.)">Baby Gear (Strollers, Carriers, etc.)</option>
-                                                    </optgroup>
-
-                                                    {/* Beauty & Personal Care */}
-                                                    <optgroup label="Beauty & Personal Care">
-                                                        <option value="Skincare">Skincare</option>
-                                                        <option value="Hair Care">Hair Care</option>
-                                                        <option value="Cosmetics & Makeup">Cosmetics & Makeup</option>
-                                                        <option value="Fragrances">Fragrances</option>
-                                                        <option value="Men's Grooming">Men's Grooming</option>
-                                                        <option value="Bath & Body">Bath & Body</option>
-                                                    </optgroup>
-
-                                                    {/* Healthcare & Supplements */}
-                                                    <optgroup label="Healthcare & Supplements">
-                                                        <option value="Vitamins & Supplements">Vitamins & Supplements</option>
-                                                        <option value="First Aid & Medical Supplies">First Aid & Medical Supplies</option>
-                                                        <option value="Personal Hygiene">Personal Hygiene</option>
-                                                        <option value="Medical Devices (Non-prescription)">Medical Devices (Non-prescription)</option>
-                                                    </optgroup>
-
-                                                    {/* Electronics & Gadgets */}
-                                                    <optgroup label="Electronics & Gadgets">
-                                                        <option value="Mobile Phones & Accessories">Mobile Phones & Accessories</option>
-                                                        <option value="Computers & Laptops">Computers & Laptops</option>
-                                                        <option value="Audio & Video Devices">Audio & Video Devices</option>
-                                                        <option value="Gaming Consoles & Accessories">Gaming Consoles & Accessories</option>
-                                                        <option value="Smart Home Devices">Smart Home Devices</option>
-                                                    </optgroup>
-
-                                                    {/* Automotive & Accessories */}
-                                                    <optgroup label="Automotive & Accessories">
-                                                        <option value="Car Accessories">Car Accessories</option>
-                                                        <option value="Motorcycle Accessories">Motorcycle Accessories</option>
-                                                        <option value="Car Care & Maintenance">Car Care & Maintenance</option>
-                                                        <option value="Tyres & Rims (Non-regulated)">Tyres & Rims (Non-regulated)</option>
-                                                    </optgroup>
-
-                                                    {/* Entertainment & Hobbies */}
-                                                    <optgroup label="Entertainment & Hobbies">
-                                                        <option value="Books & Stationery">Books & Stationery</option>
-                                                        <option value="Musical Instruments">Musical Instruments</option>
-                                                        <option value="Arts & Crafts">Arts & Crafts</option>
-                                                        <option value="Board Games & Puzzles">Board Games & Puzzles</option>
-                                                        <option value="Collectibles">Collectibles</option>
-                                                        <option value="DIY Tools">DIY Tools</option>
-                                                    </optgroup>
-
-                                                    {/* Pets & Supplies */}
-                                                    <optgroup label="Pets & Supplies">
-                                                        <option value="Pet Food">Pet Food</option>
-                                                        <option value="Pet Toys">Pet Toys</option>
-                                                        <option value="Pet Grooming Products">Pet Grooming Products</option>
-                                                        <option value="Aquatic & Small Animal Supplies">Aquatic & Small Animal Supplies</option>
-                                                    </optgroup>
-
-                                                    {/* Sports & Outdoor */}
-                                                    <optgroup label="Sports & Outdoor">
-                                                        <option value="Sports Equipment">Sports Equipment</option>
-                                                        <option value="Gym Accessories">Gym Accessories</option>
-                                                        <option value="Outdoor & Camping Gear">Outdoor & Camping Gear</option>
-                                                        <option value="Activewear & Sportswear">Activewear & Sportswear</option>
-                                                    </optgroup>
-
-                                                    {/* Islamic Lifestyle */}
-                                                    <optgroup label="Islamic Lifestyle">
-                                                        <option value="Halal Products">Halal Products</option>
-                                                        <option value="Prayer Items">Prayer Items</option>
-                                                        <option value="Modest Clothing">Modest Clothing</option>
-                                                        <option value="Islamic Books & Media">Islamic Books & Media</option>
-                                                    </optgroup>
-
-                                                    {/* Household Essentials */}
-                                                    <optgroup label="Household Essentials">
-                                                        <option value="Detergents & Cleaning Supplies">Detergents & Cleaning Supplies</option>
-                                                        <option value="Pest Control">Pest Control</option>
-                                                        <option value="Tissue & Paper Products">Tissue & Paper Products</option>
-                                                    </optgroup>
-
-                                                    {/* Office & Stationery */}
-                                                    <optgroup label="Office & Stationery">
-                                                        <option value="Office Supplies">Office Supplies</option>
-                                                        <option value="Printers & Scanners">Printers & Scanners</option>
-                                                        <option value="Writing Instruments">Writing Instruments</option>
-                                                        <option value="Filing & Storage Solutions">Filing & Storage Solutions</option>
-                                                    </optgroup>
-
-                                                    {/* Packaging & Industrial Supplies */}
-                                                    <optgroup label="Packaging & Industrial Supplies">
-                                                        <option value="Packaging Materials">Packaging Materials</option>
-                                                        <option value="Safety Equipment">Safety Equipment</option>
-                                                        <option value="Light Tools & Hardware">Light Tools & Hardware</option>
-                                                    </optgroup>
-
-                                                    {/* Business Services */}
-                                                    <optgroup label="Business Services">
-                                                        <option value="PR & Marketing Merchandise">PR & Marketing Merchandise</option>
-                                                        <option value="Event Decorations">Event Decorations</option>
-                                                        <option value="Corporate Gifts">Corporate Gifts</option>
-                                                    </optgroup>
-
-                                                    {/* Travel & Luggage */}
-                                                    <optgroup label="Travel & Luggage">
-                                                        <option value="Travel Bags & Suitcases">Travel Bags & Suitcases</option>
-                                                        <option value="Travel Accessories">Travel Accessories</option>
-                                                        <option value="Travel Bottles & Toiletries">Travel Bottles & Toiletries</option>
-                                                    </optgroup>
-
-                                                    {/* DIY, Tools & Hardware */}
-                                                    <optgroup label="DIY, Tools & Hardware">
-                                                        <option value="Power Tools">Power Tools</option>
-                                                        <option value="Hand Tools">Hand Tools</option>
-                                                        <option value="Plumbing & Electrical">Plumbing & Electrical</option>
-                                                        <option value="Building Materials">Building Materials</option>
-                                                        <option value="Safety & Protective Gear">Safety & Protective Gear</option>
-                                                    </optgroup>
-
-                                                    {/* Home Improvement & Renovation */}
-                                                    <optgroup label="Home Improvement & Renovation">
-                                                        <option value="Paints & Wallpapers">Paints & Wallpapers</option>
-                                                        <option value="Doors, Windows & Accessories">Doors, Windows & Accessories</option>
-                                                        <option value="Flooring Materials">Flooring Materials</option>
-                                                        <option value="Sanitary Ware">Sanitary Ware</option>
-                                                        <option value="Ceiling Fans & Fixtures">Ceiling Fans & Fixtures</option>
-                                                    </optgroup>
-
-                                                    {/* School & Educational Supplies */}
-                                                    <optgroup label="School & Educational Supplies">
-                                                        <option value="School Uniforms">School Uniforms</option>
-                                                        <option value="Educational Toys & Flashcards">Educational Toys & Flashcards</option>
-                                                        <option value="Stationery & Notebooks">Stationery & Notebooks</option>
-                                                        <option value="Tuition & Learning Materials">Tuition & Learning Materials</option>
-                                                    </optgroup>
-
-                                                    {/* Wellness & Lifestyle */}
-                                                    <optgroup label="Wellness & Lifestyle">
-                                                        <option value="Yoga & Meditation Accessories">Yoga & Meditation Accessories</option>
-                                                        <option value="Essential Oils & Diffusers">Essential Oils & Diffusers</option>
-                                                        <option value="Massage Tools">Massage Tools</option>
-                                                        <option value="Sleep Aids">Sleep Aids</option>
-                                                        <option value="Stress Relief Products">Stress Relief Products</option>
-                                                    </optgroup>
-
-                                                    {/* Crafts, Handmade & DIY Kits */}
-                                                    <optgroup label="Crafts, Handmade & DIY Kits">
-                                                        <option value="Scrapbooking Supplies">Scrapbooking Supplies</option>
-                                                        <option value="Beads & Sewing Materials">Beads & Sewing Materials</option>
-                                                        <option value="Resin Art Supplies">Resin Art Supplies</option>
-                                                        <option value="Pottery, Paint, and Drawing Kits">Pottery, Paint, and Drawing Kits</option>
-                                                    </optgroup>
-
-                                                    {/* Photography & Videography */}
-                                                    <optgroup label="Photography & Videography">
-                                                        <option value="Cameras">Cameras</option>
-                                                        <option value="Tripods & Stabilizers">Tripods & Stabilizers</option>
-                                                        <option value="Lighting Equipment">Lighting Equipment</option>
-                                                        <option value="Photo Props & Backdrops">Photo Props & Backdrops</option>
-                                                    </optgroup>
-
-                                                    {/* F&B Business Use / Horeca Supplies */}
-                                                    <optgroup label="F&B Business Use / Horeca Supplies">
-                                                        <option value="Commercial Kitchenware">Commercial Kitchenware</option>
-                                                        <option value="Food Packaging">Food Packaging</option>
-                                                        <option value="Barista & Café Tools">Barista & Café Tools</option>
-                                                        <option value="Disposable Utensils & Straws">Disposable Utensils & Straws</option>
-                                                    </optgroup>
-
-                                                    {/* Smart & IoT Devices */}
-                                                    <optgroup label="Smart & IoT Devices">
-                                                        <option value="Smart Plugs & Switches">Smart Plugs & Switches</option>
-                                                        <option value="Smart Lighting">Smart Lighting</option>
-                                                        <option value="Home Security Cameras">Home Security Cameras</option>
-                                                        <option value="Smart Thermometers & Sensors">Smart Thermometers & Sensors</option>
-                                                    </optgroup>
-
-                                                    {/* Safety & Hygiene */}
-                                                    <optgroup label="Safety & Hygiene">
-                                                        <option value="Reusable Face Masks">Reusable Face Masks</option>
-                                                        <option value="Disinfectants & Sanitisers">Disinfectants & Sanitisers</option>
-                                                        <option value="Thermometers">Thermometers</option>
-                                                        <option value="First Aid Kits">First Aid Kits</option>
-                                                        <option value="Fire Extinguishers">Fire Extinguishers</option>
-                                                    </optgroup>
-
-                                                    {/* Mobility Devices & Accessories */}
-                                                    <optgroup label="Mobility Devices & Accessories">
-                                                        <option value="Bicycles">Bicycles</option>
-                                                        <option value="Electric Scooters">Electric Scooters</option>
-                                                        <option value="Bicycle Accessories">Bicycle Accessories</option>
-                                                        <option value="Kids Ride-Ons">Kids Ride-Ons</option>
-                                                    </optgroup>
-
-                                                    {/* Seasonal & Party Supplies */}
-                                                    <optgroup label="Seasonal & Party Supplies">
-                                                        <option value="Festive Decorations">Festive Decorations</option>
-                                                        <option value="Balloons">Balloons</option>
-                                                        <option value="Candles & Props">Candles & Props</option>
-                                                        <option value="Costumes & Party Hats">Costumes & Party Hats</option>
-                                                    </optgroup>
-
-                                                    {/* Corporate & Gifting */}
-                                                    <optgroup label="Corporate & Gifting">
-                                                        <option value="Customised Merchandise">Customised Merchandise</option>
-                                                        <option value="Trophy & Awards">Trophy & Awards</option>
-                                                        <option value="Corporate Stationery">Corporate Stationery</option>
-                                                        <option value="Planners & Organisers">Planners & Organisers</option>
-                                                    </optgroup>
-
-                                                    {/* Art & Decor */}
-                                                    <optgroup label="Art & Decor">
-                                                        <option value="Wall Art & Prints">Wall Art & Prints</option>
-                                                        <option value="Framing Materials">Framing Materials</option>
-                                                        <option value="Sculptures & Handmade Decor">Sculptures & Handmade Decor</option>
-                                                        <option value="Digital Artwork">Digital Artwork</option>
-                                                    </optgroup>
-
-                                                    {/* Lighting & Electrical */}
-                                                    <optgroup label="Lighting & Electrical">
-                                                        <option value="LED Bulbs">LED Bulbs</option>
-                                                        <option value="Decorative Lights">Decorative Lights</option>
-                                                        <option value="Power Extensions & Sockets">Power Extensions & Sockets</option>
-                                                        <option value="Solar Garden Lights">Solar Garden Lights</option>
-                                                    </optgroup>
-
-                                                    {/* Digital & Downloadables */}
-                                                    <optgroup label="Digital & Downloadables">
-                                                        <option value="E-books & E-learning Content">E-books & E-learning Content</option>
-                                                        <option value="Digital Art/Prints">Digital Art/Prints</option>
-                                                        <option value="Software Licenses">Software Licenses</option>
-                                                        <option value="Printable Templates">Printable Templates</option>
-                                                    </optgroup>
-
-                                                    {/* Hobby & Collector's Items */}
-                                                    <optgroup label="Hobby & Collector's Items">
-                                                        <option value="Trading Cards">Trading Cards</option>
-                                                        <option value="Figurines & Models">Figurines & Models</option>
-                                                        <option value="Model Kits">Model Kits</option>
-                                                        <option value="Remote-Controlled Toys">Remote-Controlled Toys</option>
-                                                    </optgroup>
-
-                                                    {/* Gardening & Outdoor */}
-                                                    <optgroup label="Gardening & Outdoor">
-                                                        <option value="Seeds & Soil">Seeds & Soil</option>
-                                                        <option value="Pots & Planters">Pots & Planters</option>
-                                                        <option value="Fertilizers & Gardening Tools">Fertilizers & Gardening Tools</option>
-                                                        <option value="Outdoor Furniture">Outdoor Furniture</option>
-                                                    </optgroup>
-
-                                                    {/* Gaming */}
-                                                    <optgroup label="Gaming">
-                                                        <option value="Game Consoles">Game Consoles</option>
-                                                        <option value="Game Controllers & Accessories">Game Controllers & Accessories</option>
-                                                        <option value="Gaming Chairs & Desks">Gaming Chairs & Desks</option>
-                                                        <option value="In-game Merchandise">In-game Merchandise</option>
-                                                    </optgroup>
-
-                                                    {/* Document-Related Items */}
-                                                    <optgroup label="Document-Related Items">
-                                                        <option value="Folders">Folders</option>
-                                                        <option value="Binders">Binders</option>
-                                                        <option value="Stamps & Seal Kits">Stamps & Seal Kits</option>
-                                                        <option value="Laminators">Laminators</option>
-                                                        <option value="ID Holders & Card Slots">ID Holders & Card Slots</option>
-                                                    </optgroup>
-                                                </select>
-                                                {formik.errors.product_item && formik.touched.product_item && (
-                                                    <p className="text-danger">{formik.errors.product_item}</p>
-                                                )}
-                                            </div>
-
-                                        </div>
-
-                                        <div className="mb-3 row gap-0 column-gap-2">
-                                            <label className="col-sm-4 col-form-label fs-16">Item Description</label>
-                                            <div className="col-sm-7">
-                                                <textarea
-                                                    name="item_description"
-                                                    className={`form-control p-2 ${formik.errors.item_description && formik.touched.item_description && "error"}`}
-                                                    value={formik.values.item_description}
-                                                    onChange={formik.handleChange}
-                                                    placeholder="Enter item description"
-                                                    rows={3}
-                                                    style={{ resize: 'vertical' }}
-                                                />
-                                                {formik.errors.item_description && formik.touched.item_description && (
-                                                    <p className="text-danger">{formik.errors.item_description}</p>
-                                                )}
                                         </div>
                                         <div className='col-sm-12 border rounded-3 p-4'>
                                             <p className='fs-20 fw-bold'>Parcel Details</p>
@@ -2958,8 +2491,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     </div>
                                                                 </div>
                                                             ))}
-                                                        </div>
-                                                    )}
+                                                        </div>}
 
                                                 </>
                                             )}
