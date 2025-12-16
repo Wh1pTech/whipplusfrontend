@@ -2,6 +2,7 @@ import { ROLE } from "@/components/constants/AppConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import can from "@/components/store/can";
 
 const Sidebar = ({ setShow, show, userData }) => {
     const [showMenu, setShowMenu] = useState(false);
@@ -143,6 +144,29 @@ const Sidebar = ({ setShow, show, userData }) => {
                                 <div> <i className="fs-4 bi bi-bell me-2"></i></div>
                                 <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                         </li>
+                        {(() => {
+                            // Check if user has 'access attendance' permission
+                            if (!can('access', 'access attendance')) {
+                                return null;
+                            }
+                            
+                            // If user has a branch, check if branch attendance is enabled
+                            const branchAttendanceEnabled = usersData?.branch?.attendance_enabled ?? true;
+                            if (usersData?.branch_id && !branchAttendanceEnabled) {
+                                return null; // Don't show menu if branch attendance is disabled
+                            }
+                            
+                            return (
+                                <li className="nav-item w-100">
+                                    <span onClick={() => {
+                                        if (router.asPath != '/attendance')
+                                            router.push('/attendance');
+                                    }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/attendance') && "active"}`}>
+                                        <div> <i className="fs-4 bi bi-clock-history me-2"></i></div>
+                                        <div className="ms-1 my-auto  d-sm-inline">Attendance</div></span>
+                                </li>
+                            );
+                        })()}
                         <li className="nav-item w-100">
                             <span onClick={() => {
                                 if (router.asPath != '/settings')
