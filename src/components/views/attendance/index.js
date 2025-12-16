@@ -2087,9 +2087,9 @@ const AttendancePage = () => {
                                                 QR code expires in {qrCodeTimeRemaining} second{qrCodeTimeRemaining !== 1 ? 's' : ''}
                                             </small>
                                         )}
-                                        <small className="text-muted d-block mb-2">
+                                        {/* <small className="text-muted d-block mb-2">
                                             Network IP: {deviceIP || 'Loading...'}
-                                        </small>
+                                        </small> */}
                                         {/* <small className="text-muted d-block mb-2">
                                             Scan QR code and click the URL to check in
                                         </small> */}

@@ -298,9 +298,9 @@ const AttendanceQRModal = ({ show, onClose }) => {
                                                     QR code expires in {qrCodeTimeRemaining} second{qrCodeTimeRemaining !== 1 ? 's' : ''}
                                                 </small>
                                             )}
-                                            <small className="text-muted d-block mb-2">
+                                            {/* <small className="text-muted d-block mb-2">
                                                 Network IP: {deviceIP || 'Loading...'}
-                                            </small>
+                                            </small> */}
                                             <a 
                                                 href={qrCodeString} 
                                                 target="_blank" 
