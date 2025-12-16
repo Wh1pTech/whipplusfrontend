@@ -84,7 +84,7 @@ function PaymentTab() {
               <div key={index}
                 onClick={() =>setPaymentMethod(cat.value)}
                 className={` bg-theme  p-3 rounded align-content-end- fs-18 product-box text-center align-content-center ${cat.value == paymentMethod && 'active'}`} >
-                {cat.label}
+                {cat.value == "cod" ? "COD" : cat.label}
               </div>
             )
           })

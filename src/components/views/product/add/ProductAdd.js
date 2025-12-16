@@ -108,7 +108,8 @@ function ProductAdd() {
       height: productData && productData.height ? productData.height : 0,
       partner_type: productData && productData.partner_type ? partnerTypeOptions.find(option => option?.value == productData.partner_type)?.value : 0,
       merchant: productData?.branches?.map(el => ({ value: el?.id, label: el?.business_name })) || [],
-      condition_id: 1
+      condition_id: 1,
+      special_price: productData?.special_price ? productData.special_price : 0
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -347,7 +348,8 @@ function ProductAdd() {
                   partnerTypeOptions.find(option => option?.value == formik.values?.partner_type)
                 }
                 onChange={(e) => {
-                  formik.setFieldValue('partner_type', e?.value)
+                  formik.setFieldValue('partner_type', e?.value);
+                  formik.setFieldValue('merchant', []);
                 }}
                 options={partnerTypeOptions}
               />
@@ -376,6 +378,16 @@ function ProductAdd() {
               />
               {formik.errors.merchant && formik.touched.merchant && (
                 <span className=" text-danger">{formik.errors.merchant}</span>
+              )}
+            </div>
+          </div> : null}
+          {formik.values.merchant.length > 0 ? <div className="mb-3 row">
+            <label htmlFor="special_price" className="col-sm-3 col-form-label fs-14">Merchant Special Price</label>
+            <div className="col-sm-6">
+              <input type="number" name="special_price" value={formik.values.special_price} className={`form-control p-2 price-field ${formik.errors.special_price && formik.touched.special_price && "error"}`} id="special_price" placeholder="Insert merchant special price" onChange={formik.handleChange} />
+              <span className="selected-flag  country">RM</span>
+              {formik.errors.special_price && formik.touched.special_price && (
+                <p className=" text-danger">{formik.errors.special_price}</p>
               )}
             </div>
           </div> : null}

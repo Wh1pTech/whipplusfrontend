@@ -1,21 +1,79 @@
-import { ViewAddedCartAction, ViewProductCategoryAction } from "@/components/actions";
+import { ViewProductCategoryAction } from "@/components/actions";
 import { addProductNote, CreateProductColdChainAction, CreateProductRtsAction, getProductNote } from "@/components/actions/ProductsActions";
 import ProductCard from "@/components/cards/ProductCard";
-import ScheltonOrderLoading from "@/components/loaders/ScheltonOrderLoading";
 import ScheltonProductCard from "@/components/loaders/ScheltonProductCard";
-import AddCustomer from "@/components/commons/AddCustomer";
-import DiscountPopup from "@/components/commons/DiscountPopup";
-import Order from "@/components/commons/Order";
 import { setActiveOrderData, setActiveOrderItems, setOrders } from "@/redux/auth/user.slice";
 import Router, { useRouter } from "next/router";
 import React, { useState, useEffect } from "react";
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import Select from "react-select";
 
-const Product = () => {
+const customStyles = {
+    control: (styles) => ({
+        ...styles,
+        minHeight: '42px',
+        borderColor: '#e5e5e5'
+    }),
+    menu: (styles) => ({
+        ...styles,
+        zIndex: 9999,
+        position: 'absolute',
+        top: '100%',
+        left: 0,
+        right: 0,
+        marginTop: '4px',
+        backgroundColor: 'white',
+        border: '1px solid #e5e5e5',
+        borderRadius: '4px',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        maxHeight: '200px',
+        overflowY: 'auto'
+    }),
+    menuList: (styles) => ({
+        ...styles,
+        padding: '4px 0',
+        maxHeight: '192px',
+        overflowY: 'auto'
+    }),
+    option: (styles, { isFocused, isSelected }) => ({
+        ...styles,
+        padding: '8px 12px',
+        cursor: 'pointer',
+        color: isSelected ? 'white' : '#333',
+        backgroundColor: isSelected ? '#D61B44' : isFocused ? '#e3f2fd' : 'white',
+        border: 'none'
+    }),
+    placeholder: (styles) => ({
+        ...styles,
+        color: '#B3B4BA',
+        fontSize: '14px'
+    }),
+    singleValue: (styles) => ({
+        ...styles,
+        color: '#333',
+        fontSize: '14px'
+    }),
+    indicatorSeparator: (styles) => ({
+        ...styles,
+        backgroundColor: '#e5e5e5'
+    }),
+    dropdownIndicator: (styles) => ({
+        ...styles,
+        color: '#666'
+    })
+};
+
+const temperatureOptions = [
+    { value: 'Chilled', label: 'Chilled' },
+    { value: 'Frozen', label: 'Frozen' },
+    { value: 'Cool', label: 'Cool' }
+];
+
+const Product = ({ category, onOrderAdded, details }) => {
     const router = useRouter();
-    let slug = router.query.category;
+    let slug = category || router.query.category;
     const [productsListData, setProductsListData] = useState([]);
     const [categoryData, setCategoryData] = useState({});
     const [loading, setLoading] = useState(true);
@@ -28,7 +86,6 @@ const Product = () => {
     const [currentCustomer, setCurrentCustomer] = useState(0);
     const [updateCart, setUpdateCart] = useState(0);
     const [addedItemsData, setAddedItems] = useState({});
-    const [confirmCustomer, setConfirmCustomer] = useState(false);
     const [ordersData, setOrdersData] = useState([]);
     const [loadOrder, setLoadOrder] = useState(true);
     const [loadRtsAmount, setLoadRtsAmount] = useState(false);
@@ -37,7 +94,8 @@ const Product = () => {
     let token = localStorage.getItem('auth_token');
     const [rtsAmount, setRtsAmount] = useState(addedItemsData?.rts_amount || 0);
     const [coldChainAmount, setColdChainAmount] = useState(addedItemsData?.cold_chain_amount || 0);
-    const activeOrderItems = useSelector(state => state.data.activeOrderItems);
+    const [temperatureRange, setTemperatureRange] = useState(addedItemsData?.temperature_range || 'Chilled');
+    // const activeOrderItems = useSelector(state => state.data.activeOrderItems);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
 
     const loadData = (isOverite = false) => {
@@ -69,7 +127,7 @@ const Product = () => {
         if (token) {
             loadData(true);
         }
-    }, [slug, token]);
+    }, [slug, token, details]);
 
     function debounce(fn, delay) {
         let timer;
@@ -93,24 +151,36 @@ const Product = () => {
             }
         }
     }
+    useEffect(()=>{
+        loadCartData();
+    }, [details]);
     const loadCartData = () => {
-        setLoadOrder(true);
-        ViewAddedCartAction((response, err) => {
-            if (response) {
-                setAddedItems(response.data);
-                setLoadOrder(false);
-                dispatch(setActiveOrderItems(response.data.order.quantity));
-                dispatch(setActiveOrderData(response.data.order));
-                dispatch(setOrders(response.data.orders));
-                setOrdersData(response.data.orders);
-                localStorage.setItem('order_number', response.data.order.order_number);
-                setRtsAmount(response.data.rts_amount || 0);
-                setColdChainAmount(response.data.cold_chain_amount || 0);
 
-            } else {
-                console.log(err);
-            }
-        });
+        setLoadOrder(true);
+        if (details) {
+            setAddedItems(details);
+            console.log('details', details);
+            setLoadOrder(false);
+            setOrdersData(details.orders);
+            localStorage.setItem('order_number', details.order.order_number);
+            setRtsAmount(details?.order?.rts_amount || 0);
+            setColdChainAmount(details?.order?.cold_chain_amount || 0);
+            dispatch(setActiveOrderItems(details?.order?.quantity || 0));
+            dispatch(setActiveOrderData(details?.order));
+            dispatch(setOrders(details?.orders));
+
+        }
+        // ViewAddedCartAction((response, err) => {
+        //     if (response) {
+        //         setAddedItems(response.data);
+        //         setLoadOrder(false);
+        //         setOrdersData(response.data.orders);
+              
+
+        //     } else {
+        //         console.log(err);
+        //     }
+        // });
     }
 
     const handleAddNote = (noteText, productId) => {
@@ -159,6 +229,7 @@ const Product = () => {
                 if (response) {
                     loadCartData();
                     setLoadRtsAmount(false);
+                    onOrderAdded();
                 } else {
                     console.log(error);
                 }
@@ -172,12 +243,14 @@ const Product = () => {
             setLoadColdChainAmount(true);
             let payload = {
                 order_id: activeOrderData?.id,
-                cold_chain_amount: coldChainAmount
+                cold_chain_amount: coldChainAmount,
+                temperature_range: temperatureRange
             }
             CreateProductColdChainAction(payload, (response, error) => {
                 if (response) {
                     loadCartData();
                     setLoadColdChainAmount(false);
+                    onOrderAdded();
                 } else {
                     console.log(error);
                 }
@@ -195,42 +268,97 @@ const Product = () => {
 
 
     return (
-        <div className=' d-flex flex-row flex-wrap h-auto'>
-            <div className='pt-4 col-md-8 col-sm-6 col-12'>
-            {slug?.match('rts') && <div className="w-100 ">
-                    <div className=" col-md-6">
-                        <div className="d-flex flex-row gap-3 mb-4">
-                            <label className="col-form-label fs-16"> Amount</label>
-                            <input type="number" className="form-control" placeholder="Enter Amount" min={0} value={rtsAmount} onChange={(e) => setRtsAmount(e.target.value)} />
+        <div className=' d-flex flex-row flex-wrap h-auto' style={{ margin: '5px 25px 5px 25px' }}>
+            <div className='pt-4 col-md-12 col-sm-6 col-12'>
+            {slug?.match('rts') && <div className="w-100">
+                    <div className="border rounded-3 p-4">
+                        <p className='fs-20 fw-bold mb-4'>RTS Details</p>
+                        
+                        <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Amount</label>
+                                    <div className="col-10">
+                                        <input 
+                                            type="number" 
+                                            onWheel={(e) => e.preventDefault()} // scroll disable
+                                            className="form-control p-2" 
+                                            placeholder="Enter Amount" 
+                                            min={0} 
+                                            value={rtsAmount} 
+                                            onChange={(e) => setRtsAmount(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div className="text-end col-md-6">
-                        <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Next</button>
+                        
+                        <div className="text-end">
+                            <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Add</button>
+                        </div>
                     </div>
                 </div>
                 }
-                {slug?.match('cold_chain') && <div className="w-100 ">
-                    <div className=" col-md-6">
-                        <div className="d-flex flex-row gap-3 mb-4">
-                            <label className="col-form-label fs-16"> Amount</label>
-                            <input type="number" className="form-control" placeholder="Enter Amount" min={0} value={coldChainAmount} onChange={(e) => setColdChainAmount(e.target.value)} />
+                {slug?.match('cold_chain') && <div className="w-100">
+                    <div className="border rounded-3 p-4">
+                        <p className='fs-20 fw-bold mb-4'>Cold Chain Details</p>
+                        
+                        <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Amount</label>
+                                    <div className="col-10">
+                                        <input 
+                                            type="number" 
+                                            onWheel={(e) => e.preventDefault()} // scroll disable
+                                            className="form-control p-2" 
+                                            placeholder="Enter Amount" 
+                                            min={0} 
+                                            value={coldChainAmount} 
+                                            onChange={(e) => setColdChainAmount(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div className="text-end col-md-6">
-                        <button className="btn btn-primary px-5" disabled={loadColdChainAmount} onClick={() => handleSaveColdChainAmount()}>Next</button>
+                        
+                        <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Temperature Range</label>
+                                    <div className="col-10">
+                                        <Select
+                                            styles={customStyles}
+                                            name="temperatureRange"
+                                            className="w-100"
+                                            classNamePrefix="select"
+                                            id="temperatureRange"
+                                            placeholder="Select temperature range"
+                                            value={temperatureOptions.filter(e => e.value === temperatureRange)}
+                                            onChange={(e) => setTemperatureRange(e.value)}
+                                            options={temperatureOptions}
+                                            menuPortalTarget={document.body}
+                                            menuPosition="fixed"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="text-end">
+                            <button className="btn btn-primary px-5" disabled={loadColdChainAmount} onClick={() => handleSaveColdChainAmount()}>Next</button>
+                        </div>
                     </div>
                 </div>
                 }
                 <div className='d-flex flex-row flex-wrap gap-3 mb-4'>
                     <div id="scrollableDiv" className="" style={{
-                        height: (slug?.match('rts') || slug?.match('cold_chain')) ? "auto" : "100vh",
+                        height: (slug?.match('rts') || slug?.match('cold_chain')) ? "auto" : "auto",
                         overflow: 'auto',
                         display: 'flex',
                         flexDirection: 'column',
                     }}>
                         <InfiniteScroll
-                            // height={'95vh'}
-                            // className="my-scroll"
                             loader={loading &&( !slug?.match('cold_chain')) ? <div className="d-flex flex-row flex-wrap gap-3">
 
                                 {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
@@ -240,27 +368,16 @@ const Product = () => {
                             hasMore={pageSize <= totalPages}
                             dataLength={productsListData?.length}
                             scrollableTarget="scrollableDiv"
-                            // endMessage={
-                            //     <div className="text-center">
-                            //         <h5 className="mx-auto">
-                            //             {loading &&
-                            //                 <div className="text-center"><div className="spinner-border text-primary mx-auto" role="status">
-                            //                     <span className="visually-hidden">Loading...</span>
-                            //                 </div></div>
-                            //             }
-                            //         </h5>
-                            //     </div>
-                            // }
                             style={{ msOverflowY: "hidden", overflow: 'unset', }}
                             next={getMoreProducts}>
 
                             <div className="d-flex flex-row flex-wrap  gap-3" id="scrollableDiv"   >
                                 {/* insurance Product */}
-                                {!!categoryData?.is_upsell && <div className="card-width product-card p-2 d-flex flex-column gap-1">
+                                {/* {!!categoryData?.is_upsell && <div className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <div className="d-flex  flex-row gap-4 ">
                                         <div>
                                             <img
-                                                style={{ width: '90px', height: "90px", objectFit: 'cover' }}
+                                                style={{ width: '100%', height: "100%", objectFit: 'cover' }}
                                                 src="/assets/images/insurance.png"
                                                 alt="Insurance Fees"
                                                 className="img-fluid rounded"
@@ -273,14 +390,13 @@ const Product = () => {
                                         </div>
                                         <div>
                                             <div className="fs-16">Insurance Fees</div>
-                                            {/* <div className="text-primary fs-15">RM 200</div> */}
                                         </div>
                                     </div>
                                     <div className="text-center mt-auto mb-4">
                                         <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => Router.push(`/logistics/menu/${slug}/insurance`)}>Add</button>
                                     </div>
 
-                                </div>}
+                                </div>} */}
                                 {/* insurance Product */}
 
 
@@ -288,7 +404,7 @@ const Product = () => {
 
                                 {productsListData && productsListData.length > 0 && productsListData.map((item, index) => {
                                     return <div className={` mb-3 ${showNote.show && (showNote.productId === item.id) ? "d-flex flex-row w-100 gap-3" : ""}`} key={index}>
-                                        <ProductCard data={item} cartItemsData={addedItemsData} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} />
+                                        <ProductCard data={item} cartItemsData={addedItemsData} index={index} setSelectedProduct={(data) => setSelectedProduct(data)} setShowNote={(data) => setShowNote(data)} showNote={showNote} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} onOrderAdded={onOrderAdded} />
                                         {showNote.show && (showNote.productId === item.id) && < div className="flex-grow-1 align-self-end me-3 ">
                                             <div className="mb-3">
                                                 <label htmlFor="title" className=" col-form-label  fs-14">Add Note</label>
@@ -336,11 +452,6 @@ const Product = () => {
                         </InfiniteScroll>
                     </div >
                 </div>
-            </div>
-            {/* <DiscountPopup /> */}
-            <AddCustomer currentCustomer={currentCustomer} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} setCurrentCustomer={(data) => setCurrentCustomer(data)} cartItemsData={addedItemsData} />
-            <div className='bg-theme p-3 col-md-4 col-sm-6 col-12'>
-                {loadOrder ? <ScheltonOrderLoading /> : <Order cartItemsData={addedItemsData} setUpdateCart={(data) => setUpdateCart(data)} updateCart={updateCart} ordersData={ordersData} />}
             </div>
         </div>
     )

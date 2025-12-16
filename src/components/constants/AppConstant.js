@@ -16,16 +16,168 @@ export const CountryOptions = [
     { label: "Chile", value: "CL", id: '44' },
     { label: "Colombia", value: "CO", id: '48' },
     { label: "Japan", value: "JP", id: '110' },
-    { label: "Macau", value: "MO", id: '130' },
+    { label: "Macau", value: "MO", id: '128' },
     { label: "Mexico", value: "MX", id: '142' },
-    { label: "United Arab Emirates", value: "AE", id: '784' },
-    { label: "Australia", value: "AU", id: '36' },
-    { label: "Hong Kong", value: "HK", id: '344' },
-    { label: "New Zealand", value: "NZ", id: '554' },
-    { label: "United States", value: "US", id: '840' },
-    { label: "United Kingdom", value: "UK", id: '826' },
-    { label: "Saudi Arabia", value: "SA", id: '682' }
+    { label: "United Arab Emirates", value: "AE", id: '231' },
+    { label: "Australia", value: "AU", id: '14' },
+    { label: "Hong Kong", value: "HK", id: '98' },
+    { label: "New Zealand", value: "NZ", id: '158' },
+    { label: "United States", value: "US", id: '233' },
+    { label: "United Kingdom", value: "GB", id: '232' },
+    { label: "Saudi Arabia", value: "SA", id: '194' }
 ];
+
+// Phone number validation rules by country
+export const phoneValidationRules = {
+    'ID': { 
+        min: 10, 
+        max: 13, 
+        pattern: /^(\+?62\d{9,12}|\d{10,13})$/,
+        countryCode: '+62',
+        description: 'Indonesian mobile numbers (10-13 digits)'
+    },
+    'MY': { 
+        min: 10, 
+        max: 11, 
+        pattern: /^(\+?60\d{9,10}|0\d{9,10}|\d{10,11})$/,
+        countryCode: '+60',
+        description: 'Malaysian mobile numbers (10-11 digits)'
+    },
+    'PH': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^(\+?63\d{9}|\d{10})$/,
+        countryCode: '+63',
+        description: 'Philippine mobile numbers (10 digits)'
+    },
+    'SG': { 
+        min: 8, 
+        max: 8, 
+        pattern: /^(\+?65\d{7}|\d{8})$/,
+        countryCode: '+65',
+        description: 'Singapore mobile numbers (8 digits)'
+    },
+    'TH': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^(\+?66\d{8}|\d{9})$/,
+        countryCode: '+66',
+        description: 'Thai mobile numbers (9 digits)'
+    },
+    'VN': { 
+        min: 9, 
+        max: 10, 
+        pattern: /^(\+?84\d{8,9}|\d{9,10})$/,
+        countryCode: '+84',
+        description: 'Vietnamese mobile numbers (9-10 digits)'
+    },
+    'MM': { 
+        min: 11, 
+        max: 11, 
+        pattern: /^(\+?86\d{10}|\d{11})$/,
+        countryCode: '+86',
+        description: 'Chinese mobile numbers (11 digits)'
+    },
+    'CL': { 
+        min: 8, 
+        max: 9, 
+        pattern: /^(\+?56\d{7,8}|\d{8,9})$/,
+        countryCode: '+56',
+        description: 'Chilean mobile numbers (8-9 digits)'
+    },
+    'CO': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^(\+?57\d{9}|\d{10})$/,
+        countryCode: '+57',
+        description: 'Colombian mobile numbers (10 digits)'
+    },
+    'JP': { 
+        min: 10, 
+        max: 11, 
+        pattern: /^(\+?81\d{9,10}|\d{10,11})$/,
+        countryCode: '+81',
+        description: 'Japanese mobile numbers (10-11 digits)'
+    },
+    'MO': { 
+        min: 8, 
+        max: 8, 
+        pattern: /^(\+?853\d{7}|\d{8})$/,
+        countryCode: '+853',
+        description: 'Macau mobile numbers (8 digits)'
+    },
+    'MX': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^(\+?52\d{9}|\d{10})$/,
+        countryCode: '+52',
+        description: 'Mexican mobile numbers (10 digits)'
+    },
+    'AE': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^(\+?971\d{8}|\d{9})$/,
+        countryCode: '+971',
+        description: 'UAE mobile numbers (9 digits)'
+    },
+    'AU': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^(\+?61\d{8}|\d{9})$/,
+        countryCode: '+61',
+        description: 'Australian mobile numbers (9 digits)'
+    },
+    'HK': { 
+        min: 8, 
+        max: 8, 
+        pattern: /^(\+?852\d{7}|\d{8})$/,
+        countryCode: '+852',
+        description: 'Hong Kong mobile numbers (8 digits)'
+    },
+    'NZ': { 
+        min: 8, 
+        max: 9, 
+        pattern: /^(\+?64\d{7,8}|\d{8,9})$/,
+        countryCode: '+64',
+        description: 'New Zealand mobile numbers (8-9 digits)'
+    },
+    'US': { 
+        min: 10, 
+        max: 10, 
+        pattern: /^(\+?1\d{10}|\d{10})$/,
+        countryCode: '+1',
+        description: 'US mobile numbers (10 digits)'
+    },
+    'GB': { 
+        min: 10, 
+        max: 11, 
+        pattern: /^(\+?44\d{9,10}|\d{10,11})$/,
+        countryCode: '+44',
+        description: 'UK mobile numbers (10-11 digits)'
+    },
+    'SA': { 
+        min: 9, 
+        max: 9, 
+        pattern: /^(\+?966\d{8}|\d{9})$/,
+        countryCode: '+966',
+        description: 'Saudi mobile numbers (9 digits)'
+    }
+};
+
+// Helper function to get phone validation for a specific country
+export const getPhoneValidation = (country) => {
+    const rules = phoneValidationRules[country];
+    if (!rules) {
+        return {
+            min: 9,
+            max: 15,
+            pattern: /^\+?\d{9,15}$/,
+            countryCode: '',
+            description: 'International mobile numbers (9-15 digits)'
+        };
+    }
+    return rules;
+};
 export const StateOptions = [
     { label: "Johor", value: "1" },
     { label: "Kedah", value: "2" },
@@ -52,10 +204,98 @@ export const partnerOptions = [
     { value: "3", label: "BOTH" },
 ]
 export const locationsOption = [
+    // Malaysia
     { value: "west_malaysia", label: "WEST MALAYSIA" },
     { value: "east_malaysia", label: "EAST MALAYSIA" },
+    
+    // Singapore
     { value: "singapore", label: "SINGAPORE" },
+    
+    // Philippines
     { value: "philippines", label: "PHILIPPINES" },
+    
+    // Indonesia
+    { value: "indonesia", label: "INDONESIA" },
+    
+    // Thailand
+    { value: "thailand", label: "THAILAND" },
+    
+    // Vietnam
+    { value: "vietnam", label: "VIETNAM" },
+    
+    // Myanmar
+    { value: "myanmar", label: "MYANMAR" },
+    
+    // Chile
+    { value: "northern_region", label: "NORTHERN REGION" },
+    { value: "central_region", label: "CENTRAL REGION" },
+    { value: "southern_region", label: "SOUTHERN REGION" },
+    { value: "austral_region", label: "AUSTRAL REGION" },
+    
+    // Colombia
+    { value: "caribbean_region", label: "CARIBBEAN REGION" },
+    { value: "pacific_region", label: "PACIFIC REGION" },
+    { value: "andean_region", label: "ANDEAN REGION" },
+    { value: "orinoquia_region", label: "ORINOQUIA REGION" },
+    { value: "amazon_region", label: "AMAZON REGION" },
+    
+    // Japan
+    { value: "hokkaido_region", label: "HOKKAIDO REGION" },
+    { value: "tohoku_region", label: "TOHOKU REGION" },
+    { value: "kanto_region", label: "KANTO REGION" },
+    { value: "chubu_region", label: "CHUBU REGION" },
+    { value: "kansai_region", label: "KANSAI REGION" },
+    { value: "chugoku_region", label: "CHUGOKU REGION" },
+    { value: "shikoku_region", label: "SHIKOKU REGION" },
+    { value: "kyushu_region", label: "KYUSHU REGION" },
+    
+    // Macau
+    { value: "macau", label: "MACAU" },
+    
+    // Mexico
+    { value: "mexico", label: "MEXICO" },
+    
+    // United Arab Emirates
+    { value: "uae", label: "UNITED ARAB EMIRATES" },
+    
+    // Australia
+    { value: "new_south_wales", label: "NEW SOUTH WALES" },
+    { value: "victoria", label: "VICTORIA" },
+    { value: "queensland", label: "QUEENSLAND" },
+    { value: "south_australia", label: "SOUTH AUSTRALIA" },
+    { value: "western_australia", label: "WESTERN AUSTRALIA" },
+    { value: "tasmania", label: "TASMANIA" },
+    
+    // Hong Kong
+    { value: "hong_kong", label: "HONG KONG" },
+    
+    // New Zealand
+    { value: "new_zealand", label: "NEW ZEALAND" },
+    
+    // United States
+    { value: "northeast_region", label: "NORTHEAST REGION" },
+    { value: "southeast_region", label: "SOUTHEAST REGION" },
+    { value: "midwest_region", label: "MIDWEST REGION" },
+    { value: "southwest_region", label: "SOUTHWEST REGION" },
+    { value: "west_region", label: "WEST REGION" },
+    { value: "pacific_region", label: "PACIFIC REGION" },
+    
+    // United Kingdom
+    { value: "united_kingdom", label: "UNITED KINGDOM" },
+    
+    // Saudi Arabia
+    { value: "riyadh_region", label: "RIYADH REGION" },
+    { value: "makkah_region", label: "MAKKAH REGION" },
+    { value: "eastern_province", label: "EASTERN PROVINCE" },
+    { value: "asir_region", label: "ASIR REGION" },
+    { value: "qassim_region", label: "QASSIM REGION" },
+    { value: "hail_region", label: "HAIL REGION" },
+    { value: "tabuk_region", label: "TABUK REGION" },
+    { value: "northern_borders", label: "NORTHERN BORDERS" },
+    { value: "jazan_region", label: "JAZAN REGION" },
+    { value: "najran_region", label: "NAJRAN REGION" },
+    { value: "al_bahah_region", label: "AL BAHAH REGION" },
+    { value: "al_jouf_region", label: "AL JOUF REGION" }
 ]
 export const shippingTypeOptions = [
     { value: "normal", label: "NORMAL" },

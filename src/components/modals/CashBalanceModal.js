@@ -98,6 +98,7 @@ const CashBalanceModal = ({ show, onClose, handleSkipStep, onConfirm }) => {
                                             <label htmlFor="opening_amount" className="form-label">Opening Balance</label>
                                             <input
                                                 type="number"
+                                                onWheel={(e) => e.preventDefault()} // scroll disable
                                                 className={`form-control ${formik.errors.opening_amount && formik.touched.opening_amount ? 'is-invalid' : ''}`}
                                                 id="opening_amount"
                                                 min={0}
@@ -121,6 +122,7 @@ const CashBalanceModal = ({ show, onClose, handleSkipStep, onConfirm }) => {
                                             <label htmlFor="closing_amount" className="form-label">Closing Balance</label>
                                             <input
                                                 type="number"
+                                                onWheel={(e) => e.preventDefault()} // scroll disable
                                                 className={`form-control ${formik.errors.closing_amount && formik.touched.closing_amount ? 'is-invalid' : ''}`}
                                                 id="closing_amount"
                                                 min={0}

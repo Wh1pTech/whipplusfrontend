@@ -25,6 +25,7 @@ const schema = yup.object().shape({
 
 const ZipCodeForm = ({ code, updatePostCode }) => {
     const user = useSelector(state => state.data.user);
+    
     const formik = useFormik({
         initialValues: {
             id: code.id,

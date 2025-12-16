@@ -79,7 +79,7 @@ function Login() {
             } else if (userAssignedRole === 'SUPERVISOR' ) {
                 Router.push('/logistics/transaction');
             } else if (userAssignedRole === 'BRANCH' ) {
-                Router.push('/logistics/branch');
+                Router.push('/logistics/menu');
             } else {
                 Router.push('/logistics/menu');
             }

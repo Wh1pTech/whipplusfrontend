@@ -108,6 +108,7 @@ const InsuranceAmount = () => {
                                         formik.setFieldValue('price', e.target.value);
                                         formik.setFieldValue('insurance_amount', (e.target.value * formik.values.percentage) / 100);
                                     }}
+                                    onWheel={(e) => e.preventDefault()} // scroll disable
                                 />
                                 {formik.errors.price && formik.touched.price && (
                                     <p className=" text-danger">{formik.errors.price}</p>
@@ -122,6 +123,7 @@ const InsuranceAmount = () => {
                                         formik.setFieldValue('percentage', e.target.value);
                                         formik.setFieldValue('insurance_amount', (e.target.value * formik.values.price) / 100);
                                     }}
+                                    onWheel={(e) => e.preventDefault()} // scroll disable
                                 />
                                 {formik.errors.percentage && formik.touched.percentage && (
                                     <p className=" text-danger">{formik.errors.percentage}</p>
@@ -131,10 +133,12 @@ const InsuranceAmount = () => {
                         <div className="mb-3 row">
                             <label htmlFor="insurance_amount" className="col-sm-3 col-form-label  fs-16">Total Insured</label>
                             <div className="col-sm-9">
-                                <input type="number" readOnly name="insurance_amount" value={formik.values.insurance_amount} className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`} id="insurance_amount" placeholder="1.5% X Value Amount" onChange={formik.handleChange} />
+                                <input type="number" 
+                                 onWheel={(e) => e.preventDefault()} // scroll disable
+                                readOnly name="insurance_amount" value={formik.values.insurance_amount} className={`form-control p-2 ${formik.errors.insurance_amount && formik.touched.insurance_amount && "error"}`} id="insurance_amount" placeholder="1.5% X Value Amount" onChange={formik.handleChange} />
                                 {formik.errors.insurance_amount && formik.touched.insurance_amount && (
                                     <p className=" text-danger">{formik.errors.insurance_amount}</p>
-                                )}
+                                )}                                
                             </div>
                         </div>
                         <div className='text-end '>

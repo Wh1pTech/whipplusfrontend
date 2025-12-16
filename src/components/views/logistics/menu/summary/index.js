@@ -62,7 +62,6 @@ const OrderSummary = () => {
             sender_city: senderAddress ? senderAddress.city : "",
             sender_state: senderAddress ? stateOptions?.find(item => item.value === senderAddress?.state)?.label : "",
             sender_country: senderAddress ? CountryOptions?.find(item => item.value === senderAddress?.country)?.label : "",
-            parcel_type: receiverAddress ? receiverAddress.parcel_type : "",
             parcel_description: receiverAddress ? receiverAddress.parcel_description : "",
             parcel_weight: receiverAddress ? receiverAddress.parcel_weight : "",
             name: receiverAddress ? receiverAddress.name : "",
@@ -297,7 +296,9 @@ const OrderSummary = () => {
                         <div className="mb-3 row">
                             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                             <div className="col-sm-8">
-                                <input readOnly type="number" name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
+                                <input readOnly type="number" 
+                                 onWheel={(e) => e.preventDefault()} // scroll disable
+                                name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className=" text-danger">{formik.errors.parcel_weight}</p>
                                 )}

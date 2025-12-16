@@ -1,35 +1,114 @@
-import React, { useEffect, useState } from "react";
-import { AddToCartAction, ViewAddedCartAction } from "../actions";
-import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
-import { useDispatch } from "react-redux";
-import Router, { useRouter } from "next/router";
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { AddToCartAction, ViewAddedCartAction, getProductDiscounts } from "../actions";
+// import { setActiveOrderData, setActiveOrderItems } from "@/redux/auth/user.slice";
+// import { useDispatch } from "react-redux";
+import { useRouter } from "next/router";
+import DiscountProductPopup from "../commons/DiscountProductPopup";
+// Debounce utility function
+const debounce = (func, delay) => {
+    let timeoutId;
+    return (...args) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => func.apply(null, args), delay);
+    };
+};
 
-const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart }) => {
+const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNote, showNote, updateCart, setUpdateCart, onOrderAdded }) => {
     const [quantity, setQuantity] = useState(1);
-    const dispatch = useDispatch();
+    // const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
     const router = useRouter();
     let catSlug = router.query.category;
     const [isProductAdded, setIsProductAdded] = useState(false);
+    const [showDiscountModal, setShowDiscountModal] = useState(false);
+    const [discountData, setDiscountData] = useState([]);
+    const [slug, setSlug] = useState('');
+    const [productPrice, setProductPrice] = useState(0);
+    const [productDiscount, setProductDiscount] = useState(0);
+    // Function to update cart with new quantity
+    const updateCartQuantity = useCallback((newQuantity, productSlug) => {
+        if (!productSlug) return;
+        
+        setLoading(true);
+        let payload = {
+            quantity: newQuantity,
+            product_slug: productSlug
+        }
+        AddToCartAction(payload, (response, err) => {
+            if (response) {
+                updateCartItems();
+                if (newQuantity === 0) {
+                    setUpdateCart(Number(updateCart) - 1);
+                } else {
+                    setUpdateCart(Number(updateCart) + 1);
+                }
+                if (typeof onOrderAdded === 'function') {
+                    onOrderAdded();
+                }
+                setLoading(false);
+            } else {
+                setLoading(false);
+                console.log(err);
+            }
+        })
+    }, [updateCart, onOrderAdded]);
+
+    // Debounced version of updateCartQuantity
+    const debouncedUpdateCart = useRef(
+        debounce((newQuantity, productSlug) => {
+            updateCartQuantity(newQuantity, productSlug);
+        }, 500) // 500ms delay
+    ).current;
 
     const handleAddQuantity = (data) => {
-        setQuantity(quantity + 1);
+        const newQuantity = quantity + 1;
+        setQuantity(newQuantity);
+        
+        // If product is already added to cart, update cart with new quantity (debounced)
+        if (isProductAdded && data?.slug) {
+            debouncedUpdateCart(newQuantity, data.slug);
+        }
     }
     const handleRemoveQuantity = (data) => {
+        let newQuantity;
         if (quantity > 0) {
-            setQuantity(quantity - 1);
+            newQuantity = quantity - 1;
+            setQuantity(newQuantity);
         } else {
+            newQuantity = 0;
             setQuantity(0);
+            setProductPrice(0);
+            setProductDiscount(0);
+        }
+        
+        // If product is already added to cart, update cart with new quantity (debounced)
+        if (isProductAdded && data?.slug) {
+            debouncedUpdateCart(newQuantity, data.slug);
         }
     }
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart && cartItemsData?.cart.length) {
             let filteritem = cartItemsData?.cart?.find(item => item?.product?.id === data?.id);
+
             if (filteritem) {
-                setQuantity(filteritem.quantity);
+                console.log('filteritem', filteritem);
+                setProductPrice(filteritem?.product?.price);
+                setProductDiscount(filteritem.price);
+                if (filteritem.quantity > 0) {
+                    setQuantity(filteritem.quantity);
+                } else {
+                    setQuantity(1);
+                }
             } else {
                 setQuantity(1);
+                setProductPrice(0);
+                setProductDiscount(0);
             }
+        } else {
+            // Set to 1 only when no cart data is available
+            setQuantity(1);
+            setProductPrice(0);
+            setProductDiscount(0);
         }
     }, [cartItemsData?.cart, data]);
     const updateCartItems = () => {
@@ -40,24 +119,56 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
         //     }
         // });
     };
-    const redirectUrl = () => {
-        Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
+    // const redirectUrl = () => {
+    //     Router.push(`/logistics/menu/${catSlug || "new-order"}/sender-detail`);
+    // }
+
+    const handleProductDiscounts = (id, slug) => {
+        setSlug(slug);
+        if (id) {
+            getProductDiscounts(id, (response, err) => {
+                if (response) {
+                    console.log(response);
+                    if (response.length > 0) {
+                        setShowDiscountModal(true);
+                        setDiscountData(response);
+                    } else {
+                        addToCart(id, slug, 0);
+                        return;
+                    }
+                } else {
+                    console.log(err);
+                    return;
+                }
+            })
+        }
     }
-    const addToCart = (slug) => {
+    const addToCart = (id, slug, discountId) => {
+        setSlug(slug);
+        // Only proceed if quantity is greater than 0 and slug is provided
+        if (!slug || quantity <= 0) {
+            console.warn('Cannot add to cart: invalid slug or quantity', { slug, quantity });
+            return;
+        }
+        
         setLoading(true);
         let payload = {
             quantity: quantity,
-            product_slug: slug
+            product_slug: slug,
+            discount_id: discountId
         }
         AddToCartAction(payload, (response, err) => {
             setUpdateCart(Number(updateCart) + 1);
             if (response) {
                 updateCartItems();
+                if (typeof onOrderAdded === 'function') {
+                    onOrderAdded();
+                }
                 // setUpdateCart(Number(updateCart) + 1);
 
-                if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && !catSlug.toUpperCase().match('UP-SELL')) {
-                    redirectUrl();
-                }
+                // if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && !catSlug.toUpperCase().match('UP-SELL')) {
+                //     redirectUrl();
+                // }
                 setLoading(false);
             } else {
                 setLoading(false);
@@ -75,6 +186,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             if (response) {
                 updateCartItems();
                 setUpdateCart(Number(updateCart) - 1);
+                if (typeof onOrderAdded === 'function') {
+                    onOrderAdded();
+                }
                 setLoading(false);
             } else {
                 setLoading(false);
@@ -85,7 +199,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
     useEffect(() => {
         if (data && cartItemsData && cartItemsData?.cart) {
-            if (cartItemsData?.cart.find(item => (item?.product?.id === data?.id) && (item?.price === 0))) {
+            // Check if product exists in cart with quantity > 0 (not just price === 0)
+            const cartItem = cartItemsData?.cart.find(item => item?.product?.id === data?.id);
+            if (cartItem && cartItem.quantity > 0) {
                 setIsProductAdded(true);
             }
             else {
@@ -98,9 +214,11 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
 
     return (
-        <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
-            <div className="d-flex  flex-row gap-4 ">
-                <div>
+        <>
+        {showDiscountModal && <DiscountProductPopup setShowDiscountModal={setShowDiscountModal} discountData={discountData} addToCart={addToCart} slug={slug} productPrice={data?.price} />}
+        <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1" style={{ overflow: 'hidden' }}>
+            <div className="d-flex flex-row gap-2" style={{ minWidth: 0 }}>
+                <div style={{ flexShrink: 0 }}>
                     <img
                         style={{ width: '90px', height: "90px", objectFit: 'cover' }}
                         src={data && data?.image_url ? data?.image_url : "https://dummyimage.com/67x90"}
@@ -113,9 +231,11 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
                     />
                 </div>
-                <div>
-                    <div className="fs-16">{data?.title}</div>
-                    {data && data?.price > 0 && <div className="text-primary fs-15">RM {data?.price}</div>}
+                <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                    <div className="fs-16 truncate-text-1" style={{ wordBreak: 'break-word' }}>{data?.title}</div>
+                    {productPrice > 0 ? <div className={ (productDiscount > 0 && productDiscount != productPrice) ? "text-decoration-line-through text-muted fs-15" : "text-primary fs-15"}>RM {Number(productPrice).toFixed(2)}</div>:data && data?.price > 0 && <div className="text-primary fs-15">RM {Number(data?.price).toFixed(2)}</div>}
+                    {((productDiscount > 0) && (productDiscount != productPrice) ) && <div className="text-danger fs-15">RM {Number(productDiscount).toFixed(2)}</div>}
+                    
                     <div className="truncate-text-4 fs-12 description">{data?.description}</div>
                 </div>
 
@@ -125,14 +245,14 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 <div className="col-4 option-text active">Regular</div>
                 <div className="col-4 option-text">Large</div>
             </div> */}
-            <div className="d-flex flex-row my-2 my-auto">
-                <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
-                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(quantity - 1)}>-</div>
+            <div className="d-flex flex-row my-2 my-auto" style={{ gap: '8px', minWidth: 0 }}>
+                <div className="d-flex flex-row gap-3 justify-content-center align-items-center" style={{ flex: 1, minWidth: 0 }}>
+                    <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(data)}>-</div>
                     <div>{quantity}</div>
-                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(quantity + 1)}>+</div>
+                    <div type="button" className="btn-add" onClick={() => handleAddQuantity(data)}>+</div>
                 </div>
-                <div className="col-4">
-                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => {
+                <div style={{ flexShrink: 0 }}>
+                    <div className="border-input d-flex flex-row justify-content-center align-items-center cursor-pointer" style={{ padding: '4px 8px' }} onClick={() => {
                         setSelectedProduct(data); setShowNote((prev) => ({ ...prev, show: !prev.show, productId: data?.id }))
                     }}>
                         <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>
@@ -141,12 +261,12 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
             </div>
             <div className="text-center mt-auto mb-4">
                 {isProductAdded ? <button disabled={loading} className='btn  border border-1 border-danger rounded-pill' style={{ background: "#FFD6DF", paddingBlock: "6px", paddingInline: "33px" }} onClick={() => removeToCart(data?.slug)}>{loading ? "Removing..." : "Remove"}</button> :
-                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => addToCart(data?.slug)}>{loading ? "Adding..." : "Add"}</button>
+                    <button disabled={loading} className="btn btn-primary rounded-pill px-5" onClick={() => handleProductDiscounts(data?.id, data?.slug)}>{loading ? "Adding..." : "Add"}</button>
                 }
 
             </div>
-
         </div>
+        </>
     )
 }
 export default ProductCard

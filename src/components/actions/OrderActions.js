@@ -15,6 +15,21 @@ export const saveOrderAction = (payload, cb) => {
             return cb(null, err);
         })
 };
+
+
+export const saveOrderDiscountAction = (payload, cb) => {
+    axios.post('/add-discount', payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
 export const saveOrderTypeAction = (id, payload, cb) => {
 
     axios.put(`/orders/${id}`, payload)
@@ -47,7 +62,7 @@ export const removeOrderAction = (payload, cb) => {
     axios.delete('/delete-pending-order', { data: payload })
         .then((response) => {
             if (response) {
-                toast.success(response.data.message);
+                // Toast removed to prevent duplicate notifications - handled in component
                 return cb(response.data);
             }
         })

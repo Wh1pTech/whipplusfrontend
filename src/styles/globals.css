@@ -4,11 +4,18 @@
     animation: skeleton-loading 1s linear infinite alternate;
 }
 
+.skeleton-text {
+    background: #e0e0e0;
+    border-radius: 4px;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
 .skeleton-title {
     height: 24px;
     width: 200px;
     border-radius: 4px;
     background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
 }
 
 .skeleton-label {
@@ -17,6 +24,48 @@
     border-radius: 4px;
     background: #e0e0e0;
     margin-bottom: 8px;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-value {
+    height: 20px;
+    width: 80px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-large-value {
+    height: 28px;
+    width: 100px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    margin-bottom: 4px;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-small {
+    height: 12px;
+    width: 150px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-badge {
+    height: 24px;
+    width: 60px;
+    border-radius: 12px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-button {
+    height: 38px;
+    width: 80px;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
 }
 
 .skeleton-input {
@@ -24,6 +73,46 @@
     width: 100%;
     border-radius: 4px;
     background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+.skeleton-alert {
+    height: 60px;
+    width: 100%;
+    border-radius: 4px;
+    background: #e0e0e0;
+    animation: skeleton-loading 1s linear infinite alternate;
+}
+
+/* Enhanced skeleton styles for new components */
+.skeleton-image {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+.skeleton-circle {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    border-radius: 50%;
+}
+
+.skeleton-image-product {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    border-radius: 8px;
+}
+
+.skeleton-line {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    height: 12px;
+    margin-bottom: 8px;
 }
 
 @keyframes skeleton-loading {
@@ -33,4 +122,33 @@
     100% {
         background-color: #f5f5f5;
     }
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
 } 
+
+/* Pill button style to match pink fill with red outline */
+.btn.btn-pill {
+    border-radius: 9999px;
+    background-color: #ffd6de; /* light pink */
+    border: 1px solid #e74c3c; /* red outline */
+    color: #333333;
+}
+
+.btn.btn-pill:hover,
+.btn.btn-pill:focus {
+    background-color: #ffc7d2; /* slightly darker pink on hover */
+    border-color: #d94435;
+    color: #111111;
+}
+
+.btn.btn-pill:active {
+    background-color: #ffb8c5;
+    border-color: #c63d30;
+}

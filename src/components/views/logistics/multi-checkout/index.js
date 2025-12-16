@@ -27,6 +27,7 @@ const MultiCheckout = () => {
     const token = localStorage.getItem('auth_token');
     const [hidePaymentModal, setHidePaymentModal] = useState(false);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [paymentModalTrigger, setPaymentModalTrigger] = useState(0);
     const [emailReceiptModal, setEmailReceiptModal] = useState(false);
     const activeOrderData = useSelector(state => state.data.activeOrderData);
     const [cartLoading, setCartLoading] = useState(false);
@@ -439,7 +440,7 @@ const MultiCheckout = () => {
                     </div>
                 )
             }
-            {showPaymentModal && <PaymentModal isSingleOrder={false} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} orderId={null} />}
+            {showPaymentModal && <PaymentModal isSingleOrder={false} showPaymentModal={showPaymentModal} type={paymentType} setShowPaymentModal={(data) => setShowPaymentModal(data)} activeOrderData={orderData} setHidePaymentModal={(data) => setHidePaymentModal(data)} setPaymentModalTrigger={setPaymentModalTrigger} orderId={null} />}
             <PaymentReferenceModal />
 
             {isCashModalOpen && <CashReceiptModal isCashModalOpen={isCashModalOpen} setEmailReceiptModal={(data) => setEmailReceiptModal(data)} isSingleOrder={isSingleOrder} orders={orders?.map((el => el.id))} setEinvoiceReceiptModal={(data) => setEinvoiceReceiptModal(data)}/>}
