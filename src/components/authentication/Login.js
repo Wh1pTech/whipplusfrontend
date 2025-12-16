@@ -14,6 +14,8 @@ import AttendanceQRModal from "../modals/AttendanceQRModal";
 import can from "@/components/store/can";
 import { getAttendanceStatus } from "../actions/AttendanceActions";
 import { useGoogleLogin } from '@react-oauth/google';
+import { getDeviceFingerprint, setDeviceId } from '@/utils/deviceId';
+
 const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
@@ -93,14 +95,29 @@ function Login() {
         },
         validationSchema: schema,
         onSubmit: (values) => {
+            // Send device fingerprint (unique per physical device) to backend
+            const deviceFingerprint = getDeviceFingerprint();
             let payload = {
                 email: values.email,
                 password: values.password,
+                device_fingerprint: deviceFingerprint,
             }
             login(payload, (response, err) => {
                 if (response) {
                     const user = response.data.user;
                     const permissions = response.data.permissions;
+
+                    // Store admin-set device_id if backend returned it (device was registered)
+                    if (response.data.device_id) {
+                        setDeviceId(response.data.device_id);
+                    } else {
+                        // Device limit reached or no admin device_id - clear any existing device_id
+                        setDeviceId(null);
+                    }
+                    
+                    // Clear QR modal shown flag on new login
+                    sessionStorage.removeItem('qr_modal_shown');
+
                     // localStorage.setItem('isPosAmountSet', true);
                     if (response?.data?.google2fa_auth) {
                         localStorage.setItem('two_factor_auth_token', response.data.token);

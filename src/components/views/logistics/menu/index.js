@@ -13,6 +13,8 @@ import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
 import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
 import canAccess from '@/components/store/can';
+import can from '@/components/store/can';
+import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
@@ -570,14 +572,6 @@ const Menu = () => {
         }
     }, [posState]);
 
-    // Cleanup timeout on component unmount
-    useEffect(() => {
-        return () => {
-            if (pendingTimeout) {
-                clearTimeout(pendingTimeout);
-            }
-        };
-    }, [pendingTimeout]);
     // Check if user should see QR code modal when Clock in modal is shown
     useEffect(() => {
         if (showPosModal && user && token) {
@@ -617,6 +611,15 @@ const Menu = () => {
             setShowQRModal(false);
         }
     }, [showPosModal, user, token]);
+
+    // Cleanup timeout on component unmount
+    useEffect(() => {
+        return () => {
+            if (pendingTimeout) {
+                clearTimeout(pendingTimeout);
+            }
+        };
+    }, [pendingTimeout]);
 
     return (
         <div style={{

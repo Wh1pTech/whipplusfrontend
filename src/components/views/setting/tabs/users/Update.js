@@ -165,6 +165,8 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             mobile_number: userData && userData.user && userData.user.mobile_number ? userData.user.mobile_number : "",
             permissions: [], // default to array
             user_role: userData && userData.user && userData.user.user_role ? userData.user.user_role : "",
+            device_id: userData && userData.user && userData.user.device_id ? userData.user.device_id : "",
+            number_of_pc: userData && userData.user && userData.user.number_of_pc ? userData.user.number_of_pc : 2,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -337,6 +339,37 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                         )}
                     </div>
                 </div>
+
+                {user?.branch?.partner_type != 2 && (
+                    <div className="d-flex flex-row gap-0 flex-wrap column-gap-3">
+                        <div className="mb-1 col-md-5 col-12 flex-fill">
+                            <label htmlFor="device_id" className="col-form-label fs-14">Device ID</label>
+                            <input
+                                type="text"
+                                name="device_id"
+                                value={formik.values.device_id || ''}
+                                className="form-control p-2"
+                                id="device_id"
+                                placeholder="Enter device ID (leave empty to auto-generate)"
+                                onChange={formik.handleChange}
+                            />
+                            <small className="text-muted">Leave empty to auto-generate a unique ID.</small>
+                        </div>
+                        <div className="mb-1 col-md-5 col-12 flex-fill">
+                            <label htmlFor="number_of_pc" className="col-form-label fs-14">Number of PCs</label>
+                            <input
+                                type="number"
+                                name="number_of_pc"
+                                value={formik.values.number_of_pc || 2}
+                                className="form-control p-2"
+                                id="number_of_pc"
+                                placeholder="Max allowed devices"
+                                onChange={formik.handleChange}
+                                min="1"
+                            />
+                        </div>
+                    </div>
+                )}
 
                 <div className="mb-3 col-12 flex-fill">
                     <h4 className="mb-3">Assign Permissions</h4>
