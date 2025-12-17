@@ -13,7 +13,6 @@ import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
 import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
 import canAccess from '@/components/store/can';
-import can from '@/components/store/can';
 import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
@@ -21,7 +20,6 @@ import ReceicersDetail from '../receiver-details/index';
 import { toast } from 'react-toastify';
 import DiscountProductPopup from '@/components/commons/DiscountProductPopup';
 
-import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
 
 const Menu = () => {
     const router = useRouter();
