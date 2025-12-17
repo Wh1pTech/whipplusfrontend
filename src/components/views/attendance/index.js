@@ -12,7 +12,6 @@ import {
     getAttendanceBranches,
     toggleBranchAttendance,
     getPreviousDayAttendance,
-    getDeviceIP,
     getBranchUsersAttendance,
     toggleUserAttendance
 } from "@/components/actions/AttendanceActions";
@@ -20,6 +19,7 @@ import can from "@/components/store/can";
 import { ROLE } from "@/components/constants/AppConstant";
 import CONSTANT from "@/components/api/constants";
 import { ViewUsersAction } from "@/components/actions/AdminActions";
+import { getDeviceId, getDeviceFingerprint, hasDeviceId } from "@/utils/deviceId";
 
 const AttendancePage = () => {
     const user = useSelector(state => state.data.user);
@@ -59,6 +59,7 @@ const AttendancePage = () => {
     const [qrCodeString, setQrCodeString] = useState(null);
     const [showQRGenerator, setShowQRGenerator] = useState(false);
     const [deviceId, setDeviceId] = useState(null);
+    const [deviceError, setDeviceError] = useState(null);
     const videoRef = useRef(null);
     const qrCodeInputRef = useRef(null);
 
@@ -74,76 +75,91 @@ const AttendancePage = () => {
 
     // Define generateQRCodeData first since it's used by load functions
     const generateQRCodeData = React.useCallback((networkIP, branchId, userId, serverUrl = null) => {
-        if (!networkIP || !branchId || !userId) return null;
+        if (!branchId || !userId) return null;
         
         const now = Date.now();
         // QR code expires after 1 minute (60 seconds)
         const expiresIn = 60 * 1000; // 60 seconds in milliseconds
         const expirationTimestamp = now + expiresIn;
         
-        // Create QR code data with user_id, branch_id, network_ip, unique nonce, and expiration
+        // Create QR code data with user_id, branch_id, unique nonce, and expiration
+        // network_ip is optional (no longer required for validation)
         const qrData = {
             user_id: userId, // User ID from authenticated user
             branch_id: branchId,
-            network_ip: networkIP, // Network IP for validation
             timestamp: now,
             expiration_timestamp: expirationTimestamp, // QR code expires 1 minute after generation
             nonce: Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15) // Unique nonce to prevent reuse
         };
         
+        // Include network_ip if available (for backward compatibility, but not required)
+        if (networkIP) {
+            qrData.network_ip = networkIP;
+        }
+        
         // Base64 encode the JSON data
         const token = btoa(JSON.stringify(qrData));
         
-        // Use server URL from API response if available, otherwise fallback to CONSTANT or localhost
-        let apiBaseUrl;
-        if (serverUrl) {
-            apiBaseUrl = serverUrl;
-        } else {
-            apiBaseUrl = CONSTANT.API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
-        }
+        // Always use API_BASE_URL from constants (which comes from .env file)
+        // This ensures QR code URLs always use the correct server URL
+        let apiBaseUrl = CONSTANT.API_BASE_URL || 'http://127.0.0.1:8000';
         
-        // Ensure it ends with /api/v1 or similar API path
+        // Remove trailing slash if present
+        apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
+        
+        // Ensure it ends with /api/v1
         if (!apiBaseUrl.endsWith('/api/v1')) {
-            apiBaseUrl = apiBaseUrl.replace(/\/$/, '') + '/api/v1';
+            // Remove /api/v1 if it exists, then add it properly
+            apiBaseUrl = apiBaseUrl.replace(/\/api\/v1.*$/, '');
+            apiBaseUrl = apiBaseUrl + '/api/v1';
         }
         
-        const checkinUrl = `${apiBaseUrl}/attendance/checkin/${token}`;
+        // Use admin-set device_id from localStorage (set by backend after login)
+        const deviceId = getDeviceId();
+        const deviceFingerprint = getDeviceFingerprint();
+        if (!deviceId) {
+            // Device ID not set - device limit reached or not registered
+            setDeviceError('This is not your registered device.');
+            return null;
+        }
+        
+        // Clear any previous errors
+        setDeviceError(null);
+        const checkinUrl = `${apiBaseUrl}/attendance/checkin/${token}?device_id=${deviceId}&device_fingerprint=${deviceFingerprint}`;
         
         setQrCodeString(checkinUrl);
         return checkinUrl;
     }, []);
 
+    const qrRefreshingRef = React.useRef(false);
+
     // Define load functions first (they will be defined later but referenced here)
-    const loadBranchData = React.useCallback(() => {
+    const loadBranchData = React.useCallback((onComplete) => {
         setLoading(true);
         
-        // Get network IP first, then generate QR code URL
-        getDeviceIP((response, err) => {
-            if (response && response.success) {
-                const networkIP = response.data.network_ip || response.data.ip_address;
-                const branchId = response.data.branch_id || user?.branch_id;
-                const userId = user?.id;
-                const serverUrl = response.data.server_url || null; // Server URL for QR code
-                setDeviceIP(networkIP);
-                
-                const qrUrl = generateQRCodeData(networkIP, branchId, userId, serverUrl);
-                const now = Date.now();
-                const expirationTime = now + (60 * 1000); // 1 minute expiration
-                
-                setQrCodeData({
-                    qr_code_string: qrUrl,
-                    qr_url: qrUrl,
-                    network_ip: networkIP,
-                    branch_id: branchId,
-                    user_id: userId,
-                    generated_at: now,
-                    expires_at: expirationTime // Store expiration time for auto-refresh
-                });
-                setLoading(false);
-            } else if (err) {
-                console.error('Failed to get network IP:', err);
-            }
+        // Generate QR without IP (device_id only)
+        const branchId = user?.branch_id;
+        const userId = user?.id;
+        const serverUrl = null;
+        setDeviceIP(null);
+
+        const qrUrl = generateQRCodeData(null, branchId, userId, serverUrl);
+        const now = Date.now();
+        const expirationTime = now + (60 * 1000); // 1 minute expiration
+        
+        setQrCodeData({
+            qr_code_string: qrUrl,
+            qr_url: qrUrl,
+            network_ip: null,
+            branch_id: branchId,
+            user_id: userId,
+            generated_at: now,
+            expires_at: expirationTime // Store expiration time for auto-refresh
         });
+        // Reset countdown to full duration on refresh
+        setQrCodeTimeRemaining(Math.floor((expirationTime - Date.now()) / 1000));
+        setLoading(false);
+        if (onComplete) onComplete();
 
         getAttendanceStatus((response, err) => {
             if (response && response.success) {
@@ -163,28 +179,24 @@ const AttendancePage = () => {
     }, [user?.branch_id, user?.id, generateQRCodeData]);
 
     const loadAttendanceWithQR = React.useCallback(() => {
-        getDeviceIP((response, err) => {
-            if (response && response.success) {
-                const networkIP = response.data.network_ip || response.data.ip_address;
-                const branchId = response.data.branch_id || user?.branch_id;
-                const userId = user?.id;
-                const serverUrl = response.data.server_url || null; // Server URL for QR code
-                setDeviceIP(networkIP);
-                
-                const qrUrl = generateQRCodeData(networkIP, branchId, userId, serverUrl);
-                const now = Date.now();
-                const expirationTime = now + (60 * 1000); // 1 minute expiration
-                
-                setQrCodeData({
-                    qr_code_string: qrUrl,
-                    qr_url: qrUrl,
-                    network_ip: networkIP,
-                    branch_id: branchId,
-                    user_id: userId,
-                    generated_at: now,
-                    expires_at: expirationTime // Store expiration time for auto-refresh
-                });
-            }
+        // Generate QR without IP (device_id only)
+        const branchId = user?.branch_id;
+        const userId = user?.id;
+        const serverUrl = null;
+        setDeviceIP(null);
+        
+        const qrUrl = generateQRCodeData(null, branchId, userId, serverUrl);
+        const now = Date.now();
+        const expirationTime = now + (60 * 1000); // 1 minute expiration
+        
+        setQrCodeData({
+            qr_code_string: qrUrl,
+            qr_url: qrUrl,
+            network_ip: null,
+            branch_id: branchId,
+            user_id: userId,
+            generated_at: now,
+            expires_at: expirationTime // Store expiration time for auto-refresh
         });
     }, [user?.branch_id, user?.id, generateQRCodeData]);
 
@@ -611,7 +623,12 @@ const AttendancePage = () => {
                     expiresAt,
                     timeRemaining: expiresAt - now
                 });
-                loadBranchData();
+                if (!qrRefreshingRef.current) {
+                    qrRefreshingRef.current = true;
+                    loadBranchData(() => {
+                        qrRefreshingRef.current = false;
+                    });
+                }
             }
         };
 
@@ -627,17 +644,14 @@ const AttendancePage = () => {
                 clearInterval(qrRefreshIntervalRef.current);
                 qrRefreshIntervalRef.current = null;
             }
+            qrRefreshingRef.current = false;
             setQrCodeTimeRemaining(null);
         };
     }, [qrCodeData, isAdminUser, hasAccessAttendance, user?.branch_id, branchAttendanceEnabled, loadBranchData]);
 
     useEffect(() => {
-        // Generate or get device ID
-        let storedDeviceId = localStorage.getItem('attendance_device_id');
-        if (!storedDeviceId) {
-            storedDeviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('attendance_device_id', storedDeviceId);
-        }
+        // Get admin-set device_id from localStorage (set by backend after login)
+        const storedDeviceId = getDeviceId();
         setDeviceId(storedDeviceId);
 
         // If user has 'view branch attendance' permission
@@ -1554,6 +1568,12 @@ const AttendancePage = () => {
                                                 Open Check-in URL
                                             </a> */}
                                         </div>
+                                    ) : deviceError ? (
+                                        <div className="text-center p-4">
+                                            <div className="alert alert-danger">
+                                                <strong>{deviceError}</strong>
+                                            </div>
+                                        </div>
                                     ) : attendanceStatus?.is_signed_in || attendanceStatus?.status === 'online' ? (
                                         <div className="text-center p-4">
                                             <div className="alert alert-success mb-3">
@@ -2067,9 +2087,9 @@ const AttendancePage = () => {
                                                 QR code expires in {qrCodeTimeRemaining} second{qrCodeTimeRemaining !== 1 ? 's' : ''}
                                             </small>
                                         )}
-                                        <small className="text-muted d-block mb-2">
+                                        {/* <small className="text-muted d-block mb-2">
                                             Network IP: {deviceIP || 'Loading...'}
-                                        </small>
+                                        </small> */}
                                         {/* <small className="text-muted d-block mb-2">
                                             Scan QR code and click the URL to check in
                                         </small> */}
@@ -2081,6 +2101,12 @@ const AttendancePage = () => {
                                         >
                                             Open Check-in URL
                                         </a>
+                                    </div>
+                                ) : deviceError ? (
+                                    <div className="text-center p-4">
+                                        <div className="alert alert-danger">
+                                            <strong>{deviceError}</strong>
+                                        </div>
                                     </div>
                                 ) : isSignedIn && isEnabled ? (
                                     <div className="text-center p-4">
