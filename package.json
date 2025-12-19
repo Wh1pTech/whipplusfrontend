@@ -38,6 +38,7 @@
     "react-bootstrap-table2-paginator": "^2.1.2",
     "react-confirm-alert": "^3.0.6",
     "react-country-state-city": "^1.1.11",
+    "react-countup": "^6.5.3",
     "react-csv": "^2.2.2",
     "react-dom": "19.0.0-rc-66855b96-20241106",
     "react-form-stepper": "^2.0.3",
