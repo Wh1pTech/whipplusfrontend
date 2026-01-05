@@ -222,9 +222,12 @@ const AttendancePage = () => {
         getBranchUsersAttendance(params, (response, err) => {
             setLoading(false);
             if (response && response.success) {
-                setBranchUsersAttendance(response.data || []);
+                const data = response.data || [];
+                setBranchUsersAttendance(data);
             } else if (err) {
                 console.error('Failed to load branch users attendance:', err);
+                toast.error('Failed to load attendance records. Please try again.');
+                setBranchUsersAttendance([]);
             }
         });
     }, []);
@@ -657,17 +660,16 @@ const AttendancePage = () => {
         // If user has 'view branch attendance' permission
         if (hasViewBranchAttendance) {
             if (isAdminUser) {
-                // Admin users: Load all related branches and users (regardless of their own branch_id)
-                loadBranchUsersAttendance({});
+                // Admin users: Load all related branches (users will be loaded when branch is selected)
+                // Don't load attendance records until branch is selected
                 loadBranchList();
-                loadAllUsers(); // Load all users for filter dropdown
+                // Don't load all users on page load - load them only when branch is selected
             } else if (user?.branch_id && branchAttendanceEnabled) {
                 // Regular branch users: load QR code and branch data
                 loadBranchData();
             } else {
                 // User can view branch attendance but no branch assigned or branch disabled
-                // Load branch users attendance for grouped view
-                loadBranchUsersAttendance({});
+                // Just load branch list, attendance records will load when branch is selected
                 loadBranchList();
             }
         } else if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
@@ -719,6 +721,13 @@ const AttendancePage = () => {
             }
         }, 1000); // Wait 1 second after initial load to set baseline
     }, [hasAccessAttendance, hasViewBranchAttendance, branchAttendanceEnabled, user?.branch_id, isAdminUser]);
+
+    // Load users lazily when a branch is selected (for admin users only - to avoid loading 1000 users on page load)
+    useEffect(() => {
+        if (isAdminUser && filterBranch && allUsers.length === 0) {
+            loadAllUsers();
+        }
+    }, [filterBranch, isAdminUser, allUsers.length, loadAllUsers]);
 
     // generateQRCodeData, loadBranchData, loadAttendanceWithQR, and loadBranchList are now defined above using useCallback
 
@@ -789,48 +798,19 @@ const AttendancePage = () => {
                     const perPage = data.per_page || 15;
                     
                     // If this is first page with today's filter,
-                    // check if there are records from previous days by checking total count without date filter
+                    // use simple heuristic: if we got a full page (15 records), assume there might be more
+                    // This avoids an expensive count check API call on initial load
                     if (!append && isFirstPage) {
-                        // Check total count without date filter to see if there are more days
-                        // First, optimistically set has_more to true if we have records (will be corrected by count check)
-                        const initialHasMore = attendances.length > 0;
+                        // If we got exactly perPage records, there might be more (optimistic)
+                        // Otherwise, use the pagination data from the response
+                        const mightHaveMore = attendances.length >= perPage;
                         
                         setPagination({
                             current_page: currentPage,
                             last_page: lastPage,
                             per_page: perPage,
                             total: total,
-                            has_more: initialHasMore // Optimistically show button, will update after count check
-                        });
-                        
-                        // Check total count without date filter to see if there are more days
-                        getAttendanceList({ 
-                            per_page: 1,
-                            page: 1 
-                        }, (countResponse) => {
-                            if (countResponse && countResponse.success) {
-                                const countData = countResponse.data;
-                                const totalAllRecords = countData?.total || 0;
-                                const totalPagesAllRecords = countData?.last_page || 1;
-                                // If total records > today's records, show button
-                                const hasMoreDays = totalAllRecords > attendances.length;
-                                
-                                setPagination(prev => ({
-                                    ...prev,
-                                    current_page: currentPage,
-                                    last_page: totalPagesAllRecords, // Use last_page from all records
-                                    per_page: perPage,
-                                    total: totalAllRecords, // Use total without date filter
-                                    has_more: hasMoreDays
-                                }));
-                            } else {
-                                // Fallback: if count check fails but we have records, keep button visible
-                                // This handles edge cases where count check fails but there might be more records
-                                setPagination(prev => ({
-                                    ...prev,
-                                    has_more: attendances.length > 0
-                                }));
-                            }
+                            has_more: mightHaveMore
                         });
                     } else if (append) {
                         // When appending (loading page 2+), update pagination from the response
@@ -962,14 +942,9 @@ const AttendancePage = () => {
                             : branch
                     )
                 );
-                // Also update branch users attendance if loaded
-                setBranchUsersAttendance(prevList =>
-                    prevList.map(branch =>
-                        branch.branch_id === branchId
-                            ? { ...branch, attendance_enabled: enabled }
-                            : branch
-                    )
-                );
+                toast.success(`Branch attendance ${enabled ? 'enabled' : 'disabled'} successfully`);
+            } else if (err) {
+                toast.error('Failed to toggle branch attendance');
             }
         });
     };
@@ -1127,392 +1102,419 @@ const AttendancePage = () => {
                     </div>
                 </div>
 
-                {/* Filters Section */}
-                <div className="row mb-4">
-                    <div className="col-12">
-                        <div className="card">
-                            <div className="card-header">
-                                <h5 className="mb-0">Filters</h5>
-                            </div>
-                            <div className="card-body">
-                                <div className="row g-3">
-                                    <div className="col-md-3">
-                                        <label className="form-label">Date</label>
-                                        <input
-                                            type="date"
-                                            className="form-control"
-                                            value={filterDate}
-                                            onChange={(e) => setFilterDate(e.target.value)}
-                                        />
-                                    </div>
-                                    <div className="col-md-2">
-                                        <label className="form-label">Start Time</label>
-                                        <input
-                                            type="time"
-                                            className="form-control"
-                                            value={filterStartTime}
-                                            onChange={(e) => setFilterStartTime(e.target.value)}
-                                        />
-                                    </div>
-                                    <div className="col-md-2">
-                                        <label className="form-label">End Time</label>
-                                        <input
-                                            type="time"
-                                            className="form-control"
-                                            value={filterEndTime}
-                                            onChange={(e) => setFilterEndTime(e.target.value)}
-                                        />
-                                    </div>
-                                    <div className="col-md-2">
-                                        <label className="form-label">Branch</label>
-                                        <select
-                                            className="form-select"
-                                            value={filterBranch}
-                                            onChange={(e) => setFilterBranch(e.target.value)}
-                                        >
-                                            <option value="">All Branches</option>
-                                            {branchList.map((branch) => (
-                                                <option key={branch.id} value={branch.id}>
-                                                    {branch.business_name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="col-md-2">
-                                        <label className="form-label">User</label>
-                                        <select
-                                            className="form-select"
-                                            value={filterUser}
-                                            onChange={(e) => setFilterUser(e.target.value)}
-                                        >
-                                            <option value="">All Users</option>
-                                            {allUsers.map((usr) => (
-                                                <option key={usr.id} value={usr.id}>
-                                                    {usr.name} ({usr.email})
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="col-md-1 d-flex align-items-end">
-                                        <button
-                                            className="btn btn-primary w-100"
-                                            onClick={() => {
-                                                const filters = {};
-                                                if (filterDate) filters.date = filterDate;
-                                                if (filterStartTime) filters.start_time = filterStartTime;
-                                                if (filterEndTime) filters.end_time = filterEndTime;
-                                                if (filterBranch) filters.branch_id = parseInt(filterBranch);
-                                                if (filterUser) filters.user_id = parseInt(filterUser);
-                                                loadBranchUsersAttendance(filters);
-                                            }}
-                                        >
-                                            Apply
-                                        </button>
-                                    </div>
+                {/* Branch List - Show first, then click to view attendance */}
+                {!filterBranch ? (
+                    <div className="row mb-4">
+                        <div className="col-12">
+                            <div className="card">
+                                <div className="card-header d-flex justify-content-between align-items-center">
+                                    <h5 className="mb-0">Branch Attendance by User</h5>
+                                    <button 
+                                        className="btn btn-sm btn-outline-primary"
+                                        onClick={() => loadBranchList()}
+                                    >
+                                        Refresh
+                                    </button>
                                 </div>
-                                {(filterDate || filterStartTime || filterEndTime || filterBranch || filterUser) && (
-                                    <div className="row mt-3">
-                                        <div className="col-12">
-                                            <button
-                                                className="btn btn-sm btn-outline-secondary"
-                                                onClick={() => {
-                                                    setFilterDate('');
-                                                    setFilterStartTime('');
-                                                    setFilterEndTime('');
-                                                    setFilterBranch('');
-                                                    setFilterUser('');
-                                                    loadBranchUsersAttendance({});
-                                                }}
-                                            >
-                                                Clear Filters
-                                            </button>
+                                <div className="card-body">
+                                    {loading ? (
+                                        <div className="text-center p-4">
+                                            <div className="spinner-border" role="status">
+                                                <span className="visually-hidden">Loading...</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
+                                    ) : branchList.length === 0 ? (
+                                        <div className="text-center p-4 text-muted">
+                                            No branches found
+                                        </div>
+                                    ) : (
+                                        <div className="row g-3">
+                                            {branchList.map((branch) => (
+                                                <div key={branch.id} className="col-md-4 col-lg-3">
+                                                    <div 
+                                                        className="card h-100 border cursor-pointer"
+                                                        style={{ cursor: 'pointer', transition: 'all 0.3s' }}
+                                                        onClick={(e) => {
+                                                            // Don't trigger if clicking on toggle or button
+                                                            if (e.target.closest('.form-check-input') || e.target.closest('.btn')) {
+                                                                return;
+                                                            }
+                                                            setFilterBranch(branch.id.toString());
+                                                            setFilterUser(''); // Reset user filter when branch changes
+                                                            const filters = { branch_id: branch.id };
+                                                            loadBranchUsersAttendance(filters);
+                                                        }}
+                                                        onMouseEnter={(e) => {
+                                                            e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+                                                            e.currentTarget.style.transform = 'translateY(-2px)';
+                                                        }}
+                                                        onMouseLeave={(e) => {
+                                                            e.currentTarget.style.boxShadow = '';
+                                                            e.currentTarget.style.transform = '';
+                                                        }}
+                                                    >
+                                                        <div className="card-body">
+                                                            <h6 className="card-title mb-2">{branch.business_name}</h6>
+                                                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                                                <small className="text-muted">Today's Attendance</small>
+                                                                <span className="badge bg-primary">{branch.today_attendance || 0}</span>
+                                                            </div>
+                                                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                                                <small className="text-muted">Online Users</small>
+                                                                <span className="badge bg-success">{branch.online_users || 0}</span>
+                                                            </div>
+                                                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                                                <small className="text-muted">Status</small>
+                                                                <span className={`badge ${branch.attendance_enabled ? 'bg-success' : 'bg-danger'}`}>
+                                                                    {branch.attendance_enabled ? 'Enabled' : 'Disabled'}
+                                                                </span>
+                                                            </div>
+                                                            {can('access', 'switch attendance on off') && (
+                                                                <div className="d-flex justify-content-between align-items-center mb-3">
+                                                                    <small className="text-muted">Toggle Attendance</small>
+                                                                    <div className="form-check form-switch mb-0">
+                                                                        <input
+                                                                            className="form-check-input"
+                                                                            type="checkbox"
+                                                                            id={`branch-attendance-${branch.id}`}
+                                                                            checked={branch.attendance_enabled ?? true}
+                                                                            onChange={(e) => {
+                                                                                e.stopPropagation();
+                                                                                handleToggleBranchAttendance(branch.id, e.target.checked);
+                                                                            }}
+                                                                            style={{ cursor: 'pointer' }}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                            <div className="mt-3 text-center">
+                                                                <button 
+                                                                    className="btn btn-sm btn-primary w-100"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setFilterBranch(branch.id.toString());
+                                                                        setFilterUser(''); // Reset user filter when branch changes
+                                                                        // Load users for this branch when branch is selected
+                                                                        if (allUsers.length === 0) {
+                                                                            loadAllUsers();
+                                                                        }
+                                                                        const filters = { branch_id: branch.id };
+                                                                        loadBranchUsersAttendance(filters);
+                                                                    }}
+                                                                >
+                                                                    View Attendance
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-
-                {/* Branch Users Attendance Table - Grouped by Branch */}
-                <div className="row mb-4">
-                    <div className="col-12">
-                        <div className="card">
-                            <div className="card-header d-flex justify-content-between align-items-center">
-                                <h5 className="mb-0">Branch Attendance by User</h5>
-                                <button 
-                                    className="btn btn-sm btn-outline-primary"
+                ) : (
+                    <>
+                        {/* Back button and selected branch info */}
+                        <div className="row mb-3">
+                            <div className="col-12">
+                                <button
+                                    className="btn btn-outline-secondary btn-sm"
                                     onClick={() => {
-                                        const filters = {};
-                                        if (filterDate) filters.date = filterDate;
-                                        if (filterStartTime) filters.start_time = filterStartTime;
-                                        if (filterEndTime) filters.end_time = filterEndTime;
-                                        if (filterBranch) filters.branch_id = parseInt(filterBranch);
-                                        if (filterUser) filters.user_id = parseInt(filterUser);
-                                        loadBranchUsersAttendance(filters);
-                                        loadBranchList();
+                                        setFilterBranch('');
+                                        setBranchUsersAttendance([]);
+                                        setFilterDate('');
+                                        setFilterStartTime('');
+                                        setFilterEndTime('');
+                                        setFilterUser('');
                                     }}
                                 >
-                                    Refresh
+                                    <i className="bi bi-arrow-left me-2"></i>Back to Branch List
                                 </button>
+                                <span className="ms-3">
+                                    <strong>Selected Branch:</strong> {
+                                        branchList.find(b => b.id.toString() === filterBranch)?.business_name || 'N/A'
+                                    }
+                                </span>
                             </div>
-                            <div className="card-body">
-                                {loading ? (
-                                    <div className="text-center p-4">
-                                        <div className="spinner-border" role="status">
-                                            <span className="visually-hidden">Loading...</span>
+                        </div>
+
+                        {/* Filters Section */}
+                        <div className="row mb-4">
+                            <div className="col-12">
+                                <div className="card">
+                                    <div className="card-header">
+                                        <h5 className="mb-0">Filters</h5>
+                                    </div>
+                                    <div className="card-body">
+                                        <div className="row g-3">
+                                            <div className="col-md-3">
+                                                <label className="form-label">Date</label>
+                                                <input
+                                                    type="date"
+                                                    className="form-control"
+                                                    value={filterDate}
+                                                    onChange={(e) => setFilterDate(e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="col-md-2">
+                                                <label className="form-label">Start Time</label>
+                                                <input
+                                                    type="time"
+                                                    className="form-control"
+                                                    value={filterStartTime}
+                                                    onChange={(e) => setFilterStartTime(e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="col-md-2">
+                                                <label className="form-label">End Time</label>
+                                                <input
+                                                    type="time"
+                                                    className="form-control"
+                                                    value={filterEndTime}
+                                                    onChange={(e) => setFilterEndTime(e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="col-md-3">
+                                                <label className="form-label">User</label>
+                                                <select
+                                                    className="form-select"
+                                                    value={filterUser}
+                                                    onChange={(e) => setFilterUser(e.target.value)}
+                                                >
+                                                    <option value="">All Users</option>
+                                                    {allUsers
+                                                        .filter(usr => !filterBranch || usr.branch_id === parseInt(filterBranch))
+                                                        .map((usr) => (
+                                                            <option key={usr.id} value={usr.id}>
+                                                                {usr.name} ({usr.email})
+                                                            </option>
+                                                        ))}
+                                                </select>
+                                            </div>
+                                            <div className="col-md-2 d-flex align-items-end">
+                                                <button
+                                                    className="btn btn-primary w-100"
+                                                    onClick={() => {
+                                                        const filters = {};
+                                                        filters.branch_id = parseInt(filterBranch);
+                                                        if (filterDate) filters.date = filterDate;
+                                                        if (filterStartTime) filters.start_time = filterStartTime;
+                                                        if (filterEndTime) filters.end_time = filterEndTime;
+                                                        if (filterUser) filters.user_id = parseInt(filterUser);
+                                                        loadBranchUsersAttendance(filters);
+                                                    }}
+                                                >
+                                                    Apply
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
-                                ) : branchUsersAttendance.length === 0 ? (
-                                    <div className="text-center p-4 text-muted">
-                                        No branch users found
-                                    </div>
-                                ) : (
-                                    <div>
-                                        {branchUsersAttendance.map((branch) => (
-                                            <div key={branch.branch_id} className="mb-4 border rounded p-3">
-                                                <div className="d-flex justify-content-between align-items-center mb-3">
-                                                    <h6 className="mb-0">
-                                                        <strong>{branch.branch_name}</strong>
-                                                        <span className={`badge ms-2 ${branch.attendance_enabled ? 'bg-success' : 'bg-danger'}`}>
-                                                            {branch.attendance_enabled ? 'Branch Enabled' : 'Branch Disabled'}
-                                                        </span>
-                                                    </h6>
-                                                    {can('access', 'switch attendance on off') && (
-                                                        <div className="d-flex align-items-center gap-2">
-                                                            <div className="form-check form-switch mb-0">
-                                                                <input
-                                                                    className="form-check-input"
-                                                                    type="checkbox"
-                                                                    id={`branch-attendance-${branch.branch_id}`}
-                                                                    checked={branch.attendance_enabled ?? true}
-                                                                    onChange={(e) => handleToggleBranchAttendance(branch.branch_id, e.target.checked)}
-                                                                    style={{ height: '1.5rem', width: '3rem', cursor: 'pointer' }}
-                                                                />
-                                                            </div>
-                                                            <label
-                                                                className="form-check-label fw-semibold text-primary"
-                                                                htmlFor={`branch-attendance-${branch.branch_id}`}
-                                                                style={{ userSelect: 'none', fontSize: "1rem" }}
-                                                            >
-                                                                Toggle Attendance
-                                                            </label>
-                                                        </div>
-                                                    )}
+                                        {(filterDate || filterStartTime || filterEndTime || filterUser) && (
+                                            <div className="row mt-3">
+                                                <div className="col-12">
+                                                    <button
+                                                        className="btn btn-sm btn-outline-secondary"
+                                                        onClick={() => {
+                                                            setFilterDate('');
+                                                            setFilterStartTime('');
+                                                            setFilterEndTime('');
+                                                            setFilterUser('');
+                                                            loadBranchUsersAttendance({ branch_id: parseInt(filterBranch) });
+                                                        }}
+                                                    >
+                                                        Clear Filters
+                                                    </button>
                                                 </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Branch Users Attendance Table - Flat List */}
+                        <div className="row mb-4">
+                            <div className="col-12">
+                                <div className="card">
+                                    <div className="card-header d-flex justify-content-between align-items-center">
+                                        <h5 className="mb-0">Attendance Records</h5>
+                                        <button 
+                                            className="btn btn-sm btn-outline-primary"
+                                            onClick={() => {
+                                                const filters = {};
+                                                filters.branch_id = parseInt(filterBranch);
+                                                if (filterDate) filters.date = filterDate;
+                                                if (filterStartTime) filters.start_time = filterStartTime;
+                                                if (filterEndTime) filters.end_time = filterEndTime;
+                                                if (filterUser) filters.user_id = parseInt(filterUser);
+                                                loadBranchUsersAttendance(filters);
+                                                loadBranchList();
+                                            }}
+                                        >
+                                            Refresh
+                                        </button>
+                                    </div>
+                                    <div className="card-body">
+                                        {loading ? (
+                                            <div className="text-center p-4">
+                                                <div className="spinner-border" role="status">
+                                                    <span className="visually-hidden">Loading...</span>
+                                                </div>
+                                            </div>
+                                        ) : branchUsersAttendance.length === 0 ? (
+                                            <div className="text-center p-4 text-muted">
+                                                No attendance records found
+                                            </div>
+                                        ) : (() => {
+                                            // Group records by user and calculate totals
+                                            const userGroups = {};
+                                            branchUsersAttendance.forEach(record => {
+                                                const userId = record.user_id;
+                                                if (!userGroups[userId]) {
+                                                    userGroups[userId] = {
+                                                        user_id: userId,
+                                                        user_name: record.user_name,
+                                                        email: record.email,
+                                                        records: [],
+                                                        total_seconds: 0
+                                                    };
+                                                }
+                                                userGroups[userId].records.push(record);
+                                                
+                                                // Calculate duration in seconds if not provided
+                                                let durationSeconds = record.duration_seconds;
+                                                if (!durationSeconds && record.clock_in !== '-' && record.clock_out !== '-') {
+                                                    const clockIn = new Date(record.clock_in);
+                                                    const clockOut = new Date(record.clock_out);
+                                                    durationSeconds = Math.floor((clockOut - clockIn) / 1000);
+                                                } else if (!durationSeconds && record.clock_in !== '-' && record.clock_out === '-') {
+                                                    // Ongoing session
+                                                    const clockIn = new Date(record.clock_in);
+                                                    const now = new Date();
+                                                    durationSeconds = Math.floor((now - clockIn) / 1000);
+                                                }
+                                                
+                                                if (durationSeconds) {
+                                                    userGroups[userId].total_seconds += durationSeconds;
+                                                }
+                                            });
+
+                                            // Format total duration
+                                            const formatDuration = (totalSeconds) => {
+                                                if (!totalSeconds || totalSeconds === 0) return '-';
+                                                const hours = Math.floor(totalSeconds / 3600);
+                                                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                                                const seconds = Math.floor(totalSeconds % 60);
+                                                return `${hours}h ${minutes}m ${seconds}s`;
+                                            };
+
+                                            // Format device ID for display
+                                            const formatDeviceId = (deviceId) => {
+                                                if (!deviceId || deviceId === '-') return '-';
+                                                if (deviceId.length > 20) {
+                                                    return deviceId.substring(0, 20) + '...';
+                                                }
+                                                return deviceId;
+                                            };
+
+                                            // Format IP address for display
+                                            const formatIpAddress = (ipAddress) => {
+                                                if (!ipAddress || ipAddress === '-') return '-';
+                                                // If it's already formatted or short, return as is
+                                                if (ipAddress.length <= 30) return ipAddress;
+                                                return ipAddress.substring(0, 30) + '...';
+                                            };
+
+                                            const userGroupsArray = Object.values(userGroups);
+
+                                            return (
                                                 <div className="table-responsive">
-                                                    <table className="table table-striped table-sm mb-0">
+                                                    <table className="table table-striped table-hover">
                                                         <thead>
                                                             <tr>
                                                                 <th>User Name</th>
                                                                 <th>Email</th>
-                                                                <th>Status</th>
-                                                                <th>Sign In Time</th>
-                                                                <th>Sign Out Time</th>
-                                                                <th>Working Hours</th>
-                                                                {/* <th>Attendance Enabled</th>
-                                                                <th>Action</th> */}
+                                                                <th>Date</th>
+                                                                <th>Clock In</th>
+                                                                <th>Clock Out</th>
+                                                                <th>Duration</th>
+                                                                <th>Device</th>
+                                                                <th>IP Address</th>
+                                                                <th>Location</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {branch.users && branch.users.filter(userItem => userItem.user_id !== user?.id).length > 0 ? (
-                                                                branch.users
-                                                                    .filter(userItem => userItem.user_id !== user?.id)
-                                                                    .map((userItem) => {
-                                                                        // Calculate total working hours from all signin/signout pairs
-                                                                        const calculateWorkingHours = () => {
-                                                                            if (!userItem.signin_times || userItem.signin_times.length === 0) {
-                                                                                return '-';
-                                                                            }
-
-                                                                            let totalSeconds = 0;
-                                                                            const signinTimes = userItem.signin_times || [];
-                                                                            const signoutTimes = userItem.signout_times || [];
-                                                                            
-                                                                            // Pair up signin and signout times
-                                                                            signinTimes.forEach((signinTime, idx) => {
-                                                                                const signin = new Date(signinTime);
-                                                                                let signout = null;
-                                                                                
-                                                                                // Find corresponding signout time (same or next index)
-                                                                                if (idx < signoutTimes.length) {
-                                                                                    signout = new Date(signoutTimes[idx]);
-                                                                                } else if (userItem.is_signed_in && idx === signinTimes.length - 1) {
-                                                                                    // User is still signed in - calculate from last signin to now
-                                                                                    signout = new Date();
-                                                                                }
-                                                                                
-                                                                                if (signout && signout > signin) {
-                                                                                    totalSeconds += (signout - signin) / 1000;
-                                                                                }
-                                                                            });
-
-                                                                            if (totalSeconds === 0) {
-                                                                                return '-';
-                                                                            }
-
-                                                                            const hours = Math.floor(totalSeconds / 3600);
-                                                                            const minutes = Math.floor((totalSeconds % 3600) / 60);
-                                                                            const seconds = Math.floor(totalSeconds % 60);
-                                                                            
-                                                                            if (userItem.is_signed_in && signinTimes.length > signoutTimes.length) {
-                                                                                return `${hours}h ${minutes}m ${seconds}s (ongoing)`;
-                                                                            }
-                                                                            return `${hours}h ${minutes}m ${seconds}s`;
-                                                                        };
-
-                                                                        return (
-                                                                            <tr key={userItem.user_id}>
-                                                                                <td>{userItem.name}</td>
-                                                                                <td>{userItem.email}</td>
-                                                                                <td>
-                                                                                    <span className={`badge ${userItem.status === 'online' ? 'bg-success' : 'bg-secondary'}`}>
-                                                                                        {userItem.status || 'offline'}
-                                                                                    </span>
-                                                                                </td>
-                                                                                <td>
-                                                                                    {userItem.signin_times && userItem.signin_times.length > 0 ? (
-                                                                                        <div>
-                                                                                            {userItem.signin_times.map((time, idx) => (
-                                                                                                <div key={idx} className="small">
-                                                                                                    {new Date(time).toLocaleString()}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    ) : (
-                                                                                        '-'
-                                                                                    )}
-                                                                                </td>
-                                                                                <td>
-                                                                                    {userItem.signout_times && userItem.signout_times.length > 0 ? (
-                                                                                        <div>
-                                                                                            {userItem.signout_times.map((time, idx) => (
-                                                                                                <div key={idx} className="small">
-                                                                                                    {new Date(time).toLocaleString()}
-                                                                                                </div>
-                                                                                            ))}
-                                                                                        </div>
-                                                                                    ) : (
-                                                                                        '-'
-                                                                                    )}
-                                                                                </td>
-                                                                                <td>
-                                                                                    <strong>{calculateWorkingHours()}</strong>
-                                                                                </td>
-                                                                                {/* <td>
-                                                                                    <span className={`badge ${userItem.attendance_enabled ? 'bg-success' : 'bg-danger'}`}>
-                                                                                        {userItem.attendance_enabled ? 'Enabled' : 'Disabled'}
-                                                                                    </span>
-                                                                                </td>
-                                                                                <td>
-                                                                                    {can('access', 'switch attendance on off') && (
-                                                                                        <div className="form-check form-switch">
-                                                                                            <input
-                                                                                                className="form-check-input"
-                                                                                                type="checkbox"
-                                                                                                checked={userItem.attendance_enabled ?? true}
-                                                                                                onChange={(e) => handleToggleUserAttendance(userItem.user_id, e.target.checked)}
-                                                                                            />
-                                                                                        </div>
-                                                                                    )}
-                                                                                </td> */}
-                                                                            </tr>
-                                                                        );
-                                                                    })
-                                                            ) : (
-                                                                <tr>
-                                                                    <td colSpan="6" className="text-center text-muted">
-                                                                        No users in this branch
-                                                                    </td>
-                                                                </tr>
-                                                            )}
+                                                            {userGroupsArray.map((userGroup, groupIndex) => (
+                                                                <React.Fragment key={userGroup.user_id}>
+                                                                    {userGroup.records.map((record, recordIndex) => (
+                                                                        <tr key={record.id} className={recordIndex === 0 ? 'table-primary' : ''}>
+                                                                            {recordIndex === 0 && (
+                                                                                <>
+                                                                                    <td rowSpan={userGroup.records.length} className="align-middle fw-bold">
+                                                                                        {userGroup.user_name}
+                                                                                    </td>
+                                                                                    <td rowSpan={userGroup.records.length} className="align-middle">
+                                                                                        {userGroup.email}
+                                                                                    </td>
+                                                                                </>
+                                                                            )}
+                                                                            <td>{record.date}</td>
+                                                                            <td>{record.clock_in !== '-' ? new Date(record.clock_in).toLocaleString() : '-'}</td>
+                                                                            <td>{record.clock_out !== '-' ? new Date(record.clock_out).toLocaleString() : '-'}</td>
+                                                                            <td><strong>{record.duration}</strong></td>
+                                                                            <td>
+                                                                                <small className="text-muted" title={record.device_id}>
+                                                                                    {formatDeviceId(record.device_id)}
+                                                                                </small>
+                                                                            </td>
+                                                                            <td>
+                                                                                <small className="text-muted" title={record.ip_address}>
+                                                                                    {formatIpAddress(record.ip_address)}
+                                                                                </small>
+                                                                            </td>
+                                                                            <td>
+                                                                                {record.latitude && record.longitude ? (
+                                                                                    <div>
+                                                                                        <a 
+                                                                                            href={`https://www.google.com/maps?q=${record.latitude},${record.longitude}`}
+                                                                                            target="_blank"
+                                                                                            rel="noopener noreferrer"
+                                                                                            className="btn btn-sm btn-link p-0 text-primary"
+                                                                                            style={{ fontSize: '0.875rem' }}
+                                                                                        >
+                                                                                            View Location
+                                                                                        </a>
+                                                                                    </div>
+                                                                                ) : (
+                                                                                    <small className="text-muted">{record.location}</small>
+                                                                                )}
+                                                                            </td>
+                                                                        </tr>
+                                                                    ))}
+                                                                    <tr className="table-info fw-bold">
+                                                                        <td colSpan="5" className="text-end">
+                                                                            Total Duration for {userGroup.user_name}:
+                                                                        </td>
+                                                                        <td className="text-primary">
+                                                                            {formatDuration(userGroup.total_seconds)}
+                                                                        </td>
+                                                                        <td colSpan="3"></td>
+                                                                    </tr>
+                                                                </React.Fragment>
+                                                            ))}
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                            </div>
-                                        ))}
+                                            );
+                                        })()}
                                     </div>
-                                )}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                {/* Branch Summary Table */}
-                <div className="row">
-                    <div className="col-12">
-                        <div className="card">
-                            <div className="card-header d-flex justify-content-between align-items-center">
-                                <h5 className="mb-0">Branch Summary</h5>
-                                <button 
-                                    className="btn btn-sm btn-outline-primary"
-                                    onClick={() => loadBranchList()}
-                                >
-                                    Refresh
-                                </button>
-                            </div>
-                            <div className="card-body">
-                                {loading ? (
-                                    <div className="text-center p-4">
-                                        <div className="spinner-border" role="status">
-                                            <span className="visually-hidden">Loading...</span>
-                                        </div>
-                                    </div>
-                                ) : branchList.length === 0 ? (
-                                    <div className="text-center p-4 text-muted">
-                                        No branches found
-                                    </div>
-                                ) : (
-                                    <div className="table-responsive">
-                                        <table className="table table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>Branch Name</th>
-                                                    <th>Today's Attendance</th>
-                                                    <th>Yesterday's Attendance</th>
-                                                    <th>Online Users</th>
-                                                    <th>Attendance Status</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {branchList.map((branch) => (
-                                                    <tr key={branch.id}>
-                                                        <td>{branch.business_name}</td>
-                                                        <td>{branch.today_attendance || 0}</td>
-                                                        <td>{branch.yesterday_attendance || 0}</td>
-                                                        <td>
-                                                            <span className="badge bg-success">
-                                                                {branch.online_users || 0}
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <span className={`badge ${branch.attendance_enabled ? 'bg-success' : 'bg-danger'}`}>
-                                                                {branch.attendance_enabled ? 'Enabled' : 'Disabled'}
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            {can('access', 'switch attendance on off') && (
-                                                                <div className="form-check form-switch">
-                                                                    <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        checked={branch.attendance_enabled ?? true}
-                                                                        onChange={(e) => handleToggleBranchAttendance(branch.id, e.target.checked)}
-                                                                    />
-                                                                </div>
-                                                            )}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    </>
+                )}
             </div>
         );
     }
@@ -1702,7 +1704,7 @@ const AttendancePage = () => {
                     <div className="col-12">
                         <div className="card">
                             <div className="card-header d-flex justify-content-between align-items-center">
-                                <h5 className="mb-0">Branch Attendance by User</h5>
+                                <h5 className="mb-0">Branch Attendance</h5>
                                 <button 
                                     className="btn btn-sm btn-outline-primary"
                                     onClick={() => {
