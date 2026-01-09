@@ -92,6 +92,7 @@ const Product = ({ category, onOrderAdded, details }) => {
     const [loadColdChainAmount, setLoadColdChainAmount] = useState(false);
     const dispatch = useDispatch();
     let token = localStorage.getItem('auth_token');
+    const [trackingNumber, setTrackingNumber] = useState('');
     const [rtsAmount, setRtsAmount] = useState(addedItemsData?.rts_amount || 0);
     const [coldChainAmount, setColdChainAmount] = useState(addedItemsData?.cold_chain_amount || 0);
     const [temperatureRange, setTemperatureRange] = useState(addedItemsData?.temperature_range || 'Chilled');
@@ -164,6 +165,7 @@ const Product = ({ category, onOrderAdded, details }) => {
             setOrdersData(details.orders);
             localStorage.setItem('order_number', details.order.order_number);
             setRtsAmount(details?.order?.rts_amount || 0);
+            setTrackingNumber(details?.order?.ninja_order_id || '');
             setColdChainAmount(details?.order?.cold_chain_amount || 0);
             dispatch(setActiveOrderItems(details?.order?.quantity || 0));
             dispatch(setActiveOrderData(details?.order));
@@ -223,7 +225,8 @@ const Product = ({ category, onOrderAdded, details }) => {
             setLoadRtsAmount(true);
             let payload = {
                 order_id: activeOrderData?.id,
-                rts_amount: rtsAmount
+                rts_amount: rtsAmount,
+                tracking_number: trackingNumber
             }
             CreateProductRtsAction(payload, (response, error) => {
                 if (response) {
@@ -275,6 +278,21 @@ const Product = ({ category, onOrderAdded, details }) => {
                         <p className='fs-20 fw-bold mb-4'>RTS Details</p>
                         
                         <div className="mb-3 row g-3">
+                            <div className="col-12">
+                                <div className="row g-2">
+                                    <label className="col-2 col-form-label fs-16">Tracking Number</label>
+                                    <div className="col-10">
+                                        <input 
+                                            type="text" 
+                                            className="form-control p-2" 
+                                            placeholder="Enter Tracking Number" 
+                                            value={trackingNumber} 
+                                            onChange={(e) => setTrackingNumber(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                    
                             <div className="col-12">
                                 <div className="row g-2">
                                     <label className="col-2 col-form-label fs-16">Amount</label>

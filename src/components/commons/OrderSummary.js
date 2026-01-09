@@ -482,6 +482,15 @@ const OrderSummary = ({
                                 </div>
                             )}
                             {it.rts_amount > 0 && (
+                                <>
+                                    <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Tracking Number</span>
+                                        </div>
+                                    </div>
+                                    <div className='text-end'>{(it?.ninja_order_id || 'No tracking number')}</div>
+                                </div>
                                 <div className='d-flex justify-content-between mt-2'>
                                     <div className='ms-3'>
                                         <div className='d-flex align-items-center gap-2'>
@@ -496,6 +505,7 @@ const OrderSummary = ({
                                     </div>
                                     <div className='text-end'>{currency}{Number(it?.rts_amount || 0).toFixed(2)}</div>
                                 </div>
+                                </>
                             )}
 
 

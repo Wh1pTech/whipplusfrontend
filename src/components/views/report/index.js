@@ -162,6 +162,20 @@ const Report = () => {
         }
     };
 
+
+    const formatOrderType = (str) => {
+        if (!str) return '';
+        return str
+        .split('_')
+        .map(word => 
+          // Check if the word is 'rts' (case-insensitive check is safer)
+          word.toLowerCase() == 'rts' 
+            ? 'RTS' 
+            : word.charAt(0).toUpperCase() + word.slice(1)
+        )
+        .join(' ');                      // Join with space: "New Order"
+      };
+
     const columns = [
 
         {
@@ -172,6 +186,11 @@ const Report = () => {
                     </>
                 )
             }
+        },
+        {
+            dataField: 'order_type',
+            text: 'Order Type',
+            formatter: (_, row) => formatOrderType(row?.order?.order_type)
         },
         {
             dataField: 'order_number',

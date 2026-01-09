@@ -55,7 +55,8 @@ const countryRegionMapping = {
     { value: "kansai_region", label: "KANSAI REGION" },
     { value: "chugoku_region", label: "CHUGOKU REGION" },
     { value: "shikoku_region", label: "SHIKOKU REGION" },
-    { value: "kyushu_region", label: "KYUSHU REGION" }
+    { value: "kyushu_region", label: "KYUSHU REGION" },
+    { value: "okinawa_region", label: "OKINAWA REGION" },
   ],
   "MO": [ // Macau
     { value: "macau", label: "MACAU" }
