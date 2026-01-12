@@ -5,15 +5,6 @@ import { getAttendanceList, getAttendanceBranches } from "@/components/actions/A
 import can from "@/components/store/can";
 import { useRouter } from "next/router";
 
-// Utility function to format dates in Kuala Lumpur timezone
-const formatKualaLumpurDate = (dateString) => {
-    if (!dateString || dateString === '-') return '-';
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-        timeZone: 'Asia/Kuala_Lumpur'
-    });
-};
-
 const AttendanceListPage = () => {
     const user = useSelector(state => state.data.user);
     const router = useRouter();
@@ -145,8 +136,8 @@ const AttendanceListPage = () => {
                 const userName = record.user?.name || record.user_name || '-';
                 const email = record.user?.email || record.user_email || '-';
                 const date = record.date || '-';
-                const signInTime = formatKualaLumpurDate(record.signin_time);
-                const signOutTime = formatKualaLumpurDate(record.signout_time);
+                const signInTime = record.signin_time ? new Date(record.signin_time).toLocaleString() : '-';
+                const signOutTime = record.signout_time ? new Date(record.signout_time).toLocaleString() : '-';
                 
                 let workingHours = '-';
                 if (record.signin_time && record.signout_time) {
@@ -285,8 +276,8 @@ const AttendanceListPage = () => {
                                                     const userName = record.user?.name || record.user_name || '-';
                                                     const email = record.user?.email || record.user_email || '-';
                                                     const date = record.date || '-';
-                                                    const signInTime = formatKualaLumpurDate(record.signin_time);
-                                                    const signOutTime = formatKualaLumpurDate(record.signout_time);
+                                                    const signInTime = record.signin_time ? new Date(record.signin_time).toLocaleString() : '-';
+                                                    const signOutTime = record.signout_time ? new Date(record.signout_time).toLocaleString() : '-';
                                                     
                                                     let workingHours = '-';
                                                     if (record.signin_time && record.signout_time) {
