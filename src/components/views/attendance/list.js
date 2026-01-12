@@ -1,0 +1,357 @@
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { getAttendanceList, getAttendanceBranches } from "@/components/actions/AttendanceActions";
+import can from "@/components/store/can";
+import { useRouter } from "next/router";
+
+// Utility function to format dates in Kuala Lumpur timezone
+const formatKualaLumpurDate = (dateString) => {
+    if (!dateString || dateString === '-') return '-';
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', {
+        timeZone: 'Asia/Kuala_Lumpur'
+    });
+};
+
+const AttendanceListPage = () => {
+    const user = useSelector(state => state.data.user);
+    const router = useRouter();
+    const [loading, setLoading] = useState(false);
+    const [attendanceData, setAttendanceData] = useState([]);
+    const [branches, setBranches] = useState([]);
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [selectedBranch, setSelectedBranch] = useState('all');
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        per_page: 50,
+        total: 0,
+        last_page: 1
+    });
+
+    const hasViewBranchAttendance = can('access', 'view branch attendance');
+    const hasSwitchAttendance = can('access', 'switch attendance on off');
+    const isAdminUser = hasSwitchAttendance && hasViewBranchAttendance;
+
+    useEffect(() => {
+        if (!isAdminUser) {
+            router.push('/attendance');
+            return;
+        }
+        loadBranches();
+    }, [isAdminUser]);
+
+    useEffect(() => {
+        if (isAdminUser) {
+            loadAttendanceData();
+        }
+    }, [selectedDate, selectedBranch, pagination.current_page, isAdminUser]);
+
+    const loadBranches = () => {
+        getAttendanceBranches((response, err) => {
+            if (response && response.success) {
+                const branchList = response.data || [];
+                const enabledBranches = branchList.filter(branch => branch.attendance_enabled !== false);
+                setBranches(enabledBranches);
+            } else if (err) {
+                console.error('Failed to load branches:', err);
+            }
+        });
+    };
+
+    const loadAttendanceData = () => {
+        setLoading(true);
+        const params = {
+            start_date: selectedDate,
+            end_date: selectedDate,
+            per_page: pagination.per_page,
+            page: pagination.current_page
+        };
+
+        if (selectedBranch !== 'all') {
+            params.branch_id = selectedBranch;
+        }
+
+        getAttendanceList(params, (response, err) => {
+            setLoading(false);
+            if (response && response.success) {
+                const data = response.data;
+                const attendances = Array.isArray(data) ? data : (data?.data || []);
+                setAttendanceData(attendances);
+                
+                if (data?.current_page) {
+                    setPagination({
+                        current_page: data.current_page || 1,
+                        per_page: data.per_page || 50,
+                        total: data.total || 0,
+                        last_page: data.last_page || 1
+                    });
+                }
+            } else if (err) {
+                console.error('Failed to load attendance data:', err);
+                toast.error('Failed to load attendance data. Please try again.');
+            }
+        });
+    };
+
+    const downloadCSV = async () => {
+        setLoading(true);
+        toast.info('Preparing download...');
+        
+        try {
+            let allRecords = [];
+            let currentPage = 1;
+            let hasMore = true;
+            
+            while (hasMore) {
+                const params = {
+                    start_date: selectedDate,
+                    end_date: selectedDate,
+                    per_page: 100,
+                    page: currentPage
+                };
+
+                if (selectedBranch !== 'all') {
+                    params.branch_id = selectedBranch;
+                }
+
+                await new Promise((resolve, reject) => {
+                    getAttendanceList(params, (response, err) => {
+                        if (response && response.success) {
+                            const data = response.data;
+                            const attendances = Array.isArray(data) ? data : (data?.data || []);
+                            allRecords = [...allRecords, ...attendances];
+                            
+                            const lastPage = data?.last_page || 1;
+                            hasMore = currentPage < lastPage;
+                            currentPage++;
+                            resolve();
+                        } else {
+                            reject(err);
+                        }
+                    });
+                });
+            }
+
+            if (allRecords.length === 0) {
+                toast.warning('No data to download');
+                setLoading(false);
+                return;
+            }
+
+            const headers = ['Branch Name', 'User Name', 'Email', 'Date', 'Sign In Time', 'Sign Out Time', 'Working Hours', 'Status'];
+            const rows = allRecords.map(record => {
+                const branchName = record.branch?.business_name || record.branch_name || '-';
+                const userName = record.user?.name || record.user_name || '-';
+                const email = record.user?.email || record.user_email || '-';
+                const date = record.date || '-';
+                const signInTime = formatKualaLumpurDate(record.signin_time);
+                const signOutTime = formatKualaLumpurDate(record.signout_time);
+                
+                let workingHours = '-';
+                if (record.signin_time && record.signout_time) {
+                    const signIn = new Date(record.signin_time);
+                    const signOut = new Date(record.signout_time);
+                    const diffMs = signOut - signIn;
+                    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                    workingHours = `${diffHours}h ${diffMinutes}m`;
+                }
+                
+                const status = record.status || '-';
+                
+                return [branchName, userName, email, date, signInTime, signOutTime, workingHours, status];
+            });
+
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `attendance_${selectedDate}_${selectedBranch === 'all' ? 'all_branches' : selectedBranch}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            toast.success(`Downloaded ${allRecords.length} attendance records successfully`);
+        } catch (error) {
+            console.error('Download error:', error);
+            toast.error('Failed to download attendance data');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDateChange = (e) => {
+        setSelectedDate(e.target.value);
+        setPagination(prev => ({ ...prev, current_page: 1 }));
+    };
+
+    const handleBranchChange = (e) => {
+        setSelectedBranch(e.target.value);
+        setPagination(prev => ({ ...prev, current_page: 1 }));
+    };
+
+    if (!isAdminUser) {
+        return null;
+    }
+
+    return (
+        <div className="container-fluid py-4">
+            <div className="row mb-4">
+                <div className="col-12">
+                    <h2 className="mb-4">List of Attendance</h2>
+                </div>
+            </div>
+
+            <div className="row mb-4">
+                <div className="col-md-4">
+                    <label className="form-label">Date</label>
+                    <input
+                        type="date"
+                        className="form-control"
+                        value={selectedDate}
+                        onChange={handleDateChange}
+                    />
+                </div>
+                <div className="col-md-4">
+                    <label className="form-label">Branch</label>
+                    <select
+                        className="form-control"
+                        value={selectedBranch}
+                        onChange={handleBranchChange}
+                    >
+                        <option value="all">All Enabled Branches</option>
+                        {branches.map(branch => (
+                            <option key={branch.id} value={branch.id}>
+                                {branch.business_name || branch.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className="col-md-4 d-flex align-items-end">
+                    <button
+                        className="btn btn-primary w-100"
+                        onClick={downloadCSV}
+                        disabled={loading || attendanceData.length === 0}
+                    >
+                        <i className="bi bi-download me-2"></i>
+                        Download CSV
+                    </button>
+                </div>
+            </div>
+
+            <div className="row">
+                <div className="col-12">
+                    <div className="card">
+                        <div className="card-header">
+                            <h5 className="mb-0">Attendance Records</h5>
+                        </div>
+                        <div className="card-body">
+                            {loading ? (
+                                <div className="text-center p-4">
+                                    <div className="spinner-border" role="status">
+                                        <span className="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                            ) : attendanceData.length === 0 ? (
+                                <div className="text-center p-4 text-muted">
+                                    No attendance records found for the selected date and branch.
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="table-responsive">
+                                        <table className="table table-striped table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Branch Name</th>
+                                                    <th>User Name</th>
+                                                    <th>Email</th>
+                                                    <th>Date</th>
+                                                    <th>Sign In Time</th>
+                                                    <th>Sign Out Time</th>
+                                                    <th>Working Hours</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {attendanceData.map((record, index) => {
+                                                    const branchName = record.branch?.business_name || record.branch_name || '-';
+                                                    const userName = record.user?.name || record.user_name || '-';
+                                                    const email = record.user?.email || record.user_email || '-';
+                                                    const date = record.date || '-';
+                                                    const signInTime = formatKualaLumpurDate(record.signin_time);
+                                                    const signOutTime = formatKualaLumpurDate(record.signout_time);
+                                                    
+                                                    let workingHours = '-';
+                                                    if (record.signin_time && record.signout_time) {
+                                                        const signIn = new Date(record.signin_time);
+                                                        const signOut = new Date(record.signout_time);
+                                                        const diffMs = signOut - signIn;
+                                                        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                                                        const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                                                        workingHours = `${diffHours}h ${diffMinutes}m`;
+                                                    }
+                                                    
+                                                    const status = record.status || '-';
+                                                    
+                                                    return (
+                                                        <tr key={record.id || index}>
+                                                            <td>{branchName}</td>
+                                                            <td>{userName}</td>
+                                                            <td>{email}</td>
+                                                            <td>{date}</td>
+                                                            <td>{signInTime}</td>
+                                                            <td>{signOutTime}</td>
+                                                            <td>{workingHours}</td>
+                                                            <td>
+                                                                <span className={`badge ${status === 'online' ? 'bg-success' : status === 'offline' ? 'bg-secondary' : 'bg-warning'}`}>
+                                                                    {status}
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    {pagination.last_page > 1 && (
+                                        <div className="d-flex justify-content-between align-items-center mt-3">
+                                            <div>
+                                                Showing {((pagination.current_page - 1) * pagination.per_page) + 1} to {Math.min(pagination.current_page * pagination.per_page, pagination.total)} of {pagination.total} records
+                                            </div>
+                                            <div>
+                                                <button
+                                                    className="btn btn-sm btn-outline-primary me-2"
+                                                    onClick={() => setPagination(prev => ({ ...prev, current_page: prev.current_page - 1 }))}
+                                                    disabled={pagination.current_page === 1}
+                                                >
+                                                    Previous
+                                                </button>
+                                                <button
+                                                    className="btn btn-sm btn-outline-primary"
+                                                    onClick={() => setPagination(prev => ({ ...prev, current_page: prev.current_page + 1 }))}
+                                                    disabled={pagination.current_page >= pagination.last_page}
+                                                >
+                                                    Next
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default AttendanceListPage;
