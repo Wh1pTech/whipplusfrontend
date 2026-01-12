@@ -7,6 +7,7 @@ import PhoneInput from "react-phone-input-2";
 import parsePhoneNumber from 'libphonenumber-js'
 import { AdminPermission, BranchPermission, FinancePermission, SupervisorPermission, userRole } from "@/components/constants/AppConstant";
 import { useSelector } from "react-redux";
+import can from "@/components/store/can";
 
 const countryInitials = {
     us: 'US',
@@ -47,13 +48,22 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const [allPermissions, setAllPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
     
-    // Attendance permissions to hide when partner_type is 2
+    // Attendance permissions to hide when partner_type is 2 or user is not admin
     const attendancePermissions = ['access attendance', 'switch attendance on off', 'view branch attendance'];
     
-    // Filter permissions based on partner_type
-    const filteredPermissions = user?.branch?.partner_type == 2 
-        ? allPermissions.filter(perm => !attendancePermissions.includes(perm.name))
-        : allPermissions;
+    // Check if current user is admin (has both switch attendance and view branch attendance permissions)
+    const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+    
+    // Filter permissions: only show attendance permissions to admin users, and hide if partner_type is 2
+    const filteredPermissions = allPermissions.filter(perm => {
+        // If it's an attendance permission
+        if (attendancePermissions.includes(perm.name)) {
+            // Only show if user is admin AND partner_type is not 2
+            return isAdminUser && user?.branch?.partner_type != 2;
+        }
+        // Show all other permissions
+        return true;
+    });
 
     async function loadData(data) {
         setLoading(true);
@@ -147,9 +157,10 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     }, [token]);
     useEffect(() => {
         if (selectedPermissions) {
-          // Filter out attendance permissions if partner_type is 2
+          // Filter out attendance permissions if partner_type is 2 or user is not admin
           let filtered = selectedPermissions;
-          if (user?.branch?.partner_type == 2) {
+          const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+          if (user?.branch?.partner_type == 2 || !isAdminUser) {
             filtered = selectedPermissions.filter(perm => !attendancePermissions.includes(perm));
           }
           formik.setFieldValue("permissions", filtered);
@@ -172,11 +183,15 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
         validationSchema: schema,
         onSubmit: (values, actions) => {
             let payload = { ...values };
-            // Filter out attendance permissions if partner_type is 2
-            if (user?.branch?.partner_type == 2) {
+            // Filter out attendance permissions if partner_type is 2 or user is not admin
+            const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+            if (user?.branch?.partner_type == 2 || !isAdminUser) {
                 payload.permissions = (payload.permissions || []).filter(
                     perm => !attendancePermissions.includes(perm)
                 );
+                // Remove device_id and number_of_pc for non-admin users
+                delete payload.device_id;
+                delete payload.number_of_pc;
             }
             actions.setSubmitting(true);
             UpdateAdminUserAction(userId, payload, (response, err) => {
@@ -340,7 +355,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     </div>
                 </div>
 
-                {user?.branch?.partner_type != 2 && (
+                {isAdminUser && user?.branch?.partner_type != 2 && (
                     <div className="d-flex flex-row gap-0 flex-wrap column-gap-3">
                         <div className="mb-1 col-md-5 col-12 flex-fill">
                             <label htmlFor="device_id" className="col-form-label fs-14">Device ID</label>

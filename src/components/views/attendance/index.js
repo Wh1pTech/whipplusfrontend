@@ -21,25 +21,6 @@ import CONSTANT from "@/components/api/constants";
 import { ViewUsersAction } from "@/components/actions/AdminActions";
 import { getDeviceId, getDeviceFingerprint, hasDeviceId } from "@/utils/deviceId";
 
-// Utility function to format dates in Kuala Lumpur timezone
-const formatKualaLumpurDate = (dateString, options = {}) => {
-    if (!dateString || dateString === '-') return '-';
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-        timeZone: 'Asia/Kuala_Lumpur',
-        ...options
-    });
-};
-
-const formatKualaLumpurDateOnly = (dateString, options = {}) => {
-    if (!dateString || dateString === '-') return '-';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-        timeZone: 'Asia/Kuala_Lumpur',
-        ...options
-    });
-};
-
 const AttendancePage = () => {
     const user = useSelector(state => state.data.user);
     const [attendanceStatus, setAttendanceStatus] = useState(null);
@@ -57,6 +38,7 @@ const AttendancePage = () => {
     const [filterEndTime, setFilterEndTime] = useState('');
     const [filterBranch, setFilterBranch] = useState('');
     const [filterUser, setFilterUser] = useState('');
+    const [expandedDeviceIds, setExpandedDeviceIds] = useState({}); // Track expanded device IDs
     const [scanning, setScanning] = useState(false);
     const [showQRScanner, setShowQRScanner] = useState(false);
     const [qrCodeData, setQrCodeData] = useState(null);
@@ -1462,9 +1444,23 @@ const AttendancePage = () => {
                                             };
 
                                             // Format device ID for display
-                                            const formatDeviceId = (deviceId) => {
+                                            const formatDeviceId = (deviceId, recordId) => {
                                                 if (!deviceId || deviceId === '-') return '-';
-                                                return deviceId;
+                                                const isExpanded = expandedDeviceIds[recordId];
+                                                const maxLength = 30;
+                                                
+                                                if (deviceId.length <= maxLength || isExpanded) {
+                                                    return deviceId;
+                                                }
+                                                return deviceId.substring(0, maxLength) + '...';
+                                            };
+
+                                            // Toggle device ID expansion
+                                            const toggleDeviceId = (recordId) => {
+                                                setExpandedDeviceIds(prev => ({
+                                                    ...prev,
+                                                    [recordId]: !prev[recordId]
+                                                }));
                                             };
 
                                             // Format IP address for display
@@ -1509,13 +1505,24 @@ const AttendancePage = () => {
                                                                                 </>
                                                                             )}
                                                                             <td>{record.date}</td>
-                                                                            <td>{formatKualaLumpurDate(record.clock_in)}</td>
-                                                                            <td>{formatKualaLumpurDate(record.clock_out)}</td>
+                                                                            <td>{record.clock_in !== '-' ? new Date(record.clock_in).toLocaleString() : '-'}</td>
+                                                                            <td>{record.clock_out !== '-' ? new Date(record.clock_out).toLocaleString() : '-'}</td>
                                                                             <td><strong>{record.duration}</strong></td>
                                                                             <td>
-                                                                                <small className="text-muted d-inline-block" style={{ maxWidth: '200px', wordBreak: 'break-all' }} title={record.device_id}>
-                                                                                    {formatDeviceId(record.device_id)}
-                                                                                </small>
+                                                                                <div className="d-flex align-items-center gap-1">
+                                                                                    <small className="text-muted d-inline-block" style={{ maxWidth: '200px', wordBreak: 'break-all' }} title={record.device_id}>
+                                                                                        {formatDeviceId(record.device_id, record.id)}
+                                                                                    </small>
+                                                                                    {record.device_id && record.device_id !== '-' && record.device_id.length > 30 && (
+                                                                                        <button
+                                                                                            className="btn btn-sm btn-link p-0 text-primary"
+                                                                                            style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                                                                                            onClick={() => toggleDeviceId(record.id)}
+                                                                                        >
+                                                                                            {expandedDeviceIds[record.id] ? 'Show less' : 'Show more'}
+                                                                                        </button>
+                                                                                    )}
+                                                                                </div>
                                                                             </td>
                                                                             <td>
                                                                                 <small className="text-muted" title={record.ip_address}>
@@ -1633,7 +1640,7 @@ const AttendancePage = () => {
                                                 <p className="mb-2">
                                                     <strong>Sign In Time:</strong><br/>
                                                     {attendanceStatus?.signin_time 
-                                                        ? formatKualaLumpurDate(attendanceStatus.signin_time)
+                                                        ? new Date(attendanceStatus.signin_time).toLocaleString()
                                                         : 'N/A'}
                                                 </p>
                                             </div>
@@ -1702,10 +1709,16 @@ const AttendancePage = () => {
                                                         <td>{record.user?.name || '-'}</td>
                                                         <td>{record.user?.email || '-'}</td>
                                                         <td>
-                                                            {formatKualaLumpurDate(record.signin_time)}
+                                                            {record.signin_time 
+                                                                ? new Date(record.signin_time).toLocaleString()
+                                                                : '-'
+                                                            }
                                                         </td>
                                                         <td>
-                                                            {formatKualaLumpurDate(record.signout_time)}
+                                                            {record.signout_time 
+                                                                ? new Date(record.signout_time).toLocaleString()
+                                                                : '-'
+                                                            }
                                                         </td>
                                                         <td>
                                                             <span className={`badge ${record.status === 'online' ? 'bg-success' : 'bg-secondary'}`}>
@@ -1868,7 +1881,7 @@ const AttendancePage = () => {
                                                                                         <div>
                                                                                             {userItem.signin_times.map((time, idx) => (
                                                                                                 <div key={idx} className="small">
-                                                                                                    {formatKualaLumpurDate(time)}
+                                                                                                    {new Date(time).toLocaleString()}
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>
@@ -1881,7 +1894,7 @@ const AttendancePage = () => {
                                                                                         <div>
                                                                                             {userItem.signout_times.map((time, idx) => (
                                                                                                 <div key={idx} className="small">
-                                                                                                    {formatKualaLumpurDate(time)}
+                                                                                                    {new Date(time).toLocaleString()}
                                                                                                 </div>
                                                                                             ))}
                                                                                         </div>
@@ -2048,13 +2061,13 @@ const AttendancePage = () => {
                                 {attendanceStatus.signin_time && (
                                     <div className="d-flex justify-content-between align-items-center mb-2">
                                         <span>Sign In Time:</span>
-                                        <span>{formatKualaLumpurDate(attendanceStatus.signin_time)}</span>
+                                        <span>{new Date(attendanceStatus.signin_time).toLocaleString()}</span>
                                     </div>
                                 )}
                                 {attendanceStatus.signout_time && (
                                     <div className="d-flex justify-content-between align-items-center mb-2">
                                         <span>Sign Out Time:</span>
-                                        <span>{formatKualaLumpurDate(attendanceStatus.signout_time)}</span>
+                                        <span>{new Date(attendanceStatus.signout_time).toLocaleString()}</span>
                                     </div>
                                 )}
                             </div>
@@ -2161,7 +2174,7 @@ const AttendancePage = () => {
                                             <p className="mb-2">
                                                 <strong>Sign In Time:</strong><br/>
                                                 {attendanceStatus?.signin_time 
-                                                    ? formatKualaLumpurDate(attendanceStatus.signin_time)
+                                                    ? new Date(attendanceStatus.signin_time).toLocaleString()
                                                     : 'N/A'}
                                             </p>
                                         </div>
@@ -2225,7 +2238,7 @@ const AttendancePage = () => {
                             ) : (() => {
                                 // Group attendance by date
                                 const groupedByDate = attendanceList.reduce((acc, record) => {
-                                    const dateKey = record.date || formatKualaLumpurDateOnly(record.signin_time);
+                                    const dateKey = record.date || new Date(record.signin_time).toLocaleDateString();
                                     if (!acc[dateKey]) {
                                         acc[dateKey] = [];
                                     }
@@ -2267,7 +2280,7 @@ const AttendancePage = () => {
                                             return (
                                                 <div key={dateIndex} className="mb-4">
                                                     <h6 className="mb-3 text-primary">
-                                                        📅 {formatKualaLumpurDateOnly(dateKey, { 
+                                                        📅 {new Date(dateKey).toLocaleDateString('en-US', { 
                                                             weekday: 'long', 
                                                             year: 'numeric', 
                                                             month: 'long', 
@@ -2312,10 +2325,16 @@ const AttendancePage = () => {
                                                                     <tr key={recordIndex}>
                                                                         <td>{recordIndex + 1}</td>
                                                                         <td>
-                                                                            {formatKualaLumpurDate(record.signin_time)}
+                                                                            {signin 
+                                                                                ? signin.toLocaleString()
+                                                                                : '-'
+                                                                            }
                                                                         </td>
                                                                         <td>
-                                                                            {formatKualaLumpurDate(record.signout_time)}
+                                                                            {signout 
+                                                                                ? signout.toLocaleString()
+                                                                                : <span className="text-muted">-</span>
+                                                                            }
                                                                         </td>
                                                                         <td>
                                                                             <strong>{duration}</strong>
