@@ -10,6 +10,7 @@ import can from "@/components/store/can";
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
     const [showMenu, setShowMenu] = useState(false);
+    const [showAttendanceMenu, setShowAttendanceMenu] = useState(false);
     const [showLoginAsModal, setShowLoginAsModal] = useState(false);
     const [showClosingModal, setShowClosingModal] = useState(false);
     const pathName = router.asPath;
@@ -25,6 +26,9 @@ const LogisticsSidebar = ({ userData }) => {
             setShowMenu(true);
         } else {
             setShowMenu(false);
+        }
+        if (pathName.match('/attendance')) {
+            setShowAttendanceMenu(true);
         }
     }, [router, pathName]);
 
@@ -160,27 +164,64 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                             </li>
                             {(() => {
-                                // Check if user has 'access attendance' permission
                                 if (!can('access', 'access attendance')) {
                                     return null;
                                 }
                                 
-                                // If user has a branch, check if branch attendance is enabled
                                 const branchAttendanceEnabled = usersData?.branch?.attendance_enabled ?? true;
                                 if (usersData?.branch_id && !branchAttendanceEnabled) {
-                                    return null; // Don't show menu if branch attendance is disabled
+                                    return null;
                                 }
                                 
-                                return (
-                                    <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
-                                        <span onClick={() => {
-                                            if (router.asPath != '/attendance')
-                                                router.push('/attendance');
-                                        }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/attendance') && "active"}`}>
-                                            <div> <i className="fs-4 bi bi-clock-history me-2"></i></div>
-                                            <div className="ms-1 my-auto  d-sm-inline">Attendance</div></span>
-                                    </li>
-                                );
+                                const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+                                
+                                if (isAdminUser) {
+                                    return (
+                                        <li className="nav-item w-100">
+                                            <span onClick={() => {
+                                                setShowAttendanceMenu(!showAttendanceMenu);
+                                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/attendance') && "active"}`}>
+                                                <div> <i className="fs-4 bi bi-clock-history me-2"></i></div>
+                                                <div className="ms-1 my-auto  d-sm-inline">Attendance</div>
+                                                <div className="ms-auto">
+                                                    <i className={`bi bi-chevron-${showAttendanceMenu ? 'up' : 'down'}`}></i>
+                                                </div>
+                                            </span>
+                                            {showAttendanceMenu && (
+                                                <ul className="my-2 ms-3 list-unstyled">
+                                                    <li className="mb-2">
+                                                        <span onClick={() => {
+                                                            if (router.asPath != '/attendance')
+                                                                router.push('/attendance');
+                                                        }} data-bs-dismiss="offcanvas" aria-label="Close" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/attendance') && !pathName.match('/attendance/list') && "active"}`}>
+                                                            Branch
+                                                        </span>
+                                                    </li>
+                                                    <li className="mb-2">
+                                                        <span onClick={() => {
+                                                            if (router.asPath != '/attendance/list')
+                                                                router.push('/attendance/list');
+                                                        }} data-bs-dismiss="offcanvas" aria-label="Close" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/attendance/list') && "active"}`}>
+                                                            List of Attendance
+                                                        </span>
+                                                    </li>
+                                                </ul>
+                                            )}
+                                        </li>
+                                    );
+                                } else {
+                                    return (
+                                        <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                            <span onClick={() => {
+                                                if (router.asPath != '/attendance')
+                                                    router.push('/attendance');
+                                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/attendance') && "active"}`}>
+                                                <div> <i className="fs-4 bi bi-clock-history me-2"></i></div>
+                                                <div className="ms-1 my-auto  d-sm-inline">Attendance</div>
+                                            </span>
+                                        </li>
+                                    );
+                                }
                             })()}
                             {can('access', 'view settings') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings') && "active"}`}>
