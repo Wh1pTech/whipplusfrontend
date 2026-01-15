@@ -11,7 +11,7 @@ import Select from "react-select";
 
 const schema = yup.object().shape({
   range_of_rates: yup.array()
-    .min(1, 'You must have at least two rate ranges.') // Validate array length
+    .min(1, 'You must have at least one rate range.') // Validate array length
     .of(
       yup.object().shape({
         from_weight: yup.string()
@@ -20,6 +20,8 @@ const schema = yup.object().shape({
           .required('To weight is required'),
         price: yup.string()
           .required('Price is required'),
+        surcharge_price: yup.string()
+          .nullable(), // Optional field
       })
     ),
   name: yup.string().required('Name is required'),
@@ -99,7 +101,7 @@ function ShippingAdd() {
       partner_type: shippingData && shippingData.partner_type ? shippingData.partner_type : '1',
       from_weight: shippingData && shippingData.from_weight ? shippingData.from_weight : '',
       to_weight: shippingData && shippingData.to_weight ? shippingData.to_weight : '',
-      range_of_rates: shippingData && shippingData.range_of_rates ? JSON.parse(shippingData.range_of_rates) : [{ from_weight: "", to_weight: "", price: "" }],
+      range_of_rates: shippingData && shippingData.range_of_rates ? JSON.parse(shippingData.range_of_rates) : [{ from_weight: "", to_weight: "", price: "", surcharge_price: "" }],
       type: shippingData && shippingData.type ? shippingData.type : '1',
     },
     enableReinitialize: true,
@@ -248,73 +250,136 @@ function ShippingAdd() {
                         formik.setFieldValue('range_of_rates', JSON.parse(formik?.values?.range_of_rates));
                       }
                       return (
-
-                        <div>
-                          {formik?.values && formik?.values?.range_of_rates?.length && formik?.values?.range_of_rates?.map((skill, index) => (
-                            <div key={index} className=" d-flex flex-column my-1">
-                              <div className="d-flex col-sm-12 gap-2">
-                                <div className="d-flex gap-3">
-                                  <div>
-                                    <Field type="text" value={formik.values.range_of_rates[index].from_weight} name={`range_of_rates[${index}].from_weight`} placeholder="from" className="form-control " />
-                                    {formik.errors.range_of_rates && formik.errors?.range_of_rates[index] && formik.errors?.range_of_rates[index].from_weight &&
-
-                                      (
-                                        <div className="text-danger small">
-                                          {formik.errors?.range_of_rates[index].from_weight}
-                                        </div>
-                                      )}
-                                  </div>
-                                  <div>
-                                    <Field type="text" name={`range_of_rates[${index}].to_weight`} value={formik.values.range_of_rates[index].to_weight} placeholder="to" className="form-control" />
-                                    {formik.errors.range_of_rates && formik.errors?.range_of_rates[index] && formik.errors?.range_of_rates[index].to_weight && (
-
-                                      <div className="text-danger small">
-                                        {formik.errors?.range_of_rates[index].to_weight}
-                                      </div>
-                                    )}
-                                  </div>
-                                  <div>
-
-                                    <Field type="text" value={formik.values.range_of_rates[index].price} name={`range_of_rates[${index}].price`} placeholder="price" className="form-control " />
-                                    {formik.errors.range_of_rates && formik.errors?.range_of_rates[index] && formik.errors?.range_of_rates[index].price &&
-                                      (
-                                        <div className="text-danger small">
-                                          {formik.errors?.range_of_rates[index].price}
-                                        </div>
-                                      )}
-                                  </div>
-                                </div>
-
-                                {(index >= 1) &&
-                                  <div className="col-sm-1"> <i
-                                    type="button"
-                                    className="bi text-danger bi-trash3-fill fs-4"
-                                    onClick={() => {
-                                      arrayHelpers.remove(index)
-                                    }} // Remove a skill
-                                  >
-                                  </i></div>
-                                }
-                                {(index == 0)
-                                  && <div className="col-sm-1"></div>
-                                }
-
+                        <>
+                        {/* Header Row */}
+                        <div className="row mb-2">
+                          <div className="col-md-2">
+                            <label className="form-label fs-14 fw-semibold">#</label>
+                          </div>
+                          <div className="col-md-2">
+                            <label className="form-label fs-14 fw-semibold">From Weight</label>
+                          </div>
+                          <div className="col-md-2">
+                            <label className="form-label fs-14 fw-semibold">To Weight</label>
+                          </div>
+                          <div className="col-md-2">
+                            <label className="form-label fs-14 fw-semibold">Price</label>
+                          </div>
+                          <div className="col-md-2">
+                            <label className="form-label fs-14 fw-semibold">Surcharge Price</label>
+                          </div>
+                          <div className="col-md-2">
+                            <label className="form-label fs-14 fw-semibold">Action</label>
+                          </div>
+                        </div>
+                        
+                        {/* Rate Rows */}
+                        <div className="mb-3">
+                          {formik?.values && formik?.values?.range_of_rates?.length > 0 && formik?.values?.range_of_rates?.map((rate, index) => (
+                            <div key={index} className="row mb-3 align-items-start">
+                              <div className="col-md-2 d-flex align-items-center">
+                                <span className="badge bg-secondary fs-14">{index + 1}</span>
                               </div>
-
+                              <div className="col-md-2">
+                                <Field 
+                                  type="number" 
+                                  name={`range_of_rates[${index}].from_weight`} 
+                                  placeholder="From weight" 
+                                  className="form-control"
+                                  step="0.01"
+                                  min="0"
+                                />
+                                {formik.errors.range_of_rates && 
+                                 formik.errors?.range_of_rates[index] && 
+                                 formik.errors?.range_of_rates[index]?.from_weight && (
+                                  <div className="text-danger small mt-1">
+                                    {formik.errors?.range_of_rates[index].from_weight}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="col-md-2">
+                                <Field 
+                                  type="number" 
+                                  name={`range_of_rates[${index}].to_weight`} 
+                                  placeholder="To weight" 
+                                  className="form-control"
+                                  step="0.01"
+                                  min="0"
+                                />
+                                {formik.errors.range_of_rates && 
+                                 formik.errors?.range_of_rates[index] && 
+                                 formik.errors?.range_of_rates[index]?.to_weight && (
+                                  <div className="text-danger small mt-1">
+                                    {formik.errors?.range_of_rates[index].to_weight}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="col-md-2">
+                                <Field 
+                                  type="number" 
+                                  name={`range_of_rates[${index}].price`} 
+                                  placeholder="Price" 
+                                  className="form-control"
+                                  step="0.01"
+                                  min="0"
+                                />
+                                {formik.errors.range_of_rates && 
+                                 formik.errors?.range_of_rates[index] && 
+                                 formik.errors?.range_of_rates[index]?.price && (
+                                  <div className="text-danger small mt-1">
+                                    {formik.errors?.range_of_rates[index].price}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="col-md-2">
+                                <Field 
+                                  type="number" 
+                                  name={`range_of_rates[${index}].surcharge_price`} 
+                                  placeholder="Surcharge price" 
+                                  className="form-control"
+                                  step="0.01"
+                                  min="0"
+                                />
+                                {formik.errors.range_of_rates && 
+                                 formik.errors?.range_of_rates[index] && 
+                                 formik.errors?.range_of_rates[index]?.surcharge_price && (
+                                  <div className="text-danger small mt-1">
+                                    {formik.errors?.range_of_rates[index].surcharge_price}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="col-md-2 d-flex align-items-center">
+                                {index >= 1 ? (
+                                  <button
+                                    type="button"
+                                    className="btn btn-outline-danger btn-sm"
+                                    onClick={() => arrayHelpers.remove(index)}
+                                    title="Remove rate"
+                                  >
+                                    <i className="bi bi-trash3"></i>
+                                  </button>
+                                ) : (
+                                  <span className="text-muted small">Required</span>
+                                )}
+                              </div>
                             </div>
                           ))}
+                        </div>
 
+                        {/* Add Rate Button */}
+                        <div className="mt-3">
                           <button
                             type="button"
-                            className="btn btn-primary px-3 "
+                            className="btn btn-primary"
                             onClick={() => {
-                              arrayHelpers.push({ from_weight: "", to_weight: "", price: "" })
+                              arrayHelpers.push({ from_weight: "", to_weight: "", price: "", surcharge_price: "" });
                             }}
                           >
-
+                            <i className="bi bi-plus-circle me-1"></i>
                             Add Rate
                           </button>
                         </div>
+                        </>
                       )
                     }}
                   />
