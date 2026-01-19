@@ -15,4 +15,5 @@ export { default as AddressDetails } from './AddressDetails';
 export { default as CustomPagination } from './CustomPagination';
 export { default as PaymentMethodSelector } from './PaymentMethodSelector';
 export { default as SalesReportHeader } from './SalesReportHeader';
+export { ItemsDisplay, ItemsEditor } from './ItemsEditor';
 export { formatTime } from './filterUtils';

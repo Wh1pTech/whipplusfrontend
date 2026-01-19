@@ -10,6 +10,7 @@ import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 import { GetState } from 'react-country-state-city';
 import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
 import canAccess from '@/components/store/can';
+import { ItemsDisplay } from '@/components/common';
 
 const ReportDetails = () => {
     const router = useRouter();
@@ -661,6 +662,17 @@ const ReportDetails = () => {
                                                                 value={transaction?.customer_receiving_address?.item_description || 'N/A'}
                                                                 readOnly
                                                             />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {/* Items Section */}
+                                            <div className="row mt-3">
+                                                <div className="col-12">
+                                                    <div className="form-group">
+                                                        <label className="col-sm-12 col-form-label text-secondary fw-bold mb-2">Items</label>
+                                                        <div className="col-sm-12">
+                                                            <ItemsDisplay items={transaction?.customer_receiving_address?.items} />
                                                         </div>
                                                     </div>
                                                 </div>

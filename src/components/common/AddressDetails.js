@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Select from 'react-select';
 import { toast } from 'react-toastify';
+import { ItemsDisplay, ItemsEditor } from './ItemsEditor';
 
 // --- 1. Reusable Layout Components ---
 
@@ -75,6 +76,7 @@ const FormTextarea = ({ label, name, formik, readOnly, rows = 3 }) => (
         </div>
     </div>
 );
+
 
 // --- 2. Main Component ---
 
@@ -405,6 +407,22 @@ export default function AddressDetails({
                                                 </div>
                                             </div>
                                         )}
+                                    </div>
+                                </div>
+                                
+                                {/* Items Section */}
+                                <div className="row mt-3">
+                                    <div className="col-12">
+                                        <div className="form-group">
+                                            <label className="col-sm-12 col-form-label text-secondary fw-bold mb-2">Items</label>
+                                            <div className="col-sm-12">
+                                                {editAddress ? (
+                                                    <ItemsEditor formik={formik} />
+                                                ) : (
+                                                    <ItemsDisplay items={declaration.items} />
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 

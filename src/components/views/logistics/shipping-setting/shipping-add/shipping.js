@@ -72,7 +72,7 @@ function ShippingAdd() {
     'MM': ['myanmar'],
     'CL': ['northern_region', 'central_region', 'southern_region', 'austral_region'],
     'CO': ['caribbean_region', 'pacific_region', 'andean_region', 'orinoquia_region', 'amazon_region'],
-    'JP': ['hokkaido_region', 'tohoku_region', 'kanto_region', 'chubu_region', 'kansai_region', 'chugoku_region', 'shikoku_region', 'kyushu_region', 'okinawa_region'],
+    'JP': ['hokkaido_region', 'tohoku_region', 'kanto_region', 'chubu_region', 'kansai_region', 'chugoku_region', 'shikoku_region', 'kyushu_region', 'okinawa_region', 'izu_islands', 'ogasawara_islands'],
     'MO': ['macau'],
     'MX': ['mexico'],
     'AE': ['uae'],

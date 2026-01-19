@@ -95,6 +95,21 @@ export default function TransactionDetails() {
 
     const getInitialAddressValues = () => {
         const addr = transaction?.customer_receiving_address || {};
+        
+        // Parse items JSON string to array
+        let itemsArray = [];
+        if (addr.items) {
+            try {
+                itemsArray = typeof addr.items === 'string' ? JSON.parse(addr.items) : addr.items;
+                if (!Array.isArray(itemsArray)) {
+                    itemsArray = [];
+                }
+            } catch (e) {
+                console.error('Error parsing items:', e);
+                itemsArray = [];
+            }
+        }
+        
         return {
             mobile_number: addr.mobile_number || '',
             name: addr.name || '',
@@ -115,6 +130,7 @@ export default function TransactionDetails() {
             item_image_url: addr.item_image_url || '',
             authorize_letter: '',
             authorize_letter_url: addr.authorzie_letter_url || '',
+            items: itemsArray,
         };
     };
 
@@ -126,11 +142,17 @@ export default function TransactionDetails() {
             const addressId = transaction?.customer_receiving_address?.id;
             if (!addressId) return;
 
-            updateCustomerTransactionAddressAction(addressId, values, (response) => {
+            // Convert items array back to JSON string
+            const submitValues = {
+                ...values,
+                items: Array.isArray(values.items) ? JSON.stringify(values.items) : values.items || '[]'
+            };
+
+            updateCustomerTransactionAddressAction(addressId, submitValues, (response) => {
                 if (response) {
                     setEditAddress(false);
                     // Optional: Reload data to reflect changes
-                    // loadTransactionDetails(id); 
+                    loadTransactionDetails(id); 
                 }
                 actions.setSubmitting(false);
             });

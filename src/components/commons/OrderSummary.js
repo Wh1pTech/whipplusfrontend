@@ -606,7 +606,16 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.sg_tax || 0).toFixed(2)}</div>
                                 </div>
                             }
-
+                            {it?.custom_duties > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Custom Duties</span>
+                                        </div>
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.custom_duties || 0).toFixed(2)}</div>
+                                </div>
+                            )}
                             {it?.round_off &&
 
                                 <div className='d-flex justify-content-between mt-2'>
@@ -660,6 +669,14 @@ const OrderSummary = ({
                     {(summary && summary?.gstTax) ? <div className='d-flex justify-content-between'>
                         <span>{summary?.gstTaxLabel || 'Tax'}</span>
                         <span>{currency}{Number(summary?.gstTax || 0).toFixed(2)}</span>
+                    </div> : null}
+                    {(summary && summary?.surcharge) ? <div className='d-flex justify-content-between'>
+                        <span>Surcharge</span>
+                        <span>{currency}{Number(summary?.surcharge || 0).toFixed(2)}</span>
+                    </div> : null}
+                    {(summary && summary?.customDuties) ? <div className='d-flex justify-content-between'>
+                        <span>Custom Duties</span>
+                        <span>{currency}{Number(summary?.customDuties || 0).toFixed(2)}</span>
                     </div> : null}
                     {(summary && summary?.roundOffLabel) ? <div className='d-flex justify-content-between'>
                         <span>{summary?.roundOffLabel || 'Round Off'}</span>

@@ -53,7 +53,7 @@ export default function Transaction() {
     const [currentParams, setCurrentParams] = useState({
         page: 1,
         per_page: INITIAL_PAGE_SIZE,
-        sort_by: 'updated_at',
+        sort_by: 'created_at',
         sort_order: 'desc'
     });
 
@@ -92,8 +92,8 @@ export default function Transaction() {
         }
 
         // Handle sorting
-        if (params.sortField === 'updated_at') {
-            apiParams.sort_by = 'updated_at';
+        if (params.sortField === 'created_at') {
+            apiParams.sort_by = 'created_at';
             apiParams.sort_order = params.sortOrder;
         } else if (params.sortField === 'amount') {
             apiParams.sort_by = 'amount';
@@ -151,10 +151,10 @@ export default function Transaction() {
                 end_date: moment(dateFilter[1]).format('YYYY-MM-DD'),
                 page: 1,
                 sortOrder: 'desc',
-                sortField: 'updated_at',
+                sortField: 'created_at',
                 sizePerPage: INITIAL_PAGE_SIZE,
                 per_page: INITIAL_PAGE_SIZE,
-                sort_by: 'updated_at',
+                sort_by: 'created_at',
                 sort_order: 'desc'
             };
             setCurrentParams(newState);
@@ -340,10 +340,10 @@ export default function Transaction() {
             formatter: (_, row) => row?.order?.ninja_van_status || "N/A"
         },
         {
-            dataField: 'updated_at',
+            dataField: 'created_at',
             text: 'Date',
             sort: true,
-            formatter: (_, row) => moment(row?.updated_at).format('DD/MM/YYYY'),
+            formatter: (_, row) => moment(row?.created_at).format('DD/MM/YYYY'),
             sortFunc: (a, b, order) => {
                 if (order === 'asc') {
                     return new Date(a) - new Date(b);
@@ -556,7 +556,7 @@ export default function Transaction() {
                     filterPosition="top"
                     noDataIndication={() => <p className="fw-bold fs-22 mb-0 text-center py-4">No data found</p>}
                     defaultSorted={[{
-                        dataField: 'updated_at',
+                        dataField: 'created_at',
                         order: 'desc'
                     }]}
                     onTableChange={handleTableChange}

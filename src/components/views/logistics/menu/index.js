@@ -561,8 +561,23 @@ const Menu = () => {
                 )}
             </div>
 
-            {/* Sidebar */}
-            <div className='bg-theme p-3 col-md-4 col-sm-6 col-12' style={STYLES.summarySidebar}>
+            {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
+            {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
+            {/* {showQRModal && <AttendanceQRModal show={showQRModal} onClose={() => setShowQRModal(false)} />} */}
+            {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
+            <div
+                className='bg-theme p-3 col-md-4 col-sm-6 col-12'
+                style={{
+                    position: 'fixed',
+                    top: '20px',
+                    right: '0',
+                    width: 'calc(33.333% - 20px)',
+                    height: 'calc(100vh - 40px)',
+                    overflowY: 'auto',
+                    maxHeight: 'calc(100vh - 40px)',
+                    zIndex: 1000
+                }}
+            >
                 {status.orderLoading ? (
                     <ScheltonOrderLoading />
                 ) : (
@@ -580,9 +595,12 @@ const Menu = () => {
                             discount_amount: data.addedItems.discount_amount, 
                             subTotal: data.addedItems.sub_total, 
                             tax: data.addedItems.tax_amount, 
-                            gstTax: data.addedItems.sg_tax_amount, 
+                            gstTax: data.addedItems.sg_tax_amount,
+                            surcharge: data.addedItems.surcharge_amount,
+                            customDuties: data.addedItems.custom_duties,
                             total: data.addedItems.total_amount_with_tax, 
-                            round_off: data.addedItems.round_off 
+                            round_off: data.addedItems.round_off,
+                            roundOffLabel: data.addedItems.payment_method_amount > 0 ? 'COD Round Off' : 'Round Off'
                         }}
                         currency={'RM'}
                         setSelectedCategory={handleCategoryChange}

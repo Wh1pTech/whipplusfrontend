@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { getAttendanceList, getAttendanceBranches } from "@/components/actions/AttendanceActions";
 import can from "@/components/store/can";
 import { useRouter } from "next/router";
+import { formatToKualaLumpurTime } from "@/utils/dateFormatter";
 
 const AttendanceListPage = () => {
     const user = useSelector(state => state.data.user);
@@ -19,10 +20,29 @@ const AttendanceListPage = () => {
         total: 0,
         last_page: 1
     });
+    const [expandedDeviceIds, setExpandedDeviceIds] = useState({}); // Track expanded device IDs
 
     const hasViewBranchAttendance = can('access', 'view branch attendance');
     const hasSwitchAttendance = can('access', 'switch attendance on off');
     const isAdminUser = hasSwitchAttendance && hasViewBranchAttendance;
+
+    // Format device ID for display (compact view)
+    const formatDeviceId = (deviceId) => {
+        if (!deviceId || deviceId === '-') return '-';
+        const maxLength = 30;
+        if (deviceId.length <= maxLength) {
+            return deviceId;
+        }
+        return deviceId.substring(0, maxLength) + '...';
+    };
+
+    // Toggle device details expansion
+    const toggleDeviceDetails = (recordId) => {
+        setExpandedDeviceIds(prev => ({
+            ...prev,
+            [recordId]: !prev[recordId]
+        }));
+    };
 
     useEffect(() => {
         if (!isAdminUser) {
@@ -130,14 +150,14 @@ const AttendanceListPage = () => {
                 return;
             }
 
-            const headers = ['Branch Name', 'User Name', 'Email', 'Date', 'Sign In Time', 'Sign Out Time', 'Working Hours', 'Status'];
+            const headers = ['Branch Name', 'User Name', 'Email', 'Date', 'Sign In Time', 'Sign Out Time', 'Working Hours', 'Status', 'Device ID', 'Location'];
             const rows = allRecords.map(record => {
                 const branchName = record.branch?.business_name || record.branch_name || '-';
                 const userName = record.user?.name || record.user_name || '-';
                 const email = record.user?.email || record.user_email || '-';
                 const date = record.date || '-';
-                const signInTime = record.signin_time ? new Date(record.signin_time).toLocaleString() : '-';
-                const signOutTime = record.signout_time ? new Date(record.signout_time).toLocaleString() : '-';
+                const signInTime = record.signin_time ? formatToKualaLumpurTime(record.signin_time) : '-';
+                const signOutTime = record.signout_time ? formatToKualaLumpurTime(record.signout_time) : '-';
                 
                 let workingHours = '-';
                 if (record.signin_time && record.signout_time) {
@@ -150,8 +170,11 @@ const AttendanceListPage = () => {
                 }
                 
                 const status = record.status || '-';
+                // CSV always includes complete device ID (not truncated)
+                const deviceId = record.device_id || '-';
+                const location = record.location || (record.latitude && record.longitude ? `${record.latitude}, ${record.longitude}` : '-');
                 
-                return [branchName, userName, email, date, signInTime, signOutTime, workingHours, status];
+                return [branchName, userName, email, date, signInTime, signOutTime, workingHours, status, deviceId, location];
             });
 
             const csvContent = [
@@ -268,6 +291,8 @@ const AttendanceListPage = () => {
                                                     <th>Sign Out Time</th>
                                                     <th>Working Hours</th>
                                                     <th>Status</th>
+                                                    <th>Device ID</th>
+                                                    <th>Location</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -276,8 +301,8 @@ const AttendanceListPage = () => {
                                                     const userName = record.user?.name || record.user_name || '-';
                                                     const email = record.user?.email || record.user_email || '-';
                                                     const date = record.date || '-';
-                                                    const signInTime = record.signin_time ? new Date(record.signin_time).toLocaleString() : '-';
-                                                    const signOutTime = record.signout_time ? new Date(record.signout_time).toLocaleString() : '-';
+                                                    const signInTime = record.signin_time ? formatToKualaLumpurTime(record.signin_time) : '-';
+                                                    const signOutTime = record.signout_time ? formatToKualaLumpurTime(record.signout_time) : '-';
                                                     
                                                     let workingHours = '-';
                                                     if (record.signin_time && record.signout_time) {
@@ -290,6 +315,8 @@ const AttendanceListPage = () => {
                                                     }
                                                     
                                                     const status = record.status || '-';
+                                                    const deviceId = record.device_id || '-';
+                                                    const location = record.location || (record.latitude && record.longitude ? `${record.latitude}, ${record.longitude}` : '-');
                                                     
                                                     return (
                                                         <tr key={record.id || index}>
@@ -304,6 +331,86 @@ const AttendanceListPage = () => {
                                                                 <span className={`badge ${status === 'online' ? 'bg-success' : status === 'offline' ? 'bg-secondary' : 'bg-warning'}`}>
                                                                     {status}
                                                                 </span>
+                                                            </td>
+                                                            <td>
+                                                                <div style={{ minWidth: '200px', maxWidth: '300px' }}>
+                                                                    <div className="d-flex align-items-start gap-1 flex-wrap">
+                                                                        <small 
+                                                                            className="text-muted" 
+                                                                            style={{ 
+                                                                                wordBreak: 'break-all', 
+                                                                                lineHeight: '1.4',
+                                                                                flex: '1 1 auto',
+                                                                                minWidth: 0
+                                                                            }}
+                                                                        >
+                                                                            {expandedDeviceIds[record.id || index] 
+                                                                                ? (deviceId || '-') 
+                                                                                : formatDeviceId(deviceId)
+                                                                            }
+                                                                        </small>
+                                                                        {deviceId && deviceId !== '-' && deviceId.length > 30 && (
+                                                                            <button
+                                                                                className="btn btn-sm btn-link p-0 text-primary"
+                                                                                style={{ 
+                                                                                    fontSize: '0.75rem', 
+                                                                                    whiteSpace: 'nowrap',
+                                                                                    flexShrink: 0,
+                                                                                    marginTop: '-2px'
+                                                                                }}
+                                                                                onClick={() => toggleDeviceDetails(record.id || index)}
+                                                                                title={expandedDeviceIds[record.id || index] ? 'Show less' : 'Show complete device ID'}
+                                                                            >
+                                                                                {expandedDeviceIds[record.id || index] ? 'Show less' : 'Show more'}
+                                                                            </button>
+                                                                        )}
+                                                                    </div>
+                                                                    {expandedDeviceIds[record.id || index] && deviceId && deviceId !== '-' && (
+                                                                        <div 
+                                                                            className="mt-1 p-2 rounded" 
+                                                                            style={{ 
+                                                                                backgroundColor: '#f8f9fa', 
+                                                                                border: '1px solid #dee2e6',
+                                                                                fontSize: '0.75rem',
+                                                                                wordBreak: 'break-all',
+                                                                                lineHeight: '1.5'
+                                                                            }}
+                                                                        >
+                                                                            <strong className="text-primary d-block mb-1" style={{ fontSize: '0.7rem' }}>Complete Device ID:</strong>
+                                                                            <code style={{ 
+                                                                                color: '#495057',
+                                                                                backgroundColor: 'transparent',
+                                                                                fontSize: '0.75rem',
+                                                                                wordBreak: 'break-all',
+                                                                                whiteSpace: 'pre-wrap'
+                                                                            }}>
+                                                                                {deviceId}
+                                                                            </code>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                {location && location !== '-' ? (
+                                                                    <div>
+                                                                        <small className="text-muted d-block">
+                                                                            {location}
+                                                                        </small>
+                                                                        {record.latitude && record.longitude && (
+                                                                            <a 
+                                                                                href={`https://www.google.com/maps?q=${record.latitude},${record.longitude}`}
+                                                                                target="_blank"
+                                                                                rel="noopener noreferrer"
+                                                                                className="btn btn-sm btn-link p-0 text-primary"
+                                                                                style={{ fontSize: '0.75rem' }}
+                                                                            >
+                                                                                View Map
+                                                                            </a>
+                                                                        )}
+                                                                    </div>
+                                                                ) : (
+                                                                    <span className="text-muted">-</span>
+                                                                )}
                                                             </td>
                                                         </tr>
                                                     );

@@ -1,10 +1,13 @@
 import { LogoutAction, profile } from "@/components/actions";
+import { getSelectedPort, selectECRPort } from "@/components/actions/ECRActions";
 import { ROLE } from "@/components/constants/AppConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import LoginAsModal from "@/components/modals/LoginAsModal";
 import PosClosingCashModal from "@/components/modals/PosClosingCashModal";
+import PortSelectionModal from "@/components/modals/PortSelectionModal";
 import can from "@/components/store/can";
 
 const LogisticsSidebar = ({ userData }) => {
@@ -13,6 +16,8 @@ const LogisticsSidebar = ({ userData }) => {
     const [showAttendanceMenu, setShowAttendanceMenu] = useState(false);
     const [showLoginAsModal, setShowLoginAsModal] = useState(false);
     const [showClosingModal, setShowClosingModal] = useState(false);
+    const [showPortModal, setShowPortModal] = useState(false);
+    const [selectedPort, setSelectedPort] = useState(null);
     const pathName = router.asPath;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
@@ -43,6 +48,67 @@ const LogisticsSidebar = ({ userData }) => {
             LogoutAction(dispatch);
         }
     }, [token]);
+
+    // Port checking functions
+    const checkSelectedPort = () => {
+        try {
+            getSelectedPort((response, error) => {
+                if (error) {
+                    // API error - show toast notification
+                    toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
+                    return;
+                }
+                
+                if (response && response.selected_port && response.is_configured) {
+                    // Port is already selected, test it
+                    testPort(response.selected_port)
+                }
+            })
+        } catch (error) {
+            console.error('Error in checkSelectedPort:', error);
+            toast.error('Failed to check terminal port. Please check terminal connection.');
+        }
+    }
+
+    const testPort = (port) => {
+        selectECRPort({ port: port }, (response, error) => {
+            if (error) {
+                // Port test failed - show toast
+                toast.error(error.message || 'Port test failed. Please select a new port.');
+                return;
+            }
+            
+            if (response && response.status === 'success') {
+                setSelectedPort(port)
+            }
+        })
+    }
+
+    // Check port on page reload, not on component render
+    useEffect(() => {
+        // Only run on client side
+        if (typeof window === 'undefined') return;
+        
+        // Check if this is a page reload
+        try {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if (navigation && navigation.type === 'reload') {
+                // Only run on actual page reload
+                // Use setTimeout to ensure this runs after component is mounted
+                setTimeout(() => {
+                    try {
+                        checkSelectedPort();
+                    } catch (error) {
+                        console.error('Error in checkSelectedPort:', error);
+                        toast.error('Failed to check terminal port. Please check terminal connection.');
+                    }
+                }, 100);
+            }
+        } catch (error) {
+            console.error('Error checking selected port:', error);
+            toast.error('Failed to check terminal port. Please check terminal connection.');
+        }
+    }, []);
 
     const showMenuOptions = () => {
         if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
@@ -229,6 +295,14 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                             </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => setShowPortModal(true)} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row`}>
+                                    <div> <i className={`fs-4 bi ${selectedPort ? 'bi-check-circle-fill text-success' : 'bi-exclamation-triangle-fill text-warning'} me-2`}></i></div>
+                                    <div className="ms-1 my-auto d-sm-inline">
+                                        Terminal Port {selectedPort && <span className="small text-muted">({selectedPort})</span>}
+                                    </div>
+                                </span>
+                            </li>
+                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <a href="https://wa.me/+60173418030" target="_blank" rel="noopener noreferrer" className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row">
                                     <div> <i className="fs-4 bi bi-whatsapp me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Support</div>
@@ -251,6 +325,14 @@ const LogisticsSidebar = ({ userData }) => {
             </div >
             {showLoginAsModal && <LoginAsModal show={showLoginAsModal} onClose={() => setShowLoginAsModal(false)} />}
             {showClosingModal && <PosClosingCashModal show={showClosingModal} onClose={() => setShowClosingModal(false)} data={localStorage.getItem('pos_balance') ? JSON.parse(localStorage.getItem('pos_balance')) : {}} />}
+            {showPortModal && <PortSelectionModal
+                show={showPortModal}
+                onClose={() => setShowPortModal(false)}
+                onPortSelected={(port) => {
+                    setSelectedPort(port);
+                    setShowPortModal(false);
+                }}
+            />}
         </div>
 
     )
