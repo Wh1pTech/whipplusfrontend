@@ -359,7 +359,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     </div>
                 </div>
 
-                {user?.branch?.partner_type != 2 && (
+                {isAdminUser && user?.branch?.partner_type != 2 && (
                     <div className="d-flex flex-row gap-0 flex-wrap column-gap-3">
                         <div className="mb-1 col-md-5 col-12 flex-fill">
                             <label htmlFor="device_id" className="col-form-label fs-14">Device ID</label>
