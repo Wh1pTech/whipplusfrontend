@@ -58,8 +58,8 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const filteredPermissions = allPermissions.filter(perm => {
         // If it's an attendance permission
         if (attendancePermissions.includes(perm.name)) {
-            // Only show if user is admin AND partner_type is not 2
-            return isAdminUser && user?.branch?.partner_type != 2;
+            // Only show partner_type is not 2
+            return user?.branch?.partner_type != 2;
         }
         // Show all other permissions
         return true;
