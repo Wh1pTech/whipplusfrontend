@@ -111,13 +111,19 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                 if (response) {
                     setUserData(response);
                     console.log(response);
-                    setSelectedPermissions(response.permissions);
+                    // Filter permissions based on partner_type and admin status when loading
+                    let loadedPermissions = response.permissions || [];
+                    const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+                    if (user?.branch?.partner_type == 2 || !isAdminUser) {
+                        loadedPermissions = loadedPermissions.filter(perm => !attendancePermissions.includes(perm));
+                    }
+                    setSelectedPermissions(loadedPermissions);
                 } else {
                     console.log(err);
                 }
             });
         }
-    }, [userId, token]);
+    }, [userId, token, user?.branch?.partner_type]);
 
     const formatString = (str) =>
         str
@@ -126,12 +132,6 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             .replace(/^./, (match) => match.toUpperCase());
 
     const handleCheckboxChange = (permissionId) => {
-        setSelectedPermissions(prev =>
-            prev.includes(permissionId)
-                ? prev.filter(name => name !== permissionId)
-                : [...prev, permissionId]
-        );
-    };
 
     const toTitleCase = (str) =>
         str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
@@ -185,7 +185,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             let payload = { ...values };
             // Filter out attendance permissions if partner_type is 2 or user is not admin
             const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-            if (user?.branch?.partner_type == 2 || !isAdminUser) {
+            if (user?.branch?.partner_type == 2) {
                 payload.permissions = (payload.permissions || []).filter(
                     perm => !attendancePermissions.includes(perm)
                 );
@@ -355,7 +355,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     </div>
                 </div>
 
-                {isAdminUser && user?.branch?.partner_type != 2 && (
+                {user?.branch?.partner_type != 2 && (
                     <div className="d-flex flex-row gap-0 flex-wrap column-gap-3">
                         <div className="mb-1 col-md-5 col-12 flex-fill">
                             <label htmlFor="device_id" className="col-form-label fs-14">Device ID</label>
@@ -406,6 +406,18 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                                     </div>
                                 </div>
                             ))}
+                        </div>
+                    </div>
+                </div>
+                <div className="my-5 text-end">
+                    <button type="button" className="btn btn-light bg-white border-1 border-dark-subtle">Cancel</button>
+                    <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary px-3 ms-3">Save</button>
+                </div>
+            </form >
+        </div >
+    );
+}
+export default UpdateUser;                            ))}
                         </div>
                     </div>
                 </div>

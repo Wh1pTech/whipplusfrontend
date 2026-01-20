@@ -195,7 +195,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             let payload = { ...values };
             // Filter out attendance permissions if partner_type is 2 or user is not admin
             const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-            if (user?.branch?.partner_type == 2 || !isAdminUser) {
+            if (user?.branch?.partner_type == 2) {
                 payload.permissions = (payload.permissions || []).filter(
                     perm => !attendancePermissions.includes(perm)
                 );
@@ -405,7 +405,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             )}
                         </div>
                     </div>
-                    {isAdminUser && user?.branch?.partner_type != 2 && (
+                    {user?.branch?.partner_type != 2 && (
                         <>
                             <div className="mb-1 col-md-5 col-12 flex-fill">
                                 <label htmlFor="device_id" className="col-form-label fs-14">Device ID</label>
