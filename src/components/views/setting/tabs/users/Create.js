@@ -111,10 +111,9 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
 
     useEffect(() => {
         if (selectedPermissions) {
-          // Filter out attendance permissions if partner_type is 2 or user is not admin
+          // Only filter out attendance permissions if partner_type is 2 (non-admin users can save attendance permissions)
           let filtered = selectedPermissions;
-          const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-          if (user?.branch?.partner_type == 2 || !isAdminUser) {
+          if (user?.branch?.partner_type == 2) {
             filtered = selectedPermissions.filter(perm => !attendancePermissions.includes(perm));
           }
           formik.setFieldValue("permissions", filtered);
