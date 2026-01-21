@@ -31,6 +31,7 @@ const schema = yup.object().shape({
     user_name: yup.string().required('User Name is a required field'),
     ninja_branch_id: yup.string().required('Ninja Branch ID is a required field'),
     is_cold_chain: yup.boolean().required('Cold Chain is a required field'),
+    number_of_pc: yup.number().min(1, 'must be at least 1').max(10, 'must be at most 10'),
 });
 const customStyles = {
     control: (styles) => ({
@@ -90,6 +91,7 @@ const Create = ({
             user_name: currentBranch?.user?.user_name || "",
             ninja_branch_id: currentBranch?.ninja_branch_id,
             is_cold_chain: currentBranch?.is_cold_chain || 0,
+            number_of_pc: currentBranch?.user?.number_of_pc || 1,
             permissions: NewBranchPermission || [], // default to array
         },
         enableReinitialize: true,
@@ -287,6 +289,27 @@ const Create = ({
                                 {formik.errors.number_of_staff && formik.touched.number_of_staff && (
                                     <p className="text-danger">{formik.errors.number_of_staff}</p>
                                 )}
+                            </div>
+                        </div>
+                        <div className=' row col-7 mx-auto mt-3'>
+                            <label htmlFor="number_of_pc" className='col-4  d-flex justify-content-start align-items-center'>Number of PCs</label>
+                            <div className='col-8'>
+                                <input 
+                                    type="number" 
+                                    onWheel={(e) => e.preventDefault()} // scroll disable
+                                    name="number_of_pc" 
+                                    className={`form-control p-2  col-1${formik.errors.number_of_pc && formik.touched.number_of_pc && "error"}`} 
+                                    id="number_of_pc" 
+                                    placeholder="Enter max allowed devices (1-10)" 
+                                    onChange={formik.handleChange} 
+                                    value={formik.values.number_of_pc} 
+                                    min="1"
+                                    max="10"
+                                />
+                                {formik.errors.number_of_pc && formik.touched.number_of_pc && (
+                                    <p className="text-danger">{formik.errors.number_of_pc}</p>
+                                )}
+                                <small className="text-muted">Maximum number of devices allowed for attendance</small>
                             </div>
                         </div>
                         <div className=' row col-7 mx-auto mt-3'>

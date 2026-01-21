@@ -146,6 +146,16 @@ export const getBranchUsersAttendance = (params, cb) => {
         });
 };
 
+// Get users for selected branch (attendance admin dropdown)
+export const getAttendanceUsers = (params, cb) =>
+    axios.get('/attendance/users', { params })
+        .then((response) => {
+            cb(response.data, null);
+        })
+        .catch((err) => {
+            cb(null, err);
+        });
+
 // Toggle attendance for a specific user (for view branch attendance users)
 export const toggleUserAttendance = (userId, enabled, cb) =>
     axios.post('/attendance/user/toggle', { user_id: userId, enabled })

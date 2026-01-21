@@ -13,12 +13,12 @@ import {
     toggleBranchAttendance,
     getPreviousDayAttendance,
     getBranchUsersAttendance,
-    toggleUserAttendance
+    toggleUserAttendance,
+    getAttendanceUsers
 } from "@/components/actions/AttendanceActions";
 import can from "@/components/store/can";
 import { ROLE } from "@/components/constants/AppConstant";
 import CONSTANT from "@/components/api/constants";
-import { ViewUsersAction } from "@/components/actions/AdminActions";
 import { getDeviceId, getDeviceFingerprint, hasDeviceId } from "@/utils/deviceId";
 import { formatToKualaLumpurTime, formatToKualaLumpurDate, getKualaLumpurNow, getKualaLumpurToday } from "@/utils/dateFormatter";
 
@@ -237,10 +237,14 @@ const AttendancePage = () => {
         });
     }, []);
 
-    const loadAllUsers = React.useCallback(() => {
-        ViewUsersAction({ per_page: 1000, steps: 6 }, (response, err) => {
-            if (response && response.users) {
-                setAllUsers(response.users || []);
+    const loadAllUsers = React.useCallback((branchId) => {
+        if (!branchId) {
+            setAllUsers([]);
+            return;
+        }
+        getAttendanceUsers({ branch_id: branchId }, (response, err) => {
+            if (response && response.success) {
+                setAllUsers(response.data || []);
             } else if (err) {
                 console.error('Failed to load users:', err);
             }
@@ -761,10 +765,10 @@ const AttendancePage = () => {
 
     // Load users lazily when a branch is selected (for admin users only - to avoid loading 1000 users on page load)
     useEffect(() => {
-        if (isAdminUser && filterBranch && allUsers.length === 0) {
-            loadAllUsers();
+        if (isAdminUser && filterBranch) {
+            loadAllUsers(filterBranch);
         }
-    }, [filterBranch, isAdminUser, allUsers.length, loadAllUsers]);
+    }, [filterBranch, isAdminUser, loadAllUsers]);
 
     // generateQRCodeData, loadBranchData, loadAttendanceWithQR, and loadBranchList are now defined above using useCallback
 
@@ -1243,9 +1247,7 @@ const AttendancePage = () => {
                                                                         setFilterBranch(branch.id.toString());
                                                                         setFilterUser(''); // Reset user filter when branch changes
                                                                         // Load users for this branch when branch is selected
-                                                                        if (allUsers.length === 0) {
-                                                                            loadAllUsers();
-                                                                        }
+                                                                        loadAllUsers(branch.id.toString());
                                                                         const filters = { branch_id: branch.id };
                                                                         loadBranchUsersAttendance(filters);
                                                                     }}
@@ -1413,14 +1415,24 @@ const AttendancePage = () => {
                                                     <span className="visually-hidden">Loading...</span>
                                                 </div>
                                             </div>
-                                        ) : branchUsersAttendance.length === 0 ? (
+                                        ) : (() => {
+                                            const filteredRecords = branchUsersAttendance.filter(record => {
+                                                if (filterBranch && record.branch_id !== parseInt(filterBranch)) {
+                                                    return false;
+                                                }
+                                                if (filterUser && record.user_id !== parseInt(filterUser)) {
+                                                    return false;
+                                                }
+                                                return true;
+                                            });
+                                            return filteredRecords.length === 0 ? (
                                             <div className="text-center p-4 text-muted">
                                                 No attendance records found
                                             </div>
                                         ) : (() => {
                                             // Group records by user and calculate totals
                                             const userGroups = {};
-                                            branchUsersAttendance.forEach(record => {
+                                            filteredRecords.forEach(record => {
                                                 const userId = record.user_id;
                                                 if (!userGroups[userId]) {
                                                     userGroups[userId] = {
@@ -1620,6 +1632,7 @@ const AttendancePage = () => {
                                                     </table>
                                                 </div>
                                             );
+                                        })();
                                         })()}
                                     </div>
                                 </div>
