@@ -185,8 +185,6 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             confirm_password: "",
             user_role: "",
             permissions: [], // default to array
-            device_id: "",
-            number_of_pc: 2,
         },
         enableReinitialize: true,
         validationSchema: schema,
