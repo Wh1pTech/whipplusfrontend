@@ -230,7 +230,27 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                         label: item.name
                     }
                 })
-                setStateOptions(states);
+                if (states.length > 0) {
+                    setStateOptions(states);
+                } else if (formik.values.country == 'JP') {
+                    setStateOptions([ // Japan - Based on seeder regions
+                        { value: "hokkaido_region", label: "HOKKAIDO REGION" },
+                        { value: "tohoku_region", label: "TOHOKU REGION" },
+                        { value: "kanto_region", label: "KANTO REGION" },
+                        { value: "chubu_region", label: "CHUBU REGION" },
+                        { value: "kansai_region", label: "KANSAI REGION" },
+                        { value: "chugoku_region", label: "CHUGOKU REGION" },
+                        { value: "shikoku_region", label: "SHIKOKU REGION" },
+                        { value: "kyushu_region", label: "KYUSHU REGION" },
+                        { value: "okinawa_region", label: "OKINAWA REGION" },
+                      ]);
+                } else if (formik.values.country == 'MO') {
+                    setStateOptions([ // Macau - Based on seeder regions
+                        { value: "macau", label: "MACAU" }
+                      ]);
+                } else {
+                    setStateOptions([]);
+                }
                 setLoading(false);
             });
         }

@@ -248,6 +248,7 @@ export const locationsOption = [
     { value: "chugoku_region", label: "CHUGOKU REGION" },
     { value: "shikoku_region", label: "SHIKOKU REGION" },
     { value: "kyushu_region", label: "KYUSHU REGION" },
+    { value: "okinawa_region", label: "OKINAWA REGION" },
     
     // Macau
     { value: "macau", label: "MACAU" },
