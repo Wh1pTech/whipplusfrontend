@@ -10,9 +10,6 @@ import { ROLE, userRole } from "../constants/AppConstant";
 import React from "react";
 import { toast } from "react-toastify";
 import TwoFactorAuthModal from "../modals/TwoFactorAuthModal";
-import AttendanceQRModal from "../modals/AttendanceQRModal";
-import can from "@/components/store/can";
-import { getAttendanceStatus } from "../actions/AttendanceActions";
 import { useGoogleLogin } from '@react-oauth/google';
 import { getDeviceFingerprint, setDeviceId } from '@/utils/deviceId';
 
@@ -28,45 +25,6 @@ function Login() {
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
     const [isSSOLoading, setIsSSOLoading] = useState(false);
-    const [showQRModal, setShowQRModal] = useState(false);
-
-    // Check if user should see QR code popup after login
-    useEffect(() => {
-        if (!user || !token || showQRModal) return;
-        
-        // Wait a bit for permissions to be set in localStorage after login
-        const checkQRCodeEligibility = setTimeout(() => {
-            try {
-                const hasAccessAttendance = can('access', 'access attendance');
-                const hasViewBranchAttendance = can('access', 'view branch attendance');
-                const hasSwitchAttendance = can('access', 'switch attendance on off');
-                const branchAttendanceEnabled = user?.branch?.attendance_enabled ?? true;
-                const isAdminUser = hasSwitchAttendance && hasViewBranchAttendance;
-                
-                if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
-                    // Check if user is already signed in - if yes, don't show the modal
-                    getAttendanceStatus((response, err) => {
-                        if (response && response.success) {
-                            const attendanceData = response.data;
-                            const isSignedIn = attendanceData?.is_signed_in || false;
-                            
-                            // Only show QR modal if user is NOT already signed in
-                            if (!isSignedIn) {
-                                setShowQRModal(true);
-                            }
-                        } else {
-                            // If status check fails, still show the modal (let the modal handle it)
-                            setShowQRModal(true);
-                        }
-                    });
-                }
-            } catch (error) {
-                console.error('Error checking QR code eligibility:', error);
-            }
-        }, 200);
-        
-        return () => clearTimeout(checkQRCodeEligibility);
-    }, [user, token, showQRModal]);
 
     useEffect(() => {
         if (token && user && user?.role === ROLE.SUPERADMIN) {
@@ -290,10 +248,6 @@ function Login() {
 
             </div >
             <TwoFactorAuthModal />
-            <AttendanceQRModal 
-                show={showQRModal} 
-                onClose={() => setShowQRModal(false)} 
-            />
         </>
     );
 }

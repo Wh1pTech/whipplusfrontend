@@ -483,101 +483,7 @@ const AttendancePage = () => {
             
             // Start polling only if page is visible and user is not an admin
             // Admin users don't need auto-refresh
-            if (!document.hidden && hasAccessAttendance && !isAdminUser) {
-                pollBackendIntervalRef.current = setInterval(() => {
-                    // Double check page visibility before polling
-                    if (document.hidden || !hasAccessAttendance || isAdminUser) return;
-                    
-                    // Skip if we're already processing a change (prevent duplicate toasts)
-                    if (isProcessingChangeRef.current) {
-                        return;
-                    }
-                    
-                    // Check attendance status to detect changes
-                    getAttendanceStatus((statusResponse, statusErr) => {
-                        if (statusResponse && statusResponse.success) {
-                            const currentStatus = statusResponse.data;
-                            const lastStatus = sessionStorage.getItem('last_attendance_status');
-                            
-                            // Get latest attendance record timestamp
-                            const currentSigninTime = currentStatus?.signin_time || null;
-                            const currentSignoutTime = currentStatus?.signout_time || null;
-                            const currentStatusKey = `${currentSigninTime}_${currentSignoutTime}_${currentStatus?.is_signed_in}`;
-                            
-                            // Compare with last known status
-                            if (lastStatus !== currentStatusKey) {
-                                // Mark as processing to prevent duplicate toasts
-                                isProcessingChangeRef.current = true;
-                                
-                                // Update sessionStorage IMMEDIATELY to prevent race conditions
-                                sessionStorage.setItem('last_attendance_status', currentStatusKey);
-                                
-                                // Force refresh all data - use function form to ensure latest state
-                                setTimeout(() => {
-                                    refreshAttendanceData();
-                                    // Reset processing flag after refresh completes
-                                    setTimeout(() => {
-                                        isProcessingChangeRef.current = false;
-                                    }, 2000);
-                                }, 100);
-                                return; // Exit early since we already refreshed
-                            }
-                        }
-                        
-                        // Also check attendance list to detect new records (if status didn't change)
-                        // Skip list check if we're processing a change
-                        if (!isProcessingChangeRef.current) {
-                            const today = getKualaLumpurToday();
-                            getAttendanceList({ 
-                                per_page: 5,
-                                page: 1,
-                                start_date: today,
-                                end_date: today
-                            }, (listResponse, listErr) => {
-                                if (listResponse && listResponse.success) {
-                                    const data = listResponse.data;
-                                    const attendances = Array.isArray(data) 
-                                        ? data 
-                                        : (data?.data || []);
-                                    
-                                    if (attendances.length > 0) {
-                                        // Get the latest attendance record ID
-                                        const latestRecord = attendances[0];
-                                        const latestRecordId = latestRecord?.id || null;
-                                        const latestRecordSignin = latestRecord?.signin_time || null;
-                                        const lastKnownRecordId = sessionStorage.getItem('last_attendance_record_id');
-                                        const lastKnownSigninTime = sessionStorage.getItem('last_attendance_signin_time');
-                                        
-                                        // Check if we have a new record or updated record
-                                        if (latestRecordId && (
-                                            lastKnownRecordId !== latestRecordId.toString() ||
-                                            (latestRecordSignin && lastKnownSigninTime !== latestRecordSignin)
-                                        )) {
-                                            // Mark as processing to prevent duplicate refreshes
-                                            if (!isProcessingChangeRef.current) {
-                                                isProcessingChangeRef.current = true;
-                                                
-                                                // New or updated record detected - refresh all data
-                                                sessionStorage.setItem('last_attendance_record_id', latestRecordId.toString());
-                                                sessionStorage.setItem('last_attendance_signin_time', latestRecordSignin || '');
-                                                
-                                                // Force refresh all data
-                                                setTimeout(() => {
-                                                    refreshAttendanceData();
-                                                    // Reset processing flag after refresh completes
-                                                    setTimeout(() => {
-                                                        isProcessingChangeRef.current = false;
-                                                    }, 2000);
-                                                }, 100);
-                                            }
-                                        }
-                                    }
-                                }
-                            });
-                        }
-                    });
-                }, 60000); // Poll backend every 60 seconds (reduced frequency to prevent page hang)
-            }
+            
         };
         
         // Start polling initially
@@ -730,37 +636,7 @@ const AttendancePage = () => {
         
         // Initialize sessionStorage for polling comparison after initial load
         // Admin users don't need polling, so skip this
-        setTimeout(() => {
-            if (hasAccessAttendance && !isAdminUser) {
-                getAttendanceStatus((response, err) => {
-                    if (response && response.success) {
-                        const status = response.data;
-                        const statusKey = `${status?.signin_time || ''}_${status?.signout_time || ''}_${status?.is_signed_in || false}`;
-                        sessionStorage.setItem('last_attendance_status', statusKey);
-                    }
-                });
-                
-                const today = getKualaLumpurToday();
-                getAttendanceList({ 
-                    per_page: 5,
-                    page: 1,
-                    start_date: today,
-                    end_date: today
-                }, (response, err) => {
-                    if (response && response.success) {
-                        const data = response.data;
-                        const attendances = Array.isArray(data) 
-                            ? data 
-                            : (data?.data || []);
-                        if (attendances.length > 0) {
-                            const latestRecord = attendances[0];
-                            sessionStorage.setItem('last_attendance_record_id', (latestRecord?.id || '').toString());
-                            sessionStorage.setItem('last_attendance_signin_time', latestRecord?.signin_time || '');
-                        }
-                    }
-                });
-            }
-        }, 1000); // Wait 1 second after initial load to set baseline
+        
     }, [hasAccessAttendance, hasViewBranchAttendance, branchAttendanceEnabled, user?.branch_id, isAdminUser]);
 
     // Load users lazily when a branch is selected (for admin users only - to avoid loading 1000 users on page load)
@@ -804,12 +680,7 @@ const AttendancePage = () => {
             requestParams.end_date = today;
         }
         
-        console.log('loadAttendanceList called:', {
-            params,
-            append,
-            requestParams,
-            isFirstPage
-        });
+        
         
         getAttendanceList(requestParams, (response, err) => {
             if (append) {
