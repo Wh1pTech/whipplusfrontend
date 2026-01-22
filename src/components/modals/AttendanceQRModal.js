@@ -151,10 +151,10 @@ const AttendanceQRModal = ({ show, onClose }) => {
             }
             setLoading(false);
 
-            // Poll attendance status every 2 seconds to detect when attendance is recorded
-            attendanceCheckIntervalRef.current = setInterval(() => {
-                checkAttendanceStatus();
-            }, 2000);
+            // Poll attendance status every 3 seconds to detect when attendance is recorded
+            // attendanceCheckIntervalRef.current = setInterval(() => {
+            //     checkAttendanceStatus();
+            // }, 3000);
         } else {
             // Reset state when modal closes
             setLoading(true);
@@ -306,6 +306,7 @@ const AttendanceQRModal = ({ show, onClose }) => {
                                                 target="_blank" 
                                                 rel="noopener noreferrer"
                                                 className="btn btn-sm btn-outline-primary mt-2"
+                                                onClick={onClose}
                                             >
                                                 Open Check-in URL
                                             </a>

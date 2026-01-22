@@ -11,9 +11,7 @@ import { removeOrderAction, saveOrderDiscountAction, saveOrderTypeAction } from 
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import PosCashModal from '@/components/modals/PosCashModal';
-import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
 import canAccess from '@/components/store/can';
-import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
@@ -41,7 +39,6 @@ const Menu = () => {
     const [ordersData, setOrdersData] = useState([]);
     const user = useSelector(state => state.data.user);
     const [showPosModal, setShowPosModal] = useState(false);
-    const [showQRModal, setShowQRModal] = useState(false);
     let posState = localStorage.getItem('isPosAmountSet');
     const [cashDrawerData, setCashDrawerData] = useState({});
     const canEdit = canAccess('access', 'view orders');
@@ -570,46 +567,6 @@ const Menu = () => {
         }
     }, [posState]);
 
-    // Check if user should see QR code modal when Clock in modal is shown
-    useEffect(() => {
-        if (showPosModal && user && token) {
-            // Wait a bit for permissions to be set in localStorage
-            const checkQRCodeEligibility = setTimeout(() => {
-                try {
-                    const hasAccessAttendance = canAccess('access', 'access attendance');
-                    const hasViewBranchAttendance = canAccess('access', 'view branch attendance');
-                    const hasSwitchAttendance = canAccess('access', 'switch attendance on off');
-                    const branchAttendanceEnabled = user?.branch?.attendance_enabled ?? true;
-                    const isAdminUser = hasSwitchAttendance && hasViewBranchAttendance;
-                    
-                    if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
-                        // Check if user is already signed in - if yes, don't show the modal
-                        getAttendanceStatus((response, err) => {
-                            if (response && response.success) {
-                                const attendanceData = response.data;
-                                const isSignedIn = attendanceData?.is_signed_in || false;
-                                
-                                // Only show QR modal if user is NOT already signed in
-                                if (!isSignedIn) {
-                                    setShowQRModal(true);
-                                }
-                            } else {
-                                // If status check fails, still show the modal (let the modal handle it)
-                                setShowQRModal(true);
-                            }
-                        });
-                    }
-                } catch (error) {
-                    console.error('Error checking QR code eligibility:', error);
-                }
-            }, 200);
-            
-            return () => clearTimeout(checkQRCodeEligibility);
-        } else {
-            setShowQRModal(false);
-        }
-    }, [showPosModal, user, token]);
-
     // Cleanup timeout on component unmount
     useEffect(() => {
         return () => {
@@ -952,7 +909,6 @@ const Menu = () => {
 
             {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
             {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
-            {showQRModal && <AttendanceQRModal show={showQRModal} onClose={() => setShowQRModal(false)} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div
                 className='bg-theme p-3 col-md-4 col-sm-6 col-12'

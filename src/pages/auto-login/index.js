@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
 import { setUser } from "@/redux/auth/user.slice";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { profile, registerDevice } from "@/components/actions";
 import ScheltonPageLoading from "@/components/loaders/ScheltonPageLoading";
-import AttendanceQRModal from "@/components/modals/AttendanceQRModal";
-import can from "@/components/store/can";
-import { getAttendanceStatus } from "@/components/actions/AttendanceActions";
 import { getDeviceFingerprint, setDeviceId } from '@/utils/deviceId';
 
 const AutoLogin = () => {
@@ -15,8 +12,6 @@ const AutoLogin = () => {
     const { token } = router.query;
     const [isLoading, setIsLoading] = useState(true);
     const [authUser, setAuthUser] = useState(null);
-    const [showQRModal, setShowQRModal] = useState(false);
-    const user = useSelector(state => state.data.user);
 
     useEffect(() => {
         if (token) {
@@ -67,51 +62,9 @@ const AutoLogin = () => {
         }
     }, [authUser]);
 
-    // Check if user should see QR code popup after SSO login (same as regular login)
-    useEffect(() => {
-        if (!user || !token || showQRModal) return;
-        
-        // Wait a bit for permissions and device registration to complete
-        const checkQRCodeEligibility = setTimeout(() => {
-            try {
-                const hasAccessAttendance = can('access', 'access attendance');
-                const hasViewBranchAttendance = can('access', 'view branch attendance');
-                const hasSwitchAttendance = can('access', 'switch attendance on off');
-                const branchAttendanceEnabled = user?.branch?.attendance_enabled ?? true;
-                const isAdminUser = hasSwitchAttendance && hasViewBranchAttendance;
-                
-                if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
-                    // Check if user is already signed in - if yes, don't show the modal
-                    getAttendanceStatus((response, err) => {
-                        if (response && response.success) {
-                            const attendanceData = response.data;
-                            const isSignedIn = attendanceData?.is_signed_in || false;
-                            
-                            // Only show QR modal if user is NOT already signed in
-                            if (!isSignedIn) {
-                                setShowQRModal(true);
-                            }
-                        } else {
-                            // If status check fails, still show the modal (let the modal handle it)
-                            setShowQRModal(true);
-                        }
-                    });
-                }
-            } catch (error) {
-                console.error('Error checking QR code eligibility:', error);
-            }
-        }, 500); // Slightly longer delay to ensure device registration completes
-        
-        return () => clearTimeout(checkQRCodeEligibility);
-    }, [user, token, showQRModal]);
-
 return (
     <div className="flex justify-center items-center h-screen mt-5">
         {isLoading && <ScheltonPageLoading/>}
-        <AttendanceQRModal 
-            show={showQRModal} 
-            onClose={() => setShowQRModal(false)} 
-        />
     </div>
 );
 }
