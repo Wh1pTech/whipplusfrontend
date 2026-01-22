@@ -70,7 +70,6 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
         getAllPermissions(data, (response, err) => {
 
             if (response) {
-                console.log(response.data);
                 // Handle paginated response - permissions array is in response.data.data
                 // If response.data is an array, use it directly, otherwise use response.data.data
                 const permissions = Array.isArray(response.data) 
