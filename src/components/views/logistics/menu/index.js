@@ -11,7 +11,6 @@ import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
 import DiscountProductPopup from '@/components/commons/DiscountProductPopup';
 import PosCashModal from '@/components/modals/PosCashModal';
-import canAccess from '@/components/store/can';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
