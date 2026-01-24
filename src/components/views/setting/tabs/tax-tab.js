@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useRef } from "react";
+import React, { useEffect, useCallback, useMemo, useRef } from "react";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import Select from "react-select";
@@ -8,23 +8,17 @@ import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import {
-    // Actions
     setShowDeleted,
     setSearchQuery,
-    setSelectedTaxes,
     toggleTaxSelection,
     clearSelectedTaxes,
-    openAddModal,
     openEditModal,
     closeModal,
     openConfirmModal,
     closeConfirmModal,
     setFormData,
-    resetFormData,
-    setPagination,
     resetPagination,
     clearError,
-    // Thunks
     fetchTaxes,
     fetchAvailableCountries,
     createTax,
@@ -33,17 +27,17 @@ import {
     forceDeleteTax,
     restoreTax,
     bulkDeleteTaxes,
-    bulkRestoreTaxes
+    bulkRestoreTaxes,
+    setPagination
 } from "@/redux/tax";
 
-const customStyles = {
-    control: (styles) => ({
-        ...styles,
-        minHeight: '42px',
-    }),
+// --- Constants & Schemas (Defined outside component to prevent recreation) ---
+
+const CUSTOM_SELECT_STYLES = {
+    control: (styles) => ({ ...styles, minHeight: '42px' }),
 };
 
-const schema = yup.object().shape({
+const TAX_SCHEMA = yup.object().shape({
     country_code: yup.string().required('Country code is required'),
     country_name: yup.string().required('Country name is required'),
     tax_percentage: yup.number()
@@ -52,41 +46,102 @@ const schema = yup.object().shape({
         .max(100, 'Tax percentage must not exceed 100'),
     tax_name: yup.string().max(100, 'Tax name must not exceed 100 characters'),
     description: yup.string().max(1000, 'Description must not exceed 1000 characters'),
-    is_active: yup.boolean()
+    rule_type: yup.string().required('Rule type is required'),
+    threshold_value: yup.number().when('rule_type', {
+        is: 'amount_threshold',
+        then: () => yup.number().required('Threshold value is required'),
+        otherwise: () => yup.number().notRequired()
+    }),
+    custom_duties_percentage: yup.number().optional().min(0, 'Custom duties percentage must be at least 0').max(100, 'Custom duties percentage must not exceed 100'),
+    custom_duties_threshold: yup.number().optional(),
 });
+
+// --- Sub-Components ---
+
+// Extracted for performance and readability
+const CustomPagination = React.memo(({ pages, onPageChange, currentPage, totalPages }) => {
+    const pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+
+    // Add ellipsis if needed
+    if (totalPages > 3 && !pageWithoutIndication.some(p => p.title === '...')) {
+        pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
+            page: null, active: false, disabled: true, title: '...'
+        });
+    }
+
+    return (
+        <table>
+            <tbody>
+                <tr className="d-flex justify-content-between p-2 align-items-center">
+                    <td>
+                        <button
+                            className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                            onClick={() => onPageChange(currentPage - 1)}
+                            disabled={currentPage === 1}
+                        >
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            Previous
+                        </button>
+                    </td>
+                    <td>
+                        <div className="mx-3">
+                            {pageWithoutIndication.map((p, index) => (
+                                <button
+                                    key={index}
+                                    style={{ backgroundColor: p?.active ? '#FFD6DF' : '' }}
+                                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+                                    onClick={() => p.page && onPageChange(p.page)}
+                                    disabled={p.disabled}
+                                >
+                                    {p.title}
+                                </button>
+                            ))}
+                        </div>
+                    </td>
+                    <td>
+                        <button
+                            className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                            onClick={() => onPageChange(currentPage + 1)}
+                            disabled={currentPage === totalPages}
+                        >
+                            Next
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    );
+});
+
+// --- Main Component ---
 
 function TaxTab() {
     const dispatch = useDispatch();
+    const searchTimeoutRef = useRef(null);
     
-    // Redux selectors
+    // Destructuring state to avoid multiple lines, but be careful of re-renders if unrelated state updates
     const {
-        taxes,
-        deletedTaxes,
-        availableCountries,
-        loading,
-        searching,
-        showDeleted,
-        selectedTaxes,
-        searchQuery,
-        showModal,
-        modalMode,
-        editingTax,
-        showConfirmModal,
-        confirmModalData,
-        formData,
-        pagination,
-        error
+        taxes, deletedTaxes, availableCountries, loading, showDeleted, 
+        selectedTaxes, searchQuery, showModal, modalMode, editingTax, 
+        showConfirmModal, confirmModalData, formData, pagination, error
     } = useSelector(state => state.tax);
 
-    // Table state for react-bootstrap-table
-    const [tableState, setTableState] = React.useState(null);
+    // --- Effects ---
 
     useEffect(() => {
-        dispatch(fetchTaxes({ page: 1, perPage: 15, showDeleted: showDeleted }));
+        dispatch(fetchTaxes({ page: 1, perPage: 15, showDeleted }));
         dispatch(fetchAvailableCountries());
+        // Clean up timeout on unmount
+        return () => {
+            if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+        };
     }, [dispatch, showDeleted]);
 
-    // Handle error display
     useEffect(() => {
         if (error) {
             toast.error(error);
@@ -94,517 +149,211 @@ function TaxTab() {
         }
     }, [error, dispatch]);
 
-    // Debounced search functionality
-    const searchTimeoutRef = useRef(null);
-    
-    const debouncedSearch = useCallback((searchText) => {
-        // Clear existing timeout
-        if (searchTimeoutRef.current) {
-            clearTimeout(searchTimeoutRef.current);
-        }
-        
-        // Set new timeout
-        searchTimeoutRef.current = setTimeout(() => {
-            dispatch(fetchTaxes({ 
-                page: 1, 
-                perPage: pagination.perPage, 
-                search: searchText,
-                showDeleted: showDeleted 
-            }));
-        }, 500); // 500ms debounce delay
-    }, [dispatch, pagination.perPage, showDeleted]);
+    // --- Search & Pagination Logic ---
 
-    // Bootstrap Table search functionality
-    const handleTableChange = (type, newState) => {
-        if (type === 'search') {
-            // Handle search
-            const searchText = newState.searchText || '';
-            // Update Redux search query state
-            dispatch(setSearchQuery(searchText));
-            // Trigger debounced search
-            debouncedSearch(searchText);
-        } else if (type === 'pagination') {
-            // Handle pagination
-            if (Number(newState.page) === 0) {
-                newState.page = Number(newState.page) + 1;
-            }
-            
-            dispatch(fetchTaxes({ 
-                page: newState.page, 
-                perPage: newState.sizePerPage,
-                search: searchQuery,
-                showDeleted: showDeleted 
-            }));
-        }
-        
-        setTableState(newState);
-    };
-
-    // Cleanup timeout on unmount
-    useEffect(() => {
-        return () => {
-            if (searchTimeoutRef.current) {
-                clearTimeout(searchTimeoutRef.current);
-            }
-        };
-    }, []);
-
-    // Redux action handlers
-    const handleLoadTaxes = (page = pagination.currentPage) => {
+    const executeSearch = useCallback((searchText, page = 1, sizePerPage = pagination.perPage) => {
         dispatch(fetchTaxes({ 
             page, 
-            perPage: pagination.perPage, 
-            search: searchQuery,
-            showDeleted: showDeleted 
+            perPage: sizePerPage, 
+            search: searchText,
+            showDeleted 
         }));
-    };
+    }, [dispatch, pagination.perPage, showDeleted]);
+
+    const debouncedSearch = useCallback((searchText) => {
+        if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+        searchTimeoutRef.current = setTimeout(() => {
+            executeSearch(searchText);
+        }, 500);
+    }, [executeSearch]);
+
+    const handleTableChange = useCallback((type, newState) => {
+        if (type === 'search') {
+            dispatch(setSearchQuery(newState.searchText || ''));
+            debouncedSearch(newState.searchText || '');
+        } else if (type === 'pagination') {
+            const newPage = newState.page === 0 ? 1 : newState.page;
+            executeSearch(searchQuery, newPage, newState.sizePerPage);
+        }
+    }, [dispatch, debouncedSearch, executeSearch, searchQuery]);
+
+    // --- Modal & Action Handlers ---
+
+    const handleAction = useCallback((action, tax) => {
+        if (action === 'edit') {
+            dispatch(openEditModal(tax));
+            return;
+        }
+
+        const config = {
+            delete: {
+                title: 'Delete Tax',
+                msg: `Are you sure you want to delete the tax for ${tax.country_name}?`,
+                thunk: deleteTax,
+                btn: 'Delete',
+                success: 'Tax deleted successfully'
+            },
+            forceDelete: {
+                title: 'Permanent Delete',
+                msg: `Permanently delete tax for ${tax.country_name}? This cannot be undone.`,
+                thunk: forceDeleteTax,
+                btn: 'Delete Permanently',
+                success: 'Tax permanently deleted'
+            },
+            restore: {
+                // Restore usually doesn't need confirmation, but if we want uniformity:
+                thunk: restoreTax,
+                success: 'Tax restored successfully',
+                immediate: true // Flag to skip modal
+            }
+        }[action];
+
+        if (config.immediate) {
+            dispatch(config.thunk(tax.id)).unwrap()
+                .then(() => {
+                    toast.success(config.success);
+                    executeSearch(searchQuery, pagination.currentPage);
+                })
+                .catch(() => toast.error('Operation failed'));
+            return;
+        }
+
+        dispatch(openConfirmModal({
+            title: config.title,
+            message: config.msg,
+            confirmText: config.btn,
+            cancelText: 'Cancel',
+            type: 'danger',
+            onConfirm: async () => {
+                try {
+                    await dispatch(config.thunk(tax.id)).unwrap();
+                    toast.success(config.success);
+                    executeSearch(searchQuery, pagination.currentPage);
+                } catch {
+                    toast.error('Operation failed');
+                }
+                dispatch(closeConfirmModal());
+            }
+        }));
+    }, [dispatch, executeSearch, searchQuery, pagination.currentPage]);
+
+    const handleBulkAction = useCallback((action) => {
+        if (selectedTaxes.length === 0) {
+            toast.warning('Please select taxes first');
+            return;
+        }
+
+        const isDelete = action === 'delete';
+        const thunk = isDelete ? bulkDeleteTaxes : bulkRestoreTaxes;
+        const ids = selectedTaxes.map(t => t.id);
+
+        dispatch(openConfirmModal({
+            title: isDelete ? 'Bulk Delete' : 'Bulk Restore',
+            message: `Are you sure you want to ${action} ${selectedTaxes.length} tax(es)?`,
+            confirmText: isDelete ? 'Delete All' : 'Restore All',
+            cancelText: 'Cancel',
+            type: isDelete ? 'danger' : 'success',
+            onConfirm: async () => {
+                try {
+                    const result = await dispatch(thunk(ids)).unwrap();
+                    const count = result.response.data?.deleted_count || result.response.data?.restored_count || ids.length;
+                    toast.success(`Successfully ${isDelete ? 'deleted' : 'restored'} ${count} tax(es)`);
+                    dispatch(clearSelectedTaxes());
+                    executeSearch(searchQuery, pagination.currentPage);
+                } catch {
+                    toast.error('Operation failed');
+                }
+                dispatch(closeConfirmModal());
+            }
+        }));
+    }, [selectedTaxes, dispatch, executeSearch, searchQuery, pagination.currentPage]);
+
+    // --- Formik ---
 
     const formik = useFormik({
         initialValues: formData,
         enableReinitialize: true,
-        validationSchema: schema,
+        validationSchema: TAX_SCHEMA,
         onSubmit: async (values, actions) => {
             actions.setSubmitting(true);
-            
             try {
                 if (editingTax) {
                     await dispatch(updateTax({ id: editingTax.id, taxData: values })).unwrap();
                     toast.success('Tax updated successfully');
-                    
-                    // Preserve current state after update
-                    dispatch(fetchTaxes({ 
-                        page: pagination.currentPage, 
-                        perPage: pagination.perPage,
-                        search: searchQuery,
-                        showDeleted: showDeleted 
-                    }));
+                    executeSearch(searchQuery, pagination.currentPage);
                 } else {
                     await dispatch(createTax(values)).unwrap();
                     toast.success('Tax created successfully');
-                    
-                    // For new tax creation, reset to page 1
                     dispatch(resetPagination());
-                    dispatch(fetchTaxes({ 
-                        page: 1, 
-                        perPage: pagination.perPage,
-                        search: searchQuery,
-                        showDeleted: showDeleted 
-                    }));
+                    executeSearch(searchQuery, 1);
                 }
+            } catch (err) {
+                toast.error(err || 'Operation failed');
+            } finally {
                 actions.setSubmitting(false);
-            } catch (error) {
-                actions.setSubmitting(false);
-                toast.error(error || 'Operation failed');
             }
         }
     });
 
-    // Sync formik values with Redux state
-    React.useEffect(() => {
-        if (formik.values !== formData) {
-            formik.setValues(formData);
-        }
-    }, [formData]);
+    // --- Table Configuration ---
 
-    // Table columns definition
-    const columns = [
-        {
-            dataField: 'id',
-            text: '#',
-            sort: true,
-            headerStyle: { width: '50px' }
-        },
-        {
-            dataField: 'country_name',
-            text: 'Country',
-            sort: true,
+    const columns = useMemo(() => [
+        { dataField: 'id', text: '#', sort: true, headerStyle: { width: '50px' } },
+        { 
+            dataField: 'country_name', text: 'Country', sort: true,
             formatter: (cell, row) => (
-                <div>
-                    <strong>{row.country_name}</strong>
-                    <br />
-                    <small className="text-muted">{row.country_code}</small>
-                </div>
+                <div><strong>{row.country_name}</strong><br /><small className="text-muted">{row.country_code}</small></div>
             )
         },
-        {
-            dataField: 'tax_percentage',
-            text: 'Tax Rate',
-            sort: true,
-            formatter: (cell) => (
-                <span className="badge bg-primary">
-                    {cell}%
-                </span>
-            )
+        { 
+            dataField: 'tax_percentage', text: 'Tax Rate', sort: true,
+            formatter: (cell) => <span className="badge bg-primary">{cell}%</span>
+        },
+        { dataField: 'tax_name', text: 'Tax Name', sort: true, formatter: cell => cell || '-' },
+        { dataField: 'rule_type', text: 'Rule Type', sort: true, formatter: cell => cell || '-' },
+        { 
+            dataField: 'is_active', text: 'Status', sort: true,
+            formatter: (cell) => <span className={`badge ${cell ? 'bg-success' : 'bg-secondary'}`}>{cell ? 'Active' : 'Inactive'}</span>
         },
         {
-            dataField: 'tax_name',
-            text: 'Tax Name',
-            sort: true,
-            formatter: (cell) => cell || '-'
-        },
-        {
-            dataField: 'is_active',
-            text: 'Status',
-            sort: true,
-            formatter: (cell) => (
-                <span className={`badge ${cell ? 'bg-success' : 'bg-secondary'}`}>
-                    {cell ? 'Active' : 'Inactive'}
-                </span>
-            )
-        },
-        {
-            dataField: 'actions',
-            text: 'Actions',
-            isDummyField: true,
-            csvExport: false,
+            dataField: 'actions', text: 'Actions', isDummyField: true, csvExport: false,
             formatter: (cell, row) => (
                 <div className="btn-group btn-group-sm">
                     {showDeleted ? (
                         <>
-                            <button 
-                                onClick={() => handleRestore(row)} 
-                                className="btn btn-outline-success btn-sm"
-                                title="Restore"
-                            >
-                                <i className="bi bi-arrow-clockwise"></i>
-                            </button>
-                            <button 
-                                onClick={() => handleForceDelete(row)} 
-                                className="btn btn-outline-danger btn-sm"
-                                title="Delete Permanently"
-                            >
-                                <i className="bi bi-trash3"></i>
-                            </button>
+                            <button onClick={() => handleAction('restore', row)} className="btn btn-outline-success btn-sm" title="Restore"><i className="bi bi-arrow-clockwise"></i></button>
+                            <button onClick={() => handleAction('forceDelete', row)} className="btn btn-outline-danger btn-sm" title="Delete Permanently"><i className="bi bi-trash3"></i></button>
                         </>
                     ) : (
                         <>
-                            <button 
-                                onClick={() => handleEdit(row)} 
-                                className="btn btn-outline-primary btn-sm"
-                                title="Edit"
-                            >
-                                <i className="bi bi-pencil"></i>
-                            </button>
-                            <button 
-                                onClick={() => handleDelete(row)} 
-                                className="btn btn-outline-danger btn-sm"
-                                title="Delete"
-                            >
-                                <i className="bi bi-trash"></i>
-                            </button>
+                            <button onClick={() => handleAction('edit', row)} className="btn btn-outline-primary btn-sm" title="Edit"><i className="bi bi-pencil"></i></button>
+                            <button onClick={() => handleAction('delete', row)} className="btn btn-outline-danger btn-sm" title="Delete"><i className="bi bi-trash"></i></button>
                         </>
                     )}
                 </div>
             )
         }
-    ];
+    ], [showDeleted, handleAction]);
 
+    const pageListRenderer = useCallback((props) => (
+        <CustomPagination 
+            {...props} 
+            currentPage={pagination.currentPage} 
+            totalPages={Math.ceil(pagination.total / pagination.perPage)} 
+        />
+    ), [pagination.currentPage, pagination.total, pagination.perPage]);
 
-    // Custom pagination renderer (matching user table style)
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
-        const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = Math.ceil(pagination.total / pagination.perPage);
-
-        const renderPages = () => {
-            if (totalPages > 3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
-                });
-            }
-
-            return pageWithoutIndication.map((p, index) => (
-                <button
-                    key={index}
-                    style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
-                    }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
-                    onClick={() => onPageChange(p.page)}
-                    disabled={p.disabled}
-                >
-                    {p.title}
-                </button>
-            ));
-        };
-
-        return (
-            <table className=''>
-                <tbody>
-                    <tr className="d-flex justify-content-between p-2 align-items-center">
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
-                                }}
-                                disabled={currentPage === 1}
-                            >
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                                Previous
-                            </button>
-                        </td>
-                        <td>
-                            <div className="mx-3">
-                                {renderPages()}
-                            </div>
-                        </td>
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
-                                }}
-                                disabled={currentPage === totalPages}
-                            >
-                                Next
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        );
-    };
-
-    const handleEdit = (tax) => {
-        dispatch(openEditModal(tax));
-    };
-
-    const handleAddNew = () => {
-        dispatch(openAddModal());
-    };
-
-    const handleCloseModal = () => {
-        dispatch(closeModal());
-    };
-
-    const showConfirmationModal = (title, message, onConfirm, type = 'danger', confirmText = 'Confirm', cancelText = 'Cancel') => {
-        dispatch(openConfirmModal({
-            title,
-            message,
-            confirmText,
-            cancelText,
-            onConfirm,
-            type
-        }));
-    };
-
-    const handleConfirmModalConfirm = () => {
-        if (confirmModalData.onConfirm) {
-            confirmModalData.onConfirm();
-        }
-        dispatch(closeConfirmModal());
-    };
-
-    const handleConfirmModalCancel = () => {
-        dispatch(closeConfirmModal());
-    };
-
-    const handleDelete = (tax) => {
-        showConfirmationModal(
-            'Delete Tax',
-            `Are you sure you want to delete the tax for ${tax.country_name}?`,
-            async () => {
-                try {
-                    await dispatch(deleteTax(tax.id)).unwrap();
-                    toast.success('Tax deleted successfully');
-                    
-                    // Preserve current state after delete
-                    dispatch(fetchTaxes({ 
-                        page: pagination.currentPage, 
-                        perPage: pagination.perPage,
-                        search: searchQuery,
-                        showDeleted: showDeleted 
-                    }));
-                } catch (error) {
-                    toast.error('Failed to delete tax');
-                }
-            },
-            'danger',
-            'Delete',
-            'Cancel'
-        );
-    };
-
-    const handleForceDelete = (tax) => {
-        showConfirmationModal(
-            'Permanent Delete',
-            `Are you sure you want to permanently delete the tax for ${tax.country_name}? This action cannot be undone.`,
-            async () => {
-                try {
-                    await dispatch(forceDeleteTax(tax.id)).unwrap();
-                    toast.success('Tax permanently deleted');
-                    
-                    // Preserve current state after force delete
-                    dispatch(fetchTaxes({ 
-                        page: pagination.currentPage, 
-                        perPage: pagination.perPage,
-                        search: searchQuery,
-                        showDeleted: true 
-                    }));
-                } catch (error) {
-                    toast.error('Failed to permanently delete tax');
-                }
-            },
-            'danger',
-            'Delete Permanently',
-            'Cancel'
-        );
-    };
-
-    const handleRestore = async (tax) => {
-        try {
-            await dispatch(restoreTax(tax.id)).unwrap();
-            toast.success('Tax restored successfully');
-            
-            // Preserve current state after restore
-            dispatch(fetchTaxes({ 
-                page: pagination.currentPage, 
-                perPage: pagination.perPage,
-                search: searchQuery,
-                showDeleted: showDeleted 
-            }));
-        } catch (error) {
-            toast.error('Failed to restore tax');
-        }
-    };
-
-    const handleBulkDelete = () => {
-        if (selectedTaxes.length === 0) {
-            toast.warning('Please select taxes to delete');
-            return;
-        }
-
-        showConfirmationModal(
-            'Bulk Delete',
-            `Are you sure you want to delete ${selectedTaxes.length} tax(es)?`,
-            async () => {
-                try {
-                    const ids = selectedTaxes.map(tax => tax.id);
-                    const result = await dispatch(bulkDeleteTaxes(ids)).unwrap();
-                    toast.success(`Successfully deleted ${result.response.data?.deleted_count || ids.length} tax(es)`);
-                    dispatch(clearSelectedTaxes());
-                    
-                    // Preserve current state after bulk delete
-                    dispatch(fetchTaxes({ 
-                        page: pagination.currentPage, 
-                        perPage: pagination.perPage,
-                        search: searchQuery,
-                        showDeleted: showDeleted 
-                    }));
-                } catch (error) {
-                    toast.error('Failed to delete taxes');
-                }
-            },
-            'danger',
-            'Delete All',
-            'Cancel'
-        );
-    };
-
-    const handleBulkRestore = async () => {
-        if (selectedTaxes.length === 0) {
-            toast.warning('Please select taxes to restore');
-            return;
-        }
-
-        try {
-            const ids = selectedTaxes.map(tax => tax.id);
-            const result = await dispatch(bulkRestoreTaxes(ids)).unwrap();
-            toast.success(`Successfully restored ${result.response.data?.restored_count || ids.length} tax(es)`);
-            dispatch(clearSelectedTaxes());
-            
-            // Preserve current state after bulk restore
-            dispatch(fetchTaxes({ 
-                page: pagination.currentPage, 
-                perPage: pagination.perPage,
-                search: searchQuery,
-                showDeleted: showDeleted 
-            }));
-        } catch (error) {
-            toast.error('Failed to restore taxes');
-        }
-    };
-
-    const handleCountryChange = (selectedOption) => {
-        if (selectedOption) {
-            dispatch(setFormData({
-                country_code: selectedOption.alpha3_code,
-                country_name: selectedOption.label
-            }));
-        }
-    };
-
-    const handleToggleTaxSelection = (tax) => {
-        dispatch(toggleTaxSelection(tax));
-    };
-
-    // Pagination handler functions
-    const handlePageChange = (page) => {
-        dispatch(fetchTaxes({ 
-            page, 
-            perPage: pagination.perPage,
-            search: searchQuery,
-            showDeleted: showDeleted 
-        }));
-    };
-
-    const handlePerPageChange = (perPage) => {
-        dispatch(setPagination({ perPage, currentPage: 1 }));
-        dispatch(fetchTaxes({ 
-            page: 1, 
-            perPage,
-            search: searchQuery,
-            showDeleted: showDeleted 
-        }));
-    };
-
-    // Reset pagination when switching between active and deleted taxes
-    const handleToggleDeleted = () => {
-        dispatch(resetPagination());
-        dispatch(setShowDeleted(!showDeleted));
-        dispatch(fetchTaxes({ 
-            page: 1, 
-            perPage: pagination.perPage,
-            search: searchQuery,
-            showDeleted: !showDeleted 
-        }));
-    };
-
-    // Determine which taxes to display based on current state
     const currentTaxes = showDeleted ? deletedTaxes : taxes;
 
     return (
         <div>
+            {/* Header Section */}
             <div className="d-flex flex-row align-items-center mb-4">
                 <div>
                     <h3 className="fs-18">Tax Management</h3>
                     <p className="fs-14 text-lightgray mb-0">Manage tax rates for different countries.</p>
                 </div>
-                {/* <div className="ms-auto">
-                    <button 
-                        className="btn btn-success me-2"
-                        onClick={handleAddNew}
-                    >
-                        <i className="bi bi-plus-circle me-1"></i>
-                        Add New Tax
-                    </button>
-                    <button 
-                        className={`btn ${showDeleted ? 'btn-outline-primary' : 'btn-primary'}`}
-                        onClick={handleToggleDeleted}
-                    >
-                        {showDeleted ? 'Show Active' : 'Show Deleted'}
-                    </button>
-                </div> */}
             </div>
-
             <hr className="py-2" />
 
             {/* Bulk Actions */}
@@ -612,36 +361,26 @@ function TaxTab() {
                 <div className="col-md-12 text-end">
                     {selectedTaxes.length > 0 && (
                         <div className="btn-group me-2">
-                            {showDeleted ? (
-                                <button className="btn btn-success" onClick={handleBulkRestore}>
-                                    <i className="bi bi-arrow-clockwise me-1"></i>
-                                    Restore Selected ({selectedTaxes.length})
-                                </button>
-                            ) : (
-                                <button className="btn btn-danger" onClick={handleBulkDelete}>
-                                    <i className="bi bi-trash me-1"></i>
-                                    Delete Selected ({selectedTaxes.length})
-                                </button>
-                            )}
+                            <button 
+                                className={`btn btn-${showDeleted ? 'success' : 'danger'}`} 
+                                onClick={() => handleBulkAction(showDeleted ? 'restore' : 'delete')}
+                            >
+                                <i className={`bi bi-${showDeleted ? 'arrow-clockwise' : 'trash'} me-1`}></i>
+                                {showDeleted ? 'Restore' : 'Delete'} Selected ({selectedTaxes.length})
+                            </button>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* Tax Modal */}
+            {/* Form Modal */}
             {showModal && (
-                <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
                     <div className="modal-dialog modal-lg">
                         <div className="modal-content">
                             <div className="modal-header">
-                                <h5 className="modal-title">
-                                    {modalMode === 'edit' ? 'Edit Tax' : 'Add New Tax'}
-                                </h5>
-                                <button
-                                    type="button"
-                                    className="btn-close"
-                                    onClick={handleCloseModal}
-                                ></button>
+                                <h5 className="modal-title">{modalMode === 'edit' ? 'Edit Tax' : 'Add New Tax'}</h5>
+                                <button type="button" className="btn-close" onClick={() => dispatch(closeModal())}></button>
                             </div>
                             <div className="modal-body">
                                 <form onSubmit={formik.handleSubmit}>
@@ -649,99 +388,106 @@ function TaxTab() {
                                         <div className="col-md-6 mb-3">
                                             <label className="form-label">Country</label>
                                             <Select
-                                                styles={customStyles}
+                                                styles={CUSTOM_SELECT_STYLES}
                                                 options={availableCountries}
-                                                value={availableCountries.find(country => 
-                                                    country.alpha3_code === formData.country_code
-                                                )}
-                                                onChange={handleCountryChange}
-                                                getOptionLabel={(option) => option.label}
-                                                getOptionValue={(option) => option.alpha3_code}
-                                                placeholder="Select Country"
+                                                value={availableCountries.find(c => c.alpha3_code === formik.values.country_code)}
+                                                onChange={(opt) => {
+                                                    formik.setFieldValue('country_code', opt.alpha3_code);
+                                                    formik.setFieldValue('country_name', opt.label);
+                                                }}
+                                                getOptionLabel={opt => opt.label}
+                                                getOptionValue={opt => opt.alpha3_code}
                                                 isDisabled={!!editingTax}
                                             />
-                                            {formik.errors.country_code && formik.touched.country_code && (
-                                                <div className="text-danger">{formik.errors.country_code}</div>
-                                            )}
+                                            {formik.touched.country_code && formik.errors.country_code && <div className="text-danger">{formik.errors.country_code}</div>}
                                         </div>
                                         <div className="col-md-6 mb-3">
                                             <label className="form-label">Tax Percentage</label>
                                             <input
                                                 type="number"
-                                                onWheel={(e) => e.preventDefault()} // scroll disable
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                                                        e.preventDefault();
-                                                    }
-                                                }} // prevent arrow key changes
-                                                step="0.01"
-                                                min="0"
-                                                max="100"
-                                                className={`form-control ${formik.errors.tax_percentage && formik.touched.tax_percentage ? 'is-invalid' : ''}`}
-                                                value={formData.tax_percentage}
-                                                onChange={(e) => dispatch(setFormData({ tax_percentage: e.target.value }))}
+                                                {...formik.getFieldProps('tax_percentage')}
+                                                onWheel={e => e.preventDefault()}
+                                                step="0.01" min="0" max="100"
+                                                className={`form-control ${formik.touched.tax_percentage && formik.errors.tax_percentage ? 'is-invalid' : ''}`}
                                             />
-                                            {formik.errors.tax_percentage && formik.touched.tax_percentage && (
-                                                <div className="text-danger">{formik.errors.tax_percentage}</div>
-                                            )}
+                                            {formik.touched.tax_percentage && formik.errors.tax_percentage && <div className="text-danger">{formik.errors.tax_percentage}</div>}
                                         </div>
                                     </div>
+                                    {/* ... Other form fields mapped similarly using formik.getFieldProps ... */}
                                     <div className="row">
                                         <div className="col-md-6 mb-3">
                                             <label className="form-label">Tax Name</label>
-                                            <input
-                                                type="text"
-                                                className={`form-control ${formik.errors.tax_name && formik.touched.tax_name ? 'is-invalid' : ''}`}
-                                                placeholder="e.g., VAT, GST, Sales Tax"
-                                                value={formData.tax_name}
-                                                onChange={(e) => dispatch(setFormData({ tax_name: e.target.value }))}
-                                            />
-                                            {formik.errors.tax_name && formik.touched.tax_name && (
-                                                <div className="text-danger">{formik.errors.tax_name}</div>
-                                            )}
+                                            <input type="text" {...formik.getFieldProps('tax_name')} className="form-control" />
                                         </div>
                                         <div className="col-md-6 mb-3">
                                             <label className="form-label">Status</label>
-                                            <select
-                                                className="form-control"
-                                                value={formData.is_active}
-                                                onChange={(e) => dispatch(setFormData({ is_active: e.target.value === 'true' }))}
+                                            <select 
+                                                className="form-control" 
+                                                {...formik.getFieldProps('is_active')}
+                                                value={formik.values.is_active} // Force boolean handling
+                                                onChange={e => formik.setFieldValue('is_active', e.target.value === 'true')}
                                             >
                                                 <option value={true}>Active</option>
                                                 <option value={false}>Inactive</option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Description</label>
-                                        <textarea
-                                            className={`form-control ${formik.errors.description && formik.touched.description ? 'is-invalid' : ''}`}
-                                            rows="3"
-                                            placeholder="Optional description"
-                                            value={formData.description}
-                                            onChange={(e) => dispatch(setFormData({ description: e.target.value }))}
-                                        />
-                                        {formik.errors.description && formik.touched.description && (
-                                            <div className="text-danger">{formik.errors.description}</div>
-                                        )}
+                                    <div className="row">
+                                        <div className="col-md-12 mb-3">
+                                            <label className="form-label">Description</label>
+                                            <textarea {...formik.getFieldProps('description')} rows="3" className="form-control" />
+                                        </div>
                                     </div>
+                                    {formik.values.rule_type === 'amount_threshold' && (
+                                        <>
+                                        <div className="row">
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">Threshold Value</label>
+                                                <input type="number" step="0.01" {...formik.getFieldProps('threshold_value')} className="form-control" />
+                                            </div>
+                                        </div>
+                                  </>)}
+                                   {formik.values.rule_type !== 'amount_threshold' && (
+                                  <div className="row">
+                                        <div className="col-md-6 mb-3">
+                                            <label className="form-label">Custom Duties Percentage</label>
+                                            <input 
+                                                type="number" 
+                                                step="0.01" 
+                                                min="0" 
+                                                max="100" 
+                                                value={formik.values.custom_duties_percentage || ''}
+                                                onChange={(e) => formik.setFieldValue('custom_duties_percentage', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
+                                                onBlur={formik.handleBlur}
+                                                className="form-control" 
+                                            />
+                                            {formik.touched.custom_duties_percentage && formik.errors.custom_duties_percentage && (
+                                                <div className="text-danger">{formik.errors.custom_duties_percentage}</div>
+                                            )}
+                                        </div>
+                                        <div className="col-md-6 mb-3">
+                                            <label className="form-label">Custom Duties Threshold</label>
+                                            <input 
+                                                type="number" 
+                                                step="0.01" 
+                                                min="0" 
+                                                value={formik.values.custom_duties_threshold || ''}
+                                                onChange={(e) => formik.setFieldValue('custom_duties_threshold', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
+                                                onBlur={formik.handleBlur}
+                                                className="form-control" 
+                                            />
+                                            {formik.touched.custom_duties_threshold && formik.errors.custom_duties_threshold && (
+                                                <div className="text-danger">{formik.errors.custom_duties_threshold}</div>
+                                            )}
+                                        </div>
+                                    </div> 
+                                    )}
                                 </form>
                             </div>
                             <div className="modal-footer">
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={handleCloseModal}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={formik.isSubmitting}
-                                    className="btn btn-primary"
-                                    onClick={formik.handleSubmit}
-                                >
-                                    {formik.isSubmitting ? 'Saving...' : (modalMode === 'edit' ? 'Update Tax' : 'Add Tax')}
+                                <button type="button" className="btn btn-secondary" onClick={() => dispatch(closeModal())}>Cancel</button>
+                                <button type="button" disabled={formik.isSubmitting} className="btn btn-primary" onClick={formik.handleSubmit}>
+                                    {formik.isSubmitting ? 'Saving...' : (modalMode === 'edit' ? 'Update' : 'Add')}
                                 </button>
                             </div>
                         </div>
@@ -751,67 +497,42 @@ function TaxTab() {
 
             {/* Confirmation Modal */}
             {showConfirmModal && (
-                <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
                     <div className="modal-dialog">
                         <div className="modal-content">
                             <div className="modal-header">
-                                <h5 className="modal-title">
+                                <h5 className="modal-title text-capitalize">
                                     <i className={`bi bi-exclamation-triangle-fill me-2 text-${confirmModalData.type}`}></i>
                                     {confirmModalData.title}
                                 </h5>
-                                <button
-                                    type="button"
-                                    className="btn-close"
-                                    onClick={handleConfirmModalCancel}
-                                ></button>
+                                <button type="button" className="btn-close" onClick={() => dispatch(closeConfirmModal())}></button>
                             </div>
-                            <div className="modal-body">
-                                <p className="mb-0">{confirmModalData.message}</p>
-                            </div>
+                            <div className="modal-body"><p className="mb-0">{confirmModalData.message}</p></div>
                             <div className="modal-footer">
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={handleConfirmModalCancel}
-                                >
-                                    {confirmModalData.cancelText}
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`btn btn-${confirmModalData.type}`}
-                                    onClick={handleConfirmModalConfirm}
-                                >
-                                    {confirmModalData.confirmText}
-                                </button>
+                                <button type="button" className="btn btn-secondary" onClick={() => dispatch(closeConfirmModal())}>{confirmModalData.cancelText}</button>
+                                <button type="button" className={`btn btn-${confirmModalData.type}`} onClick={confirmModalData.onConfirm}>{confirmModalData.confirmText}</button>
                             </div>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Tax List */}
+            {/* Table */}
             <div className="card">
                 <div className="card-header">
                     <h5 className="mb-0">
-                        {searchQuery ? (
-                            <>
-                                Search Results for "{searchQuery}"
-                                <small className="text-muted ms-2">({currentTaxes.length} result{currentTaxes.length !== 1 ? 's' : ''})</small>
-                            </>
-                        ) : (
-                            showDeleted ? 'Deleted Taxes' : 'Active Taxes'
-                        )}
+                        {searchQuery ? `Search Results for "${searchQuery}"` : (showDeleted ? 'Deleted Taxes' : 'Active Taxes')}
                     </h5>
                 </div>
                 <div className="card-body">
                     <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
                         <BootstrapTable 
-                            bootstrap4={true}
+                            bootstrap4
                             keyField='id'
+                            remote={{ pagination: true, sort: true, search: true }}
                             loading={loading}
                             data={currentTaxes}
                             columns={columns}
-                            headerWrapperClasses="thead-light"
                             pagination={paginationFactory({
                                 pageListRenderer,
                                 page: pagination.currentPage,
@@ -820,31 +541,18 @@ function TaxTab() {
                                 withFirstAndLast: true,
                                 alwaysShowAllBtns: true
                             })}
-                            search={true}
+                            onTableChange={handleTableChange}
+                            search
                             searchText={searchQuery}
                             searchPlaceholder="Search taxes..."
-                            noDataIndication={() => (
-                                <p className="fw-bold fs-22 mb-0">
-                                    {searchQuery ? `No taxes found matching "${searchQuery}".` : `No ${showDeleted ? 'deleted' : 'active'} taxes found.`}
-                                </p>
-                            )}
-                            defaultSorted={[{ dataField: 'id', order: 'desc' }]}
                             overlay={overlayFactory()}
-                            onTableChange={handleTableChange}
-                            remote={{
-                                pagination: true,
-                                sort: true,
-                                search: true,
-                                cellEdit: false
-                            }}
+                            noDataIndication={() => <p className="fw-bold fs-22 mb-0">No records found.</p>}
                         />
                     </div>
                 </div>
             </div>
-
         </div>
     );
 }
 
 export default TaxTab;
-

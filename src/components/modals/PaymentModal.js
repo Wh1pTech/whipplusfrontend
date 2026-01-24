@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { saveOrderAction } from "../actions/OrderActions";
+import { processECRPayment } from "../actions/ECRActions";
 import { setActiveOrderData, setOrders } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import Modal from 'react-bootstrap/Modal';
@@ -200,6 +201,60 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                     createPayment();
                                
                             }}>{cartLoading ? "Loading..." : "Paid"}</button>
+                            <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
+                                setCartLoading(true);
+                                
+                                // First call ECR API to process payment
+                                processECRPayment(
+                                    {
+                                        amount: total,
+                                        txn_id: activeOrderData?.order_number || null
+                                    },
+                                    (response, error) => {
+                                        if (response && (response.status === 'success') && (response.response_hex !== "06020367")) {
+                                            // Payment successful, now call createPayment with transaction_id
+                                            console.log("🔍 [TERMINAL PAYMENT] ECR payment successful:", response);
+                                            
+                                            // Call createPayment with transaction_id - using card payment pattern
+                                            const payload = {
+                                                payment_method: 'card',
+                                                payment_status: "paid",
+                                                transaction_id: response.txn_id || response.response_hex // Use txn_id from response or response_hex as fallback
+                                            };
+
+                                            saveOrderAction(payload, (response, err) => {
+                                                if (response) {
+                                                    console.log("🔍 [TERMINAL PAYMENT] Order payment saved successfully");
+                                                    dispatch(setActiveOrderData(response.data));
+                                                    if (response.orders) {
+                                                        dispatch(setOrders(response.orders));
+                                                    }
+                                                    setHidePaymentModal(true);
+                                                    setPaymentModalTrigger(prev => prev + 1);
+                                                    setCartLoading(false);
+                                                    toast.success('Payment processed successfully via terminal');
+                                                } else {
+                                                    setCartLoading(false);
+                                                    console.error("🔍 [TERMINAL PAYMENT] Error saving order payment:", err);
+                                                    toast.error('Payment processed but failed to save order. Please contact support.');
+                                                }
+                                            });
+                                        } else {
+                                            // ECR payment failed
+                                            setCartLoading(false);
+                                            const errorMessage = error?.message || 'Failed to process payment via terminal';
+                                            console.error("🔍 [TERMINAL PAYMENT] ECR payment failed:", errorMessage);
+                                            
+                                            if (error?.timeout) {
+                                                toast.error('Payment request timed out. The terminal may be taking longer than expected. Please try again.');
+                                            } else {
+                                                toast.error(errorMessage);
+                                            }
+                                        }
+                                    }
+                                );
+                            }}>{cartLoading ? "Loading..." : "Pay with terminal"}</button>
+                            
                         </div>
                         {/* <button type="button" className="btn  bg-success-light px-5 py-3" onClick={() => printReceipt()}> test cash drawer</button> */}
                     </div>
