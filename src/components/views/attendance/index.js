@@ -30,6 +30,7 @@ const AttendancePage = () => {
     const [branchList, setBranchList] = useState([]);
     const [branchUsersAttendance, setBranchUsersAttendance] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [signoutLoading, setSignoutLoading] = useState(false);
     const [allUsers, setAllUsers] = useState([]);
     const [qrCodeTimeRemaining, setQrCodeTimeRemaining] = useState(null); // Time remaining until QR expires
     
@@ -1001,6 +1002,10 @@ const AttendancePage = () => {
     };
 
     const handleManualSignout = () => {
+        if (signoutLoading) {
+            return;
+        }
+        setSignoutLoading(true);
         signoutAttendance((response, err) => {
             if (response && response.success) {
                 // Refresh all data after signout
@@ -1010,7 +1015,14 @@ const AttendancePage = () => {
                 if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
                     loadAttendanceWithQR();
                 }
+                setAttendanceStatus('offline');
+                setSignoutLoading(false);
+            }else if (err) {
+                setSignoutLoading(false);
+                toast.error('Failed to sign out. Please try again.');
             }
+            
+            
         });
     };
 
@@ -1588,9 +1600,9 @@ const AttendancePage = () => {
                                             <button 
                                                 className="btn btn-danger btn-lg w-100"
                                                 onClick={handleManualSignout}
-                                                disabled={loading}
+                                                disabled={loading || signoutLoading}
                                             >
-                                                Sign Off
+                                                {signoutLoading ? 'Please Wait' : 'Sign Off'}
                                             </button>
                                         </div>
                                     ) : (
@@ -2124,9 +2136,9 @@ const AttendancePage = () => {
                                         <button 
                                             className="btn btn-danger btn-lg w-100"
                                             onClick={handleManualSignout}
-                                            disabled={loading}
+                                            disabled={loading || signoutLoading}
                                         >
-                                            Sign Off
+                                            {signoutLoading ? 'Please Wait' : 'Sign Off'}
                                         </button>
                                     </div>
                                 ) : (
