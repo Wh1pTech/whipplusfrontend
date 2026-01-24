@@ -67,8 +67,8 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
     const filteredPermissions = allPermissions.filter(perm => {
         // If it's an attendance permission
         if (attendancePermissions.includes(perm.name)) {
-            // Only show if user is admin AND partner_type is not 2
-            return isAdminUser && user?.branch?.partner_type != 2;
+            // Only show partner_type is not 2
+            return user?.branch?.partner_type != 2;
         }
         // Show all other permissions
         return true;
@@ -111,10 +111,9 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
 
     useEffect(() => {
         if (selectedPermissions) {
-          // Filter out attendance permissions if partner_type is 2 or user is not admin
+          // Only filter out attendance permissions if partner_type is 2 (non-admin users can save attendance permissions)
           let filtered = selectedPermissions;
-          const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-          if (user?.branch?.partner_type == 2 || !isAdminUser) {
+          if (user?.branch?.partner_type == 2) {
             filtered = selectedPermissions.filter(perm => !attendancePermissions.includes(perm));
           }
           formik.setFieldValue("permissions", filtered);
@@ -186,8 +185,6 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             confirm_password: "",
             user_role: "",
             permissions: [], // default to array
-            device_id: "",
-            number_of_pc: 2,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -195,7 +192,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             let payload = { ...values };
             // Filter out attendance permissions if partner_type is 2 or user is not admin
             const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-            if (user?.branch?.partner_type == 2 || !isAdminUser) {
+            if (user?.branch?.partner_type == 2) {
                 payload.permissions = (payload.permissions || []).filter(
                     perm => !attendancePermissions.includes(perm)
                 );

@@ -10,6 +10,8 @@ import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
 import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
 import DiscountProductPopup from '@/components/commons/DiscountProductPopup';
+import PosCashModal from '@/components/modals/PosCashModal';
+import canAccess from '@/components/store/can';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
@@ -56,7 +58,7 @@ const Menu = () => {
     const { slug, order_id } = router.query;
     
     // Redux Selectors
-    const { activeOrderData, user } = useSelector(state => state.data);
+    const { activeOrderData } = useSelector(state => state.data);
 
     // --- State Management (Consolidated) ---
     const [status, setStatus] = useState({
@@ -88,6 +90,13 @@ const Menu = () => {
     });
 
     // Refs
+    const [ordersData, setOrdersData] = useState([]);
+    const user = useSelector(state => state.data.user);
+    const [showPosModal, setShowPosModal] = useState(false);
+    let posState = localStorage.getItem('isPosAmountSet');
+    const [cashDrawerData, setCashDrawerData] = useState({});
+    const canEdit = canAccess('access', 'view orders');
+    const [currentCategory, setCurrentCategory] = useState(null);
     const senderFormRef = useRef(null);
     const receiverFormRef = useRef(null);
     const pendingTimeoutRef = useRef(null);
@@ -562,8 +571,7 @@ const Menu = () => {
             </div>
 
             {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
-            {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
-            {/* {showQRModal && <AttendanceQRModal show={showQRModal} onClose={() => setShowQRModal(false)} />} */}
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div
                 className='bg-theme p-3 col-md-4 col-sm-6 col-12'
