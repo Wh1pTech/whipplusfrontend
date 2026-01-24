@@ -31,6 +31,7 @@ const AttendancePage = () => {
     const [branchUsersAttendance, setBranchUsersAttendance] = useState([]);
     const [loading, setLoading] = useState(false);
     const [signoutLoading, setSignoutLoading] = useState(false);
+    const [refreshing, setRefreshing] = useState(false); // Track refresh button state
     const [allUsers, setAllUsers] = useState([]);
     const [qrCodeTimeRemaining, setQrCodeTimeRemaining] = useState(null); // Time remaining until QR expires
     
@@ -55,9 +56,9 @@ const AttendancePage = () => {
     
     // Use refs to store interval IDs to avoid stale closures
     const pollBackendIntervalRef = useRef(null);
-    const pollLocalStorageIntervalRef = useRef(null);
     const qrRefreshIntervalRef = useRef(null); // QR code auto-refresh interval
     const isProcessingChangeRef = useRef(false); // Prevent duplicate toasts
+    const pendingRefreshApisRef = useRef(0); // Track pending API calls during refresh
     const [deviceIP, setDeviceIP] = useState(null);
     const [qrCodeString, setQrCodeString] = useState(null);
     const [showQRGenerator, setShowQRGenerator] = useState(false);
@@ -137,7 +138,8 @@ const AttendancePage = () => {
     const qrRefreshingRef = React.useRef(false);
 
     // Define load functions first (they will be defined later but referenced here)
-    const loadBranchData = React.useCallback((onComplete) => {
+    const loadBranchData = React.useCallback((options = {}) => {
+        const { onComplete, skipStatus = false } = options;
         setLoading(true);
         
         // Generate QR without IP (device_id only)
@@ -164,14 +166,16 @@ const AttendancePage = () => {
         setLoading(false);
         if (onComplete) onComplete();
 
-        getAttendanceStatus((response, err) => {
-            if (response && response.success) {
-                setAttendanceStatus(response.data);
-                const status = response.data;
-                const statusKey = `${status?.signin_time || ''}_${status?.signout_time || ''}_${status?.is_signed_in || false}`;
-                sessionStorage.setItem('last_attendance_status', statusKey);
-            }
-        });
+        if (!skipStatus) {
+            getAttendanceStatus((response, err) => {
+                if (response && response.success) {
+                    setAttendanceStatus(response.data);
+                    const status = response.data;
+                    const statusKey = `${status?.signin_time || ''}_${status?.signout_time || ''}_${status?.is_signed_in || false}`;
+                    sessionStorage.setItem('last_attendance_status', statusKey);
+                }
+            });
+        }
 
         // Only Admin users need to call getPreviousDayAttendance
         if (isAdminUser) {
@@ -422,10 +426,6 @@ const AttendancePage = () => {
 
         // Clear any existing intervals for admin users
         if (isAdminUser) {
-            if (pollLocalStorageIntervalRef.current) {
-                clearInterval(pollLocalStorageIntervalRef.current);
-                pollLocalStorageIntervalRef.current = null;
-            }
             if (pollBackendIntervalRef.current) {
                 clearInterval(pollBackendIntervalRef.current);
                 pollBackendIntervalRef.current = null;
@@ -441,36 +441,6 @@ const AttendancePage = () => {
         
         // Listen for postMessage (from popup/iframe)
         window.addEventListener('message', handlePostMessage);
-
-        // Poll for check-in success (fallback for same-tab detection via localStorage)
-        // Admin users don't need auto-refresh
-        if (!isAdminUser) {
-            pollLocalStorageIntervalRef.current = setInterval(() => {
-                // Only poll when page is visible
-                if (document.hidden) return;
-                
-                // Skip if we're already processing a change (prevent duplicate toasts)
-                if (isProcessingChangeRef.current) {
-                    return;
-                }
-                
-                const checkinTimestamp = localStorage.getItem('attendance_checkin_timestamp');
-                const lastCheckin = sessionStorage.getItem('last_attendance_checkin_timestamp');
-                
-                if (checkinTimestamp && checkinTimestamp !== lastCheckin) {
-                    // Mark as processing to prevent duplicate toasts
-                    isProcessingChangeRef.current = true;
-                    
-                    sessionStorage.setItem('last_attendance_checkin_timestamp', checkinTimestamp);
-                    refreshAttendanceData();
-                    
-                    // Reset processing flag after refresh completes
-                    setTimeout(() => {
-                        isProcessingChangeRef.current = false;
-                    }, 2000);
-                }
-            }, 5000); // Poll every 5 seconds (reduced from 1 second to prevent page hang)
-        }
 
         // Poll backend API to detect attendance changes from different devices
         // This works across all devices/browsers since it queries the server
@@ -522,10 +492,6 @@ const AttendancePage = () => {
             if (broadcastChannel) {
                 broadcastChannel.close();
             }
-            if (pollLocalStorageIntervalRef.current) {
-                clearInterval(pollLocalStorageIntervalRef.current);
-                pollLocalStorageIntervalRef.current = null;
-            }
             if (pollBackendIntervalRef.current) {
                 clearInterval(pollBackendIntervalRef.current);
                 pollBackendIntervalRef.current = null;
@@ -576,8 +542,11 @@ const AttendancePage = () => {
                 });
                 if (!qrRefreshingRef.current) {
                     qrRefreshingRef.current = true;
-                    loadBranchData(() => {
-                        qrRefreshingRef.current = false;
+                    loadBranchData({
+                        onComplete: () => {
+                            qrRefreshingRef.current = false;
+                        },
+                        skipStatus: true
                     });
                 }
             }
@@ -851,6 +820,243 @@ const AttendancePage = () => {
         }
     };
 
+    // Helper functions to manage refresh state
+    const startRefresh = () => {
+        setRefreshing(true);
+        pendingRefreshApisRef.current = 0;
+    };
+
+    const markApiStart = () => {
+        pendingRefreshApisRef.current += 1;
+    };
+
+    const markApiComplete = () => {
+        pendingRefreshApisRef.current -= 1;
+        if (pendingRefreshApisRef.current <= 0) {
+            pendingRefreshApisRef.current = 0;
+            setRefreshing(false);
+        }
+    };
+
+    // Wrapper functions for refresh operations
+    const handleRefreshBranchList = () => {
+        if (refreshing) return;
+        startRefresh();
+        setLoading(true);
+        markApiStart();
+        getAttendanceBranches((response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                setBranchList(response.data || []);
+            }
+            setLoading(false);
+        });
+    };
+
+    const handleRefreshBranchUsersAttendance = (filters = {}) => {
+        if (refreshing) return;
+        startRefresh();
+        setLoading(true);
+        const params = {};
+        if (filters.date) params.date = filters.date;
+        if (filters.start_time) params.start_time = filters.start_time;
+        if (filters.end_time) params.end_time = filters.end_time;
+        if (filters.branch_id) params.branch_id = filters.branch_id;
+        if (filters.user_id) params.user_id = filters.user_id;
+        
+        markApiStart();
+        getBranchUsersAttendance(params, (response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                const data = response.data || [];
+                setBranchUsersAttendance(data);
+            } else if (err) {
+                console.error('Failed to load branch users attendance:', err);
+                toast.error('Failed to load attendance records. Please try again.');
+                setBranchUsersAttendance([]);
+            }
+            setLoading(false);
+        });
+    };
+
+    const handleRefreshBranchData = () => {
+        if (refreshing) return;
+        startRefresh();
+        setLoading(true);
+        const branchId = user?.branch_id;
+        const userId = user?.id;
+        const serverUrl = null;
+        setDeviceIP(null);
+
+        const qrUrl = generateQRCodeData(null, branchId, userId, serverUrl);
+        const now = Date.now();
+        const expirationTime = now + (60 * 1000); // 1 minute expiration
+        
+        setQrCodeData({
+            qr_code_string: qrUrl,
+            qr_url: qrUrl,
+            network_ip: null,
+            branch_id: branchId,
+            user_id: userId,
+            generated_at: now,
+            expires_at: expirationTime
+        });
+        setQrCodeTimeRemaining(Math.floor((expirationTime - Date.now()) / 1000));
+        setLoading(false);
+        
+        // Track status API call
+        markApiStart();
+        getAttendanceStatus((response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                setAttendanceStatus(response.data);
+                const status = response.data;
+                const statusKey = `${status?.signin_time || ''}_${status?.signout_time || ''}_${status?.is_signed_in || false}`;
+                sessionStorage.setItem('last_attendance_status', statusKey);
+            }
+        });
+
+        // Track previous day attendance API call (only for admin users)
+        if (isAdminUser) {
+            markApiStart();
+            getPreviousDayAttendance((response, err) => {
+                markApiComplete();
+                if (response && response.success) {
+                    setPreviousDayAttendance(response.data || []);
+                }
+            });
+        }
+    };
+
+    const handleRefreshAttendanceHistory = () => {
+        if (refreshing) return;
+        startRefresh();
+        setAttendanceList([]);
+        setPagination({
+            current_page: 1,
+            last_page: 1,
+            per_page: 15,
+            total: 0,
+            has_more: false
+        });
+        
+        markApiStart();
+        getAttendanceStatus((response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                setAttendanceStatus(response.data);
+            } else if (err) {
+                console.error('Failed to load attendance status:', err);
+            }
+        });
+
+        markApiStart();
+        const today = getKualaLumpurToday();
+        getAttendanceList({ 
+            page: 1,
+            start_date: today,
+            end_date: today,
+            per_page: 15
+        }, (response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                const data = response.data;
+                const attendances = data?.data || data || [];
+                setAttendanceList(attendances);
+                
+                if (data?.current_page !== undefined) {
+                    const currentPage = data.current_page || 1;
+                    const lastPage = data.last_page || 1;
+                    const total = data.total || 0;
+                    const perPage = data.per_page || 15;
+                    const mightHaveMore = attendances.length >= perPage;
+                    
+                    setPagination({
+                        current_page: currentPage,
+                        last_page: lastPage,
+                        per_page: perPage,
+                        total: total,
+                        has_more: mightHaveMore
+                    });
+                }
+            } else if (err) {
+                console.error('Failed to load attendance list:', err);
+            }
+        });
+    };
+
+    const handleRefreshBranchUsersAndList = () => {
+        if (refreshing) return;
+        startRefresh();
+        setLoading(true);
+        
+        markApiStart();
+        getBranchUsersAttendance({}, (response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                const data = response.data || [];
+                setBranchUsersAttendance(data);
+            } else if (err) {
+                console.error('Failed to load branch users attendance:', err);
+                toast.error('Failed to load attendance records. Please try again.');
+                setBranchUsersAttendance([]);
+            }
+            if (pendingRefreshApisRef.current === 0) {
+                setLoading(false);
+            }
+        });
+
+        markApiStart();
+        getAttendanceBranches((response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                setBranchList(response.data || []);
+            }
+            if (pendingRefreshApisRef.current === 0) {
+                setLoading(false);
+            }
+        });
+    };
+
+    const handleRefreshBranchUsersAttendanceWithFilters = (filters = {}) => {
+        if (refreshing) return;
+        startRefresh();
+        setLoading(true);
+        const params = {};
+        if (filters.date) params.date = filters.date;
+        if (filters.start_time) params.start_time = filters.start_time;
+        if (filters.end_time) params.end_time = filters.end_time;
+        if (filters.branch_id) params.branch_id = filters.branch_id;
+        if (filters.user_id) params.user_id = filters.user_id;
+        
+        markApiStart();
+        getBranchUsersAttendance(params, (response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                const data = response.data || [];
+                setBranchUsersAttendance(data);
+            } else if (err) {
+                console.error('Failed to load branch users attendance:', err);
+                toast.error('Failed to load attendance records. Please try again.');
+                setBranchUsersAttendance([]);
+            }
+            if (pendingRefreshApisRef.current === 0) {
+                setLoading(false);
+            }
+        });
+
+        markApiStart();
+        getAttendanceBranches((response, err) => {
+            markApiComplete();
+            if (response && response.success) {
+                setBranchList(response.data || []);
+            }
+            if (pendingRefreshApisRef.current === 0) {
+                setLoading(false);
+            }
+        });
+    };
+
     const handleToggleBranchAttendance = (branchId, enabled) => {
         if (!can('access', 'switch attendance on off')) {
             return;
@@ -1008,15 +1214,27 @@ const AttendancePage = () => {
         setSignoutLoading(true);
         signoutAttendance((response, err) => {
             if (response && response.success) {
-                // Refresh all data after signout
-                refreshAttendanceData();
+                getAttendanceStatus((response, err) => {
+                    if (response && response.success) {
+                        const newStatus = response.data;
+                        setAttendanceStatus(newStatus);
+
+                        // Update sessionStorage with latest status for polling comparison
+                        const statusKey = `${newStatus?.signin_time || ''}_${newStatus?.signout_time || ''}_${newStatus?.is_signed_in || false}`;
+                        sessionStorage.setItem('last_attendance_status', statusKey);
+                        setAttendanceStatus('offline');
+                        setSignoutLoading(false);
+                        toast.success('Signed out successfully');
+                    }else if (err) {
+                        setSignoutLoading(false);
+                        toast.error('Failed to sign out. Please try again.');
+                    }
+                });
                 // Regenerate QR code if user has branch (so they can sign in again)
                 // Admin users don't need QR codes
                 if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
                     loadAttendanceWithQR();
                 }
-                setAttendanceStatus('offline');
-                setSignoutLoading(false);
             }else if (err) {
                 setSignoutLoading(false);
                 toast.error('Failed to sign out. Please try again.');
@@ -1046,9 +1264,10 @@ const AttendancePage = () => {
                                     <h5 className="mb-0">Branch Attendance by User</h5>
                                     <button 
                                         className="btn btn-sm btn-outline-primary"
-                                        onClick={() => loadBranchList()}
+                                        onClick={handleRefreshBranchList}
+                                        disabled={refreshing || signoutLoading}
                                     >
-                                        Refresh
+                                        {refreshing ? 'Refreshing...' : 'Refresh'}
                                     </button>
                                 </div>
                                 <div className="card-body">
@@ -1284,11 +1503,11 @@ const AttendancePage = () => {
                                                 if (filterStartTime) filters.start_time = filterStartTime;
                                                 if (filterEndTime) filters.end_time = filterEndTime;
                                                 if (filterUser) filters.user_id = parseInt(filterUser);
-                                                loadBranchUsersAttendance(filters);
-                                                loadBranchList();
+                                                handleRefreshBranchUsersAttendanceWithFilters(filters);
                                             }}
+                                            disabled={refreshing || signoutLoading}
                                         >
-                                            Refresh
+                                            {refreshing ? 'Refreshing...' : 'Refresh'}
                                         </button>
                                     </div>
                                     <div className="card-body">
@@ -1627,9 +1846,10 @@ const AttendancePage = () => {
                                 <h5 className="mb-0">Previous Day Attendance</h5>
                                 <button 
                                     className="btn btn-sm btn-outline-primary"
-                                    onClick={() => loadBranchData()}
+                                    onClick={handleRefreshBranchData}
+                                    disabled={refreshing || signoutLoading}
                                 >
-                                    Refresh
+                                    {refreshing ? 'Refreshing...' : 'Refresh'}
                                 </button>
                             </div>
                             <div className="card-body">
@@ -1717,12 +1937,10 @@ const AttendancePage = () => {
                                 </div>
                                 <button 
                                     className="btn btn-sm btn-outline-primary"
-                                    onClick={() => {
-                                        loadBranchUsersAttendance();
-                                        loadBranchList();
-                                    }}
+                                    onClick={handleRefreshBranchUsersAndList}
+                                    disabled={refreshing || signoutLoading}
                                 >
-                                    Refresh
+                                    {refreshing ? 'Refreshing...' : 'Refresh'}
                                 </button>
                             </div>
                             <div className="card-body">
@@ -1907,9 +2125,10 @@ const AttendancePage = () => {
                                 <h5 className="mb-0">Branch Summary</h5>
                                 <button 
                                     className="btn btn-sm btn-outline-primary"
-                                    onClick={() => loadBranchList()}
+                                    onClick={handleRefreshBranchList}
+                                    disabled={refreshing || signoutLoading}
                                 >
-                                    Refresh
+                                    {refreshing ? 'Refreshing...' : 'Refresh'}
                                 </button>
                             </div>
                             <div className="card-body">
@@ -2164,19 +2383,10 @@ const AttendancePage = () => {
                             <h5 className="mb-0">Attendance History</h5>
                             <button 
                                 className="btn btn-sm btn-outline-primary"
-                                onClick={() => {
-                                    setAttendanceList([]);
-                                    setPagination({
-                                        current_page: 1,
-                                        last_page: 1,
-                                        per_page: 15,
-                                        total: 0,
-                                        has_more: false
-                                    });
-                                    loadAttendanceList();
-                                }}
+                                onClick={handleRefreshAttendanceHistory}
+                                disabled={refreshing || signoutLoading}
                             >
-                                Refresh
+                                {refreshing ? 'Refreshing...' : 'Refresh'}
                             </button>
                         </div>
                         <div className="card-body">
