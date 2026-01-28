@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
-import { updateActiveOrderAction, AddToCartAction, SaveOrderAsDraftAction } from '../actions/CartActions';
+import { updateActiveOrderAction, AddToCartAction, SaveOrderAsDraftAction, removeSurchargeAmountAction } from '../actions/CartActions';
 import DiscountPopup from '@/components/commons/DiscountPopup';
 import DeleteOrderModal from '@/components/modals/DeleteOrderModal';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 import PaymentModal from '../modals/PaymentModal';
 import PaymentReferenceModal from '../modals/PaymentReferenceModal';
 import CashReceiptModal from '../modals/CashReceiptModal';
@@ -76,6 +77,9 @@ const OrderSummary = ({
     const [showEwalletModal, setShowEwalletModal] = useState(false);
     const [cartLoading, setCartLoading] = useState(false);
     const [isSingleOrder, setIsSingleOrder] = useState(false);
+    const [surchargeDeleteLoading, setSurchargeDeleteLoading] = useState(false);
+    const [showSurchargeConfirmModal, setShowSurchargeConfirmModal] = useState(false);
+    const [surchargeOrderId, setSurchargeOrderId] = useState(null);
 
     const dispatch = useDispatch();
     const router = useRouter();
@@ -159,6 +163,37 @@ const OrderSummary = ({
         setDeleteOrderId(null);
         setDeleteLoading(false);
         console.log('Delete cancel');
+    };
+
+    const handleDeleteSurchargeClick = (orderId) => {
+        setSurchargeOrderId(orderId);
+        setShowSurchargeConfirmModal(true);
+    };
+
+    const handleSurchargeConfirm = () => {
+        if (!surchargeOrderId) return;
+        
+        setSurchargeDeleteLoading(true);
+        const payload = { order_id: surchargeOrderId };
+        
+        removeSurchargeAmountAction(payload, (response, error) => {
+            setSurchargeDeleteLoading(false);
+            setShowSurchargeConfirmModal(false);
+            setSurchargeOrderId(null);
+            if (response) {
+                toast.success('Surcharge amount removed successfully');
+                onOrderAdded(); // Refresh the order data
+            } else if (error) {
+                toast.error('Failed to remove surcharge amount');
+                console.error('Delete surcharge error:', error);
+            }
+        });
+    };
+
+    const handleSurchargeCancel = () => {
+        setShowSurchargeConfirmModal(false);
+        setSurchargeOrderId(null);
+        setSurchargeDeleteLoading(false);
     };
 
     const handleSaveAsDraft = () => {
@@ -400,6 +435,31 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.shipping_price || 0).toFixed(2)}</div>
                                 </div>
                             )}
+                            {it.surcharge_amount > 0 && (
+                                <>
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Country Surcharge</span>
+                                        </div>
+                                    </div>
+                                    <div className='d-flex align-items-center gap-2'>
+                                        <div className='text-end'>{currency}{Number(it?.surcharge_amount || 0).toFixed(2)}</div>
+                                        <button
+                                            type='button'
+                                            className='btn btn-sm btn-light rounded-circle d-inline-flex align-items-center justify-content-center'
+                                            style={{ width: 24, height: 24 }}
+                                            onClick={() => handleDeleteSurchargeClick(it.id)}
+                                            disabled={surchargeDeleteLoading}
+                                            title='Remove surcharge'
+                                        >
+                                            <i className='bi bi-x-lg' style={{ fontSize: '12px' }}></i>
+                                        </button>
+                                    </div>
+                                    
+                                </div>
+                                </>
+                            )}
                             {it.carts.map((cart) => (
                                 cart.product?.categories.some(cat => cat.is_upsell === 1) && (
                                     <div className='d-flex flex-column gap-2 mt-2'>
@@ -537,7 +597,7 @@ const OrderSummary = ({
                                 <div className='d-flex justify-content-between mt-2'>
                                     <div className='ms-3'>
                                         <div className='d-flex align-items-center gap-2'>
-                                            <span className='rounded-pill px-2 py-1'>GST</span>
+                                            <span className='rounded-pill px-2 py-1'>{it?.tax_name_for_another_country || 'GST'}</span>
                                             <div className='text-muted' style={{ fontSize: 12 }}>
                                                 {/* {cart?.size && `Size: ${cart.size}`} */}
                                             </div>
@@ -546,7 +606,16 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.sg_tax || 0).toFixed(2)}</div>
                                 </div>
                             }
-
+                            {it?.custom_duties > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Custom Duties</span>
+                                        </div>
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.custom_duties || 0).toFixed(2)}</div>
+                                </div>
+                            )}
                             {it?.round_off &&
 
                                 <div className='d-flex justify-content-between mt-2'>
@@ -598,8 +667,16 @@ const OrderSummary = ({
                         <span>{currency}{Number(summary.tax || 0).toFixed(2)}</span>
                     </div>
                     {(summary && summary?.gstTax) ? <div className='d-flex justify-content-between'>
-                        <span>{summary?.gstTaxLabel || 'GST'}</span>
+                        <span>{summary?.gstTaxLabel || 'Tax'}</span>
                         <span>{currency}{Number(summary?.gstTax || 0).toFixed(2)}</span>
+                    </div> : null}
+                    {(summary && summary?.surcharge) ? <div className='d-flex justify-content-between'>
+                        <span>Surcharge</span>
+                        <span>{currency}{Number(summary?.surcharge || 0).toFixed(2)}</span>
+                    </div> : null}
+                    {(summary && summary?.customDuties) ? <div className='d-flex justify-content-between'>
+                        <span>Custom Duties</span>
+                        <span>{currency}{Number(summary?.customDuties || 0).toFixed(2)}</span>
                     </div> : null}
                     {(summary && summary?.roundOffLabel) ? <div className='d-flex justify-content-between'>
                         <span>{summary?.roundOffLabel || 'Round Off'}</span>
@@ -705,6 +782,19 @@ const OrderSummary = ({
                 onConfirm={handleDeleteConfirm}
                 orderId={deleteOrderId}
                 loading={deleteLoading}
+            />
+            <ConfirmModal
+                show={showSurchargeConfirmModal}
+                onClose={handleSurchargeCancel}
+                onConfirm={handleSurchargeConfirm}
+                title="Remove Country Surcharge"
+                message="Are you sure you want to remove the country surcharge? This action cannot be undone."
+                confirmText="Yes, Remove"
+                cancelText="Cancel"
+                confirmButtonClass="btn-danger"
+                loading={surchargeDeleteLoading}
+                icon="bi-exclamation-triangle"
+                iconColor="text-warning"
             />
 
             {/* Payment Modals */}

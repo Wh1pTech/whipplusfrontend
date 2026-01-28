@@ -1,99 +1,120 @@
+import React, { useEffect, useState, useMemo } from "react";
+import Router, { useRouter } from "next/router";
+import { useSelector } from "react-redux";
 
-import React, { useEffect, useState } from "react";
+// Tab Components
 import BillingTab from "./tabs/billing-tab";
 import SecurityTab from "./tabs/security-tab";
 import UsersTab from "./tabs/users-tab";
-import Router, { useRouter } from "next/router";
 import RolesTab from "./tabs/role-tab";
 import TaxTab from "./tabs/tax-tab";
-import { useSelector } from "react-redux";
 import ShippingSettings from "../logistics/shipping-setting";
 
-
 const UserSettings = () => {
-    const user = useSelector(state => state.data.user);
-    const notAccessibleMenu = localStorage.getItem('active_user_id');
-
     const router = useRouter();
-    const pathName = router.asPath;
+    const user = useSelector(state => state.data.user);
     const [activeTab, setActiveTab] = useState('security');
+    const [isImpersonating, setIsImpersonating] = useState(false); // Replaces notAccessibleMenu
 
-    const getActiveTab = () => {
-        if (activeTab === "billing") {
-            return <BillingTab />
-        } else if (activeTab === "security") {
-            return <SecurityTab />
-        } else if (activeTab === "user") {
-            return <UsersTab />
-        } else if (activeTab === "tax") {
-            return <TaxTab />
-        } else if (activeTab === "other-settings") {
-            return <ShippingSettings />
-        } else {
-            return <RolesTab />
-        }
-
-    }
+    // Check LocalStorage only on client-side to prevent Hydration Error
     useEffect(() => {
-        if (router) {
-            if (router.query.tab === "user" && user?.role !== 'super-admin') {
-                setActiveTab("user");
-            } else if (router.query.tab === "security" && user?.role !== 'super-admin') {
-                setActiveTab("security");
-            } else if (router.query.tab === "roles" && user?.role !== 'super-admin') {
-                setActiveTab("roles");
-            } else if (router.query.tab === "billing" && user?.role !== 'super-admin') {
-                setActiveTab("billing");
-            } else if (router.query.tab === "tax" && user?.role !== 'super-admin') {
-                setActiveTab("tax");
-            } else if (router.query.tab === "other-settings" && user?.role !== 'super-admin') {
-                setActiveTab("other-settings");
-            } else {
-                setActiveTab("security");
-            }
-        }
-    }, [router]);
+        setIsImpersonating(!!localStorage.getItem('active_user_id'));
+    }, []);
 
-    const redirectUrl = (tab) => {
-        if (pathName.match('/logistics')) {
-            Router.push(`/logistics/settings?tab=${tab}`)
+    // Configuration for all tabs
+    // This makes adding new tabs easy: just add an object here.
+    const tabsConfig = useMemo(() => [
+        { 
+            key: 'billing', 
+            label: 'Billing', 
+            component: BillingTab, 
+            isVisible: user?.role !== 'super-admin' 
+        },
+        { 
+            key: 'security', 
+            label: 'Security', 
+            component: SecurityTab, 
+            isVisible: !isImpersonating 
+        },
+        { 
+            key: 'user', 
+            label: 'User', 
+            component: UsersTab, 
+            isVisible: user?.role !== 'super-admin' 
+        },
+        // Roles tab is commented out in original, keeping logic available if needed
+        // { key: 'roles', label: 'Roles', component: RolesTab, isVisible: ['super-admin', 'logistics', 'retailer'].includes(user?.role) },
+        { 
+            key: 'tax', 
+            label: 'Tax Settings', 
+            component: TaxTab, 
+            isVisible: user?.role !== 'super-admin' 
+        },
+        { 
+            key: 'other-settings', 
+            label: 'Other Settings', 
+            component: ShippingSettings, 
+            isVisible: user?.role !== 'super-admin' 
+        }
+    ], [user?.role, isImpersonating]);
+
+    // Handle Route Changes & Initial Load
+    useEffect(() => {
+        if (!router.isReady) return;
+
+        const tabParam = router.query.tab;
+        
+        // Find if the requested tab exists and is currently visible to the user
+        const targetTab = tabsConfig.find(t => t.key === tabParam);
+
+        if (targetTab && targetTab.isVisible) {
+            setActiveTab(tabParam);
         } else {
-            Router.push(`/settings?tab=${tab}`)
-
+            // Default fallback
+            setActiveTab('security'); 
         }
+    }, [router.isReady, router.query.tab, tabsConfig]);
+
+    const handleTabChange = (key) => {
+        setActiveTab(key);
+        
+        const basePath = router.asPath.includes('/logistics') ? '/logistics/settings' : '/settings';
+        
+        Router.push({
+            pathname: basePath,
+            query: { tab: key }
+        }, undefined, { shallow: true }); // Shallow routing prevents full page reload
     };
 
-    return (<div className="">
-        <ul className="nav nav-pills  nav-fill">
-            {user?.role !== 'super-admin' && <li className="nav-item"
-                onClick={() => { setActiveTab("billing"); redirectUrl('billing'); }}>
-                <div className={`setting-pills nav-link  p-4 mx-auto w-75 cursor-pointer ${activeTab === "billing" && "active"}`}>Billing</div>
-            </li>}
-            {!notAccessibleMenu && <li className="nav-item"
-                onClick={() => { setActiveTab("security"); redirectUrl('security'); }}>
-                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "security" && "active"}`}>Security</div>
-            </li>}
-            {user?.role !== 'super-admin' && <li className="nav-item"
-                onClick={() => { setActiveTab("user"); redirectUrl('user'); }}>
-                <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab === "user" && "active"}`} >User</div>
-            </li>}
-            {/* {(user?.role=='super-admin'||user?.role=='logistics'||user?.role=='retailer')&&<li className="nav-item"
-                onClick={() => { setActiveTab("roles"); redirectUrl('roles'); }}>
-                <div className={`setting-pills nav-link  p-4  mx-auto w-75 cursor-pointer ${activeTab==="roles"&&"active"}`} >Roles</div>
-            </li>} */}
-            {user?.role !== 'super-admin' && <li className="nav-item"
-                onClick={() => { setActiveTab("tax"); redirectUrl('tax'); }}>
-                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "tax" && "active"}`}>Tax Settings</div>
-            </li>}
-            {user?.role !== 'super-admin' && <li className="nav-item"
-                onClick={() => { setActiveTab("other-settings"); redirectUrl('other-settings'); }}>
-                <div className={`setting-pills nav-link  p-4 mx-auto w-75  cursor-pointer ${activeTab === "other-settings" && "active"}`}>Other Settings</div>
-            </li>}
-        </ul>
-        <div className="container p-5">
-            {getActiveTab()}
+    // Dynamically render the active component
+    const ActiveComponent = useMemo(() => {
+        const tab = tabsConfig.find(t => t.key === activeTab);
+        return tab ? tab.component : RolesTab; // Fallback component
+    }, [activeTab, tabsConfig]);
+
+    return (
+        <div className="">
+            <ul className="nav nav-pills nav-fill">
+                {tabsConfig.map((tab) => (
+                    tab.isVisible && (
+                        <li 
+                            key={tab.key} 
+                            className="nav-item"
+                            onClick={() => handleTabChange(tab.key)}
+                        >
+                            <div className={`setting-pills nav-link p-4 mx-auto w-75 cursor-pointer ${activeTab === tab.key ? "active" : ""}`}>
+                                {tab.label}
+                            </div>
+                        </li>
+                    )
+                ))}
+            </ul>
+            
+            <div className="container p-5">
+                <ActiveComponent />
+            </div>
         </div>
-    </div>
-    )
+    );
 }
-export default UserSettings;  
+
+export default UserSettings;

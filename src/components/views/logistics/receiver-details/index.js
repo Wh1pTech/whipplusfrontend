@@ -265,7 +265,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             mobile_number: receivingAddress && receivingAddress.mobile_number ? (receivingAddress.mobile_number || '') : '',
             name: receivingAddress && receivingAddress.name ? (receivingAddress.name || '') : '',
             email: receivingAddress && receivingAddress.email ? (receivingAddress.email || '') : '',
-            area: receivingAddress && receivingAddress.area ? (receivingAddress.area || '') : '',
+            // area: receivingAddress && receivingAddress.area ? (receivingAddress.area || '') : '',
             street_name: receivingAddress && receivingAddress.street_name ? (receivingAddress.street_name || '') : '',
             street_name_2: receivingAddress && receivingAddress.street_name_2 ? (receivingAddress.street_name_2 || '') : '',
             postcode: receivingAddress && receivingAddress.postcode ? (receivingAddress.postcode || '') : '',
@@ -616,7 +616,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         mobile_number: rest.mobile_number,
                         name: rest.name,
                         email: rest.email,
-                        area: rest.area,
+                        // area: rest.area,
                         street_name: rest.street_name,
                         street_name_2: rest.street_name_2,
                         postcode: rest.postcode,
@@ -692,7 +692,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     setLoading(false);
                     formik.setFieldValue('name', '');
                     formik.setFieldValue('email', '');
-                    formik.setFieldValue('area', '');
+                    // formik.setFieldValue('area', '');
                     formik.setFieldValue('street_name', '');
                     formik.setFieldValue('street_name_2', '');
                     formik.setFieldValue('postcode', '');
@@ -923,6 +923,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         { value: "shikoku_region", label: "SHIKOKU REGION" },
                         { value: "kyushu_region", label: "KYUSHU REGION" },
                         { value: "okinawa_region", label: "OKINAWA REGION" },
+                        { value: "izu_islands", label: "IZU ISLANDS" },
+                        { value: "ogasawara_islands", label: "OGAWARA ISLANDS" },
                       ]);
                 } else if (formik.values.country == 'MO') {
                     setStateOptions([ // Macau - Based on seeder regions
