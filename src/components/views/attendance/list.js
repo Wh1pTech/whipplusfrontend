@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { getAttendanceList, getAttendanceBranches } from "@/components/actions/AttendanceActions";
+import { getAttendanceList, getAttendanceBranches, signoutAllUsers } from "@/components/actions/AttendanceActions";
 import can from "@/components/store/can";
 import { useRouter } from "next/router";
 import { formatToKualaLumpurTime } from "@/utils/dateFormatter";
@@ -21,6 +21,9 @@ const AttendanceListPage = () => {
         last_page: 1
     });
     const [expandedDeviceIds, setExpandedDeviceIds] = useState({}); // Track expanded device IDs
+    const [signoutDate, setSignoutDate] = useState(new Date().toISOString().split('T')[0]);
+    const [signoutTime, setSignoutTime] = useState(new Date().toTimeString().slice(0, 5)); // HH:mm format
+    const [signingOut, setSigningOut] = useState(false);
 
     const hasViewBranchAttendance = can('access', 'view branch attendance');
     const hasSwitchAttendance = can('access', 'switch attendance on off');
@@ -211,6 +214,43 @@ const AttendanceListPage = () => {
         setPagination(prev => ({ ...prev, current_page: 1 }));
     };
 
+    const handleSignoutAllUsers = () => {
+        if (!signoutDate) {
+            toast.error('Please select a date');
+            return;
+        }
+
+        const timeText = signoutTime ? `at ${signoutTime}` : 'at current time';
+        if (!window.confirm(`Are you sure you want to sign out all users for ${signoutDate} ${timeText}?`)) {
+            return;
+        }
+
+        setSigningOut(true);
+        const requestData = {
+            date: signoutDate,
+        };
+        
+        // Only include time if it's provided
+        if (signoutTime) {
+            requestData.time = signoutTime;
+        }
+        
+        signoutAllUsers(
+            requestData,
+            (response, err) => {
+                setSigningOut(false);
+                if (response && response.success) {
+                    toast.success(response.message || `Successfully signed out ${response.data?.signed_out_count || 0} user(s)`);
+                    // Reload attendance data to reflect changes
+                    loadAttendanceData();
+                } else if (err) {
+                    const errorMessage = err?.response?.data?.message || err?.message || 'Failed to sign out users';
+                    toast.error(errorMessage);
+                }
+            }
+        );
+    };
+
     if (!isAdminUser) {
         return null;
     }
@@ -257,6 +297,64 @@ const AttendanceListPage = () => {
                         <i className="bi bi-download me-2"></i>
                         Download CSV
                     </button>
+                </div>
+            </div>
+
+            {/* Sign Out All Users Modal/Form */}
+            <div className="row mb-4">
+                <div className="col-12">
+                    <div className="card border-danger">
+                        <div className="card-header bg-danger text-white">
+                            <h6 className="mb-0">Sign Out All Users</h6>
+                        </div>
+                        <div className="card-body">
+                            <div className="row g-3">
+                                <div className="col-md-4">
+                                    <label className="form-label">Date</label>
+                                    <input
+                                        type="date"
+                                        className="form-control"
+                                        value={signoutDate}
+                                        onChange={(e) => setSignoutDate(e.target.value)}
+                                        disabled={signingOut}
+                                    />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label">Time</label>
+                                    <input
+                                        type="time"
+                                        className="form-control"
+                                        value={signoutTime}
+                                        onChange={(e) => setSignoutTime(e.target.value)}
+                                        disabled={signingOut}
+                                    />
+                                    <small className="text-muted">Leave empty to use current time</small>
+                                </div>
+                                <div className="col-md-4 d-flex align-items-end">
+                                    <button
+                                        className="btn btn-danger w-100"
+                                        onClick={handleSignoutAllUsers}
+                                        disabled={signingOut || loading || !signoutDate}
+                                    >
+                                        {signingOut ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Signing Out...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="bi bi-box-arrow-right me-2"></i>
+                                                Sign Out All Users
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                            <small className="text-muted d-block mt-2">
+                                This will sign out all users who are currently signed in for the selected date. If time is not specified, current time will be used.
+                            </small>
+                        </div>
+                    </div>
                 </div>
             </div>
 
