@@ -9,6 +9,7 @@ import TwoFactorAuthModal from "@/components/modals/TwoFactorAuthModal";
 import { confirmAlert } from 'react-confirm-alert';
 import 'react-confirm-alert/src/react-confirm-alert.css';
 import ScheltonIntegrationCard from "@/components/loaders/ScheltonIntegrationCard";
+import Router from 'next/router';
 
 const schema=yup.object().shape({
   current_password: yup.string().required('Current password is a required field'),
@@ -43,7 +44,7 @@ function SecurityTab() {
       if (response && response.success) {
         // Redirect to the OAuth URL returned by the API
         if (response.data && response.data.url) {
-          window.location.href = response.data.url;
+          Router.push(response.data.url);
         } else {
           setNinjaVanStatus(prev => ({ 
             ...prev, 

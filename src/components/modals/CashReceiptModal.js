@@ -51,7 +51,7 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
             dispatch(setIsCashModalOpen(false));
             dispatch(setActiveOrderData({}));
             dispatch(setOrders([]));
-            window.location.href = '/logistics/menu';
+            Router.push('/logistics/menu');
         }
     };
     function printInvoice(invoice) {

@@ -14,6 +14,7 @@ import PosCashModal from '@/components/modals/PosCashModal';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
+import BulkOrderUpload from '@/components/commons/BulkOrderUpload';
 
 // Actions & Utils
 import { 
@@ -491,6 +492,11 @@ const Menu = () => {
                             >
                                 RTS
                             </div>
+
+                            {/* Bulk upload controls under the tiles */}
+                            <div style={{ gridColumn: '1 / -1' }}>
+                                <BulkOrderUpload onUploadSuccess={() => { loadCartData(); }} />
+                            </div>
                         </>
                     )}
                 </div>
@@ -588,6 +594,7 @@ const Menu = () => {
                 {status.orderLoading ? (
                     <ScheltonOrderLoading />
                 ) : (
+                    <>
                     <OrderSummary
                         title={'Order'}
                         details={data.addedItems}
@@ -620,6 +627,7 @@ const Menu = () => {
                         }}
                         selectedCategory={ui.currentCategory}
                     />
+                    </>
                 )}
             </div>
 
