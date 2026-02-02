@@ -63,6 +63,15 @@ export const signoutAttendance = (cb) =>
             cb(null, err);
         });
 
+export const signoutAllUsers = (data, cb) =>
+    axios.post('/attendance/signout-all', data)
+        .then((response) => {
+            cb(response.data, null);
+        })
+        .catch((err) => {
+            cb(null, err);
+        });
+
 // QR Code Management (Admin only)
 export const generateQRCode = (data, cb) =>
     axios.post('/attendance/qr/generate', data)
