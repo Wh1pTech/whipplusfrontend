@@ -1,10 +1,10 @@
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
+import { createCustomerAddressAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { bankNameOptions, CountryOptions, getPhoneValidation } from '@/components/constants/AppConstant';
+import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
@@ -12,7 +12,7 @@ import moment from 'moment';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
-import { renderProductCategories, productCategories } from '@/utils/productCategories';
+import { productCategories } from '@/utils/productCategories';
 
 const customStyles = {
     control: (styles) => ({
@@ -481,6 +481,20 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }, 1000);
         }
     });
+
+    const codSupportedCountries = ['MY', 'SG', 'PH'];
+    const isCodCountry = codSupportedCountries.includes(formik.values.country);
+    const resetCodFields = () => {
+        formik.setFieldValue('delivery_type', 0);
+        formik.setFieldValue('cod_price', 0);
+        formik.setFieldValue('cod_collection_value', 0);
+        formik.setFieldValue('minimum_payable_amount', 0);
+        formik.setFieldValue('bank_name', '');
+        formik.setFieldValue('bank_account_number', '');
+        formik.setFieldValue('bank_account_name', '');
+        formik.setFieldValue('ssm', '');
+        formik.setFieldValue('ic', '');
+    };
     useImperativeHandle(ref, () => ({
         submit: () => {
             formik.handleSubmit();
@@ -967,6 +981,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setErrors(errors);
         }
     }, [formik.values.delivery_type]);
+
+    useEffect(() => {
+        if (!isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1")) {
+            resetCodFields();
+        }
+    }, [isCodCountry, formik.values.delivery_type, formik.values.country]);
     useEffect(() => {
         if (!!formik?.values?.delivery_type) {
             let paylaod = {
@@ -1010,15 +1030,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     useEffect(() => {
         if (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1) {
             if (formik.values.delivery_type === 1 || formik.values.delivery_type === true) {
-                formik.setFieldValue('delivery_type', 0);
-                formik.setFieldValue('cod_price', 0);
-                formik.setFieldValue('cod_collection_value', 0);
-                formik.setFieldValue('minimum_payable_amount', 0);
-                formik.setFieldValue('bank_name', '');
-                formik.setFieldValue('bank_account_number', '');
-                formik.setFieldValue('bank_account_name', '');
-                formik.setFieldValue('ssm', '');
-                formik.setFieldValue('ic', '');
+                resetCodFields();
             }
         }
     }, [formik.values.cold_chain_enabled]);
@@ -1781,14 +1793,14 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 className="form-check-input me-2"
                                                                 role="switch"
                                                                 checked={formik.values.delivery_type === 1 || formik.values.delivery_type === true}
-                                                                disabled={showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1)}
+                                                                disabled={!isCodCountry || showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1)}
                                                                 onChange={(e) => formik.setFieldValue('delivery_type', e.target.checked ? 1 : 0)}
                                                             />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -1873,7 +1885,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>}
                                                 </>
                                             )}
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <div className="mb-3 row g-3">
                                                     <div className='col-md-6'>
                                                         <div className="row g-2">
@@ -1899,7 +1911,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </div>)}
 
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -2100,24 +2112,16 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     disabled={showDeclarationPopup}
                                                                     onChange={(e) => {
                                                                         formik.setFieldValue('cold_chain_enabled', e.target.checked);
-                                                                        if (!e.target.checked) {
-                                                                            formik.setFieldValue('cold_chain_amount', 0);
-                                                                        } else {
-                                                                            // Disable COD when cold chain is enabled
-                                                                            formik.setFieldValue('delivery_type', 0);
-                                                                            formik.setFieldValue('cod_price', 0);
-                                                                            formik.setFieldValue('cod_collection_value', 0);
-                                                                            formik.setFieldValue('minimum_payable_amount', 0);
-                                                                            formik.setFieldValue('bank_name', '');
-                                                                            formik.setFieldValue('bank_account_number', '');
-                                                                            formik.setFieldValue('bank_account_name', '');
-                                                                            formik.setFieldValue('ssm', '');
-                                                                            formik.setFieldValue('ic', '');
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            </div>
+                                                                    if (!e.target.checked) {
+                                                                        formik.setFieldValue('cold_chain_amount', 0);
+                                                                    } else {
+                                                                        // Disable COD when cold chain is enabled
+                                                                        resetCodFields();
+                                                                    }
+                                                                }}
+                                                            />
                                                         </div>
+                                                    </div>
                                                     </div>
                                                 </div>}
 
