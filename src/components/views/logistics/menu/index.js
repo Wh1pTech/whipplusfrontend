@@ -170,6 +170,15 @@ const Menu = () => {
         });
     }, [token, loadCartData, toggleStatus]);
 
+    useEffect(() => {
+        if (!router.isReady) return;
+        if (router.query?.refresh) {
+            loadCartData().finally(() => {
+                Router.replace('/logistics/menu', undefined, { shallow: true });
+            });
+        }
+    }, [router.isReady, router.query, loadCartData]);
+
     // 2. Handle Router Params (Slug/Order ID)
     useEffect(() => {
         if (slug?.match('cold_chain')) toggleStatus('categoriesLoading', false);

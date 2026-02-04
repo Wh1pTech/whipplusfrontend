@@ -8,7 +8,9 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ACCEPTED_FILE_TYPES = {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
     'application/vnd.ms-excel': ['.xls'],
-    'text/csv': ['.csv']
+    'text/csv': ['.csv'],
+    'application/zip': ['.zip'],
+    'application/x-zip-compressed': ['.zip']
 };
 
 const BulkOrderUpload = ({ onUploadSuccess }) => {
@@ -75,7 +77,7 @@ const BulkOrderUpload = ({ onUploadSuccess }) => {
             if (errorCodes.includes('file-too-large')) {
                 toast.error('File size must be less than 10MB');
             } else if (errorCodes.includes('file-invalid-type')) {
-                toast.error('Please select a valid Excel or CSV file');
+                toast.error('Please select a valid Excel, CSV, or ZIP file');
             } else {
                 toast.error('Unable to accept this file. Please check format and size.');
             }
@@ -143,7 +145,7 @@ const BulkOrderUpload = ({ onUploadSuccess }) => {
                             {isDragActive ? 'Drop file to upload' : 'Drag & drop your bulk order file here'}
                         </div>
                         <div className="bulk-order-dropzone__sub">
-                            Supported formats: Excel (.xlsx, .xls) or CSV • Max size: 10MB
+                            Supported formats: Excel (.xlsx, .xls), CSV, or ZIP • Max size: 10MB
                         </div>
                         <div className="bulk-order-dropzone__hint">
                             Click to browse
