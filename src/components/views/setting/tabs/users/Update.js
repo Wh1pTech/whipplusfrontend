@@ -18,6 +18,7 @@ const schema = yup.object().shape({
     name: yup.string().required(' Name is a required field'),
     user_name: yup.string().required('Username is a required field'),
     email: yup.string().email().required("Email is required"),
+    plugin_active: yup.boolean(),
     // role: yup.string().required(' Role is a required field'),
     mobile_number: yup.string().required(' Mobile Number is a required field'),
     user_role: yup.string().required('User Role is required')
@@ -181,6 +182,7 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             user_role: userData && userData.user && userData.user.user_role ? userData.user.user_role : "",
             device_id: userData && userData.user && userData.user.device_id ? userData.user.device_id : "",
             number_of_pc: userData && userData.user && userData.user.number_of_pc ? userData.user.number_of_pc : 2,
+            plugin_active: userData && userData.user && userData.user.plugin_active ? userData.user.plugin_active : false,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -333,7 +335,9 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     </div> */}
                 </div>
 
-                <div className="mb-3 col-md-5 col-12 flex-fill">
+                <div className="d-flex flex-row gap-0 flex-wrap column-gap-3 ">
+                        
+                <div className="mb-1 col-md-5 col-12 flex-fill">
                     <label htmlFor="user_role" className='col-4  d-flex justify-content-start align-items-center'>User Role</label>
                     <div className='col-12 px-1'>
                         <Select
@@ -358,6 +362,18 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     </div>
                 </div>
 
+                <div className="mb-1 col-md-5 col-12 flex-fill">
+                    <label htmlFor="plugin_active" className="col-form-label fs-14">Plugin Active</label>
+                    <div className="form-check form-switch d-flex align-items-center m-2">
+                        <input onClick={(e) => formik.setFieldValue('plugin_active', e.target.checked)} class="form-check-input" checked={formik.values.plugin_active} type="checkbox" role="switch" id="plugin_active" />
+                    </div>
+                    {formik.errors.plugin_active && formik.touched.plugin_active && (
+                        <span className=" text-danger">{formik.errors.plugin_active}</span>
+                    )}
+                </div>
+                </div>
+
+          
                 {isAdminUser && user?.branch?.partner_type != 2 && (
                     <div className="d-flex flex-row gap-0 flex-wrap column-gap-3">
                         <div className="mb-1 col-md-5 col-12 flex-fill">
