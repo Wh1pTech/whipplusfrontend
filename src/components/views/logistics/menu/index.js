@@ -17,21 +17,21 @@ import ReceicersDetail from '../receiver-details/index';
 import BulkOrderUpload from '@/components/commons/BulkOrderUpload';
 
 // Actions & Utils
-import { 
-    getCategories, 
-    ViewAddedCartAction, 
-    addToCartNewOrderAction, 
-    getProductDiscounts 
+import {
+    getCategories,
+    ViewAddedCartAction,
+    addToCartNewOrderAction,
+    getProductDiscounts
 } from '@/components/actions';
-import { 
-    setActiveOrderData, 
-    setActiveOrderItems, 
-    setOrders 
+import {
+    setActiveOrderData,
+    setActiveOrderItems,
+    setOrders
 } from '@/redux/auth/user.slice';
-import { 
-    removeOrderAction, 
-    saveOrderDiscountAction, 
-    saveOrderTypeAction 
+import {
+    removeOrderAction,
+    saveOrderDiscountAction,
+    saveOrderTypeAction
 } from '@/components/actions/OrderActions';
 import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
 import canAccess from '@/components/store/can';
@@ -56,7 +56,7 @@ const Menu = () => {
     const router = useRouter();
     const dispatch = useDispatch();
     const { slug, order_id } = router.query;
-    
+
     // Redux Selectors
     const { activeOrderData } = useSelector(state => state.data);
 
@@ -104,7 +104,7 @@ const Menu = () => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : "";
 
     // --- Helpers ---
-    
+
     const toggleStatus = useCallback((key, value) => {
         setStatus(prev => ({ ...prev, [key]: value }));
     }, []);
@@ -124,7 +124,7 @@ const Menu = () => {
             ViewAddedCartAction((response, err) => {
                 if (response) {
                     const { data: cartData } = response;
-                    
+
                     setData(prev => ({
                         ...prev,
                         addedItems: cartData,
@@ -200,14 +200,14 @@ const Menu = () => {
     useEffect(() => {
         if (formStatus.senderSaved && formStatus.receiverSaved) {
             loadCartData();
-            
+
             if (pendingTimeoutRef.current) {
                 clearTimeout(pendingTimeoutRef.current);
                 pendingTimeoutRef.current = null;
             }
 
             const nextCategory = formStatus.pendingCategoryChange;
-            
+
             setUi(prev => ({
                 ...prev,
                 currentCategory: nextCategory || null,
@@ -262,10 +262,10 @@ const Menu = () => {
     const handleOrderAdded = useCallback(() => {
         setUi(prev => ({ ...prev, isCategoryDisabled: false, currentCategory: null }));
         setFormStatus(prev => ({ ...prev, pendingCategoryChange: null }));
-        
+
         loadCartData((loadedData) => {
             if (!loadedData) return;
-            
+
             let nextSlug = 'rts';
             if (loadedData.shipping_address) {
                 const newOrderCat = data.categories.find(item => item.is_upsell === 0);
@@ -274,11 +274,11 @@ const Menu = () => {
                 const upSellCat = data.categories.find(item => item.is_upsell === 1);
                 nextSlug = upSellCat?.slug;
             }
-            
-            setUi(prev => ({ 
-                ...prev, 
+
+            setUi(prev => ({
+                ...prev,
                 currentCategory: nextSlug,
-                isCategoryDisabled: true 
+                isCategoryDisabled: true
             }));
         });
     }, [loadCartData, data.categories]);
@@ -294,7 +294,7 @@ const Menu = () => {
                     onClick: () => {
                         if (!id || status.isDeleting) return;
                         toggleStatus('isDeleting', true);
-                        
+
                         removeOrderAction({ order_id: id }, (response, error) => {
                             toggleStatus('isDeleting', false);
                             if (response) {
@@ -309,7 +309,7 @@ const Menu = () => {
                         });
                     }
                 },
-                { label: 'No', onClick: () => {} }
+                { label: 'No', onClick: () => { } }
             ]
         });
     }, [activeOrderId, status.isDeleting, toggleStatus, router, loadCartData]);
@@ -318,7 +318,7 @@ const Menu = () => {
         if (!data.orders) return;
 
         const invalidOrder = data.orders.find(o => !o.carts?.length || (!o.shipping_address || !o.receiving_address));
-        
+
         if (!invalidOrder) {
             const defaultCat = data.categories[0]?.slug || 'new-order';
             Router.push(`/logistics/menu/${defaultCat}/products/checkout`);
@@ -383,7 +383,7 @@ const Menu = () => {
                 let targetSlug = "up-sell";
                 if (activeOrder.rts_amount) targetSlug = "rts";
                 else if (activeOrder.shipping_address) targetSlug = "new-order";
-                
+
                 handleCategoryChange(targetSlug);
             }
             return;
@@ -437,7 +437,7 @@ const Menu = () => {
 
     const handleFormSubmit = () => {
         if (senderFormRef.current) senderFormRef.current.submit();
-        
+
         // Small delay to prevent race condition on state updates from both forms
         setTimeout(() => {
             if (receiverFormRef.current) receiverFormRef.current.submit();
@@ -446,9 +446,9 @@ const Menu = () => {
 
     const handleUpsellClick = () => {
         if (!data.upSellCategory) return;
-        
+
         setFormStatus(prev => ({ ...prev, pendingCategoryChange: data.upSellCategory.slug }));
-        
+
         // Safety timeout
         pendingTimeoutRef.current = setTimeout(() => {
             setFormStatus(prev => ({ ...prev, pendingCategoryChange: null }));
@@ -465,45 +465,51 @@ const Menu = () => {
     return (
         <div style={STYLES.container} className='d-flex flex-row flex-wrap'>
             {(ui.showDiscountPopup && data.discounts?.length > 0) && (
-                <DiscountProductPopup 
-                    setShowDiscountModal={(val) => setUi(prev => ({...prev, showDiscountPopup: val}))} 
-                    discountData={data.discounts} 
-                    addToCart={(id, s, dId) => saveOrderDiscountAction({ discount_id: dId, order_id: activeOrderData?.id })} 
-                    slug={slug} 
-                    productPrice={0} 
+                <DiscountProductPopup
+                    setShowDiscountModal={(val) => setUi(prev => ({ ...prev, showDiscountPopup: val }))}
+                    discountData={data.discounts}
+                    addToCart={(id, s, dId) => saveOrderDiscountAction({ discount_id: dId, order_id: activeOrderData?.id })}
+                    slug={slug}
+                    productPrice={0}
                 />
             )}
 
             <div className='pt-4 col-md-8 col-sm-6 col-12'>
                 {/* Category Grid */}
-                <div className='d-flex flex-row flex-wrap gap-3' style={STYLES.grid}>
+                <div className='row g-3 mx-4'>
                     {status.categoriesLoading ? (
                         [1, 2, 3, 4].map(i => (
-                            <div key={i} className="p-3 rounded bg-light-subtle"><ScheltonCategoryCard /></div>
+                            <div key={i} className="col-6 col-md-3">
+                                <div className="p-3 rounded bg-light-subtle h-100"><ScheltonCategoryCard /></div>
+                            </div>
                         ))
                     ) : (
                         <>
                             {data.categories.map((cat, index) => (
-                                <div key={index}
-                                    onClick={() => redirectToProduct(cat)}
-                                    className={`bg-theme p-3 rounded align-content-end fs-22 category-box 
-                                        ${(cat.slug === slug || ui.currentCategory === cat.slug) ? "active" : ""} 
-                                        ${ui.isCategoryDisabled && ui.currentCategory !== cat.slug ? "disabled" : ""}`}
-                                >
-                                    {cat.title}
+                                <div key={index} className="col-6 col-md-3">
+                                    <div
+                                        onClick={() => redirectToProduct(cat)}
+                                        className={`bg-theme p-3 rounded align-content-end fs-22 category-box w-100 
+                                            ${(cat.slug === slug || ui.currentCategory === cat.slug) ? "active" : ""} 
+                                            ${ui.isCategoryDisabled && ui.currentCategory !== cat.slug ? "disabled" : ""}`}
+                                    >
+                                        {cat.title}
+                                    </div>
                                 </div>
                             ))}
-                            <div
-                                onClick={() => !ui.isCategoryDisabled && redirectToProduct({ slug: "rts" })}
-                                className={`bg-theme p-3 rounded align-content-end fs-22 category-box 
-                                    ${ui.currentCategory === "rts" ? "active" : ""} 
-                                    ${ui.isCategoryDisabled && ui.currentCategory !== "rts" ? "disabled" : ""}`}
-                            >
-                                RTS
+                            <div className="col-6 col-md-3">
+                                <div
+                                    onClick={() => !ui.isCategoryDisabled && redirectToProduct({ slug: "rts" })}
+                                    className={`bg-theme p-3 rounded align-content-end fs-22 category-box w-100
+                                        ${ui.currentCategory === "rts" ? "active" : ""} 
+                                        ${ui.isCategoryDisabled && ui.currentCategory !== "rts" ? "disabled" : ""}`}
+                                >
+                                    RTS
+                                </div>
                             </div>
 
                             {/* Bulk upload controls under the tiles */}
-                            <div style={{ gridColumn: '1 / -1' }}>
+                            <div className='col-12 col-md-9'>
                                 <BulkOrderUpload onUploadSuccess={() => { loadCartData(); }} />
                             </div>
                         </>
@@ -512,31 +518,31 @@ const Menu = () => {
 
                 {/* Main Content Area */}
                 {!isNewOrderMode && ui.currentCategory && (
-                    <Product 
-                        category={ui.currentCategory} 
-                        onOrderAdded={loadCartData} 
-                        details={data.addedItems} 
+                    <Product
+                        category={ui.currentCategory}
+                        onOrderAdded={loadCartData}
+                        details={data.addedItems}
                     />
                 )}
 
                 {isNewOrderMode && (
                     <>
-                        <SenderDetail 
-                            ref={senderFormRef} 
-                            address={data.addedItems?.shipping_address} 
-                            onSuccess={() => setFormStatus(prev => ({ ...prev, senderSaved: true }))} 
+                        <SenderDetail
+                            ref={senderFormRef}
+                            address={data.addedItems?.shipping_address}
+                            onSuccess={() => setFormStatus(prev => ({ ...prev, senderSaved: true }))}
                         />
-                        
+
                         <div style={{ position: 'relative' }}>
                             {status.receiverLoading && (
                                 <div className="absolute-loader"><div className="spinner-border text-primary"></div></div>
                             )}
-                            <ReceicersDetail 
-                                ref={receiverFormRef} 
-                                address={data.addedItems?.receiving_address} 
-                                order={data.addedItems?.order} 
-                                orders={data.addedItems?.orders} 
-                                onSuccess={() => setFormStatus(prev => ({ ...prev, receiverSaved: true }))} 
+                            <ReceicersDetail
+                                ref={receiverFormRef}
+                                address={data.addedItems?.receiving_address}
+                                order={data.addedItems?.order}
+                                orders={data.addedItems?.orders}
+                                onSuccess={() => setFormStatus(prev => ({ ...prev, receiverSaved: true }))}
                             />
                         </div>
 
@@ -550,12 +556,12 @@ const Menu = () => {
                             <button type="button" className='btn btn-pill px-4 me-2 btn-cancel' onClick={handleCancelOrder}>
                                 Cancel
                             </button>
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 className='btn btn-pill px-4 btn-confirm'
                                 onClick={() => {
                                     handleFormSubmit();
-                                    setUi(prev => ({...prev, isCategoryDisabled: false}));
+                                    setUi(prev => ({ ...prev, isCategoryDisabled: false }));
                                     router.push({ pathname: router.pathname, query: {} });
                                 }}
                             >
@@ -570,11 +576,11 @@ const Menu = () => {
                         <button type="button" className='btn btn-pill px-4 me-2 btn-cancel' onClick={handleCancelOrder}>
                             Cancel
                         </button>
-                        <button 
-                            type="button" 
+                        <button
+                            type="button"
                             className='btn btn-pill px-4 btn-confirm'
                             onClick={() => {
-                                setUi(prev => ({...prev, currentCategory: null, isCategoryDisabled: false}));
+                                setUi(prev => ({ ...prev, currentCategory: null, isCategoryDisabled: false }));
                                 router.push({ pathname: router.pathname, query: {} });
                             }}
                         >
@@ -585,7 +591,7 @@ const Menu = () => {
             </div>
 
             {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
-            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false);localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div
                 className='bg-theme p-3 col-md-4 col-sm-6 col-12'
@@ -604,38 +610,38 @@ const Menu = () => {
                     <ScheltonOrderLoading />
                 ) : (
                     <>
-                    <OrderSummary
-                        title={'Order'}
-                        details={data.addedItems}
-                        items={(data.orders || []).map((o, idx) => ({ 
-                            id: o.id || idx, 
-                            name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, 
-                            price: o.cod_total_amount || o.total_amount_with_tax, 
-                            ...o 
-                        }))}
-                        discounts={[]}
-                        summary={{ 
-                            discount_amount: data.addedItems.discount_amount, 
-                            subTotal: data.addedItems.sub_total, 
-                            tax: data.addedItems.tax_amount, 
-                            gstTax: data.addedItems.sg_tax_amount,
-                            surcharge: data.addedItems.surcharge_amount,
-                            customDuties: data.addedItems.custom_duties,
-                            total: data.addedItems.total_amount_with_tax, 
-                            round_off: data.addedItems.round_off,
-                            roundOffLabel: data.addedItems.payment_method_amount > 0 ? 'COD Round Off' : 'Round Off'
-                        }}
-                        currency={'RM'}
-                        setSelectedCategory={handleCategoryChange}
-                        onSave={loadCartData}
-                        onCheckout={handleCheckout}
-                        onOrderAdded={handleOrderAdded}
-                        onOrderDeleted={() => {
-                            loadCartData();
-                            setUi(prev => ({ ...prev, currentCategory: null, isCategoryDisabled: false }));
-                        }}
-                        selectedCategory={ui.currentCategory}
-                    />
+                        <OrderSummary
+                            title={'Order'}
+                            details={data.addedItems}
+                            items={(data.orders || []).map((o, idx) => ({
+                                id: o.id || idx,
+                                name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`,
+                                price: o.cod_total_amount || o.total_amount_with_tax,
+                                ...o
+                            }))}
+                            discounts={[]}
+                            summary={{
+                                discount_amount: data.addedItems.discount_amount,
+                                subTotal: data.addedItems.sub_total,
+                                tax: data.addedItems.tax_amount,
+                                gstTax: data.addedItems.sg_tax_amount,
+                                surcharge: data.addedItems.surcharge_amount,
+                                customDuties: data.addedItems.custom_duties,
+                                total: data.addedItems.total_amount_with_tax,
+                                round_off: data.addedItems.round_off,
+                                roundOffLabel: data.addedItems.payment_method_amount > 0 ? 'COD Round Off' : 'Round Off'
+                            }}
+                            currency={'RM'}
+                            setSelectedCategory={handleCategoryChange}
+                            onSave={loadCartData}
+                            onCheckout={handleCheckout}
+                            onOrderAdded={handleOrderAdded}
+                            onOrderDeleted={() => {
+                                loadCartData();
+                                setUi(prev => ({ ...prev, currentCategory: null, isCategoryDisabled: false }));
+                            }}
+                            selectedCategory={ui.currentCategory}
+                        />
                     </>
                 )}
             </div>
