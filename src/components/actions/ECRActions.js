@@ -24,7 +24,9 @@ export const processECRPayment = (payload, cb) => {
         },
         body: JSON.stringify({
             amount: payload.amount,
-            txn_id: payload.txn_id || null
+            txn_id: payload.txn_id || null,
+            payment_type: payload.payment_type || 'CARD',
+            wallet_key: payload.wallet_key || null
         }),
         signal: controller.signal
     })
@@ -41,18 +43,18 @@ export const processECRPayment = (payload, cb) => {
         })
         .catch((error) => {
             clearTimeout(timeoutId);
-            
+
             if (error.name === 'AbortError') {
-                return cb(null, { 
+                return cb(null, {
                     message: 'Payment request timed out. Please try again.',
-                    timeout: true 
+                    timeout: true
                 });
             }
-            
+
             console.error('ECR Payment Error:', error);
-            return cb(null, { 
+            return cb(null, {
                 message: 'Failed to connect to payment terminal. Please check terminal connection.',
-                error: error.message 
+                error: error.message
             });
         });
 };

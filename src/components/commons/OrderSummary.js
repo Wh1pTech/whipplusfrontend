@@ -65,8 +65,8 @@ const OrderSummary = ({
     const [paymentType, setPaymentType] = useState('cash');
     const [selectedEwallet, setSelectedEwallet] = useState('');
     const [cartData, setCartData] = useState(cartItemsData && cartItemsData.cart ? cartItemsData.cart : [])
-    const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
-    const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
+    // const [quantity, setQuantity] = useState({ quantity: 0, product_slug: "" });
+    // const [showDetail, setShowDetail] = useState({ show: false, productId: '' });
 
     // Payment Modal States
     const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -106,16 +106,16 @@ const OrderSummary = ({
     }, [cartItemsData?.cart]);
 
 
-    const addToCart = (payload) => {
-        AddToCartAction(payload, (response, err) => {
-            if (response) {
-                setUpdateCart(updateCart + 1);
-            } else {
-                console.log(err);
-                console.log(payload);
-            }
-        })
-    };
+    // const addToCart = (payload) => {
+    //     AddToCartAction(payload, (response, err) => {
+    //         if (response) {
+    //             setUpdateCart(updateCart + 1);
+    //         } else {
+    //             console.log(err);
+    //             console.log(payload);
+    //         }
+    //     })
+    // };
 
     const handleSelectPaymentType = (type) => {
         let payload = {
@@ -412,9 +412,9 @@ const OrderSummary = ({
                                     <div className='d-flex align-items-center gap-2'>
                                         <span className='fw-semibold'>{title || 'Order'} {it.order_number ? `${it.order_number}` : ''}</span>
                                     </div>
-                                    {/* <div className='text-muted' style={{ fontSize: 12 }}>
-                                        {it.quantity ? ` x${it.quantity}` : ''}
-                                    </div> */}
+                                    <div className='text-muted' style={{ fontSize: 12 }}>
+                                        {it?.receiving_address?.name ? `Receiver Name: ${it.receiving_address.name}` : ''}
+                                    </div>
                                     {it.note ? (
                                         <div className='text-muted' style={{ fontSize: 12 }}>- {it.note}</div>
                                     ) : null}
