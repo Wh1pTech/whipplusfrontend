@@ -303,21 +303,21 @@ const OrderSummary = ({
             console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary hidePaymentModal is true, processing payment flow");
             setShowPaymentModal(false);
 
-            if (paymentType === "card") {
-                console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Payment type is CARD, showing reference modal");
-                const modalReferenceElement = document.getElementById('paymentReferenceModal');
-                if (modalReferenceElement) {
-                    modalReferenceElement.removeAttribute('aria-hidden');
-                    const referencemodal = new bootstrap.Modal(modalReferenceElement);
-                    if (referencemodal) {
-                        console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Showing reference modal");
-                        referencemodal.show();
-                    }
-                }
-            } else {
-                console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Payment type is NOT card, showing cash modal");
-                dispatch(setIsCashModalOpen(true));
-            }
+            // if (paymentType === "card") {
+            //     console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Payment type is CARD, showing reference modal");
+            //     const modalReferenceElement = document.getElementById('paymentReferenceModal');
+            //     if (modalReferenceElement) {
+            //         modalReferenceElement.removeAttribute('aria-hidden');
+            //         const referencemodal = new bootstrap.Modal(modalReferenceElement);
+            //         if (referencemodal) {
+            //             console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Showing reference modal");
+            //             referencemodal.show();
+            //         }
+            //     }
+            // } else {
+            //     console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Payment type is NOT card, showing cash modal");
+            //     dispatch(setIsCashModalOpen(true));
+            // }
 
             // Reset hidePaymentModal state after processing
             console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Resetting hidePaymentModal to false");
