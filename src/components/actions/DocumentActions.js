@@ -168,3 +168,152 @@ export const deleteShippingRatesAction = (id, cb) => {
             return cb(null, err);
         })
 }
+
+// Cold Chain Rate Actions
+export const createColdChainRateAction = (payload, cb) => {
+    axios.post('/cold-chain-rates', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const updateColdChainRateAction = (id, payload, cb) => {
+    axios.put(`/cold-chain-rates/${id}`, payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const getColdChainRatesAction = (payload, cb) => {
+    axios.get('/cold-chain-rates', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const getColdChainRateAction = (id, cb) => {
+    axios.get(`/cold-chain-rates/${id}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const deleteColdChainRateAction = (id, cb) => {
+    axios.delete(`/cold-chain-rates/${id}`)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const getColdChainRateByCountryAction = (country, cb) => {
+    axios.get(`/cold-chain-rates/country/${country}`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const getColdChainRateForWeightAction = (payload, cb) => {
+    axios.get('/cold-chain-rates/calculate', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const bulkCreateColdChainRatesAction = (payload, cb) => {
+    axios.post('/cold-chain-rates/bulk', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const getColdChainCountriesAction = (cb) => {
+    axios.get('/cold-chain-rates/countries')
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const getColdChainStatisticsAction = (payload, cb) => {
+    axios.get('/cold-chain-rates/statistics', { params: payload })
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const duplicateColdChainRateAction = (id, payload, cb) => {
+    axios.post(`/cold-chain-rates/${id}/duplicate`, payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}

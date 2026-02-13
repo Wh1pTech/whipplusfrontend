@@ -83,6 +83,12 @@ export const profile = (cb) => {
         })
 }
 export const LogoutAction = (dispatch = null) => {
+    // Call logout API to record attendance signout
+    const token = localStorage.getItem('auth_token');
+    performLogout(dispatch);
+}
+
+const performLogout = (dispatch) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     localStorage.removeItem('permissions');
@@ -99,7 +105,6 @@ export const LogoutAction = (dispatch = null) => {
         dispatch(setUser(null));
         dispatch(logout());
     }
-
 }
 
 
@@ -259,6 +264,19 @@ export const SSOLoginAction = (cb) => {
         .then((response) => {
             if (response) {
                 return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+
+export const registerDevice = (payload, cb) => {
+    axios.post('/attendance/register-device', payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data, null);
             }
         })
         .catch(err => {

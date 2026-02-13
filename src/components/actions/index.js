@@ -8,3 +8,5 @@ export * from './CartActions';
 export * from './CustomerActions';
 export * from './NewnotificationsActions';
 export * from './NotificationActions';
+export * from './AttendanceActions';
+export * from './TaxActions';

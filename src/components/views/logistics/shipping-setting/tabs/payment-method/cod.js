@@ -73,7 +73,14 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="percentage" className="col-sm-4 col-form-label  fs-16">Percentage</label>
                     <div className="col-sm-8">
-                        <input type="number" name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="Insert percentage" onChange={formik.handleChange} />
+                        <input type="number"
+                        onWheel={(e) => e.preventDefault()} // scroll disable
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                            }
+                        }} // prevent arrow key changes
+                        name="percentage" value={formik.values.percentage} className={`form-control p-2 ${formik.errors.percentage && formik.touched.percentage && "error"}`} id="percentage" placeholder="Insert percentage" onChange={formik.handleChange} />
                         {formik.errors.percentage && formik.touched.percentage && (
                             <p className=" text-danger">{formik.errors.percentage}</p>
                         )}
@@ -82,7 +89,14 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Amount</label>
                     <div className="col-sm-8">
-                        <input type="number" name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="parcel_weight" placeholder="Insert amount" onChange={formik.handleChange} />
+                        <input type="number"
+                        onWheel={(e) => e.preventDefault()} // scroll disable
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                            }
+                        }} // prevent arrow key changes
+                        name="fixed" value={Math.ceil(formik.values.fixed)} className={`form-control p-2 ${formik.errors.fixed && formik.touched.fixed && "error"}`} id="parcel_weight" placeholder="Insert amount" onChange={formik.handleChange} />
                         {formik.errors.fixed && formik.touched.fixed && (
                             <p className=" text-danger">{formik.errors.fixed}</p>
                         )}
@@ -91,7 +105,14 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">SGD Currency Rate</label>
                     <div className="col-sm-8">
-                        <input type="number" name="sgd_currency_rate" value={formik.values.sgd_currency_rate} className={`form-control p-2 ${formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && "error"}`} id="sgd_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
+                        <input type="number" 
+                        onWheel={(e) => e.preventDefault()} // scroll disable
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                            }
+                        }} // prevent arrow key changes
+                        name="sgd_currency_rate" value={formik.values.sgd_currency_rate} className={`form-control p-2 ${formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && "error"}`} id="sgd_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
                         {formik.errors.sgd_currency_rate && formik.touched.sgd_currency_rate && (
                             <p className=" text-danger">{formik.errors.sgd_currency_rate}</p>
                         )}
@@ -100,7 +121,14 @@ function Cod() {
                 <div className="mb-3 row ">
                     <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">PHP Currency Rate</label>
                     <div className="col-sm-8">
-                        <input type="number" name="php_currency_rate" value={formik.values.php_currency_rate} className={`form-control p-2 ${formik.errors.php_currency_rate && formik.touched.php_currency_rate && "error"}`} id="php_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
+                        <input type="number" 
+                        onWheel={(e) => e.preventDefault()} // scroll disable
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                            }
+                        }} // prevent arrow key changes
+                        name="php_currency_rate" value={formik.values.php_currency_rate} className={`form-control p-2 ${formik.errors.php_currency_rate && formik.touched.php_currency_rate && "error"}`} id="php_currency_rate" placeholder="Insert amount" onChange={formik.handleChange} />
                         {formik.errors.php_currency_rate && formik.touched.php_currency_rate && (
                             <p className=" text-danger">{formik.errors.php_currency_rate}</p>
                         )}

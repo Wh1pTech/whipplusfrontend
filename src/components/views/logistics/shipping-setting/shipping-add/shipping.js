@@ -5,7 +5,7 @@ import * as yup from "yup";
 import Router, { useRouter } from "next/router";
 import { createShippingRatesAction, getShippingRateAction, updateShippingRatesAction } from "@/components/actions/DocumentActions";
 import { Field, FieldArray } from 'formik';
-import { locationsOption, partnerTypeOptions, shippingTypeOptions } from "@/components/constants/AppConstant";
+import { locationsOption, partnerTypeOptions, shippingTypeOptions, CountryOptions } from "@/components/constants/AppConstant";
 import Select from "react-select";
 
 
@@ -59,8 +59,41 @@ function ShippingAdd() {
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
+  // Mapping of country codes to their location values
+  const countryLocationMap = {
+    'MY': ['west_malaysia', 'east_malaysia'],
+    'SG': ['singapore'],
+    'PH': ['philippines'],
+    'ID': ['indonesia'],
+    'TH': ['thailand'],
+    'VN': ['vietnam'],
+    'MM': ['myanmar'],
+    'CL': ['northern_region', 'central_region', 'southern_region', 'austral_region'],
+    'CO': ['caribbean_region', 'pacific_region', 'andean_region', 'orinoquia_region', 'amazon_region'],
+    'JP': ['hokkaido_region', 'tohoku_region', 'kanto_region', 'chubu_region', 'kansai_region', 'chugoku_region', 'shikoku_region', 'kyushu_region', 'okinawa_region'],
+    'MO': ['macau'],
+    'MX': ['mexico'],
+    'AE': ['uae'],
+    'AU': ['new_south_wales', 'victoria', 'queensland', 'south_australia', 'western_australia', 'tasmania'],
+    'HK': ['hong_kong'],
+    'NZ': ['new_zealand'],
+    'US': ['northeast_region', 'southeast_region', 'midwest_region', 'southwest_region', 'west_region', 'pacific_region'],
+    'GB': ['united_kingdom'],
+    'SA': ['riyadh_region', 'makkah_region', 'eastern_province', 'asir_region', 'qassim_region', 'hail_region', 'tabuk_region', 'northern_borders', 'jazan_region', 'najran_region', 'al_bahah_region', 'al_jouf_region']
+  };
+
+  // Function to filter locations based on selected country
+  const getFilteredLocations = (countryCode) => {
+    if (!countryCode) {
+      return locationsOption;
+    }
+    const locationValues = countryLocationMap[countryCode] || [];
+    return locationsOption.filter(location => locationValues.includes(location.value));
+  };
+
   const formik = useFormik({
     initialValues: {
+      country: shippingData && shippingData.country ? shippingData.country : '',
       name: shippingData && shippingData.name ? shippingData.name : '',
       price: shippingData && shippingData.price ? shippingData.price : 0,
       partner_type: shippingData && shippingData.partner_type ? shippingData.partner_type : '1',
@@ -113,6 +146,28 @@ function ShippingAdd() {
             <hr className="py-2" />
             <div className="col-sm-9">
               <div className="mb-3 row ">
+                <label htmlFor="country" className="col-sm-4 col-form-label  fs-14">Country</label>
+                <div className="col-sm-8">
+                  <Select
+                    type="text"
+                    styles={customStyles}
+                    name="country"
+                    className={`${formik.errors.country && formik.touched.country && "error"}`}
+                    id="country"
+                    placeholder="Select country"
+                    value={CountryOptions.find(option => option.value === formik.values.country)}
+                    onChange={(e) => {
+                      formik.setFieldValue('country', e.value);
+                      formik.setFieldValue('name', ''); // Reset location when country changes
+                    }}
+                    options={CountryOptions}
+                  />
+                  {formik.errors.country && formik.touched.country && (
+                    <p className=" text-danger">{formik.errors.country}</p>
+                  )}
+                </div>
+              </div>
+              <div className="mb-3 row ">
                 <label htmlFor="name" className="col-sm-4 col-form-label  fs-14">Name</label>
                 <div className="col-sm-8">
                   <Select
@@ -122,11 +177,12 @@ function ShippingAdd() {
                     className={`${formik.errors.name && formik.touched.name && "error"}`}
                     id="region"
                     placeholder="Select  name"
-                    value={locationsOption.find(option => option.value === formik.values.name)}
+                    value={getFilteredLocations(formik.values.country).find(option => option.value === formik.values.name)}
                     onChange={(e) => {
                       formik.setFieldValue('name', e.value);
                     }}
-                    options={locationsOption}
+                    options={getFilteredLocations(formik.values.country)}
+                    isDisabled={!formik.values.country}
                   />
                   {formik.errors.name && formik.touched.name && (
                     <p className=" text-danger">{formik.errors.name}</p>

@@ -6,6 +6,8 @@ import Select from "react-select";
 import PhoneInput from "react-phone-input-2";
 import parsePhoneNumber from 'libphonenumber-js'
 import { AdminPermission, BranchPermission, FinancePermission, SupervisorPermission, userRole } from "@/components/constants/AppConstant";
+import { useSelector } from "react-redux";
+import can from "@/components/store/can";
 
 const countryInitials = {
     us: 'US',
@@ -31,6 +33,7 @@ const customStyles = {
 function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const phoneInputRef = useRef(null);
     const token = localStorage.getItem('auth_token');
+    const user = useSelector(state => state.data.user);
     const [userData, setUserData] = useState({});
     const [rolesData, setRolesData] = useState([]);
     const [countryCode, setCountryCode] = useState({
@@ -44,14 +47,35 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     const [loading, setLoading] = useState(false);
     const [allPermissions, setAllPermissions] = useState([]);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
+    
+    // Attendance permissions to hide when partner_type is 2 or user is not admin
+    const attendancePermissions = ['access attendance', 'switch attendance on off', 'view branch attendance'];
+    
+    // Check if current user is admin (has both switch attendance and view branch attendance permissions)
+    const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+    
+    // Filter permissions: only show attendance permissions to admin users, and hide if partner_type is 2
+    const filteredPermissions = allPermissions.filter(perm => {
+        // If it's an attendance permission
+        if (attendancePermissions.includes(perm.name)) {
+            // Only show partner_type is not 2
+            return user?.branch?.partner_type != 2;
+        }
+        // Show all other permissions
+        return true;
+    });
 
     async function loadData(data) {
         setLoading(true);
         getAllPermissions(data, (response, err) => {
 
             if (response) {
-                console.log(response.data);
-                setAllPermissions(response.data);
+                // Handle paginated response - permissions array is in response.data.data
+                // If response.data is an array, use it directly, otherwise use response.data.data
+                const permissions = Array.isArray(response.data) 
+                    ? response.data 
+                    : (response.data?.data || response.data || []);
+                setAllPermissions(permissions);
                 // setSelectedPermissions(currentBranch?.user?.all_permissions);
                 setLoading(false);
             } else {
@@ -86,13 +110,18 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                 if (response) {
                     setUserData(response);
                     console.log(response);
-                    setSelectedPermissions(response.permissions);
+                    // Only filter attendance permissions if partner_type is 2 (non-admin users can save attendance permissions)
+                    let loadedPermissions = response.permissions || [];
+                    if (user?.branch?.partner_type == 2) {
+                        loadedPermissions = loadedPermissions.filter(perm => !attendancePermissions.includes(perm));
+                    }
+                    setSelectedPermissions(loadedPermissions);
                 } else {
                     console.log(err);
                 }
             });
         }
-    }, [userId, token]);
+    }, [userId, token, user?.branch?.partner_type]);
 
     const formatString = (str) =>
         str
@@ -132,9 +161,14 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
     }, [token]);
     useEffect(() => {
         if (selectedPermissions) {
-          formik.setFieldValue("permissions", selectedPermissions);
+          // Only filter out attendance permissions if partner_type is 2 (non-admin users can save attendance permissions)
+          let filtered = selectedPermissions;
+          if (user?.branch?.partner_type == 2) {
+            filtered = selectedPermissions.filter(perm => !attendancePermissions.includes(perm));
+          }
+          formik.setFieldValue("permissions", filtered);
         }
-      }, [selectedPermissions]);
+      }, [selectedPermissions, user?.branch?.partner_type]);
       
     const formik = useFormik({
         initialValues: {
@@ -145,11 +179,23 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
             mobile_number: userData && userData.user && userData.user.mobile_number ? userData.user.mobile_number : "",
             permissions: [], // default to array
             user_role: userData && userData.user && userData.user.user_role ? userData.user.user_role : "",
+            device_id: userData && userData.user && userData.user.device_id ? userData.user.device_id : "",
+            number_of_pc: userData && userData.user && userData.user.number_of_pc ? userData.user.number_of_pc : 2,
         },
         enableReinitialize: true,
         validationSchema: schema,
         onSubmit: (values, actions) => {
-            let payload = values;
+            let payload = { ...values };
+            // Filter out attendance permissions if partner_type is 2 or user is not admin
+            const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+            if (user?.branch?.partner_type == 2) {
+                payload.permissions = (payload.permissions || []).filter(
+                    perm => !attendancePermissions.includes(perm)
+                );
+                // Remove device_id and number_of_pc for non-admin users
+                delete payload.device_id;
+                delete payload.number_of_pc;
+            }
             actions.setSubmitting(true);
             UpdateAdminUserAction(userId, payload, (response, err) => {
                 if (response) {
@@ -312,11 +358,42 @@ function UpdateUser({ setShowEdit, showEdit, userId, updateTable }) {
                     </div>
                 </div>
 
+                {isAdminUser && user?.branch?.partner_type != 2 && (
+                    <div className="d-flex flex-row gap-0 flex-wrap column-gap-3">
+                        <div className="mb-1 col-md-5 col-12 flex-fill">
+                            <label htmlFor="device_id" className="col-form-label fs-14">Device ID</label>
+                            <input
+                                type="text"
+                                name="device_id"
+                                value={formik.values.device_id || ''}
+                                className="form-control p-2"
+                                id="device_id"
+                                placeholder="Enter device ID (leave empty to auto-generate)"
+                                onChange={formik.handleChange}
+                            />
+                            <small className="text-muted">Leave empty to auto-generate a unique ID.</small>
+                        </div>
+                        <div className="mb-1 col-md-5 col-12 flex-fill">
+                            <label htmlFor="number_of_pc" className="col-form-label fs-14">Number of PCs</label>
+                            <input
+                                type="number"
+                                name="number_of_pc"
+                                value={formik.values.number_of_pc || 2}
+                                className="form-control p-2"
+                                id="number_of_pc"
+                                placeholder="Max allowed devices"
+                                onChange={formik.handleChange}
+                                min="1"
+                            />
+                        </div>
+                    </div>
+                )}
+
                 <div className="mb-3 col-12 flex-fill">
                     <h4 className="mb-3">Assign Permissions</h4>
                     <div className="row mx-auto mt-3">
                         <div className='row'>
-                            {allPermissions.map((perm) => (
+                            {filteredPermissions.map((perm) => (
                                 <div className="col-4 permission-item mt-2" key={perm.name}>
                                     <div className='form-check'>
                                         <input

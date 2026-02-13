@@ -11,7 +11,7 @@ import { confirmAlert } from "react-confirm-alert";
 import { locationsOption, partnerTypeOptions, shippingTypeOptions } from "@/components/constants/AppConstant";
 import { useSelector } from "react-redux";
 import UserRolePermission from "@/components/commons/UserRolePermission";
-
+import { CountryOptions } from "@/components/constants/AppConstant";
 function ShippingTab() {
   const token = localStorage.getItem('auth_token');
   const [loading, setLoading] = useState(true);
@@ -28,6 +28,13 @@ function ShippingTab() {
   }, [token]);
 
   const columns = [
+    {
+      text: "Country",
+      dataField: 'country',
+      formatter: (cell, row) => {
+        return CountryOptions.find(item => item.value == row.country)?.label
+      },
+    },
     // {
     //   dataField: 'id',
     //   text: '#',

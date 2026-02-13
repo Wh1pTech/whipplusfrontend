@@ -32,9 +32,8 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
   }
 
   useEffect(() => {
-    document.getElementById("discountModalPopup").click();
     if (token) {
-      getDiscounts({}, (response, err) => {
+      getDiscounts({ isProductDiscount: 0, is_active: 1 }, (response, err) => {
         if (response) {
           setDiscounts(response?.data);
         } else {
@@ -45,9 +44,11 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
   }, [token]);
 
   return (
-    <div className="modal modal-lg fade " id="discountModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="discountModalLabel" >
-      <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content">
+    <>
+      <div className="modal-backdrop fade show" onClick={() => setShowDiscountModal(false)}></div>
+      <div className="modal modal-lg fade show" id="discountModal" data-bs-backdrop="true" data-bs-keyboard="true" tabIndex="-1" aria-labelledby="discountModalLabel" style={{ display: 'block' }}>
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
 
           <div className="modal-body">
             <div className=' p-5  d-flex flex-column align-items-center  gap-5 overflow-auto'>
@@ -70,16 +71,16 @@ const DiscountPopup = ({ setShowDiscountModal, setUpdateCart }) => {
               </div>
 
               <div className=' d-flex gap-3 justify-content-between'>
-                <button id="discountModalPopup" disabled={loading} data-bs-toggle="modal" className='d-none' data-bs-target="#discountModal">Noting</button>
-                <button id="closeDiscountModal" disabled={loading} onClick={() => setShowDiscountModal(false)} type="button" className="btn btn-light px-5" data-bs-dismiss="modal">Cancel</button>
-                <button className='btn btn-light  px-5' disabled={loading} onClick={() => handleClickUpdate()}>Update</button>
+                <button id="closeDiscountModal" disabled={loading} onClick={() => setShowDiscountModal(false)} type="button" className="btn btn-light px-5">Cancel</button>
+                <button className='btn btn-primary px-5' disabled={loading} onClick={() => handleClickUpdate()}>Update</button>
               </div>
 
             </div>
           </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

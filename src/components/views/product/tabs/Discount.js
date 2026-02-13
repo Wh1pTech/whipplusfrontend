@@ -69,6 +69,50 @@ const Discount = () => {
 
         },
         {
+            text: 'Is Discount Product',
+            dataField: 'isDiscountProduct',
+            formatter: (cellContent, row) => {
+                return (
+                    <div className=''>
+                        {row?.isDiscountProduct ? 'Yes' : 'No'}
+                    </div>
+                );
+            }
+        },
+        {
+            text: 'Partner Type',
+            dataField: 'partner_type',
+            formatter: (cellContent, row) => {
+                return (
+                    <div className=''>
+                        {row?.partner_type ? 'Yes' : 'No'}
+                    </div>
+                );
+            }
+        },
+        {
+            'text': 'Branches',
+            dataField: 'branches',
+            formatter: (cellContent, row) => {
+                return (
+                    <div className=''>
+                        {row?.branches?.map(branch => branch.business_name).join(', ')}
+                    </div>
+                );
+            }
+        },
+        {
+            text: 'Products',
+            dataField: 'products',
+            formatter: (cellContent, row) => {
+                return (
+                    <div className=''>
+                        {row?.products?.map(product => product.title).join(', ')}
+                    </div>
+                );
+            }
+        },
+        {
             text: 'Action',
             dataField: null,
             formatter: (cellContent, row) => {

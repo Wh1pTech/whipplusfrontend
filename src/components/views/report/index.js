@@ -3,21 +3,20 @@ import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import overlayFactory from 'react-bootstrap-table2-overlay';
-import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, exportTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
-import { confirmAlert } from 'react-confirm-alert';
+import { exportTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
 import Router from 'next/router';
 import Select from 'react-select';
-import { locationsOption, paymentTypeOptions, partnerTypeOptions } from "@/components/constants/AppConstant";
+import { paymentTypeOptions, partnerTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import StatsCard from "@/components/cards/StatsCard";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
-import { json2csv } from 'json-2-csv';
-import fileDownload from 'js-file-download';
-import { toast } from 'react-toastify';
-import CONSTANT from "@/components/api/constants";
 import { useExportManager } from '@/components/export/ExportManager';
+// Reusable components
+import PaymentFilters from "@/components/common/PaymentFilters";
+import PaymentMethodSelector from "@/components/common/PaymentMethodSelector";
+import SalesReportHeader from "@/components/common/SalesReportHeader";
+import { CustomPagination } from "@/components/common";
 
 const customStyles = {
     control: (styles) => ({
@@ -28,10 +27,6 @@ const customStyles = {
     }),
 };
 
-
-function customRound(num) {
-    return parseFloat((Math.round(num / 0.05) * 0.05).toFixed(2));
-}
 
 const Report = () => {
     const [transactions, setTransactions] = useState([]);
@@ -51,7 +46,7 @@ const Report = () => {
     const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
     const pathName = usePathname();
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
-    const { handleExport, isPolling } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
+    const { handleExport } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
 
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
@@ -109,29 +104,7 @@ const Report = () => {
             }
         });
     }
-    const handleCancelOrder = (row) => {
-        confirmAlert({
-            title: 'Order',
-            message: 'Are you sure you want to cancel this order?',
-            buttons: [
-                {
-                    label: 'Yes',
-                    onClick: () =>
-                        deleteTransactionsAction(row.id, (response, err) => {
-                            if (response) {
-                                loadTransactions(tableState);
-                            } else {
-                                console.log(err);
-                            }
-                        })
-                },
-                {
-                    label: 'No',
-                    onClick: () => { }
-                }
-            ]
-        });
-    }
+  
     useEffect(() => {
         if (timeFilter || dateFilter) {
             const newState = { ...tableState };
@@ -189,6 +162,20 @@ const Report = () => {
         }
     };
 
+
+    const formatOrderType = (str) => {
+        if (!str) return '';
+        return str
+        .split('_')
+        .map(word => 
+          // Check if the word is 'rts' (case-insensitive check is safer)
+          word.toLowerCase() == 'rts' 
+            ? 'RTS' 
+            : word.charAt(0).toUpperCase() + word.slice(1)
+        )
+        .join(' ');                      // Join with space: "New Order"
+      };
+
     const columns = [
 
         {
@@ -199,6 +186,11 @@ const Report = () => {
                     </>
                 )
             }
+        },
+        {
+            dataField: 'order_type',
+            text: 'Order Type',
+            formatter: (_, row) => formatOrderType(row?.order?.order_type)
         },
         {
             dataField: 'order_number',
@@ -341,82 +333,6 @@ const Report = () => {
         }
 
     ];
-
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
-
-        const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = Math.ceil(total / perPage);
-
-
-        const renderPages = () => {
-            if (totalPages > 3 && pageWithoutIndication) {
-                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
-                });
-            }
-
-            return pageWithoutIndication.map((p, index) => (
-                <button
-                    key={index}
-                    style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
-                    }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
-                    onClick={() => onPageChange(p.page)}
-                    disabled={p.disabled}
-                >
-                    {p.title}
-                </button>
-            ));
-        };
-
-
-
-        return (
-            <table className='' >
-                <tbody>
-                    <tr className="d-flex justify-content-between p-2  align-items-center ">
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
-                                }}
-                                disabled={currentPage === 1}
-                            >
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                                Previous
-                            </button>
-                        </td>
-                        <td>
-                            <div className="mx-3">
-                                {renderPages()}
-                            </div>
-                        </td>
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
-                                }}
-                                disabled={currentPage === totalPages}
-                            >
-                                Next
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        );
-    };
 
     const onTableChange = async (type, newState) => {
         if (Number(newState.page) === 0) {
@@ -564,172 +480,64 @@ const Report = () => {
             }),
         },
     });
+
+    // --- Stats Cards Configuration ---
+    // 1. Define your data config (Easy to read & maintain)
+    const statsConfig = [
+        { title: "Today Transaction", value: salesData?.todays_sale },
+        { title: "This Week", value: salesData?.weekly_sale },
+        { title: "This Month", value: salesData?.monthly_sale },
+    ];
+
     return (
         <div className="mx-4">
             <div>
-                <div className="d-flex flex-row flex-wrap my-3 gap-3 justify-content-between align-items-center">
-                    <div className="d-flex flex-row flex-wrap gap-3">
-                        <p className="fs-22 fw-bold mb-0">Report</p>
-                        <p className="fs-16 fw-bold align-self-center mb-0">Sales:Summary</p>
+                {/* 1. Header Section */}
+                <SalesReportHeader
+                    user={user}
+                    // Grouping state props helps readability
+                    tableState={tableState}
+                    setTableState={setTableState}
+                    loadTransactions={loadTransactions}
+                    // Filter props
+                    setTimeFilter={setTimeFilter}
+                    setDateFilter={setDateFilter}
+                    partnerTypeOptions={partnerTypeOptions}
+                    selectedPartnerType={selectedPartnerType}
+                    handlePartnerTypeChange={handlePartnerTypeChange}
+                />
+
+                {/* 2. Controls Toolbar (Optimized Layout) */}
+                <div className="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-3 mb-4">
+                    
+                    {/* Left: Status Tabs */}
+                    <div className="flex-grow-0">
+                        <PaymentFilters 
+                            activeFilter={activeFilter} 
+                            setPaymentStatus={setPaymentStatus} 
+                        />
                     </div>
-                    <div className=" d-flex gap-3 align-items-center">
-                        <div className="d-flex gap-2 justify-content-center align-items-center align-self-center">
-                            <span>Time:</span>
-                            <DateRangePicker
-                                ranges={["Today"]}
-                                id="time-filter"
-                                format="HH:mm:ss"
-                                showMeridian
-                                defaultValue={[
-                                    new Date(new Date().setHours(7, 0, 0, 0)),  // ✅ 7:00 AM (Date object)
-                                    new Date(new Date().setHours(22, 0, 0, 0))  // ✅ 7:00 PM (Date object)
-                                ]}
-                                onChange={(e) => {
-                                    if (e === null) {
-                                        setTimeFilter(null);
-                                        const newState = { ...tableState };
-                                        delete newState?.start_time;
-                                        delete newState?.end_time;
-                                        setTableState(newState);
-                                        loadTransactions(newState);
-                                        return;
-                                    }
 
-                                    const formatTime = (date) => {
-                                        const hours = date.getHours().toString().padStart(2, '0');
-                                        const minutes = date.getMinutes().toString().padStart(2, '0');
-                                        const seconds = date.getSeconds().toString().padStart(2, '0');
-                                        return `${hours}:${minutes}:${seconds}`;
-                                    };
-
-                                    const start = formatTime(e[0]);
-                                    const end = formatTime(e[1]);
-                                    setTimeFilter([start, end]);
-                                }}
-                            />
-                        </div>
-                        <div className="d-flex gap-2 justify-content-center align-items-center">
-                            <span>Date:</span>
-                            <DateRangePicker
-                                placement="autoVerticalEnd"
-                                defaultValue={[
-                                    new Date(new Date().setHours(0, 0, 0, 0)),  // ✅ Today at 12:00 AM
-                                    new Date(new Date().setHours(23, 59, 59, 999)) // ✅ Today at 11:59 PM
-                                ]}
-                                onChange={(e) => {
-                                    if (e === null) {
-                                        setDateFilter(null);
-                                        const newState = { ...tableState };
-                                        delete newState?.start_date;
-                                        delete newState?.end_date;
-                                        setTableState(newState);
-                                        loadTransactions(newState);
-                                        return;
-                                    }
-
-                                    // Create new Date objects to avoid mutating the original dates
-                                    const startDate = new Date(e[0]);
-                                    const endDate = new Date(e[1]);
-                                    setDateFilter([startDate, endDate]);
-                                }}
-                            />
-                        </div>
-                        <div className="d-flex gap-2 justify-content-center align-items-center">
-                            <span>Partner Type:</span>
-                            <Select
-                                options={user?.parent_branch_id && user?.branch_id != user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
-                                value={partnerTypeOptions.find(item => item.value === selectedPartnerType)}
-                                onChange={handlePartnerTypeChange}
-                            />
-                        </div>
+                    {/* Right: Method Checkboxes */}
+                    <div className="flex-grow-0">
+                        <PaymentMethodSelector
+                            paymentTypeOptions={paymentTypeOptions}
+                            selectedOptions={selectedOptions}
+                            handleCheckboxChange={handleCheckboxChange}
+                        />
                     </div>
                 </div>
 
-                <div className="d-flex flex-row flex-wrap mb-4 gap-3 justify-content-between align-items-center">
-                    <div className="d-flex flex-row flex-wrap  gap-3">
-                        <div className={`filter-pill ${(paymentStatus === 'All') ? 'active' : ''}`} onClick={() => {
-                            setPaymentStatus('All');
-                            // loadTransactions({
-                            //     ...tableState,
-                            //     status: 'All',
-                            //     page: 1,
-                            // })
-                        }}>All</div>
-                        <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => {
-                            setPaymentStatus('paid');
-                            //     loadTransactions({
-                            //         ...tableState,
-                            //     status: 'paid',
-                            //     page: 1,
-                            // })
-                        }}>Succeeded</button>
-                        <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => {
-                            setPaymentStatus('unpaid');
-                            //         loadTransactions({
-                            //             ...tableState,
-                            //     status: 'unpaid',
-                            //     page: 1,
-                            // })
-                        }} >Unpaid</button>
-                        <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => {
-                            setPaymentStatus('cancelled');
-                            // loadTransactions({
-                            //     ...tableState,
-                            //     status: 'cancelled',
-                            //     page: 1,
-                            // })
-                        }}>Cancelled</button>
-                        <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => {
-                            setPaymentStatus('draft');
-                            // loadTransactions({
-                            //     ...tableState,
-                            //     status: 'draft',
-                            //     page: 1,
-                            // })
-                        }}>Draft</button>
-                    </div>
-                    <div className="d-flex flex-row flex-wrap  gap-3">
-                        {paymentTypeOptions.filter(item => item.value !== 'cod').map((option) => (
-                            <div key={option.value} className="d-flex flex-row flex-wrap gap-1 align-items-center">
-                                <label htmlFor={option.value} className="form-check-label">
-                                    {option.label}
-                                </label>
-                                <input
-                                    id={option.value}
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    value={option.value}
-                                    checked={selectedOptions.includes(option.value)}
-                                    onChange={handleCheckboxChange}
-                                />
-                            </div>
-                        ))}
-                        <div key={'cashondelivery'} className="d-flex flex-row flex-wrap gap-1 align-items-center">
-                            <label htmlFor={'cashondelivery'} className="form-check-label">
-                                CASH ON DELIVERY
-                            </label>
-                            <input
-                                id={'cod'}
-                                type="checkbox"
-                                className="form-check-input"
-                                value={'cashondelivery'}
-                                checked={selectedOptions.includes('cashondelivery')}
-                                onChange={handleCheckboxChange}
+                {/* 3. Stats Grid */}
+                <div className="row g-4 mb-4">
+                    {statsConfig.map((stat, index) => (
+                        <div key={index} className="col-12 col-md-4">
+                            <StatsCard 
+                                title={stat.title} 
+                                amount={stat.value || 0} 
                             />
                         </div>
-                    </div>
-                </div>
-                <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">
-                    <div className="flex-fill ">
-                        <StatsCard title="Today Transaction" amount={salesData?.todays_sale || 0} />
-                    </div>
-                    <div className="flex-fill">
-                        <StatsCard title="This Week" amount={salesData?.weekly_sale || 0} />
-                    </div>
-                    <div className="flex-fill">
-                        <StatsCard title="This Month" amount={salesData?.monthly_sale || 0} />
-                    </div>
-
+                    ))}
                 </div>
             </div>
             <div>
@@ -750,7 +558,7 @@ const Report = () => {
                         data={transactions}
                         columns={columns}
                         pagination={paginationFactory({
-                            pageListRenderer,
+                            pageListRenderer: CustomPagination,
                             hideSizePerPage: true,
                             page: page,
                             sizePerPage: perPage,

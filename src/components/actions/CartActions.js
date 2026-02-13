@@ -16,6 +16,19 @@ export const AddToCartAction = (payload, cb) => {
         })
 };
 
+export const getProductDiscounts = (id, cb) => {
+    axios.get(`/products/${id}/discounts`)
+        .then((response) => {
+            if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
 export const applyDiscount = (payload, cb) => {
 
     axios.post('/discount-apply', payload)
@@ -130,6 +143,20 @@ export const ViewPosCashAmountsAction = (cb) => {
     axios.get('/cash-drawer')
         .then((response) => {
             if (response) {
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}
+
+export const addToCartNewOrderAction = (payload, cb) => {
+    axios.post('/add-to-cart-new-order', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message || 'New order added to cart successfully')
                 return cb(response.data);
             }
         })
