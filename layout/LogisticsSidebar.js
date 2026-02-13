@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import LoginAsModal from "@/components/modals/LoginAsModal";
 import PosClosingCashModal from "@/components/modals/PosClosingCashModal";
 import canAccess from "@/components/store/can";
+import { useUnreadNotificationCount } from "@/components/hooks/useUnreadNotificationCount";
 
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
@@ -19,6 +20,9 @@ const LogisticsSidebar = ({ userData }) => {
     const notAccessibleMenu = localStorage.getItem('active_user_id');
 
     const [usersData, setUsersData] = useState(userData || user);
+    const unreadNotificationCount = useUnreadNotificationCount({
+        enabled: usersData != null && usersData?.role !== ROLE.SUPERADMIN,
+    });
 
     useEffect(() => {
         if (router.query.usersData && pathName.match('/customers') && !(pathName.match('/logistics/customers?loginAs=true'))) {
@@ -150,7 +154,14 @@ const LogisticsSidebar = ({ userData }) => {
                                 </li>}</>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                                    <div className="position-relative">
+                                        <i className="fs-4 bi bi-bell me-2"></i>
+                                        {unreadNotificationCount > 0 && (
+                                            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: "0.65rem", minWidth: "1.1rem" }}>
+                                                {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                                            </span>
+                                        )}
+                                    </div>
                                     <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                             </li>
                             {canAccess('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">

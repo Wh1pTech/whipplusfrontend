@@ -1,7 +1,14 @@
-import React from 'react';
+import dynamic from "next/dynamic";
 
-const Notification = () => {
-    return <div className='text-center h-50 d-flex align-items-center justify-content-center'>Coming Soon...</div>;
-};
+const NotificationListView = dynamic(
+    () => import("../../components/views/notification/NotificationListView"),
+    { ssr: false }
+);
 
-export default Notification;    
+export default function NotificationPage() {
+    return (
+        <div className="container px-4">
+            <NotificationListView />
+        </div>
+    );
+}    

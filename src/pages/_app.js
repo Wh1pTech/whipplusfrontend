@@ -22,7 +22,6 @@ import { ROLE } from '@/components/constants/AppConstant';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../redux/auth/user.slice';
 import ScheltonPageLoading from '@/components/loaders/ScheltonPageLoading';
-
 const Header = dynamic(() => import('../../layout/Header'), {
   ssr: false
 })
