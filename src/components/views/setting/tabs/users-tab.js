@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import filterFactory, { textFilter } from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
-import Router from "next/router";
 import UpdateUser from "./users/Update";
 import CreateUser from "./users/Create";
 import { DeleteAdminUserAction } from "@/components/actions";
@@ -216,7 +215,7 @@ const UsersTab = () => {
     return (<div>
         {!showEdit && <div>
             <div className="mb-3">
-                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true) }}>
+                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true);  setUserId(""); }}>
                     <i className="bi bi-plus fs-4"></i>
                     Add User
                 </button >

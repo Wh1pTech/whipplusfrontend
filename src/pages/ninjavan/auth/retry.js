@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { getNinjaVanOAuthRedirect } from '@/components/actions';
 import { toast } from 'react-toastify';
+import Router from 'next/router';
 
 function NinjaVanAuthRetry() {
   const router = useRouter();
@@ -13,7 +14,7 @@ function NinjaVanAuthRetry() {
     getNinjaVanOAuthRedirect((response, err) => {
       if (response && response.success) {
         if (response.data && response.data.url) {
-          window.location.href = response.data.url;
+          Router.push(response.data.url);
         } else {
           toast.error('No redirect URL received from server');
           setIsLoading(false);
