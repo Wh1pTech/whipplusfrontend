@@ -509,9 +509,11 @@ const Menu = () => {
                             </div>
 
                             {/* Bulk upload controls under the tiles */}
-                            <div className='col-12 col-md-9'>
-                                <BulkOrderUpload onUploadSuccess={() => { loadCartData(); }} />
-                            </div>
+                            {process.env.NEXT_PUBLIC_SHOW_BULK_UPLOAD === 'true' && (
+                                <div className='col-12 col-md-9'>
+                                    <BulkOrderUpload onUploadSuccess={() => { loadCartData(); }} />
+                                </div>
+                            )}
                         </>
                     )}
                 </div>

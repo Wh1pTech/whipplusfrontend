@@ -316,7 +316,7 @@ const OrderSummary = ({
             //     }
             // } else {
             //     console.log("🔍 [PAYMENT FLOW DEBUG] OrderSummary Payment type is NOT card, showing cash modal");
-            //     dispatch(setIsCashModalOpen(true));
+            dispatch(setIsCashModalOpen(true));
             // }
 
             // Reset hidePaymentModal state after processing

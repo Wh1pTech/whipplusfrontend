@@ -175,8 +175,8 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                 dispatch(setOrders(response.orders));
                             }
                             setHidePaymentModal(true);
-                            // setPaymentModalTrigger(prev => prev + 1);
-                            setCartLoading(true);
+                            setPaymentModalTrigger(prev => prev + 1);
+                            setCartLoading(false);
                             toast.success('Payment processed successfully via terminal');
                         } else {
                             setCartLoading(false);
@@ -340,8 +340,8 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                                             dispatch(setOrders(response.orders));
                                                         }
                                                         setHidePaymentModal(true);
-                                                        // setPaymentModalTrigger(prev => prev + 1);
-                                                        setCartLoading(true);
+                                                        setPaymentModalTrigger(prev => prev + 1);
+                                                        setCartLoading(false);
                                                         toast.success('Payment processed successfully via terminal');
                                                     } else {
                                                         setCartLoading(false);
