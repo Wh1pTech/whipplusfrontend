@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { getAttendanceList, getAttendanceBranches, signoutAllUsers } from "@/components/actions/AttendanceActions";
+import { getAttendanceList, getAttendanceBranches, signoutAllUsers, exportAttendance } from "@/components/actions/AttendanceActions";
 import can from "@/components/store/can";
 import { useRouter } from "next/router";
 import { formatToKualaLumpurTime } from "@/utils/dateFormatter";
@@ -24,6 +24,83 @@ const AttendanceListPage = () => {
     const [signoutDate, setSignoutDate] = useState(new Date().toISOString().split('T')[0]);
     const [signoutTime, setSignoutTime] = useState(new Date().toTimeString().slice(0, 5)); // HH:mm format
     const [signingOut, setSigningOut] = useState(false);
+
+    // CSV export modal state
+    const [showCsvModal, setShowCsvModal] = useState(false);
+    const [csvStartDate, setCsvStartDate] = useState(selectedDate);
+    const [csvEndDate, setCsvEndDate] = useState(selectedDate);
+    const [csvDownloading, setCsvDownloading] = useState(false);
+
+    const openCsvModal = () => {
+        setCsvStartDate(selectedDate);
+        setCsvEndDate(selectedDate);
+        setShowCsvModal(true);
+    };
+
+    const closeCsvModal = () => {
+        setShowCsvModal(false);
+    };
+
+    const handleCsvDownloadConfirm = () => {
+        // Validate dates
+        if (csvStartDate && csvEndDate && csvStartDate > csvEndDate) {
+            toast.error('Start date must be before or equal to end date');
+            return;
+        }
+
+        setCsvDownloading(true);
+        toast.info('Preparing download...');
+
+        const params = {
+            start_date: csvStartDate || undefined,
+            end_date: csvEndDate || undefined
+        };
+
+        if (selectedBranch !== 'all') {
+            params.branch_id = selectedBranch;
+        }
+
+        exportAttendance(params, (data, err, headers) => {
+            setCsvDownloading(false);
+            if (err) {
+                console.error('Export error:', err);
+                const errorMessage = err?.response?.data?.message || err?.message || 'Failed to export attendance';
+                toast.error(errorMessage);
+                return;
+            }
+
+            if (!data) {
+                toast.error('No data returned for export');
+                return;
+            }
+
+            const blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            let filename = `attendance_${csvStartDate || 'all'}_${csvEndDate || 'all'}_${selectedBranch === 'all' ? 'all_branches' : selectedBranch}.csv`;
+
+            // Try to read filename from headers if provided
+            try {
+                const disposition = headers && headers['content-disposition'];
+                if (disposition) {
+                    const match = disposition.match(/filename=\"?([^\";]+)\"?/);
+                    if (match) filename = match[1];
+                }
+            } catch (e) {
+                // ignore
+            }
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            toast.success('Downloaded attendance CSV successfully');
+            setShowCsvModal(false);
+        });
+    };
 
     const hasViewBranchAttendance = can('access', 'view branch attendance');
     const hasSwitchAttendance = can('access', 'switch attendance on off');
@@ -291,8 +368,8 @@ const AttendanceListPage = () => {
                 <div className="col-md-4 d-flex align-items-end">
                     <button
                         className="btn btn-primary w-100"
-                        onClick={downloadCSV}
-                        disabled={loading || attendanceData.length === 0}
+                        onClick={openCsvModal}
+                        disabled={loading}
                     >
                         <i className="bi bi-download me-2"></i>
                         Download CSV
@@ -357,6 +434,51 @@ const AttendanceListPage = () => {
                     </div>
                 </div>
             </div>
+
+            {/* CSV Export Modal */}
+            {showCsvModal && (
+                <>
+                    <div className="modal d-block" tabIndex="-1" role="dialog">
+                        <div className="modal-dialog">
+                            <div className="modal-content">
+                                <div className="modal-header">
+                                    <h6 className="mb-0">Export Attendance CSV</h6>
+                                    <button type="button" className="btn-close" onClick={closeCsvModal}></button>
+                                </div>
+                                <div className="modal-body">
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <label className="form-label">Start Date</label>
+                                            <input type="date" className="form-control" value={csvStartDate} onChange={(e) => setCsvStartDate(e.target.value)} />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">End Date</label>
+                                            <input type="date" className="form-control" value={csvEndDate} onChange={(e) => setCsvEndDate(e.target.value)} />
+                                        </div>
+                                    </div>
+                                    {csvStartDate && csvEndDate && csvStartDate > csvEndDate && (
+                                        <div className="text-danger mt-2">Start date must be before or equal to end date.</div>
+                                    )}
+                                </div>
+                                <div className="modal-footer">
+                                    <button className="btn btn-secondary" onClick={closeCsvModal} disabled={csvDownloading}>Cancel</button>
+                                    <button className="btn btn-primary" onClick={handleCsvDownloadConfirm} disabled={csvDownloading || (csvStartDate && csvEndDate && csvStartDate > csvEndDate)}>
+                                        {csvDownloading ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Preparing...
+                                            </>
+                                        ) : (
+                                            'Download CSV'
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="modal-backdrop show"></div>
+                </>
+            )}
 
             <div className="row">
                 <div className="col-12">
