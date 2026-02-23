@@ -181,8 +181,12 @@ const Menu = () => {
 
     // 2. Handle Router Params (Slug/Order ID)
     useEffect(() => {
+        if (!router.isReady) return;
+        if (slug) {
+            setUi(prev => ({ ...prev, currentCategory: slug }));
+        }
         if (slug?.match('cold_chain')) toggleStatus('categoriesLoading', false);
-    }, [slug, toggleStatus]);
+    }, [slug, toggleStatus, router.isReady]);
 
     useEffect(() => {
         if (order_id) {
@@ -255,9 +259,15 @@ const Menu = () => {
 
     // --- Action Handlers ---
 
-    const handleCategoryChange = (slug) => {
-        setUi(prev => ({ ...prev, currentCategory: slug }));
-    };
+    const handleCategoryChange = useCallback((val) => {
+        setUi(prev => ({ ...prev, currentCategory: val }));
+        if (val) {
+            router.push({ pathname: router.pathname, query: { ...router.query, slug: val } }, undefined, { shallow: true });
+        } else {
+            const { slug: removed, ...restQuery } = router.query;
+            router.push({ pathname: router.pathname, query: restQuery }, undefined, { shallow: true });
+        }
+    }, [router]);
 
     const handleOrderAdded = useCallback(() => {
         setUi(prev => ({ ...prev, isCategoryDisabled: false, currentCategory: null }));
@@ -275,13 +285,13 @@ const Menu = () => {
                 nextSlug = upSellCat?.slug;
             }
 
+            handleCategoryChange(nextSlug);
             setUi(prev => ({
                 ...prev,
-                currentCategory: nextSlug,
                 isCategoryDisabled: true
             }));
         });
-    }, [loadCartData, data.categories]);
+    }, [loadCartData, data.categories, handleCategoryChange]);
 
     const handleCancelOrder = useCallback(() => {
         const id = activeOrderId;
@@ -509,7 +519,7 @@ const Menu = () => {
                             </div>
 
                             {/* Bulk upload controls under the tiles */}
-                            {process.env.NEXT_PUBLIC_SHOW_BULK_UPLOAD === 'true' && (
+                            {(process.env.NEXT_PUBLIC_SHOW_BULK_UPLOAD === 'true' && !ui.currentCategory) && (
                                 <div className='col-12 col-md-9'>
                                     <BulkOrderUpload onUploadSuccess={() => { loadCartData(); }} />
                                 </div>
@@ -640,7 +650,8 @@ const Menu = () => {
                             onOrderAdded={handleOrderAdded}
                             onOrderDeleted={() => {
                                 loadCartData();
-                                setUi(prev => ({ ...prev, currentCategory: null, isCategoryDisabled: false }));
+                                handleCategoryChange(null);
+                                setUi(prev => ({ ...prev, isCategoryDisabled: false }));
                             }}
                             selectedCategory={ui.currentCategory}
                         />

@@ -152,7 +152,7 @@ const Product = ({ category, onOrderAdded, details }) => {
             }
         }
     }
-    useEffect(()=>{
+    useEffect(() => {
         loadCartData();
     }, [details]);
     const loadCartData = () => {
@@ -162,14 +162,16 @@ const Product = ({ category, onOrderAdded, details }) => {
             setAddedItems(details);
             console.log('details', details);
             setLoadOrder(false);
-            setOrdersData(details.orders);
-            localStorage.setItem('order_number', details.order.order_number);
+            setOrdersData(details?.orders || []);
+            if (details?.order?.order_number) {
+                localStorage.setItem('order_number', details.order.order_number);
+            }
             setRtsAmount(details?.order?.rts_amount || 0);
             setTrackingNumber(details?.order?.ninja_order_id || '');
             setColdChainAmount(details?.order?.cold_chain_amount || 0);
             dispatch(setActiveOrderItems(details?.order?.quantity || 0));
             dispatch(setActiveOrderData(details?.order));
-            dispatch(setOrders(details?.orders));
+            dispatch(setOrders(details?.orders || []));
 
         }
         // ViewAddedCartAction((response, err) => {
@@ -177,7 +179,7 @@ const Product = ({ category, onOrderAdded, details }) => {
         //         setAddedItems(response.data);
         //         setLoadOrder(false);
         //         setOrdersData(response.data.orders);
-              
+
 
         //     } else {
         //         console.log(err);
@@ -273,44 +275,44 @@ const Product = ({ category, onOrderAdded, details }) => {
     return (
         <div className=' d-flex flex-row flex-wrap h-auto' style={{ margin: '5px 25px 5px 25px' }}>
             <div className='pt-4 col-md-12 col-sm-6 col-12'>
-            {slug?.match('rts') && <div className="w-100">
+                {slug?.match('rts') && <div className="w-100">
                     <div className="border rounded-3 p-4">
                         <p className='fs-20 fw-bold mb-4'>RTS Details</p>
-                        
+
                         <div className="mb-3 row g-3">
                             <div className="col-12">
                                 <div className="row g-2">
                                     <label className="col-2 col-form-label fs-16">Tracking Number</label>
                                     <div className="col-10">
-                                        <input 
-                                            type="text" 
-                                            className="form-control p-2" 
-                                            placeholder="Enter Tracking Number" 
-                                            value={trackingNumber} 
-                                            onChange={(e) => setTrackingNumber(e.target.value)} 
+                                        <input
+                                            type="text"
+                                            className="form-control p-2"
+                                            placeholder="Enter Tracking Number"
+                                            value={trackingNumber}
+                                            onChange={(e) => setTrackingNumber(e.target.value)}
                                         />
                                     </div>
                                 </div>
                             </div>
-                    
+
                             <div className="col-12">
                                 <div className="row g-2">
                                     <label className="col-2 col-form-label fs-16">Amount</label>
                                     <div className="col-10">
-                                        <input 
-                                            type="number" 
+                                        <input
+                                            type="number"
                                             onWheel={(e) => e.preventDefault()} // scroll disable
-                                            className="form-control p-2" 
-                                            placeholder="Enter Amount" 
-                                            min={0} 
-                                            value={rtsAmount} 
-                                            onChange={(e) => setRtsAmount(e.target.value)} 
+                                            className="form-control p-2"
+                                            placeholder="Enter Amount"
+                                            min={0}
+                                            value={rtsAmount}
+                                            onChange={(e) => setRtsAmount(e.target.value)}
                                         />
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div className="text-end">
                             <button className="btn btn-primary px-5" disabled={loadRtsAmount} onClick={() => handleSaveRtsAmount()}>Add</button>
                         </div>
@@ -320,26 +322,26 @@ const Product = ({ category, onOrderAdded, details }) => {
                 {slug?.match('cold_chain') && <div className="w-100">
                     <div className="border rounded-3 p-4">
                         <p className='fs-20 fw-bold mb-4'>Cold Chain Details</p>
-                        
+
                         <div className="mb-3 row g-3">
                             <div className="col-12">
                                 <div className="row g-2">
                                     <label className="col-2 col-form-label fs-16">Amount</label>
                                     <div className="col-10">
-                                        <input 
-                                            type="number" 
+                                        <input
+                                            type="number"
                                             onWheel={(e) => e.preventDefault()} // scroll disable
-                                            className="form-control p-2" 
-                                            placeholder="Enter Amount" 
-                                            min={0} 
-                                            value={coldChainAmount} 
-                                            onChange={(e) => setColdChainAmount(e.target.value)} 
+                                            className="form-control p-2"
+                                            placeholder="Enter Amount"
+                                            min={0}
+                                            value={coldChainAmount}
+                                            onChange={(e) => setColdChainAmount(e.target.value)}
                                         />
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div className="mb-3 row g-3">
                             <div className="col-12">
                                 <div className="row g-2">
@@ -362,7 +364,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div className="text-end">
                             <button className="btn btn-primary px-5" disabled={loadColdChainAmount} onClick={() => handleSaveColdChainAmount()}>Next</button>
                         </div>
@@ -377,7 +379,7 @@ const Product = ({ category, onOrderAdded, details }) => {
                         flexDirection: 'column',
                     }}>
                         <InfiniteScroll
-                            loader={loading &&( !slug?.match('cold_chain')) ? <div className="d-flex flex-row flex-wrap gap-3">
+                            loader={loading && (!slug?.match('cold_chain')) ? <div className="d-flex flex-row flex-wrap gap-3">
 
                                 {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
                                     <ScheltonProductCard />
@@ -465,7 +467,7 @@ const Product = ({ category, onOrderAdded, details }) => {
 
                                     </div>
                                 })}
-                                {productsListData.length === 0 && !loading && !slug?.match('rts')&& !slug?.match('cold_chain') && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
+                                {productsListData.length === 0 && !loading && !slug?.match('rts') && !slug?.match('cold_chain') && !categoryData?.is_upsell && <div className="w-100"> <div className="text-center mx-auto"><h3 className="mt-3">No data found</h3></div> </div>}
                             </div>
                         </InfiniteScroll>
                     </div >
