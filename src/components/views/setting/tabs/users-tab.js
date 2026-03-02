@@ -9,6 +9,7 @@ import UpdateUser from "./users/Update";
 import CreateUser from "./users/Create";
 import { DeleteAdminUserAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
+import can from "@/components/store/can";
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
@@ -94,10 +95,10 @@ const UsersTab = () => {
             csvExport: false,
             formatter: (cell, row) => {
                 return <>
-                    <div className="d-flex gap-2">
+                    {can('access', 'edit users') && <div className="d-flex gap-2">
                         <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-3 btn-outline-secondary text-dark">Edit</button>
                         <button onClick={() => { handleDeleteUserAction(row.id) }} className="btn px-2 btn-primary">Delete</button>
-                    </div>
+                    </div>}
 
                 </>
             },
@@ -213,9 +214,9 @@ const UsersTab = () => {
     };
 
     return (<div>
-        {!showEdit && <div>
+        {!showEdit && can('access', 'create users') && <div>
             <div className="mb-3">
-                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true);  setUserId(""); }}>
+                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true); setUserId(""); }}>
                     <i className="bi bi-plus fs-4"></i>
                     Add User
                 </button >
@@ -252,8 +253,8 @@ const UsersTab = () => {
             </div>
         </div >
         }
-        {showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
-        {showEdit && !userId && <div><CreateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} updateTable={() => updateTable()} /></div>}
+        {can('access', 'update users') && showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
+        {can('access', 'create users') && showEdit && !userId && <div><CreateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} updateTable={() => updateTable()} /></div>}
     </div>
     )
 }

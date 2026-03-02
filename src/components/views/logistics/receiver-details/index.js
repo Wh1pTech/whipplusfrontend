@@ -164,7 +164,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             delivery_type: receivingAddress && receivingAddress.delivery_type ? (receivingAddress.delivery_type === 1 || receivingAddress.delivery_type === "1" || receivingAddress.delivery_type === true) ? 1 : 0 : 0,
             instructions: receivingAddress && receivingAddress.instructions ? (receivingAddress.instructions || '') : '',
             is_dangerous: receivingAddress && receivingAddress.is_dangerous ? (receivingAddress.is_dangerous === 1 || receivingAddress.is_dangerous === "1" || receivingAddress.is_dangerous === true) ? 1 : 0 : 0,
-            cod_price: receivingAddress && receivingAddress.cod_price ? receivingAddress.cod_price : 0,
+            cod_price: receivingAddress && receivingAddress.cod_price && parseFloat(receivingAddress.cod_price) > 0 ? parseFloat(receivingAddress.cod_price) : 0,
             minimum_payable_amount: receivingAddress && receivingAddress.minimum_payable_amount ? receivingAddress.minimum_payable_amount : 0,
             cod_collection_value: receivingAddress && receivingAddress.cod_collection_value ? receivingAddress.cod_collection_value : 0,
             bank_name: receivingAddress && receivingAddress.bank_name ? (receivingAddress.bank_name || '') : '',
@@ -206,6 +206,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             })(),
             declaration_name: receivingAddress && receivingAddress.declaration_name ? receivingAddress.declaration_name : '',
             declaration_agreed_at: receivingAddress && receivingAddress.declaration_agreed_at ? receivingAddress.declaration_agreed_at : '',
+            is_cod: receivingAddress && receivingAddress.is_cod ? (receivingAddress.is_cod === 1 || receivingAddress.is_cod === "1" || receivingAddress.is_cod === true) ? 1 : 0 : 0,
             product_item: (() => {
                 let value = receivingAddress && receivingAddress.product_item ? (typeof receivingAddress.product_item === 'object' ? receivingAddress.product_item.value : receivingAddress.product_item) : '';
                 // Handle null values
@@ -1235,19 +1236,23 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                         <label htmlFor="street_name" className="col-2 col-form-label fs-16">COD</label>
                                                         <div className="col-10 form-check form-switch">
                                                             <input
+                                                                id="is_cod"
+                                                                name="is_cod"
+                                                                className={`form-check-input ${formik.errors.is_cod && formik.touched.is_cod && "error"} mt-0 cursor-pointer p-2`}
                                                                 type="checkbox"
-                                                                name="delivery_type"
-                                                                className="form-check-input me-2"
-                                                                role="switch"
-                                                                checked={formik.values.delivery_type === 1 || formik.values.delivery_type === true}
-                                                                disabled={!isCodCountry || showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1)}
-                                                                onChange={(e) => formik.setFieldValue('delivery_type', e.target.checked ? 1 : 0)}
+                                                                checked={formik.values.is_cod === 1 || formik.values.is_cod === true || formik.values.is_cod === "1"}
+                                                                disabled={!isCodCountry || showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1) || (formik.values.service_provider === 'UPS')}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.checked ? 1 : 0;
+                                                                    formik.setFieldValue('is_cod', val);
+                                                                    formik.setFieldValue('delivery_type', val);
+                                                                }}
                                                             />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.is_cod === 1 || formik.values.is_cod === true || formik.values.is_cod === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -1263,17 +1268,22 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                             }
                                                                         }} // prevent arrow key changes
                                                                         onFocus={(e) => {
-                                                                            if (formik.values.cod_price === 0 || e.target.value === '0') {
+                                                                            console.log("cod_price onFocus! formik state:", formik.values.cod_price, "| typeof:", typeof formik.values.cod_price, "| Input value:", e.target.value);
+                                                                            if (formik.values.cod_price == 0 || e.target.value == 0) {
+                                                                                console.log("cod_price cleared due to 0 check");
                                                                                 formik.setFieldValue('cod_price', '');
                                                                             }
                                                                         }}
                                                                         name="cod_price"
                                                                         className={`form-control p-2 ${formik.errors.cod_price && formik.touched.cod_price && "error"}`}
-                                                                        value={formik.values.cod_price}
-                                                                        onChange={formik.handleChange}
+                                                                        value={formik.values.cod_price == 0 ? '' : formik.values.cod_price}
+                                                                        onChange={(e) => {
+                                                                            console.log("cod_price onChange! typed value:", e.target.value);
+                                                                            formik.handleChange(e);
+                                                                        }}
                                                                         placeholder="Enter price"
                                                                         min="0"
-                                                                        step="1"
+                                                                        step="any"
                                                                     />
                                                                     {formik.errors.cod_price && formik.touched.cod_price && (
                                                                         <p className="text-danger">{formik.errors.cod_price}</p>
@@ -1332,7 +1342,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>}
                                                 </>
                                             )}
-                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.is_cod === 1 || formik.values.is_cod === true || formik.values.is_cod === "1") && (
                                                 <div className="mb-3 row g-3">
                                                     <div className='col-md-6'>
                                                         <div className="row g-2">
@@ -1358,7 +1368,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </div>)}
 
-                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.is_cod === 1 || formik.values.is_cod === true || formik.values.is_cod === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -1557,10 +1567,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 <input
                                                                     type="checkbox"
                                                                     name="cold_chain_enabled"
-                                                                    className="form-check-input me-2"
-                                                                    role="switch"
+                                                                    className={`form-check-input ${formik.errors.cold_chain_enabled && formik.touched.cold_chain_enabled && "error"} mt-0 cursor-pointer p-2`}
                                                                     checked={formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1}
-                                                                    disabled={showDeclarationPopup}
+                                                                    disabled={showDeclarationPopup || (formik.values.service_provider === 'UPS')}
                                                                     onChange={(e) => {
                                                                         formik.setFieldValue('cold_chain_enabled', e.target.checked);
                                                                         if (!e.target.checked) {

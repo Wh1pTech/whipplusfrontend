@@ -61,14 +61,34 @@ const buildRatePayload = (values, branch) => JSON.stringify({
             RequestOption: 'Shop',
             TransactionReference: { CustomerContext: 'CustomerContext' },
         },
+        CustomerClassification: {
+            Code: '01',
+            Description: 'Daily Rates',
+        },
         Shipment: {
+            PaymentDetails: {
+                ShipmentCharge: [
+                    {
+                        Type: '01',
+                        BillShipper: {
+                            AccountNumber: '',
+                        },
+                    },
+                ],
+            },
+            DeliveryTimeInformation: {
+                PackageBillType: '07'
+            },
+            ShipmentRatingOptions: {
+                NegotiatedRatesIndicator: 'Y'
+            },
             Shipper: {
                 Name: branch?.name || 'NinjaVanHQ',
                 ShipperNumber: '',
                 Address: {
                     AddressLine: [branch?.business_address || branch?.address || ''],
                     City: branch?.city || '',
-                    StateProvinceCode: getUPSStateCode(branch?.state),
+                    // StateProvinceCode: getUPSStateCode(branch?.state),
                     PostalCode: branch?.post_code || branch?.postcode || '',
                     CountryCode: branch?.country || 'MY',
                 },
@@ -78,7 +98,7 @@ const buildRatePayload = (values, branch) => JSON.stringify({
                 Address: {
                     AddressLine: [values.street_name || '', values.street_name_2 || ''].filter(Boolean),
                     City: values.city || '',
-                    StateProvinceCode: getUPSStateCode(values.state),
+                    // StateProvinceCode: getUPSStateCode(values.state),
                     PostalCode: values.postcode || '',
                     CountryCode: values.country || 'MY',
                 },
@@ -88,7 +108,7 @@ const buildRatePayload = (values, branch) => JSON.stringify({
                 Address: {
                     AddressLine: [branch?.business_address || branch?.address || ''],
                     City: branch?.city || '',
-                    StateProvinceCode: getUPSStateCode(branch?.state),
+                    // StateProvinceCode: getUPSStateCode(branch?.state),
                     PostalCode: branch?.post_code || branch?.postcode || '',
                     CountryCode: branch?.country || 'MY',
                 },
@@ -106,6 +126,28 @@ const buildRatePayload = (values, branch) => JSON.stringify({
                     UnitOfMeasurement: { Code: 'KGS', Description: 'Kilograms' },
                     Weight: values.parcel_weight ? String(values.parcel_weight) : '1',
                 },
+                ...(values.cold_chain_enabled == 1 ||
+                    values.cold_chain_enabled === true ||
+                    values.cold_chain_enabled === '1'
+                    ? {
+                        // TODO: Uncomment when UPS account is eligible for Dry Ice shipping
+                        /*
+                        PackageServiceOptions: {
+                            DryIce: {
+                                RegulationSet: 'CFR',
+                                DryIceWeight: {
+                                    UnitOfMeasurement: {
+                                        Code: '01',
+                                        Description: 'LBS',
+                                    },
+                                    Weight: values.parcel_weight ? String(values.parcel_weight) : '1',
+                                },
+                                AuditRequired: '',
+                            },
+                        },
+                        */
+                    }
+                    : {}),
             },
         },
     },
@@ -168,6 +210,7 @@ export const useUPSRating = (formik, branch) => {
         formik.values.width,
         formik.values.height,
         formik.values.parcel_weight,
+        formik.values.cold_chain_enabled,
     ]);
 
     const handleFetchUPSRating = useCallback(async () => {

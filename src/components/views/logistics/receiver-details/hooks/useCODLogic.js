@@ -9,6 +9,7 @@ export const useCODLogic = (formik, activeOrderData) => {
 
     const resetCodFields = useCallback(() => {
         formik.setFieldValue('delivery_type', 0);
+        formik.setFieldValue('is_cod', 0);
         formik.setFieldValue('cod_price', 0);
         formik.setFieldValue('cod_collection_value', 0);
         formik.setFieldValue('minimum_payable_amount', 0);
@@ -29,7 +30,7 @@ export const useCODLogic = (formik, activeOrderData) => {
 
     // Handle payment method selection and reset fields on delivery type change
     useEffect(() => {
-        if (formik.values.delivery_type) {
+        if (formik.values.is_cod) {
             handlePaymentMethodSelection("cod");
         } else {
             handlePaymentMethodSelection("cash");
@@ -42,18 +43,18 @@ export const useCODLogic = (formik, activeOrderData) => {
             delete errors.minimum_payable_amount;
             formik.setErrors(errors);
         }
-    }, [formik.values.delivery_type, handlePaymentMethodSelection]);
+    }, [formik.values.is_cod, handlePaymentMethodSelection]);
 
     // Reset COD fields if country is not supported
     useEffect(() => {
-        if (!isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1")) {
+        if (!isCodCountry && (formik.values.is_cod === 1 || formik.values.is_cod === true || formik.values.is_cod === "1")) {
             resetCodFields();
         }
-    }, [isCodCountry, formik.values.delivery_type, formik.values.country, resetCodFields]);
+    }, [isCodCountry, formik.values.is_cod, formik.values.country, resetCodFields]);
 
     // Fetch payment methods (COD rate)
     useEffect(() => {
-        if (!!formik?.values?.delivery_type) {
+        if (!!formik?.values?.is_cod) {
             let paylaod = {
                 payment_method: 'cod'
             }
@@ -63,11 +64,11 @@ export const useCODLogic = (formik, activeOrderData) => {
                 }
             });
         }
-    }, [formik?.values?.delivery_type]);
+    }, [formik?.values?.is_cod]);
 
     // Calculate COD fields
     useEffect(() => {
-        if (!!formik?.values?.delivery_type) {
+        if (!!formik?.values?.is_cod) {
             if (formik?.values?.cod_price && codRate) {
                 let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
                 let fixedAmount = parseFloat(codRate.fixed);
@@ -91,12 +92,12 @@ export const useCODLogic = (formik, activeOrderData) => {
             formik.setFieldValue('cod_collection_value', 0);
             formik.setFieldValue('minimum_payable_amount', 0);
         }
-    }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
+    }, [formik?.values?.cod_price, codRate, formik?.values?.is_cod, formik?.values?.country]);
 
     // Disable COD when cold chain is enabled
     useEffect(() => {
         if (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1) {
-            if (formik.values.delivery_type === 1 || formik.values.delivery_type === true) {
+            if (formik.values.is_cod === 1 || formik.values.is_cod === true) {
                 resetCodFields();
             }
         }
