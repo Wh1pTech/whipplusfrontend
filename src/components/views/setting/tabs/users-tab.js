@@ -9,6 +9,7 @@ import UpdateUser from "./users/Update";
 import CreateUser from "./users/Create";
 import { DeleteAdminUserAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
+import can from "@/components/store/can";
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
