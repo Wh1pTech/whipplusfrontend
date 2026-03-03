@@ -248,6 +248,7 @@ export const locationsOption = [
     { value: "chugoku_region", label: "CHUGOKU REGION" },
     { value: "shikoku_region", label: "SHIKOKU REGION" },
     { value: "kyushu_region", label: "KYUSHU REGION" },
+    { value: "okinawa_region", label: "OKINAWA REGION" },
     
     // Macau
     { value: "macau", label: "MACAU" },
@@ -370,6 +371,11 @@ export const AdminPermission = [
     'view settings',  'edit settings',
     'close your day',
     'open your day',
+
+    // Attendance
+    'access attendance',
+    'switch attendance on off',
+    'view branch attendance',
 ];
 
 
@@ -424,8 +430,29 @@ export const SupervisorPermission = [
 ];
 
 export const BranchPermission = [
+    'open your day',
+    'view settings',
+    'update orders',
+    'create transactions',
+    'export reports',
+    'switch branches',
+    'view products',
+    'create orders',
+    'view transactions',
+    'view sales report',
+    'delete customers',
+    'close your day',
+    'access attendance',
+    'edit settings',
+    'view orders',
+    'cancel orders',
+    'refund transactions',
+    'view users',
+    'view customers',
+    'view discount',
     'view branches',
     'manage branches',
+    'access attendance',
 ];
 
 

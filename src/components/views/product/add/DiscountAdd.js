@@ -140,12 +140,13 @@ const DiscountAdd = () => {
       if (response) {
         let products = []
         response.data.map(item => {
-          if (item.categories.some(category => category.is_upsell == 1)) {
-            products.push({
-              value: item.id,
-              label: item.title
-            })
-          }
+          products.push({
+            value: item.id,
+            label: item.title
+          })
+          // if (item.categories.some(category => category.is_upsell == 1)) {
+   
+          // }
         })
         setListOfProducts(products)
       }
@@ -166,7 +167,7 @@ const DiscountAdd = () => {
             branches: response.branches?.map(el => ({ value: el?.id, label: el?.business_name })) || [],
             products: response.products?.map(el => ({ value: el?.id, label: el?.title })) || [],
             partner_type: response.partner_type,
-            isDiscountProduct: response.isDiscountProduct,
+            isDiscountProduct: typeof response.isDiscountProduct === 'boolean' ? (response.isDiscountProduct ? 1 : 0) : response.isDiscountProduct,
           });
         } else {
           console.log(err);

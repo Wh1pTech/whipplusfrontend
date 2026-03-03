@@ -1,10 +1,10 @@
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
+import { createCustomerAddressAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { bankNameOptions, CountryOptions, getPhoneValidation } from '@/components/constants/AppConstant';
+import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
@@ -12,7 +12,7 @@ import moment from 'moment';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
-import { renderProductCategories } from '@/utils/productCategories';
+import { productCategories } from '@/utils/productCategories';
 
 const customStyles = {
     control: (styles) => ({
@@ -72,6 +72,18 @@ const customStyles = {
         color: '#666'
     })
 };
+
+// Transform product categories for react-select with groups
+const getProductCategoriesOptions = () => {
+    return productCategories.map((category) => ({
+        label: category.label,
+        options: category.options.map((option) => ({
+            value: option,
+            label: option
+        }))
+    }));
+};
+
 const createValidationSchema = (country) => {
     return yup.object().shape({
         mobile_number: yup.string()
@@ -83,14 +95,23 @@ const createValidationSchema = (country) => {
         city: yup.string().required('City is  required '),
         state: yup.string().required('State is  required '),
         country: yup.string().required('Country is  required '),
-        parcel_weight: yup.number().typeError('Weight must be a number').required('Weight is  required '),
-        cod_price: yup.string().when('delivery_type', {
+        parcel_weight: yup.number()
+            .typeError('Weight must be a number')
+            .positive('Weight must be greater than zero')
+            .required('Weight is  required '),
+        cod_price: yup.number().when('delivery_type', {
             is: 1,
-            then: () => yup.string().required('Price is required')
+            then: () => yup.number()
+                .typeError('Price must be a number')
+                .positive('Price must be greater than zero')
+                .required('Price is required')
         }),
         minimum_payable_amount: yup.string().when('delivery_type', {
             is: 1,
-            then: () => yup.string().required('Minimum Payable Amount is required')
+            then: () => yup.number()
+                .typeError('Minimum Payable Amount must be a number')
+                .positive('Minimum Payable Amount must be greater than zero')
+                .required('Minimum Payable Amount is required')
         }),
         bank_name: yup.string().when('delivery_type', {
             is: 1,
@@ -244,7 +265,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             mobile_number: receivingAddress && receivingAddress.mobile_number ? (receivingAddress.mobile_number || '') : '',
             name: receivingAddress && receivingAddress.name ? (receivingAddress.name || '') : '',
             email: receivingAddress && receivingAddress.email ? (receivingAddress.email || '') : '',
-            area: receivingAddress && receivingAddress.area ? (receivingAddress.area || '') : '',
+            // area: receivingAddress && receivingAddress.area ? (receivingAddress.area || '') : '',
             street_name: receivingAddress && receivingAddress.street_name ? (receivingAddress.street_name || '') : '',
             street_name_2: receivingAddress && receivingAddress.street_name_2 ? (receivingAddress.street_name_2 || '') : '',
             postcode: receivingAddress && receivingAddress.postcode ? (receivingAddress.postcode || '') : '',
@@ -357,6 +378,17 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             if (!values.cold_chain_enabled) {
                 payload.cold_chain_amount = 0;
                 payload.temperature_range = '';
+            } else {
+                // Disable COD when cold chain is enabled
+                payload.delivery_type = 0;
+                payload.cod_price = 0;
+                payload.cod_collection_value = 0;
+                payload.minimum_payable_amount = 0;
+                payload.bank_name = '';
+                payload.bank_account_number = '';
+                payload.bank_account_name = '';
+                payload.ssm = '';
+                payload.ic = '';
             }
             // Items handling based on declaration and country (PH/SG)
             // if (!values.declaration_form) {
@@ -449,6 +481,20 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }, 1000);
         }
     });
+
+    const codSupportedCountries = ['MY', 'SG', 'PH'];
+    const isCodCountry = codSupportedCountries.includes(formik.values.country);
+    const resetCodFields = () => {
+        formik.setFieldValue('delivery_type', 0);
+        formik.setFieldValue('cod_price', 0);
+        formik.setFieldValue('cod_collection_value', 0);
+        formik.setFieldValue('minimum_payable_amount', 0);
+        formik.setFieldValue('bank_name', '');
+        formik.setFieldValue('bank_account_number', '');
+        formik.setFieldValue('bank_account_name', '');
+        formik.setFieldValue('ssm', '');
+        formik.setFieldValue('ic', '');
+    };
     useImperativeHandle(ref, () => ({
         submit: () => {
             formik.handleSubmit();
@@ -584,7 +630,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         mobile_number: rest.mobile_number,
                         name: rest.name,
                         email: rest.email,
-                        area: rest.area,
+                        // area: rest.area,
                         street_name: rest.street_name,
                         street_name_2: rest.street_name_2,
                         postcode: rest.postcode,
@@ -660,7 +706,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     setLoading(false);
                     formik.setFieldValue('name', '');
                     formik.setFieldValue('email', '');
-                    formik.setFieldValue('area', '');
+                    // formik.setFieldValue('area', '');
                     formik.setFieldValue('street_name', '');
                     formik.setFieldValue('street_name_2', '');
                     formik.setFieldValue('postcode', '');
@@ -868,15 +914,39 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             if (option) {
                 setLoading(true);
             }
+            console.log('option', option);
             GetState(parseInt(option.id)).then((result) => {
                 setLoading(false);
+                console.log('result', result);
                 let states = result.map((item) => {
                     return {
                         value: item.name,
                         label: item.name
                     }
                 })
-                setStateOptions(states);
+                if (states.length > 0) {
+                    setStateOptions(states);
+                } else if (formik.values.country == 'JP') {
+                    setStateOptions([ // Japan - Based on seeder regions
+                        { value: "hokkaido_region", label: "HOKKAIDO REGION" },
+                        { value: "tohoku_region", label: "TOHOKU REGION" },
+                        { value: "kanto_region", label: "KANTO REGION" },
+                        { value: "chubu_region", label: "CHUBU REGION" },
+                        { value: "kansai_region", label: "KANSAI REGION" },
+                        { value: "chugoku_region", label: "CHUGOKU REGION" },
+                        { value: "shikoku_region", label: "SHIKOKU REGION" },
+                        { value: "kyushu_region", label: "KYUSHU REGION" },
+                        { value: "okinawa_region", label: "OKINAWA REGION" },
+                        { value: "izu_islands", label: "IZU ISLANDS" },
+                        { value: "ogasawara_islands", label: "OGAWARA ISLANDS" },
+                      ]);
+                } else if (formik.values.country == 'MO') {
+                    setStateOptions([ // Macau - Based on seeder regions
+                        { value: "macau", label: "MACAU" }
+                      ]);
+                } else {
+                    setStateOptions([]);
+                }
             });
         }
     }, [formik.values.country]);
@@ -911,6 +981,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setErrors(errors);
         }
     }, [formik.values.delivery_type]);
+
+    useEffect(() => {
+        if (!isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1")) {
+            resetCodFields();
+        }
+    }, [isCodCountry, formik.values.delivery_type, formik.values.country]);
     useEffect(() => {
         if (!!formik?.values?.delivery_type) {
             let paylaod = {
@@ -949,6 +1025,15 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setFieldValue('minimum_payable_amount', 0);
         }
     }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
+
+    // Disable COD when cold chain is enabled
+    useEffect(() => {
+        if (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1) {
+            if (formik.values.delivery_type === 1 || formik.values.delivery_type === true) {
+                resetCodFields();
+            }
+        }
+    }, [formik.values.cold_chain_enabled]);
 
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
@@ -1625,18 +1710,26 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     <div className="row g-2">
                                                         <label className="col-4 col-form-label fs-16">Product Item</label>
                                                         <div className="col-8">
-                                                            <select
+                                                            <Select
                                                                 name="product_item"
-                                                                className={`form-select p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
-                                                                value={formik.values.product_item || ''}
-                                                                onChange={(e) => {
-                                                                    console.log('Product item selected:', e.target.value);
-                                                                    formik.handleChange(e);
+                                                                className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                                classNamePrefix="select"
+                                                                options={getProductCategoriesOptions()}
+                                                                value={formik.values.product_item ? 
+                                                                    (typeof formik.values.product_item === 'object' ? 
+                                                                        formik.values.product_item : 
+                                                                        { value: formik.values.product_item, label: formik.values.product_item }
+                                                                    ) : null
+                                                                }
+                                                                onChange={(selectedOption) => {
+                                                                    console.log('Product item selected:', selectedOption);
+                                                                    formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
                                                                 }}
-                                                            >
-                                                                <option value="">Select Product Item</option>
-                                                                {renderProductCategories()}
-                                                            </select>
+                                                                placeholder="Select Product Item"
+                                                                isSearchable={true}
+                                                                isClearable={true}
+                                                                styles={customStyles}
+                                                            />
                                                             {formik.errors.product_item && formik.touched.product_item && (
                                                                 <p className="text-danger">{formik.errors.product_item}</p>
                                                             )}
@@ -1647,7 +1740,21 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     <div className="row g-2">
                                                         <label className="col-4 col-form-label fs-16">Size</label>
                                                         <div className="col-8">
-                                                            <input type="text" name="parcel_size" value={formik.values.parcel_size} className={`form-control p-2 ${formik.errors.parcel_size && formik.touched.parcel_size && "error"}`} id="parcel_size" placeholder="Insert Product Size" disabled={showDeclarationPopup} onChange={formik.handleChange} />
+                                                            <select
+                                                                name="parcel_size"
+                                                                value={formik.values.parcel_size}
+                                                                className={`form-control p-2 ${formik.errors.parcel_size && formik.touched.parcel_size && "error"}`}
+                                                                id="parcel_size"
+                                                                disabled={showDeclarationPopup}
+                                                                onChange={formik.handleChange}
+                                                            >
+                                                                <option value="">Select Size</option>
+                                                                <option value="EXTRA SMALL">EXTRA SMALL</option>
+                                                                <option value="SMALL">SMALL</option>
+                                                                <option value="MEDIUM">MEDIUM</option>
+                                                                <option value="LARGE">LARGE</option>
+                                                                <option value="EXTRA LARGE">EXTRA LARGE</option>
+                                                            </select>
                                                             {formik.errors.parcel_size && formik.touched.parcel_size && (
                                                                 <p className=" text-danger">{formik.errors.parcel_size}</p>
                                                             )}
@@ -1686,14 +1793,14 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 className="form-check-input me-2"
                                                                 role="switch"
                                                                 checked={formik.values.delivery_type === 1 || formik.values.delivery_type === true}
-                                                                disabled={showDeclarationPopup}
+                                                                disabled={!isCodCountry || showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1)}
                                                                 onChange={(e) => formik.setFieldValue('delivery_type', e.target.checked ? 1 : 0)}
                                                             />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -1778,7 +1885,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>}
                                                 </>
                                             )}
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <div className="mb-3 row g-3">
                                                     <div className='col-md-6'>
                                                         <div className="row g-2">
@@ -1804,7 +1911,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </div>)}
 
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -2005,13 +2112,16 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     disabled={showDeclarationPopup}
                                                                     onChange={(e) => {
                                                                         formik.setFieldValue('cold_chain_enabled', e.target.checked);
-                                                                        if (!e.target.checked) {
-                                                                            formik.setFieldValue('cold_chain_amount', 0);
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            </div>
+                                                                    if (!e.target.checked) {
+                                                                        formik.setFieldValue('cold_chain_amount', 0);
+                                                                    } else {
+                                                                        // Disable COD when cold chain is enabled
+                                                                        resetCodFields();
+                                                                    }
+                                                                }}
+                                                            />
                                                         </div>
+                                                    </div>
                                                     </div>
                                                 </div>}
 
@@ -2140,18 +2250,26 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             <div className="row g-2">
                                                                 <label className="col-4 col-form-label fs-16">Product Item</label>
                                                                 <div className="col-8">
-                                                                    <select
+                                                                    <Select
                                                                         name="product_item"
-                                                                        className={`form-select p-2 ${formik.errors.product_item && formik.touched.product_item && "error"}`}
-                                                                        value={formik.values.product_item || ''}
-                                                                        onChange={(e) => {
-                                                                            console.log('Product item selected:', e.target.value);
-                                                                            formik.handleChange(e);
+                                                                        className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                                        classNamePrefix="select"
+                                                                        options={getProductCategoriesOptions()}
+                                                                        value={formik.values.product_item ? 
+                                                                            (typeof formik.values.product_item === 'object' ? 
+                                                                                formik.values.product_item : 
+                                                                                { value: formik.values.product_item, label: formik.values.product_item }
+                                                                            ) : null
+                                                                        }
+                                                                        onChange={(selectedOption) => {
+                                                                            console.log('Product item selected:', selectedOption);
+                                                                            formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
                                                                         }}
-                                                                    >
-                                                                        <option value="">Select Product Item</option>
-                                                                        {renderProductCategories()}
-                                                                    </select>
+                                                                        placeholder="Select Product Item"
+                                                                        isSearchable={true}
+                                                                        isClearable={true}
+                                                                        styles={customStyles}
+                                                                    />
                                                                     {formik.errors.product_item && formik.touched.product_item && (
                                                                         <p className="text-danger">{formik.errors.product_item}</p>
                                                                     )}

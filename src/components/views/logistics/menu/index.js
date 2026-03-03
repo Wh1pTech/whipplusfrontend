@@ -1,40 +1,95 @@
-// import Order from '@/components/commons/Order';
-import OrderSummary from '@/components/commons/OrderSummary';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState, useRef } from 'react'
-// import AddCustomer from '@/components/commons/AddCustomer';
-import { getCategories, ViewAddedCartAction, ViewPosCashAmountsAction, addToCartNewOrderAction } from '@/components/actions';
-import { setActiveOrderData, setActiveOrderItems, setOrders } from '@/redux/auth/user.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { confirmAlert } from 'react-confirm-alert';
-import { removeOrderAction, saveOrderTypeAction } from '@/components/actions/OrderActions';
+import { toast } from 'react-toastify';
+
+// Components
+import OrderSummary from '@/components/commons/OrderSummary';
 import ScheltonCategoryCard from '@/components/loaders/ScheltonCategoryCard';
 import ScheltonOrderLoading from '@/components/loaders/ScheltonOrderLoading';
+import AttendanceQRModal from '@/components/modals/AttendanceQRModal';
+import DiscountProductPopup from '@/components/commons/DiscountProductPopup';
 import PosCashModal from '@/components/modals/PosCashModal';
-import canAccess from '@/components/store/can';
 import Product from './order-detail/index';
 import SenderDetail from '../sender-details/index';
 import ReceicersDetail from '../receiver-details/index';
-import { toast } from 'react-toastify';
+import BulkOrderUpload from '@/components/commons/BulkOrderUpload';
 
+// Actions & Utils
+import {
+    getCategories,
+    ViewAddedCartAction,
+    addToCartNewOrderAction,
+    getProductDiscounts
+} from '@/components/actions';
+import {
+    setActiveOrderData,
+    setActiveOrderItems,
+    setOrders
+} from '@/redux/auth/user.slice';
+import {
+    removeOrderAction,
+    saveOrderDiscountAction,
+    saveOrderTypeAction
+} from '@/components/actions/OrderActions';
+import { getAttendanceStatus } from '@/components/actions/AttendanceActions';
+import canAccess from '@/components/store/can';
+
+// --- Constants (Moved out of render to prevent recreation) ---
+const STYLES = {
+    container: { overflow: 'hidden', position: 'relative', width: '100%' },
+    grid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', margin: '5px 25px' },
+    summarySidebar: {
+        position: 'fixed',
+        top: '20px',
+        right: '0',
+        width: 'calc(33.333% - 20px)',
+        height: 'calc(100vh - 40px)',
+        overflowY: 'auto',
+        maxHeight: 'calc(100vh - 40px)',
+        zIndex: 1000
+    }
+};
 
 const Menu = () => {
     const router = useRouter();
-    let slug = router.query.slug;
-    const [categories, setCategories] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [addedItemsData, setAddedItems] = useState({});
-    const [senderAddress, setSenderAddress] = useState(null);
-    const [receiverAddress, setReceiverAddress] = useState(null);
-    // const [updateCart, setUpdateCart] = useState(0);
-    const [loadOrder, setLoadOrder] = useState(true);
-    // const [confirmCustomer, setConfirmCustomer] = useState(false);
     const dispatch = useDispatch();
-    // const [currentCustomer, setCurrentCustomer] = useState(null);
-    let token = localStorage.getItem('auth_token') || "";
-    // const activeOrderItems = useSelector(state => state.data.activeOrderItems);
-    const activeOrderData = useSelector(state => state.data.activeOrderData);
+    const { slug, order_id } = router.query;
 
+    // Redux Selectors
+    const { activeOrderData } = useSelector(state => state.data);
+
+    // --- State Management (Consolidated) ---
+    const [status, setStatus] = useState({
+        categoriesLoading: true,
+        orderLoading: true,
+        receiverLoading: false,
+        isDeleting: false
+    });
+
+    const [data, setData] = useState({
+        categories: [],
+        orders: [],
+        addedItems: {},
+        upSellCategory: null,
+        discounts: []
+    });
+
+    const [ui, setUi] = useState({
+        currentCategory: null,
+        isCategoryDisabled: false,
+        showQRModal: false,
+        showDiscountPopup: false
+    });
+
+    const [formStatus, setFormStatus] = useState({
+        senderSaved: false,
+        receiverSaved: false,
+        pendingCategoryChange: null
+    });
+
+    // Refs
     const [ordersData, setOrdersData] = useState([]);
     const user = useSelector(state => state.data.user);
     const [showPosModal, setShowPosModal] = useState(false);
@@ -44,105 +99,192 @@ const Menu = () => {
     const [currentCategory, setCurrentCategory] = useState(null);
     const senderFormRef = useRef(null);
     const receiverFormRef = useRef(null);
-    const [senderSaved, setSenderSaved] = useState(false);
-    const [receiverSaved, setReceiverSaved] = useState(false);
-    const [receiverLoading, setReceiverLoading] = useState(false);
-    const [upSellCategories, setUpSellCategories] = useState(null);
-    const [isCategoryDisabled, setIsCategoryDisabled] = useState(false);
-    const [pendingCategoryChange, setPendingCategoryChange] = useState(null);
-    const [pendingTimeout, setPendingTimeout] = useState(null);
-    const [isDeleting, setIsDeleting] = useState(false);
+    const pendingTimeoutRef = useRef(null);
 
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : "";
 
-    console.log('*******canEdit', canEdit);
-    useEffect(() => {
-        if (token) {
-            getCategories({ perPage: 10000, page: 1 }, (response, err) => {
-                if (response) {
-                    setCategories(response?.categories);
-                    setUpSellCategories(response?.categories.find(cat => cat.slug.includes("up-sell")));
-                    setLoading(false);
-                } else {
-                    console.log(err);
-                }
-            });
-            ViewPosCashAmountsAction((response, err) => {
-                if (response) {
-                    localStorage.setItem('pos_balance', JSON.stringify(response?.data));
-                    const date = localStorage.getItem('pos_date');
-                    if (!date || (date !== response.data.date + '-' + response.data.user_id)) {
-                        setShowPosModal(true);
-                        setCashDrawerData(response.data);
-                    } else {
-                        setShowPosModal(false);
-                    }
-                } else {
-                    console.log("****err", err);
-                }
-            })
-        }
-    }, [token]);
+    // --- Helpers ---
 
-    useEffect(() => {
-        console.log('*******slug', slug);
-        if (slug?.match('cold_chain')) {
-            setLoading(false);
-        }
-    }, [slug]);
+    const toggleStatus = useCallback((key, value) => {
+        setStatus(prev => ({ ...prev, [key]: value }));
+    }, []);
 
-    const loadCartData = (callback) => {
+    const activeOrderId = useMemo(() => {
+        if (order_id) return order_id;
+        if (data.addedItems?.order?.id) return data.addedItems.order.id;
+        if (data.orders?.length) return data.orders[0].id;
+        return null;
+    }, [order_id, data.addedItems, data.orders]);
+
+    // --- Data Loading Actions ---
+
+    const loadCartData = useCallback((callback) => {
+        toggleStatus('orderLoading', true);
         return new Promise((resolve, reject) => {
-            console.log('call');
-            setLoadOrder(true);
             ViewAddedCartAction((response, err) => {
                 if (response) {
-                    console.log('Load Order', response.data);
-                    setAddedItems(response.data);
-                    setSenderAddress(response.data.shipping_address);
-                    setReceiverAddress(response.data.receiving_address);
-                    setLoadOrder(false);
-                    dispatch(setActiveOrderItems(response.data.order.quantity));
-                    dispatch(setActiveOrderData(response.data.order));
-                    dispatch(setOrders(response.data.orders));
-                    setOrdersData(response.data.orders);
+                    const { data: cartData } = response;
 
-                    // Execute callback with the loaded data if provided (backward compatibility)
-                    if (callback && typeof callback === 'function') {
-                        callback(response.data);
-                    }
-                    
-                    resolve(response.data); // ✅ resolve when done
+                    setData(prev => ({
+                        ...prev,
+                        addedItems: cartData,
+                        orders: cartData.orders
+                    }));
+
+                    dispatch(setActiveOrderItems(cartData.order.quantity));
+                    dispatch(setActiveOrderData(cartData.order));
+                    dispatch(setOrders(cartData.orders));
+
+                    toggleStatus('orderLoading', false);
+                    if (callback) callback(cartData);
+                    resolve(cartData);
                 } else {
-                    console.log(err);
-                    setLoadOrder(false);
-
-                    // Execute callback with null data if there's an error (backward compatibility)
-                    if (callback && typeof callback === 'function') {
-                        callback(null);
-                    }
-                    
-                    reject(err); // ❌ reject if error
+                    console.error(err);
+                    toggleStatus('orderLoading', false);
+                    if (callback) callback(null);
+                    reject(err);
                 }
             });
         });
-    }
+    }, [dispatch, toggleStatus]);
 
-    const handleOrderDeleted = () => {
+    // --- Effects ---
+
+    // 1. Initial Load & Categories
+    useEffect(() => {
+        if (!token) return;
+
         loadCartData();
-        setCurrentCategory(null); // Clear category slug after deleting order
-        setIsCategoryDisabled(false); // Re-enable category selection
-        setPendingCategoryChange(null); // Clear any pending category change        
-    }
 
-    const getActiveOrderId = () => {
-        if (router.query.order_id) return router.query.order_id;
-        if (addedItemsData?.order?.id) return addedItemsData.order.id;
-        if (ordersData && ordersData.length) return ordersData[0].id;
-        return null;
-    }
+        getCategories({ perPage: 10000, page: 1 }, (response, err) => {
+            if (response) {
+                setData(prev => ({
+                    ...prev,
+                    categories: response.categories,
+                    upSellCategory: response.categories.find(cat => cat.slug.includes("up-sell"))
+                }));
+                toggleStatus('categoriesLoading', false);
+            } else {
+                console.error(err);
+            }
+        });
+    }, [token, loadCartData, toggleStatus]);
 
-    const handleCancelOrder = () => {
-        const orderId = getActiveOrderId();
+    useEffect(() => {
+        if (!router.isReady) return;
+        if (router.query?.refresh) {
+            loadCartData().finally(() => {
+                Router.replace('/logistics/menu', undefined, { shallow: true });
+            });
+        }
+    }, [router.isReady, router.query, loadCartData]);
+
+    // 2. Handle Router Params (Slug/Order ID)
+    useEffect(() => {
+        if (slug?.match('cold_chain')) toggleStatus('categoriesLoading', false);
+    }, [slug, toggleStatus]);
+
+    useEffect(() => {
+        if (order_id) {
+            loadCartData((loadedData) => {
+                if (loadedData?.shipping_address) {
+                    setUi(prev => ({ ...prev, currentCategory: "new-order" }));
+                } else if (loadedData?.cart?.length > 0) {
+                    setUi(prev => ({ ...prev, currentCategory: "up-sell" })); // Fixed typo 'upesll'
+                }
+            });
+        }
+    }, [order_id, loadCartData]);
+
+    // 3. Form Coordination (Sender + Receiver)
+    useEffect(() => {
+        if (formStatus.senderSaved && formStatus.receiverSaved) {
+            loadCartData();
+
+            if (pendingTimeoutRef.current) {
+                clearTimeout(pendingTimeoutRef.current);
+                pendingTimeoutRef.current = null;
+            }
+
+            const nextCategory = formStatus.pendingCategoryChange;
+
+            setUi(prev => ({
+                ...prev,
+                currentCategory: nextCategory || null,
+                isCategoryDisabled: !!nextCategory
+            }));
+
+            setFormStatus(prev => ({
+                ...prev,
+                senderSaved: false,
+                receiverSaved: false,
+                pendingCategoryChange: null
+            }));
+        }
+    }, [formStatus.senderSaved, formStatus.receiverSaved, formStatus.pendingCategoryChange, loadCartData]);
+
+    // 4. Attendance QR Check
+    useEffect(() => {
+        if (!user || !token) {
+            setUi(prev => ({ ...prev, showQRModal: false }));
+            return;
+        }
+
+        const checkAttendance = () => {
+            try {
+                const hasAccess = canAccess('access', 'access attendance');
+                const branchEnabled = user?.branch?.attendance_enabled ?? true;
+                const isAdmin = canAccess('access', 'switch attendance on off') && canAccess('access', 'view branch attendance');
+
+                if (hasAccess && user?.branch_id && branchEnabled && !isAdmin) {
+                    getAttendanceStatus((response) => {
+                        if (!response?.data?.is_signed_in) {
+                            setUi(prev => ({ ...prev, showQRModal: true }));
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Attendance check error:', error);
+            }
+        };
+
+        // Small delay to ensure permissions are loaded in store/localstorage
+        const timer = setTimeout(checkAttendance, 500);
+        return () => clearTimeout(timer);
+    }, [user, token]);
+
+    // --- Action Handlers ---
+
+    const handleCategoryChange = (slug) => {
+        setUi(prev => ({ ...prev, currentCategory: slug }));
+    };
+
+    const handleOrderAdded = useCallback(() => {
+        setUi(prev => ({ ...prev, isCategoryDisabled: false, currentCategory: null }));
+        setFormStatus(prev => ({ ...prev, pendingCategoryChange: null }));
+
+        loadCartData((loadedData) => {
+            if (!loadedData) return;
+
+            let nextSlug = 'rts';
+            if (loadedData.shipping_address) {
+                const newOrderCat = data.categories.find(item => item.is_upsell === 0);
+                nextSlug = newOrderCat?.slug;
+            } else if (loadedData.cart.length > 0) {
+                const upSellCat = data.categories.find(item => item.is_upsell === 1);
+                nextSlug = upSellCat?.slug;
+            }
+
+            setUi(prev => ({
+                ...prev,
+                currentCategory: nextSlug,
+                isCategoryDisabled: true
+            }));
+        });
+    }, [loadCartData, data.categories]);
+
+    const handleCancelOrder = useCallback(() => {
+        const id = activeOrderId;
         confirmAlert({
             title: 'Cancel Order',
             message: 'Are you sure you want to cancel this order?',
@@ -150,628 +292,308 @@ const Menu = () => {
                 {
                     label: 'Yes',
                     onClick: () => {
-                        if (!orderId || isDeleting) return;
-                        setIsDeleting(true);
-                        removeOrderAction({ order_id: orderId }, (response, error) => {
-                            setIsDeleting(false);
+                        if (!id || status.isDeleting) return;
+                        toggleStatus('isDeleting', true);
+
+                        removeOrderAction({ order_id: id }, (response, error) => {
+                            toggleStatus('isDeleting', false);
                             if (response) {
                                 toast.success('Order cancelled successfully');
-                                setIsCategoryDisabled(false);
-                                handleOrderDeleted();
+                                setUi(prev => ({ ...prev, isCategoryDisabled: false, currentCategory: null }));
                                 router.push({ pathname: router.pathname, query: {} });
+                                loadCartData();
                             } else {
                                 toast.error('Failed to cancel order');
-                                console.error('Cancel order error:', error);
+                                console.error(error);
                             }
                         });
                     }
                 },
-                {
-                    label: 'No',
-                    onClick: () => {}
-                }
+                { label: 'No', onClick: () => { } }
             ]
         });
-    }
-
-    const handleOrderAdded = () => {
-        setCurrentCategory(null);
-        setIsCategoryDisabled(false); // Re-enable category selection
-        setPendingCategoryChange(null); // Clear any pending category change
-        loadCartData((loadedData) => {
-            if (loadedData) {
-                console.log('addedItemsData', loadedData, categories);
-                const upSell = categories.find(item => item.is_upsell === 1);
-                const newOrder = categories.find(item => item.is_upsell === 0);
-                if (loadedData.shipping_address) {
-                    setCurrentCategory(newOrder?.slug);
-                } else if (loadedData.cart.length > 0) {
-                    setCurrentCategory(upSell?.slug)
-                } else {
-                    setCurrentCategory('rts');
-                }
-                // setCurrentCategory(null); // Clear category slug after deleting order
-                setIsCategoryDisabled(true); // Re-enable category selection
-                setPendingCategoryChange(null); // Clear any pending category change
-            }
-        });
-    }
-
-    useEffect(() => {
-        if (senderSaved && receiverSaved) {
-            loadCartData();
-
-            // Clear any pending timeout
-            if (pendingTimeout) {
-                clearTimeout(pendingTimeout);
-                setPendingTimeout(null);
-            }
-
-            // If there's a pending category change, apply it now
-            if (pendingCategoryChange) {
-                setCurrentCategory(pendingCategoryChange);
-                setPendingCategoryChange(null);
-            } else {
-                setCurrentCategory(null); // Clear category slug when both forms submit successfully
-                setIsCategoryDisabled(false); // Re-enable category selection
-            }
-
-            setSenderSaved(false);
-            setReceiverSaved(false);
-        }
-    }, [senderSaved, receiverSaved, pendingCategoryChange, pendingTimeout]);
-
-    // const handleDeleteOrder = (id) => {
-    //     let payload = {
-    //         order_id: id ? id : ''
-    //     }
-
-    //     removeOrderAction(payload, (response, err) => {
-    //         if (response) {
-    //             setCurrentCategory(null); // Clear category slug after deleting order
-    //             loadCartData();
-    //         }
-    //     })
-    // }
-    useEffect(() => {
-        if (token) {
-            loadCartData();
-        }
-    }, [token]);
-
+    }, [activeOrderId, status.isDeleting, toggleStatus, router, loadCartData]);
 
     const handleCheckout = () => {
+        if (!data.orders) return;
 
-        if (ordersData) {
-            let isAllOrderSaved = true;
-            let missingAddressOrderNumber = null;
-            let missingCartItem = null;
-            for (let order of ordersData) {
-                console.log('order', order);
-                if (order.carts && order.carts.length > 0) {
-                    missingCartItem = null;
-                } else {
-                    isAllOrderSaved = false;
-                    missingCartItem = order.order_number;
-                    break;
-                }
-                if (order.shipping_address && order.receiving_address) {
-                    isAllOrderSaved = true;
-                    missingAddressOrderNumber = null;
-                } else {
-                    isAllOrderSaved = false;
-                    missingAddressOrderNumber = order.order_number;
-                    break;
-                }
-            }
-            if (isAllOrderSaved) {
-                Router.push(`/logistics/menu/${categories[0]?.slug || 'new-order'}/products/checkout`);
-            } else {
-                if (missingCartItem) {
-                    toast.error(`Cart item not found for Order ${missingCartItem}. Please provide your cart item.`, {
-                        toastId: 'cartItemNotFound',
-                    });
-                }
-                if (missingAddressOrderNumber) {
-                    toast.error(`Address not found for Order ${missingAddressOrderNumber}. Please provide your shipping and receiving address.`, {
-                        toastId: 'addressNotFound',
-                    });
-                }
-            }
+        const invalidOrder = data.orders.find(o => !o.carts?.length || (!o.shipping_address || !o.receiving_address));
 
+        if (!invalidOrder) {
+            const defaultCat = data.categories[0]?.slug || 'new-order';
+            Router.push(`/logistics/menu/${defaultCat}/products/checkout`);
         } else {
-            console.log('ordersData is not found');
+            if (!invalidOrder.carts?.length) {
+                toast.error(`Cart item not found for Order ${invalidOrder.order_number}`);
+            } else {
+                toast.error(`Address not found for Order ${invalidOrder.order_number}`);
+            }
         }
+    };
 
-    }
-    const handleNewOrder = (cat) => {
+    const handleNewOrderAction = (catSlug) => {
         return new Promise((resolve, reject) => {
-            let payload = {
-                category_slug: cat.slug,
-                quantity: 1
-            };
-    
-            addToCartNewOrderAction(payload, (response, err) => {
+            addToCartNewOrderAction({ category_slug: catSlug, quantity: 1 }, (response, err) => {
                 if (response) {
-                    setCurrentCategory(cat.slug);
+                    handleCategoryChange(catSlug);
                     loadCartData();
-                    resolve(response); // ✅ resolve when done
+                    resolve(response);
                 } else {
-                    setCurrentCategory(null);
-                    console.log(err);
-                    reject(err); // ❌ reject if error
+                    handleCategoryChange(null);
+                    reject(err);
                 }
             });
         });
     };
-    
 
-    const handleSaveOrder = (cat, order, type) => {
+    const saveOrderType = (cat, type) => {
         return new Promise((resolve, reject) => {
-            let payload = {
-                type: type
-            };
             loadCartData((loadedData) => {
                 if (loadedData) {
-                    console.log('loadedData', loadedData);
-                    saveOrderTypeAction(loadedData.order.id, payload, (response, err) => {
+                    saveOrderTypeAction(loadedData.order.id, { type }, (response, err) => {
                         if (response) {
-                            setCurrentCategory(cat.slug);
+                            handleCategoryChange(cat.slug);
                             loadCartData();
-                            // Router.push(`/logistics/menu/${cat.slug}`)
-                            resolve(response); // ✅ resolve when done
-                        } else {
-                            setCurrentCategory(null);
-                            console.log(err);
-                            reject(err); // ❌ reject if error
-                        }
+                            resolve(response);
+                        } else reject(err);
                     });
-                } else {
-                    setCurrentCategory(null);
-                    console.log(err);
-                    reject(err); // ❌ reject if error
+                } else reject("No loaded data");
+            });
+        });
+    };
+
+    const checkForDiscounts = useCallback((cartData) => {
+        if (cartData?.cart?.length > 0) {
+            getProductDiscounts(cartData.cart[0].product_id, (response) => {
+                if (response?.length > 0) {
+                    setUi(prev => ({ ...prev, showDiscountPopup: true }));
+                    setData(prev => ({ ...prev, discounts: response }));
                 }
             });
-            
-        });
-    }
-    const redirectToProduct = (cat, order) => {
-        console.log('cat', cat);
-        console.log('isCategoryDisabled', isCategoryDisabled);
-        console.log('router.query.order_id', router.query.order_id);
-        // Don't allow category selection if already disabled
-        if (isCategoryDisabled) {
-            return;
         }
-        if (router.query.order_id) {
-            const activeOrder = ordersData.find(order => order.id == router.query.order_id);
+    }, []);
+
+    const redirectToProduct = async (cat) => {
+        if (ui.isCategoryDisabled) return;
+
+        // Existing Order Flow
+        if (order_id) {
+            const activeOrder = data.orders.find(o => o.id == order_id);
             if (activeOrder) {
-                if (activeOrder.rts_amount) {
-                    cat = { slug: "rts" };
-                } else if (activeOrder.shipping_address) {
-                    cat = { slug: "new-order" };
-                } else {
-                    cat = { slug: "up-sell" };
-                }
-                setCurrentCategory(cat.slug);
+                let targetSlug = "up-sell";
+                if (activeOrder.rts_amount) targetSlug = "rts";
+                else if (activeOrder.shipping_address) targetSlug = "new-order";
+
+                handleCategoryChange(targetSlug);
             }
-            console.log('activeOrder', activeOrder, ordersData);
             return;
         }
 
+        // New Order Flow
         localStorage.setItem('current_cat', cat.slug);
-        setIsCategoryDisabled(true); // Disable category selection when a category is selected
+        setUi(prev => ({ ...prev, isCategoryDisabled: true }));
 
         if (!cat.slug.match("new-order")) {
-            handleNewOrder(cat);
+            try {
+                await handleNewOrderAction(cat.slug);
+            } catch (e) { console.error(e); }
+            return;
         }
-        if (user.branch && user.branch.partner_type && user.branch.partner_type == "2" && cat.title && cat.title.toUpperCase().match('NEW ORDER')) {
+
+        // Partner Type 2 Special Logic
+        if (user.branch?.partner_type == "2" && cat.title?.toUpperCase().match('NEW ORDER')) {
             confirmAlert({
                 title: <p className='fs-4'>Select Order Type</p>,
-                closeOnEscape: true,
-                closeOnClickOutside: true,
                 buttons: [
                     {
                         label: 'Normal',
-                        className: 'bg-theme  p-3 rounded align-content-end fs-18 product-box mx-auto',
-                        onClick: () => {
-                            handleNewOrder(cat).then(() => {
-                                return handleSaveOrder(cat, activeOrderData, "normal");
-                            }).catch((err) => {
-                                console.error('Error saving order:', err);
-                            });
+                        onClick: async () => {
+                            await handleNewOrderAction(cat.slug);
+                            await saveOrderType(cat, "normal");
+                            loadCartData(checkForDiscounts);
                         }
                     },
                     {
                         label: 'Homeless',
-                        className: `bg-theme  p-3 rounded align-content-end fs-18 product-box ${user.branch.is_homeless == "1" ? "d-block  ms-3" : "d-none"}`,
-                        onClick: () => {
-                            handleNewOrder(cat).then(() => {
-                                return handleSaveOrder(cat, activeOrderData, "homeless");
-                            }).catch((err) => {
-                                console.error('Error saving order:', err);
-                            });
+                        className: user.branch.is_homeless == "1" ? "d-block ms-3" : "d-none",
+                        onClick: async () => {
+                            await handleNewOrderAction(cat.slug);
+                            await saveOrderType(cat, "homeless");
+                            loadCartData(checkForDiscounts);
                         }
                     }
                 ]
             });
-        } else if (cat.slug.match("new-order")) {
-            handleNewOrder(cat);
+            return;
         }
-        else {
-            setCurrentCategory(cat.slug);
-            // Router.replace(`/logistics/menu/${cat.slug}`);
-        }
-    }
 
+        // Standard New Order
+        try {
+            await handleNewOrderAction(cat.slug);
+            setUi(prev => ({ ...prev, showDiscountPopup: true }));
+            loadCartData(checkForDiscounts);
+        } catch (e) { console.error(e); }
+    };
 
-    useEffect(() => {
-        if (router.query.order_id) {
-            loadCartData();
-            // const order = ordersData.find(order => order.id === router.query.order_id);
-            console.log('order', addedItemsData, categories);
-            if (addedItemsData?.shipping_address) {
-                setCurrentCategory("new-order");
-                return;
-            }
+    const handleFormSubmit = () => {
+        if (senderFormRef.current) senderFormRef.current.submit();
 
-            if (addedItemsData?.cart?.length > 0) {
-                setCurrentCategory("upesll");
-                return;
-            }
+        // Small delay to prevent race condition on state updates from both forms
+        setTimeout(() => {
+            if (receiverFormRef.current) receiverFormRef.current.submit();
+        }, 100);
+    };
 
-            // setCurrentCategory(router.query.order_id);
-        }
-    }, [router.query.order_id]);
+    const handleUpsellClick = () => {
+        if (!data.upSellCategory) return;
 
-    useEffect(() => {
-        if (posState === "true") {
-            setShowPosModal(true);
-        } else {
-            setShowPosModal(false);
-        }
-    }, [posState]);
+        setFormStatus(prev => ({ ...prev, pendingCategoryChange: data.upSellCategory.slug }));
 
-    // Cleanup timeout on component unmount
-    useEffect(() => {
-        return () => {
-            if (pendingTimeout) {
-                clearTimeout(pendingTimeout);
-            }
-        };
-    }, [pendingTimeout]);
+        // Safety timeout
+        pendingTimeoutRef.current = setTimeout(() => {
+            setFormStatus(prev => ({ ...prev, pendingCategoryChange: null }));
+        }, 30000);
+
+        handleFormSubmit();
+    };
+
+    // --- Render ---
+
+    const isNewOrderMode = ui.currentCategory && ui.currentCategory.includes('new-order');
+    const isUpsellOrRts = ui.currentCategory && (ui.currentCategory.includes('up-sell') || ui.currentCategory.includes('rts'));
 
     return (
-        <div style={{
-            // height: 'calc(100vh - 100px)', 
-            overflow: 'hidden',
-            position: 'relative',
-            width: '100%'
-        }} className=' d-flex flex-row flex-wrap '>
-            {/* Hello */}
-            <div className='pt-4 col-md-8 col-sm-6 col-12'>
-                <div className='d-flex flex-row flex-wrap gap-3' style={{
-                    display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px',
-                    margin: '5px 25px 5px 25px'
-                }}>
-                    {loading ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', width: '100%' }}>
+        <div style={STYLES.container} className='d-flex flex-row flex-wrap'>
+            {(ui.showDiscountPopup && data.discounts?.length > 0) && (
+                <DiscountProductPopup
+                    setShowDiscountModal={(val) => setUi(prev => ({ ...prev, showDiscountPopup: val }))}
+                    discountData={data.discounts}
+                    addToCart={(id, s, dId) => saveOrderDiscountAction({ discount_id: dId, order_id: activeOrderData?.id })}
+                    slug={slug}
+                    productPrice={0}
+                />
+            )}
 
-                        {[1, 2, 3, 4, 5, 6].map((item, index) => (<div key={index} className=" p-3 rounded align-content-end fs-22 category-box d-flex flex-column gap-1 bg-light-subtle">
-                            <ScheltonCategoryCard />
-                        </div>))}
-                    </div> :
-                        <>{categories?.map((cat, index) => {
-                            return (
-                                <div key={index}
-                                    onClick={() => redirectToProduct(cat, addedItemsData?.order)}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${(cat.slug === slug || currentCategory === cat.slug) && "active"} ${isCategoryDisabled && currentCategory !== cat.slug ? "disabled" : ""}`}
-                                    style={{
-                                        cursor: isCategoryDisabled && currentCategory !== cat.slug ? 'not-allowed' : 'pointer',
-                                        opacity: isCategoryDisabled && currentCategory !== cat.slug ? 0.5 : 1,
-                                        pointerEvents: isCategoryDisabled && currentCategory !== cat.slug ? 'none' : 'auto'
-                                    }} >
-                                    {cat.title}
+            <div className='pt-4 col-md-8 col-sm-6 col-12'>
+                {/* Category Grid */}
+                <div className='row g-3 mx-4'>
+                    {status.categoriesLoading ? (
+                        [1, 2, 3, 4].map(i => (
+                            <div key={i} className="col-6 col-md-3">
+                                <div className="p-3 rounded bg-light-subtle h-100"><ScheltonCategoryCard /></div>
+                            </div>
+                        ))
+                    ) : (
+                        <>
+                            {data.categories.map((cat, index) => (
+                                <div key={index} className="col-6 col-md-3">
+                                    <div
+                                        onClick={() => redirectToProduct(cat)}
+                                        className={`bg-theme p-3 rounded align-content-end fs-22 category-box w-100 
+                                            ${(cat.slug === slug || ui.currentCategory === cat.slug) ? "active" : ""} 
+                                            ${ui.isCategoryDisabled && ui.currentCategory !== cat.slug ? "disabled" : ""}`}
+                                    >
+                                        {cat.title}
+                                    </div>
                                 </div>
-                            )
-                        })
-                        }
-                            <div className='d-flex flex-row flex-wrap gap-3'>
+                            ))}
+                            <div className="col-6 col-md-3">
                                 <div
-                                    // onClick={() => Router.push('/logistics/menu/rts')}
-                                    onClick={() => {
-                                        if (!isCategoryDisabled) {
-                                            redirectToProduct({ slug: "rts" }, addedItemsData?.order);
-                                        }
-                                    }}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "rts" && "active"} ${isCategoryDisabled && currentCategory !== "rts" ? "disabled" : ""}`}
-                                    style={{
-                                        cursor: isCategoryDisabled && currentCategory !== "rts" ? 'not-allowed' : 'pointer',
-                                        opacity: isCategoryDisabled && currentCategory !== "rts" ? 0.5 : 1,
-                                        pointerEvents: isCategoryDisabled && currentCategory !== "rts" ? 'none' : 'auto'
-                                    }}>
+                                    onClick={() => !ui.isCategoryDisabled && redirectToProduct({ slug: "rts" })}
+                                    className={`bg-theme p-3 rounded align-content-end fs-22 category-box w-100
+                                        ${ui.currentCategory === "rts" ? "active" : ""} 
+                                        ${ui.isCategoryDisabled && ui.currentCategory !== "rts" ? "disabled" : ""}`}
+                                >
                                     RTS
                                 </div>
                             </div>
-                            {/* {user?.branch.is_cold_chain == 1 && <div className='d-flex flex-row flex-wrap gap-3'>
-                                <div
-                                    // onClick={() => Router.push('/logistics/menu/cold_chain')}
-                                    onClick={() => setCurrentCategory("cold_chain")}
-                                    className={` bg-theme  p-3 rounded align-content-end fs-22 category-box ${currentCategory === "cold_chain" && "active"} `}>
-                                    Cold Chain
+
+                            {/* Bulk upload controls under the tiles */}
+                            {process.env.NEXT_PUBLIC_SHOW_BULK_UPLOAD === 'true' && (
+                                <div className='col-12 col-md-9'>
+                                    <BulkOrderUpload onUploadSuccess={() => { loadCartData(); }} />
                                 </div>
-                            </div>} */}
-                            {/* <div className='w-100'>
-                                {ordersData.length > 1 && <div className='d-flex flex-row flex-wrap gap-3'>
-                                    <div
-                                        onClick={() => Router.push(`/logistics/menu/${categories[0]?.slug || "new-order"}/products/checkout`)}
-                                        className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
-                                        Checkout <br /> Previous Orders
-                                    </div>
-                                    <div
-                                        onClick={() => handleDeleteOrder()}
-                                        className=' bg-theme  p-3 rounded align-content-end fs-22 category-box' >
-                                        Clear Orders
-                                    </div>
-                                </div>
-                                }
-                            </div> */}
-                        </>}
+                            )}
+                        </>
+                    )}
                 </div>
-                {currentCategory && !currentCategory.includes('new-order') && <Product category={currentCategory} onOrderAdded={loadCartData} details={addedItemsData} />}
-                {currentCategory && currentCategory.includes('new-order') && <SenderDetail ref={senderFormRef} address={senderAddress} onSuccess={() => setSenderSaved(true)} />}
-                {ordersData && ordersData.length ? <>
 
+                {/* Main Content Area */}
+                {!isNewOrderMode && ui.currentCategory && (
+                    <Product
+                        category={ui.currentCategory}
+                        onOrderAdded={loadCartData}
+                        details={data.addedItems}
+                    />
+                )}
 
-                </> : <></>}
+                {isNewOrderMode && (
+                    <>
+                        <SenderDetail
+                            ref={senderFormRef}
+                            address={data.addedItems?.shipping_address}
+                            onSuccess={() => setFormStatus(prev => ({ ...prev, senderSaved: true }))}
+                        />
 
-                {/* Master Toggle for All Orders */}
-                {/* {currentCategory && currentCategory.includes('new-order') && ordersData && ordersData.length > 0 && (
-                <div 
-                    className="d-flex align-items-center justify-content-between p-3" 
-                    style={{ 
-                        backgroundColor: 'rgba(248, 248, 248, 1)', 
-                        borderRadius: '8px', 
-                        margin: '5px 25px 5px 25px',
-                        cursor: 'pointer',
-                        transition: 'background-color 0.2s ease, transform 0.1s ease',
-                        userSelect: 'none'
-                    }}
-                    onClick={toggleAllOrders}
-                    onMouseEnter={(e) => {
-                        e.target.style.backgroundColor = 'rgba(240, 240, 240, 1)';
-                        e.target.style.transform = 'translateY(-1px)';
-                    }}
-                    onMouseLeave={(e) => {
-                        e.target.style.backgroundColor = 'rgba(248, 248, 248, 1)';
-                        e.target.style.transform = 'translateY(0)';
-                    }}
-                >
-                    <div className="d-flex align-items-center gap-2">
-                        <div
-                            style={{
-                                color: '#666',
-                                fontSize: '18px',
-                                width: '28px',
-                                height: '28px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                transition: 'transform 0.2s ease'
-                            }}
-                        >
-                            <i 
-                                className={`bi ${allOrdersExpanded ? 'bi-chevron-up' : 'bi-chevron-down'}`}
-                                style={{
-                                    transition: 'transform 0.2s ease'
-                                }}
+                        <div style={{ position: 'relative' }}>
+                            {status.receiverLoading && (
+                                <div className="absolute-loader"><div className="spinner-border text-primary"></div></div>
+                            )}
+                            <ReceicersDetail
+                                ref={receiverFormRef}
+                                address={data.addedItems?.receiving_address}
+                                order={data.addedItems?.order}
+                                orders={data.addedItems?.orders}
+                                onSuccess={() => setFormStatus(prev => ({ ...prev, receiverSaved: true }))}
                             />
                         </div>
-                        <div className="fw-semibold fs-16">All Orders ({ordersData.length})</div>
-                    </div>
-                    <div className="text-muted small">
-                        {allOrdersExpanded ? 'Click to hide all orders' : 'Click to show all orders'}
-                    </div>
-                </div>
-            )} */}
 
-                {/* <div 
-                style={{
-                    maxHeight: allOrdersExpanded ? '2000px' : '0',
-                    overflow: 'hidden',
-                    opacity: allOrdersExpanded ? '1' : '0',
-                    transition: 'max-height 0.4s ease, opacity 0.3s ease',
-                    transform: allOrdersExpanded ? 'translateY(0)' : 'translateY(-10px)',
-                    transitionProperty: 'max-height, opacity, transform'
-                }}
-            >
-                {ordersData.map((order, index)=>
-                {
-                    if (currentCategory && currentCategory.includes('new-order')) {
-                       return <OrderDetailsCard 
-                            key={order.id || index} 
-                            details={addedItemsData} 
-                            onOrderAdded={loadCartData} 
-                            onEditLoading={(v)=> setReceiverLoading(v)} 
-                            orderDetail={order} 
-                            index={index}
-                            isExpanded={true}
-                            isControlled={false}
-                        />
-                    }
-                    return null;
-                })}
-            </div> */}
+                        {/* Action Buttons for New Order */}
+                        <div className='text-end w-100 px-4 pb-4'>
+                            {data.upSellCategory && (
+                                <button type="button" className='btn btn-pill px-4 me-2 btn-upsell' onClick={handleUpsellClick}>
+                                    Upsell
+                                </button>
+                            )}
+                            <button type="button" className='btn btn-pill px-4 me-2 btn-cancel' onClick={handleCancelOrder}>
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className='btn btn-pill px-4 btn-confirm'
+                                onClick={() => {
+                                    handleFormSubmit();
+                                    setUi(prev => ({ ...prev, isCategoryDisabled: false }));
+                                    router.push({ pathname: router.pathname, query: {} });
+                                }}
+                            >
+                                Confirm
+                            </button>
+                        </div>
+                    </>
+                )}
 
-
-                {currentCategory && currentCategory.includes('new-order') && (
-                    <div style={{ position: 'relative' }}>
-                        {receiverLoading && (
-                            <div style={{
-                                position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.6)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2
-                            }}>
-                                <div className="spinner-border text-primary" role="status" aria-label="Loading receiver details"></div>
-                            </div>
-                        )}
-                        <ReceicersDetail ref={receiverFormRef} address={receiverAddress} order={addedItemsData?.order} orders={addedItemsData?.orders} onSuccess={() => setReceiverSaved(true)} />
+                {isUpsellOrRts && (
+                    <div className='text-end w-100 px-4 pb-4'>
+                        <button type="button" className='btn btn-pill px-4 me-2 btn-cancel' onClick={handleCancelOrder}>
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            className='btn btn-pill px-4 btn-confirm'
+                            onClick={() => {
+                                setUi(prev => ({ ...prev, currentCategory: null, isCategoryDisabled: false }));
+                                router.push({ pathname: router.pathname, query: {} });
+                            }}
+                        >
+                            Confirm
+                        </button>
                     </div>
                 )}
-                {/* Example parent submit button to trigger child form */}
-                {currentCategory && currentCategory.includes('new-order') && <div className='text-end w-100 px-4 pb-4'>
-                    {upSellCategories && <button
-                        type="button"
-                        className='btn btn-pill px-4 me-2'
-                        style={{
-                            backgroundColor: 'var(--default-color)',
-                            color: 'var(--font-color-white)',
-                            border: '1px solid var(--default-color)',
-                            transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                            e.target.style.backgroundColor = 'var(--default-color-100)';
-                            e.target.style.borderColor = 'var(--default-color-100)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.target.style.backgroundColor = 'var(--default-color)';
-                            e.target.style.borderColor = 'var(--default-color)';
-                        }}
-                        onClick={() => {
-                            // Set pending category change to be applied after successful API responses
-                            setPendingCategoryChange(`${upSellCategories.slug}`);
-
-                            // Set a timeout to clear pending category change if forms take too long (30 seconds)
-                            const timeout = setTimeout(() => {
-                                setPendingCategoryChange(null);
-                                setPendingTimeout(null);
-                            }, 30000);
-                            setPendingTimeout(timeout);
-
-                            if (senderFormRef.current) {
-                                senderFormRef.current.submit();
-                            }
-                            if (receiverFormRef.current) {
-                                receiverFormRef.current.submit();
-                            }
-                        }}
-                    >
-                        Upsell
-                    </button>}
-                    <button
-                        type="button"
-                        className='btn btn-pill px-4 me-2'
-                        style={{
-                            backgroundColor: 'var(--color-light-red-50)',
-                            color: 'var(--font-color-black)',
-                            border: '1px solid var(--default-color)',
-                            transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                            e.target.style.backgroundColor = '#ffc7d2';
-                            e.target.style.borderColor = 'var(--default-color-100)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.target.style.backgroundColor = 'var(--color-light-red-50)';
-                            e.target.style.borderColor = 'var(--default-color)';
-                        }}
-                        onClick={handleCancelOrder}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        className='btn btn-pill px-4'
-                        style={{
-                            backgroundColor: '#FFF0F0',
-                            color: 'var(--font-color-black)',
-                            border: '1px solid var(--default-color)',
-                            transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                            e.target.style.backgroundColor = '#ffe8e8';
-                            e.target.style.borderColor = 'var(--default-color-100)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.target.style.backgroundColor = '#FFF0F0';
-                            e.target.style.borderColor = 'var(--default-color)';
-                        }}
-                        onClick={async () => {
-                            // Submit sender form first
-                            if (senderFormRef.current) {
-                                senderFormRef.current.submit();
-                                // Wait a bit to ensure sender form submission completes
-                                await new Promise(resolve => setTimeout(resolve, 100));
-                            }
-                            
-                            // Then submit receiver form
-                            if (receiverFormRef.current) {
-                                receiverFormRef.current.submit();
-                            }
-                            
-                            setIsCategoryDisabled(false); // Re-enable category selection after confirmation
-                            router.push({
-                                pathname: router.pathname,
-                                query: {}
-                            });
-                        }}
-                    >
-                        Confirm
-                    </button>
-                </div>}
-                {console.log('currentCategory', currentCategory)}
-                {currentCategory && (currentCategory.includes('up-sell') || currentCategory.includes('rts')) && <div className='text-end w-100 px-4 pb-4'>
-                    <button
-                        type="button"
-                        className='btn btn-pill px-4 me-2'
-                        style={{
-                            backgroundColor: 'var(--color-light-red-50)',
-                            color: 'var(--font-color-black)',
-                            border: '1px solid var(--default-color)',
-                            transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                            e.target.style.backgroundColor = '#ffc7d2';
-                            e.target.style.borderColor = 'var(--default-color-100)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.target.style.backgroundColor = 'var(--color-light-red-50)';
-                            e.target.style.borderColor = 'var(--default-color)';
-                        }}
-                        onClick={handleCancelOrder}
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        className='btn btn-pill px-4'
-                        style={{
-                            backgroundColor: '#FFF0F0',
-                            color: 'var(--font-color-black)',
-                            border: '1px solid var(--default-color)',
-                            transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                            e.target.style.backgroundColor = '#ffe8e8';
-                            e.target.style.borderColor = 'var(--default-color-100)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.target.style.backgroundColor = '#FFF0F0';
-                            e.target.style.borderColor = 'var(--default-color)';
-                        }}
-                        onClick={() => {
-                            setCurrentCategory(null);
-                            setIsCategoryDisabled(false); // Re-enable category selection after confirmation
-                            router.push({
-                                pathname: router.pathname,
-                                query: {}
-                            });
-                        }}
-                    >
-                        Confirm
-                    </button>
-                </div>}
             </div>
 
             {/* {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />} */}
+            {showPosModal && <PosCashModal show={showPosModal} onclose={() => { setShowPosModal(false); localStorage.setItem('isPosAmountSet', false); }} data={cashDrawerData} />}
             {/* <AddCustomer currentCustomer={currentCustomer} setCurrentCustomer={(data) => setCurrentCustomer(data)} confirmCustomer={confirmCustomer} setConfirmCustomer={(data) => setConfirmCustomer(data)} cartItemsData={addedItemsData} /> */}
             <div
                 className='bg-theme p-3 col-md-4 col-sm-6 col-12'
@@ -786,33 +608,49 @@ const Menu = () => {
                     zIndex: 1000
                 }}
             >
-                {loadOrder ? (
+                {status.orderLoading ? (
                     <ScheltonOrderLoading />
                 ) : (
-
-                    <OrderSummary
-                        title={'Order'}
-                        trackingNumber={''}
-                        details={addedItemsData}
-                        items={(ordersData || []).map((o, idx) => ({ id: o.id || idx, name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`, price: o.cod_total_amount || o.total_amount_with_tax, ...o }))}
-                        discounts={[]}
-                        summary={{ discount_amount: addedItemsData.discount_amount, taxLabel: 'SST', gstTaxLabel: 'GST', subTotal: addedItemsData.sub_total, tax: addedItemsData.tax_amount, gstTax: addedItemsData.sg_tax_amount, total: addedItemsData.total_amount_with_tax, round_off: addedItemsData.round_off, roundOffLabel: 'Round Off' }}
-                        currency={'RM'}
-                        setSelectedCategory={setCurrentCategory}
-                        onSave={() => { loadCartData }}
-                        onCheckout={handleCheckout}
-                        onOrderAdded={handleOrderAdded}
-                        onOrderDeleted={handleOrderDeleted}
-                        selectedCategory={currentCategory}
-                    />
-
+                    <>
+                        <OrderSummary
+                            title={'Order'}
+                            details={data.addedItems}
+                            items={(data.orders || []).map((o, idx) => ({
+                                id: o.id || idx,
+                                name: o?.order_number ? `Order ${o.order_number}` : `Order ${idx + 1}`,
+                                price: o.cod_total_amount || o.total_amount_with_tax,
+                                ...o
+                            }))}
+                            discounts={[]}
+                            summary={{
+                                discount_amount: data.addedItems.discount_amount,
+                                subTotal: data.addedItems.sub_total,
+                                tax: data.addedItems.tax_amount,
+                                gstTax: data.addedItems.sg_tax_amount,
+                                surcharge: data.addedItems.surcharge_amount,
+                                customDuties: data.addedItems.custom_duties,
+                                total: data.addedItems.total_amount_with_tax,
+                                round_off: data.addedItems.round_off,
+                                roundOffLabel: data.addedItems.payment_method_amount > 0 ? 'COD Round Off' : 'Round Off'
+                            }}
+                            currency={'RM'}
+                            setSelectedCategory={handleCategoryChange}
+                            onSave={loadCartData}
+                            onCheckout={handleCheckout}
+                            onOrderAdded={handleOrderAdded}
+                            onOrderDeleted={() => {
+                                loadCartData();
+                                setUi(prev => ({ ...prev, currentCategory: null, isCategoryDisabled: false }));
+                            }}
+                            selectedCategory={ui.currentCategory}
+                        />
+                    </>
                 )}
             </div>
 
-        </div >
-    )
+            {ui.showQRModal && <AttendanceQRModal show={ui.showQRModal} onClose={() => setUi(prev => ({ ...prev, showQRModal: false }))} />}
+        </div>
+    );
 }
 
-
-
-export default Menu
+export default Menu;

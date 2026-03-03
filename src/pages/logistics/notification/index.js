@@ -1,13 +1,14 @@
-import React from 'react'
+import dynamic from "next/dynamic";
 
-const Notification = () => {
+const NotificationListView = dynamic(
+  () => import("../../../components/views/notification/NotificationListView"),
+  { ssr: false }
+);
+
+export default function LogisticsNotificationPage() {
   return (
-    <div className='mt-4 text-center'>
-        <h1>Notification</h1>
-        <br />
-        <div>Coming soon...</div>
+    <div className="container px-4">
+      <NotificationListView />
     </div>
-  )
+  );
 }
-
-export default Notification;

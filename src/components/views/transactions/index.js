@@ -1,63 +1,86 @@
-import { useEffect, useState } from "react";
-import BootstrapTable from "react-bootstrap-table-next";
-import paginationFactory from "react-bootstrap-table2-paginator";
-import moment from "moment";
-import DateRangePicker from 'rsuite/DateRangePicker';
-import { deleteTransactionsAction, permanentDeleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
-import { confirmAlert } from 'react-confirm-alert';
-import Router from 'next/router';
-import Select from 'react-select';
-import { paymentTypeOptions, ROLE, partnerTypeOptions } from "@/components/constants/AppConstant";
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
-import StatsCard from "@/components/cards/StatsCard";
+'use client';
+
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { usePathname } from "next/navigation";
+import Router from 'next/router';
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { confirmAlert } from 'react-confirm-alert';
+import moment from "moment";
+
+// --- Library Imports ---
+import BootstrapTable from "react-bootstrap-table-next";
+import paginationFactory from "react-bootstrap-table2-paginator";
+import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
+
+// --- Actions & Constants ---
+import { deleteTransactionsAction, permanentDeleteTransactionsAction, SyncDraftOrderAction, ViewTransactionsAction } from "@/components/actions";
+import { paymentTypeOptions, ROLE, partnerTypeOptions } from "@/components/constants/AppConstant";
 import canAccess from "@/components/store/can";
+
+// --- Components ---
+import PaymentFilters from "@/components/common/PaymentFilters";
+import TransactionFilters from "@/components/common/TransactionFilters";
+import TransactionActions from "@/components/common/TransactionActions";
+import CustomPagination from "@/components/common/CustomPagination";
+import StatsCard from "@/components/cards/StatsCard";
+
+const INITIAL_PAGE_SIZE = 20;
 
 const customStyles = {
     control: (styles) => ({
         ...styles,
         minHeight: '42px',
         borderColor: '#e5e5e5'
-
     }),
 };
 
-function Transaction() {
+
+export default function Transaction() {
+    // --- State ---
+    const user = useSelector(state => state.data.user);
+    const pathName = usePathname();
+
     const [transactions, setTransactions] = useState([]);
+    const [salesData, setSalesData] = useState({});
     const [loading, setLoading] = useState(true);
     const [disabled, setDisabled] = useState(false);
+    
+    // Pagination & Table State
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
-    const [perPage, setPerPage] = useState(20);
-    const [tableState, setTableState] = useState({});
+    const [currentParams, setCurrentParams] = useState({
+        page: 1,
+        per_page: INITIAL_PAGE_SIZE,
+        sort_by: 'created_at',
+        sort_order: 'desc'
+    });
+
+    // Filters
+    const [paymentStatus, setPaymentStatus] = useState("All");
+    const [activeFilter, setActiveFilter] = useState("All");
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState([
         moment().subtract(7, 'days').startOf('day').toDate(),
         moment().endOf('day').toDate()
     ]);
-    const [activeFilter, setActiveFilter] = useState('All');
-    const [salesData, setSalesData] = useState({});
-    const [paymentStatus, setPaymentStatus] = useState("All");
-    const user = useSelector(state => state.data.user);
+    const [selectedPartnerType, setSelectedPartnerType] = useState(
+        user?.parent_branch_id 
+            ? partnerTypeOptions.find(item => item.value === user?.branch?.partner_type)?.value 
+            : partnerTypeOptions[0]?.value
+    );
 
-    const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
-    const pathName = usePathname();
-    const loadTransactions = async (params) => {
+    // --- 1. Centralized Data Fetching ---
+    
+    const fetchTransactions = useCallback((params) => {
+        setLoading(true);
         setDisabled(true);
-        setActiveFilter(paymentStatus);
-        if (paymentStatus === "All") {
-            params.status = "";
-        } else {
-            params.status = paymentStatus;
-        }
-        if (selectedPartnerType) {
-            params.partner_type = selectedPartnerType;
-        }
-        // Add filter parameters
+
+        // Build API params
         const apiParams = { ...params };
+        
+        // Add filter parameters
         if (params.filters?.tracking_number?.filterVal) {
             apiParams.tracking_number = params.filters.tracking_number.filterVal;
         }
@@ -68,431 +91,57 @@ function Transaction() {
             apiParams.order_number = params.filters.order_number.filterVal;
         }
 
-        // Add sorting parameters
-        if (params.sortField === 'updated_at') {
-            apiParams.sort_by = 'updated_at';
+        // Handle sorting
+        if (params.sortField === 'created_at') {
+            apiParams.sort_by = 'created_at';
             apiParams.sort_order = params.sortOrder;
         } else if (params.sortField === 'amount') {
             apiParams.sort_by = 'amount';
             apiParams.sort_order = params.sortOrder;
         }
 
-        setLoading(true);
-        ViewTransactionsAction(apiParams, (response, error) => {
-            if (response) {
-                setTransactions(response?.data?.data || []);
-                setTotal(response?.data?.total || 1);
-                setPage(params?.page);
-                setLoading(false);
-                setDisabled(false);
+        ViewTransactionsAction(apiParams, (response) => {
+            if (response?.data) {
+                setTransactions(response.data.data || []);
+                setTotal(response.data.total || 0);
                 setSalesData(response || {});
-                // setTableState(params);
-            } else {
-                setLoading(false);
-                setDisabled(true);
+                // Use API's current_page to stay in sync with server
+                setPage(response.data.current_page || params?.page || 1);
             }
-        });
-    }
-    const handleCancelOrder = (row) => {
-        if (disabled) {
-            return;
-        }
-        setDisabled(true);
-        confirmAlert({
-            title: 'Order',
-            message: 'Are you sure you want to cancel this order?',
-            buttons: [
-                {
-                    label: 'Yes',
-                    onClick: () =>
-                        deleteTransactionsAction(row.id, (response, err) => {
-                            if (response) {
-                                setDisabled(false);
-                                loadTransactions(tableState);
-                            } else {
-                                setDisabled(false);
-                                console.log(err);
-                            }
-                        })
-                },
-                {
-                    label: 'No',
-                    onClick: () => {
-                        setDisabled(false);
-                    }
-                }
-            ]
-        });
-    }
-    const handleDeleteOrder = (row) => {
-        setDisabled(true);
-        confirmAlert({
-            title: 'Order',
-            message: 'Are you sure you want to delete this order?',
-            buttons: [
-                {
-                    label: 'Yes',
-                    onClick: () =>
-                        permanentDeleteTransactionsAction(row.id, (response, err) => {
-                            if (response) {
-                                setDisabled(false);
-                                loadTransactions(tableState);
-                            } else {
-                                setDisabled(false);
-                                console.log(err);
-                            }
-                        })
-                },
-                {
-                    label: 'No',
-                    onClick: () => {
-                        setDisabled(false);
-                    }
-                }
-            ]
-        });
-    }
-    const filterRenderer = (onFilter, column) => {
-        const selectedValue = column.filterValue ? column.filterValue.value : '';
-
-        return (
-            <Select
-                type="text"
-                styles={customStyles}
-                value={paymentTypeOptions.filter(item => item.value !== 'cod').find(option => option.value === selectedValue)}
-                onChange={(selectedOption) => {
-                    const filterValue = selectedOption ? selectedOption.value : '';
-                    onFilter(filterValue); // Pass only the value to the onFilter function
-                    column.filterValue = selectedOption || { label: '', value: '' }; // Update column.filterValue
-                }}
-                options={[{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')]}
-                placeholder="Select Payment"
-            />
-        );
-    };
-
-    const redirectUrl = (id) => {
-        if (pathName.match('/logistics')) {
-            Router.push(`/logistics/transaction/${id}`)
-        } else {
-            Router.push(`/transaction/${id}`)
-        }
-    };
-    const redirectToMenuUrl = (id) => {
-        if (pathName.match('/logistics')) {
-            Router.push('/logistics/menu')
-        } else {
-            Router.push('/dashboard')
-        }
-    };
-
-    const handleDraftStatusChange = (row) => {
-        setDisabled(true);
-        if (user?.role === ROLE.SUPERADMIN) {
-            toast.error("Superadmin cannot checkout draft order");
+            setLoading(false);
             setDisabled(false);
-            return;
-        } else {
-            const payload = {
-                order_id: row.order_id,
-            }
-            SyncDraftOrderAction(payload, (response, err) => {
-                if (response) {
-                    setDisabled(false);
-                    redirectToMenuUrl();
+        });
+    }, []);
 
-                } else {
-                    setDisabled(false);
-                    console.log("*****err", err);
-                }
-            })
-        }
-    }
-
-    const columns = [
-
-        {
-            dataField: 'id', text: '#', formatter: (cellContent, row, index) => {
-                return (
-                    <>
-                        {index + 1}
-                    </>
-                )
-            }
-        },
-        {
-            dataField: 'order_number',
-            text: 'Order Number',
-            filter: textFilter({
-                placeholder: 'Search order...',
-                className: 'form-control form-control-sm'
-            }),
-            formatter: (cellContent, row) => {
-                return (
-                    <>
-                        {row?.order?.order_number}
-                    </>
-                )
-            }
-        },
-        {
-            dataField: 'tracking_number',
-            text: 'Tracking Number',
-            filter: textFilter({
-                placeholder: 'Search tracking...',
-                className: 'form-control form-control-sm'
-            }),
-            formatter: (cellContent, row) => {
-                if (row?.status == 'draft') {
-                    return 'Draft'
-                } else if (row?.status == 'unpaid') {
-                    return 'Unpaid'
-                } else {
-                    return row?.order?.ninja_order_id
-                }
-            }
-        },
-        {
-            dataField: 'amount',
-            text: 'Amount',
-            sort: true,
-            formatter: (cellContent, row) => {
-                return (
-                    <div>
-                        RM {row?.amount}
-                    </div>
-                );
-            }
-        },
-        {
-            dataField: 'payment_method',
-            text: 'Payment Method',
-            formatter: (cellContent, row) => {
-                if (row?.status == 'draft') {
-                    return 'N/A'
-                } else if (row?.status == 'unpaid') {
-                    return 'Unpaid'
-                } else {
-                    return (paymentTypeOptions.find(option => option.value == row?.payment_method)?.label) || 'N/A'
-                }
-            },
-            width: '100px',
-            filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
-            filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
-                    acc[option.value] = option.label;
-                    return acc;
-                }, {}),
-            }),
-        },
-        {
-            dataField: 'customer_name',
-            text: 'Customer Name',
-            filter: textFilter({
-                placeholder: 'Search customer...',
-                className: 'form-control form-control-sm'
-            }),
-            formatter: (cellContent, row) => {
-                return (<>{row?.customeraddressshipping_name || ""}</>);
-            }
-        },
-        {
-            dataField: 'payment_method_amount',
-            text: 'COD',
-            // filter: selectFilter({
-            //     options: [{ label: 'Yes', value: '1' }, { label: 'NO', value: '0' }, ].reduce((acc, option) => {
-            //         acc[option.value] = option.label;
-            //         return acc;
-            //     }, {}),
-            // }),
-            formatter: (cellContent, row) => {
-                return (<>{parseFloat(row?.order?.payment_method_amount) > 0 ? "Yes" : "No"}</>);
-            }
-        },
-        {
-            dataField: 'store_id', text: 'Store Id', formatter: (cellContent, row) => {
-                return (<>{row?.branch?.store_id ?? "N/A"}</>);
-            }
-        },
-        {
-            dataField: 'ninja_van_status',
-            text: 'Ninja Van Status',
-            formatter: (cellContent, row) => {
-                return (<>{row?.order?.ninja_van_status || "N/A"}</>)
-            }
-        },
-        {
-            dataField: 'updated_at',
-            text: 'Date',
-            sort: true,
-            formatter: (cell, row) => {
-                return moment(row?.updated_at).format('DD/MM/YYYY')
-            },
-            sortFunc: (a, b, order) => {
-                if (order === 'asc') {
-                    return new Date(a) - new Date(b);
-                }
-                return new Date(b) - new Date(a);
-            }
-        },
-        {
-            text: 'Action',
-            dataField: null,
-            formatter: (cellContent, row) => {
-                return (
-
-                    <div className=' '>
-                        {canAccess('access', 'view transactions') && <button
-                            className="btn btn-primary"
-                            disabled={disabled}
-                            onClick={() => redirectUrl(row.id)}
-                        >
-                            View
-                        </button>}
-                        {(row?.status !== 'cancelled') && ((row?.status !== 'unpaid')) && (
-                            <button className="btn btn-danger ms-3" disabled={disabled} onClick={() => {
-                                handleCancelOrder(row);
-                            }}>Return</button>
-                        )}
-                        {canAccess('access', 'create transactions') && ((row?.status == 'draft') || (row?.status == 'unpaid')) && (
-                            <>
-                                <button className="btn btn-primary ms-3" disabled={disabled} onClick={() => {
-                                    handleDeleteOrder(row);
-                                }}>Delete</button>                            <button className="btn btn-primary ms-3" disabled={disabled} onClick={() => {
-                                    handleDraftStatusChange(row);
-                                }}>Checkout</button></>
-
-                        )}
-                    </div>
-                );
-            }
-        }
-
-    ];
-
-    const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
-
-        const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = Math.ceil(total / perPage);
-
-
-        const renderPages = () => {
-            if (totalPages > 3 && pageWithoutIndication) {
-                pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
-                });
-            }
-
-            return pageWithoutIndication.map((p, index) => (
-                <button
-                    key={index}
-                    style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
-                    }}
-                    className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
-                    onClick={() => onPageChange(p.page)}
-                    disabled={p.disabled}
-                >
-                    {p.title}
-                </button>
-            ));
+    // --- 2. Filter Synchronization (The "Brain") ---
+    // Instead of multiple useEffects triggering fetches, we construct the params here.
+    
+    useEffect(() => {
+        // 1. Build Base Params
+        const apiParams = {
+            ...currentParams,
+            page: 1, // Always reset to page 1 when external filters change
+            partner_type: selectedPartnerType || '',
+            status: paymentStatus === "All" ? "" : paymentStatus
         };
 
-
-
-        return (
-            <table className='' >
-                <tbody>
-                    <tr className="d-flex justify-content-between p-2  align-items-center ">
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
-                                }}
-                                disabled={currentPage === 1}
-                            >
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                                Previous
-                            </button>
-                        </td>
-                        <td>
-                            <div className="mx-3">
-                                {renderPages()}
-                            </div>
-                        </td>
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
-                                }}
-                                disabled={currentPage === totalPages}
-                            >
-                                Next
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        );
-    };
-
-    const onTableChange = async (type, newState) => {
-        if (Number(newState.page) === 0) {
-            newState.page = Number(newState.page) + 1
+        // 2. Add Date/Time
+        if (dateFilter?.length === 2) {
+            apiParams.start_date = moment(dateFilter[0]).format('YYYY-MM-DD');
+            apiParams.end_date = moment(dateFilter[1]).format('YYYY-MM-DD');
         }
-        let data = { ...newState };
-        data.per_page = newState.sizePerPage;
-
-        // Handle filters
-        if (type === 'filter') {
-            data.filters = newState.filters;
-            data.page = 1; // Reset to first page when filtering
+        if (timeFilter) {
+            apiParams.start_time = timeFilter[0];
+            apiParams.end_time = timeFilter[1];
         }
 
-        // Handle sorting
-        if (type === 'sort') {
-            data.sortField = newState.sortField;
-            data.sortOrder = newState.sortOrder;
-        }
+        // 3. Update State & Fetch
+        setActiveFilter(paymentStatus);
+        setCurrentParams(prev => ({ ...prev, ...apiParams }));
+        setPage(1);
+        fetchTransactions(apiParams);
 
-        delete data.data;
-
-        await loadTransactions({
-            ...tableState,
-            ...data
-        });
-        setTableState((prevState) => {
-            return {
-                ...prevState,
-                ...data
-            }
-        });
-    }
-    useEffect(() => {
-        if (paymentStatus) {
-            loadTransactions({
-                ...tableState,
-                status: paymentStatus,
-                page: 1,
-                sortOrder: 'desc',
-                sortField: 'updated_at',
-                sizePerPage: perPage,
-                per_page: perPage,
-                sort_by: 'updated_at',
-                sort_order: 'desc'
-            })
-        }
-    }, [paymentStatus]);
+    }, [paymentStatus, selectedPartnerType, dateFilter, timeFilter, fetchTransactions]);
 
     // Initial load with default date range
     useEffect(() => {
@@ -502,160 +151,399 @@ function Transaction() {
                 end_date: moment(dateFilter[1]).format('YYYY-MM-DD'),
                 page: 1,
                 sortOrder: 'desc',
-                sortField: 'updated_at',
-                sizePerPage: perPage,
-                per_page: perPage,
-                sort_by: 'updated_at',
+                sortField: 'created_at',
+                sizePerPage: INITIAL_PAGE_SIZE,
+                per_page: INITIAL_PAGE_SIZE,
+                sort_by: 'created_at',
                 sort_order: 'desc'
             };
-            setTableState(newState);
-            loadTransactions(newState);
+            setCurrentParams(newState);
         }
     }, []); // Empty dependency array to run only on mount
 
-    useEffect(() => {
-        if (timeFilter || dateFilter || selectedPartnerType) {
-            const newState = { ...tableState };
-
-            if (timeFilter) {
-                newState.start_time = timeFilter[0];
-                newState.end_time = timeFilter[1];
-            }
-
-            if (dateFilter) {
-                // Format dates to ISO string but only take the date part
-                newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
-                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD')
-            }
-
-            // Reset to page 1 when filters change
-            newState.page = 1;
-
-            // Update table state first
-            setTableState(newState);
-            // Then load transactions with new state
-            loadTransactions(newState);
-            setPage(1);
+    // --- 3. Table Change Handler (Pagination, Sorting, Internal Filters) ---
+    
+    const handleTableChange = (type, newState) => {
+        if (Number(newState.page) === 0) {
+            newState.page = Number(newState.page) + 1;
         }
-    }, [timeFilter, dateFilter, selectedPartnerType]);
 
-    const handlePartnerTypeChange = (selectedOption) => {
-        setSelectedPartnerType(selectedOption.value);
+        const newParams = { ...currentParams };
+
+        // Handle Pagination
+        newParams.page = newState.page || 1;
+        newParams.per_page = newState.sizePerPage || INITIAL_PAGE_SIZE;
+
+        // Handle Sorting
+        if (newState.sortField) {
+            newParams.sort_by = newState.sortField;
+            newParams.sort_order = newState.sortOrder;
+            newParams.sortField = newState.sortField;
+            newParams.sortOrder = newState.sortOrder;
+        }
+
+        // Handle Column Filters
+        if (type === 'filter') {
+            newParams.page = 1; // Reset page on filter
+            newParams.filters = newState.filters;
+        }
+
+        setPage(newParams.page);
+        setCurrentParams(newParams);
+        fetchTransactions(newParams);
     };
+
+
+    // --- 4. Actions ---
+
+    const handleAction = (actionType, row) => {
+        if (disabled) return;
+        setDisabled(true);
+
+        const actions = {
+            cancel: {
+                method: deleteTransactionsAction,
+                title: 'Cancel Order',
+                msg: 'Are you sure you want to cancel this order?'
+            },
+            delete: {
+                method: permanentDeleteTransactionsAction,
+                title: 'Delete Order',
+                msg: 'Are you sure you want to permanently delete this order?'
+            },
+            draftCheckout: {
+                method: SyncDraftOrderAction,
+                payload: { order_id: row.order_id },
+                skipConfirm: true
+            }
+        };
+
+        const config = actions[actionType];
+
+        const execute = () => {
+            config.method(config.payload || row.id, (response) => {
+                setDisabled(false);
+                if (response) {
+                    if (actionType === 'draftCheckout') {
+                        pathName?.match('/logistics') 
+                            ? Router.push('/logistics/menu') 
+                            : Router.push('/dashboard');
+                    } else {
+                        fetchTransactions(currentParams); // Refresh table
+                    }
+                }
+            });
+        };
+
+        if (config.skipConfirm) {
+            if (user?.role === ROLE.SUPERADMIN) {
+                toast.error("Superadmin cannot checkout draft order");
+                setDisabled(false);
+                return;
+            }
+            execute();
+        } else {
+            confirmAlert({
+                title: config.title,
+                message: config.msg,
+                buttons: [
+                    { label: 'Yes', onClick: execute },
+                    { label: 'No', onClick: () => setDisabled(false) }
+                ]
+            });
+        }
+    };
+
+    const formatOrderType = (str) => {
+        if (!str) return '';
+        return str
+        .split('_')
+        .map(word => 
+          // Check if the word is 'rts' (case-insensitive check is safer)
+          word.toLowerCase() === 'rts' 
+            ? 'RTS' 
+            : word.charAt(0).toUpperCase() + word.slice(1)
+        )
+        .join(' ');                     // Join with space: "New Order"
+      };
+
+    // --- 5. Column Definitions (Memoized) ---
+    
+    const columns = useMemo(() => [
+        {
+            dataField: 'id',
+            text: '#',
+            formatter: (_, _i, index) => (page - 1) * INITIAL_PAGE_SIZE + (index + 1)
+        },
+        {
+            dataField: 'order_type',
+            text: 'Order Type',
+            formatter: (_, row) => formatOrderType(row?.order?.order_type)
+        },
+        {
+            dataField: 'order_number',
+            text: 'Order Number',
+            filter: textFilter({ placeholder: 'Search order...', className: 'form-control form-control-sm' }),
+            formatter: (_, row) => row?.order?.order_number
+        },
+        {
+            dataField: 'tracking_number',
+            text: 'Tracking Number',
+            filter: textFilter({ placeholder: 'Search tracking...', className: 'form-control form-control-sm' }),
+            formatter: (_, row) => {
+                if (row?.status === 'draft') return 'Draft';
+                if (row?.status === 'unpaid') return 'Unpaid';
+                return row?.order?.ninja_order_id;
+            }
+        },
+        {
+            dataField: 'amount',
+            text: 'Amount',
+            sort: true,
+            formatter: (_, row) => `RM ${row?.amount}`
+        },
+        {
+            dataField: 'payment_method',
+            text: 'Payment Method',
+            width: '100px',
+            formatter: (_, row) => {
+                if (row?.status === 'draft') return 'N/A';
+                if (row?.status === 'unpaid') return 'Unpaid';
+                return paymentTypeOptions.find(opt => opt.value == row?.payment_method)?.label || 'N/A';
+            },
+            filter: selectFilter({
+                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
+                    acc[option.value] = option.label;
+                    return acc;
+                }, {}),
+            })
+        },
+        {
+            dataField: 'customer_name',
+            text: 'Customer Name',
+            filter: textFilter({ placeholder: 'Search customer...', className: 'form-control form-control-sm' }),
+            formatter: (_, row) => row?.customeraddressshipping_name || ""
+        },
+        {
+            dataField: 'payment_method_amount',
+            text: 'COD',
+            formatter: (_, row) => parseFloat(row?.order?.payment_method_amount) > 0 ? "Yes" : "No"
+        },
+        {
+            dataField: 'store_id',
+            text: 'Store Id',
+            formatter: (_, row) => row?.branch?.store_id ?? "N/A"
+        },
+        {
+            dataField: 'ninja_van_status',
+            text: 'Ninja Van Status',
+            formatter: (_, row) => row?.order?.ninja_van_status || "N/A"
+        },
+        {
+            dataField: 'created_at',
+            text: 'Date',
+            sort: true,
+            formatter: (_, row) => moment(row?.created_at).format('DD/MM/YYYY'),
+            sortFunc: (a, b, order) => {
+                if (order === 'asc') {
+                    return new Date(a) - new Date(b);
+                }
+                return new Date(b) - new Date(a);
+            }
+        },
+        {
+            text: 'Action',
+            dataField: 'action',
+            formatter: (_, row) => (
+                <TransactionActions
+                    row={row}
+                    user={user}
+                    canAccess={canAccess}
+                    disabled={disabled}
+                    pathName={pathName}
+                    handleCancelOrder={() => handleAction('cancel', row)}
+                    handleDeleteOrder={() => handleAction('delete', row)}
+                    handleDraftStatusChange={() => handleAction('draftCheckout', row)}
+                />
+            )
+        }
+    ], [page, disabled, user, pathName]);
+
+    // --- 6. Pagination Renderer ---
+
+    // const pageListRenderer = ({ pages, onPageChange }) => {
+    //     let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
+    //     const currentPage = pages.find(p => p?.active)?.page;
+    //     const totalPages = Math.ceil(total / INITIAL_PAGE_SIZE);
+
+    //     const renderPages = () => {
+    //         if (totalPages > 3 && pageWithoutIndication) {
+    //             pageWithoutIndication?.splice(Math.floor(pageWithoutIndication?.length / 2), 0, {
+    //                 page: null, active: false, disabled: true, title: '...'
+    //             });
+    //         }
+
+    //         return pageWithoutIndication.map((p, index) => (
+    //             <button
+    //                 key={index}
+    //                 style={{
+    //                     backgroundColor: p?.active ? '#FFD6DF' : '',
+    //                 }}
+    //                 className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
+    //                 onClick={() => onPageChange(p.page)}
+    //                 disabled={p.disabled}
+    //             >
+    //                 {p.title}
+    //             </button>
+    //         ));
+    //     };
+
+    //     return (
+    //         <table className=''>
+    //             <tbody>
+    //                 <tr className="d-flex justify-content-between p-2 align-items-center">
+    //                     <td>
+    //                         <button
+    //                             className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+    //                             onClick={() => {
+    //                                 let num = pages.find(p => p?.active)?.page;
+    //                                 if (num > 1) onPageChange(num - 1);
+    //                             }}
+    //                             disabled={currentPage === 1}
+    //                         >
+    //                             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+    //                                 <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+    //                             </svg>
+    //                             Previous
+    //                         </button>
+    //                     </td>
+    //                     <td>
+    //                         <div className="mx-3">
+    //                             {renderPages()}
+    //                         </div>
+    //                     </td>
+    //                     <td>
+    //                         <button
+    //                             className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+    //                             onClick={() => {
+    //                                 let num = pages.find(p => p.active)?.page;
+    //                                 if (num < totalPages) onPageChange(num + 1);
+    //                             }}
+    //                             disabled={currentPage === totalPages}
+    //                         >
+    //                             Next
+    //                             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+    //                                 <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
+    //                             </svg>
+    //                         </button>
+    //                     </td>
+    //                 </tr>
+    //             </tbody>
+    //         </table>
+    //     );
+    // };
 
     const overlay = overlayFactory({
         spinner: true,
         styles: {
             overlay: (base) => ({
                 ...base,
-                background: 'rgba(0, 0, 0, 0.77)', // dark background overlay
+                background: 'rgba(0, 0, 0, 0.77)',
                 zIndex: 9999,
             }),
             spinner: (base) => ({
-                ...base,              // center horizontally
-                borderTopColor: '#D61B44', // change spinner color
+                ...base,
+                borderTopColor: '#D61B44',
                 width: '3rem',
                 height: '3rem'
             }),
         },
     });
 
+    // --- 7. Stats Cards Configuration ---
+    // 1. Define the data structure (Easy to add more cards later)
+    const statItems = [
+        { title: "Total Transaction", value: salesData?.total_sale },
+        { title: "This Week", value: salesData?.weekly_sale },
+        { title: "This Month", value: salesData?.monthly_sale },
+    ];
+
+    // --- 8. Render ---
+
     return (
         <div className="">
             <div>
                 <p className="fs-22 fw-bold">Transaction</p>
-                <div className="d-flex flex-row flex-wrap mb-4 gap-3">
-                    <div className={`filter-pill ${(activeFilter === 'All' || !activeFilter) ? 'active' : ''}`} onClick={() => setPaymentStatus("All")}>All</div>
-                    <button className={`filter-pill ${activeFilter === 'paid' ? 'active' : ''}`} onClick={() => setPaymentStatus("paid")}>Succeeded</button>
-                    <button className={`filter-pill ${activeFilter === 'unpaid' ? 'active' : ''}`} onClick={() => setPaymentStatus("unpaid")}>Unpaid</button>
-                    <button className={`filter-pill ${activeFilter === 'cancelled' ? 'active' : ''}`} onClick={() => setPaymentStatus("cancelled")}>Cancelled</button>
-                    <button className={`filter-pill ${activeFilter === 'draft' ? 'active' : ''}`} onClick={() => setPaymentStatus("draft")}>Draft</button>
-                </div>
-                <div className="mb-4 d-flex gap-3 align-items-center">
-                    <div className="d-flex gap-2 justify-content-center align-items-center">
-                        <span>Time:</span>
-                        <DateRangePicker
-                            ranges={["Today"]}
-                            format="HH:mm:ss"
-                            onChange={(e) => {
-                                if (e === null) {
-                                    setTimeFilter(null);
-                                    const newState = { ...tableState };
-                                    delete newState.start_time;
-                                    delete newState.end_time;
-                                    setTableState(newState);
-                                    loadTransactions(newState);
-                                    return;
-                                }
+                <PaymentFilters activeFilter={activeFilter} setPaymentStatus={setPaymentStatus} />
+                
+                <TransactionFilters
+                    user={user}
+                    tableState={currentParams}
+                    setTableState={setCurrentParams}
+                    loadTransactions={fetchTransactions}
+                    dateFilter={dateFilter}
+                    setDateFilter={setDateFilter}
+                    setTimeFilter={setTimeFilter}
+                    partnerTypeOptions={partnerTypeOptions}
+                    selectedPartnerType={selectedPartnerType}
+                    handlePartnerTypeChange={(opt) => setSelectedPartnerType(opt.value)}
+                    customStyles={customStyles}
+                />
 
-                                const formatTime = (date) => {
-                                    const hours = date.getHours().toString().padStart(2, '0');
-                                    const minutes = date.getMinutes().toString().padStart(2, '0');
-                                    const seconds = date.getSeconds().toString().padStart(2, '0');
-                                    return `${hours}:${minutes}:${seconds}`;
-                                };
-
-                                const start = formatTime(e[0]);
-                                const end = formatTime(e[1]);
-                                setTimeFilter([start, end]);
-                            }}
-                        />
+                {/* Stats Cards */}
+                {/* 2. Use Bootstrap Grid (row) instead of Flexbox */}
+                {/* 'g-4' adds consistent spacing between columns (horizontal & vertical) */}
+                {loading ? (
+                    // Skeleton Loader for Stats Cards
+                    <div className="row g-4 mb-4">
+                        {[1, 2, 3].map((index) => (
+                            <div key={index} className="col-12 col-md-4">
+                                <div className="card border-0 bg-body-secondary shadow-sm h-100">
+                                    <div className="card-body p-4">
+                                        <div className="d-flex align-items-center">
+                                            <div className="placeholder-glow">
+                                                <span className="placeholder rounded-circle bg-secondary me-3" style={{ width: '45px', height: '45px' }}></span>
+                                            </div>
+                                            <div className="flex-grow-1">
+                                                <div className="placeholder-glow">
+                                                    <span className="placeholder col-7 bg-secondary mb-2 d-block" style={{ height: '16px' }}></span>
+                                                    <span className="placeholder col-5 bg-secondary" style={{ height: '24px' }}></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                    <div className="d-flex gap-2 justify-content-center align-items-center">
-                        <span>Date:</span>
-                        <DateRangePicker
-                            value={dateFilter}
-                            onChange={(e) => {
-                                if (e === null) {
-                                    setDateFilter(null);
-                                    const newState = { ...tableState };
-                                    delete newState.start_date;
-                                    delete newState.end_date;
-                                    setTableState(newState);
-                                    loadTransactions(newState);
-                                    return;
-                                }
-
-                                // Create new Date objects to avoid mutating the original dates
-                                const startDate = new Date(e[0]);
-                                const endDate = new Date(e[1]);
-                                setDateFilter([startDate, endDate]);
-                            }}
-                        />
+                ) : (
+                    <div className="row g-4 mb-4">
+                        {statItems.map((item, index) => (
+                            // 'col-md-4' ensures 3 equal columns on desktop, stacking on mobile
+                            <div key={index} className="col-12 col-md-4">
+                                <StatsCard 
+                                    title={item.title} 
+                                    amount={item.value || 0} 
+                                />
+                            </div>
+                        ))}
                     </div>
-                    <div className="d-flex gap-2 justify-content-center align-items-center">
-                        <span>Partner Type:</span>
-                        <Select
-                            options={user?.parent_branch_id && user?.branch_id != user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type) : partnerTypeOptions}
-                            value={partnerTypeOptions.find(item => item.value === selectedPartnerType)}
-                            onChange={handlePartnerTypeChange}
-                        />
-                    </div>
-                </div>
-                <div className="d-flex flex-row flex-wrap mb-4 gap-5  ">
-                    <div className="flex-fill ">
-                        <StatsCard title="Total Transaction" amount={salesData?.total_sale || 0} />
-                    </div>
-                    <div className="flex-fill">
-                        <StatsCard title="This Week" amount={salesData?.weekly_sale || 0} />
-                    </div>
-                    <div className="flex-fill">
-                        <StatsCard title="This Month" amount={salesData?.monthly_sale || 0} />
-                    </div>
-
-                </div>
+                )}
             </div>
-            <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
+
+            <div className="body table-responsive user-table px-2" style={{ overflowX: 'unset' }}>
                 <BootstrapTable
                     bootstrap4={true}
                     loading={loading}
                     headerWrapperClasses="thead-light"
-                    keyField='id' data={transactions} columns={columns}
+                    keyField='id'
+                    data={transactions}
+                    columns={columns}
                     pagination={paginationFactory({
-                        pageListRenderer,
+                        pageListRenderer: CustomPagination,
                         hideSizePerPage: true,
                         page: page,
-                        sizePerPage: perPage,
+                        sizePerPage: INITIAL_PAGE_SIZE,
                         totalSize: total,
                     })}
                     remote={{
@@ -666,17 +554,14 @@ function Transaction() {
                     filter={filterFactory()}
                     overlay={overlay}
                     filterPosition="top"
-                    noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+                    noDataIndication={() => <p className="fw-bold fs-22 mb-0 text-center py-4">No data found</p>}
                     defaultSorted={[{
-                        dataField: 'updated_at',
+                        dataField: 'created_at',
                         order: 'desc'
                     }]}
-                    onTableChange={onTableChange}
+                    onTableChange={handleTableChange}
                 />
             </div>
-        </div >
-    )
-
-
+        </div>
+    );
 }
-export default Transaction;  

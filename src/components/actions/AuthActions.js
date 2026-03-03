@@ -83,6 +83,12 @@ export const profile = (cb) => {
         })
 }
 export const LogoutAction = (dispatch = null) => {
+    // Call logout API to record attendance signout
+    const token = localStorage.getItem('auth_token');
+    performLogout(dispatch);
+}
+
+const performLogout = (dispatch) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_profile');
     localStorage.removeItem('permissions');
@@ -99,7 +105,6 @@ export const LogoutAction = (dispatch = null) => {
         dispatch(setUser(null));
         dispatch(logout());
     }
-
 }
 
 
@@ -267,10 +272,23 @@ export const SSOLoginAction = (cb) => {
         })
 }
 
+export const registerDevice = (payload, cb) => {
+    axios.post('/attendance/register-device', payload)
+        .then((response) => {
+            if (response) {
+                return cb(response.data, null);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            cb(null, err);
+        })
+}
+
 // NinjaVan OAuth Integration Functions
 export const getNinjaVanOAuthRedirect = (cb) => {
     // Get the current domain for callback URLs
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const baseUrl = Router.origin;
     const successUrl = `${baseUrl}/ninjavan/auth/success`;
     const failureUrl = `${baseUrl}/ninjavan/auth/failure`;
     

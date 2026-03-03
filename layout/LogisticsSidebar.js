@@ -1,17 +1,24 @@
 import { LogoutAction, profile } from "@/components/actions";
+import { getSelectedPort, selectECRPort } from "@/components/actions/ECRActions";
 import { ROLE } from "@/components/constants/AppConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import LoginAsModal from "@/components/modals/LoginAsModal";
 import PosClosingCashModal from "@/components/modals/PosClosingCashModal";
-import canAccess from "@/components/store/can";
+import PortSelectionModal from "@/components/modals/PortSelectionModal";
+import can from "@/components/store/can";
+import { useUnreadNotificationCount } from "@/components/hooks/useUnreadNotificationCount";
 
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
     const [showMenu, setShowMenu] = useState(false);
+    const [showAttendanceMenu, setShowAttendanceMenu] = useState(false);
     const [showLoginAsModal, setShowLoginAsModal] = useState(false);
     const [showClosingModal, setShowClosingModal] = useState(false);
+    const [showPortModal, setShowPortModal] = useState(false);
+    const [selectedPort, setSelectedPort] = useState(null);
     const pathName = router.asPath;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
@@ -19,12 +26,18 @@ const LogisticsSidebar = ({ userData }) => {
     const notAccessibleMenu = localStorage.getItem('active_user_id');
 
     const [usersData, setUsersData] = useState(userData || user);
+    const unreadNotificationCount = useUnreadNotificationCount({
+        enabled: usersData != null && usersData?.role !== ROLE.SUPERADMIN,
+    });
 
     useEffect(() => {
         if (router.query.usersData && pathName.match('/customers') && !(pathName.match('/logistics/customers?loginAs=true'))) {
             setShowMenu(true);
         } else {
             setShowMenu(false);
+        }
+        if (pathName.match('/attendance')) {
+            setShowAttendanceMenu(true);
         }
     }, [router, pathName]);
 
@@ -39,6 +52,67 @@ const LogisticsSidebar = ({ userData }) => {
             LogoutAction(dispatch);
         }
     }, [token]);
+
+    // Port checking functions
+    const checkSelectedPort = () => {
+        try {
+            getSelectedPort((response, error) => {
+                if (error) {
+                    // API error - show toast notification
+                    toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
+                    return;
+                }
+                
+                if (response && response.selected_port && response.is_configured) {
+                    // Port is already selected, test it
+                    testPort(response.selected_port)
+                }
+            })
+        } catch (error) {
+            console.error('Error in checkSelectedPort:', error);
+            toast.error('Failed to check terminal port. Please check terminal connection.');
+        }
+    }
+
+    const testPort = (port) => {
+        selectECRPort({ port: port }, (response, error) => {
+            if (error) {
+                // Port test failed - show toast
+                toast.error(error.message || 'Port test failed. Please select a new port.');
+                return;
+            }
+            
+            if (response && response.status === 'success') {
+                setSelectedPort(port)
+            }
+        })
+    }
+
+    // Check port on page reload, not on component render
+    useEffect(() => {
+        // Only run on client side
+        if (typeof window === 'undefined') return;
+        
+        // Check if this is a page reload
+        try {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if (navigation && navigation.type === 'reload') {
+                // Only run on actual page reload
+                // Use setTimeout to ensure this runs after component is mounted
+                setTimeout(() => {
+                    try {
+                        checkSelectedPort();
+                    } catch (error) {
+                        console.error('Error in checkSelectedPort:', error);
+                        toast.error('Failed to check terminal port. Please check terminal connection.');
+                    }
+                }, 100);
+            }
+        } catch (error) {
+            console.error('Error checking selected port:', error);
+            toast.error('Failed to check terminal port. Please check terminal connection.');
+        }
+    }, []);
 
     const showMenuOptions = () => {
         if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
@@ -90,13 +164,13 @@ const LogisticsSidebar = ({ userData }) => {
                 </div> */}
                     <div className="offcanvas-body overflow-y-auto">
                         <ul className="nav nav-pills w-100 mx-auto mt-3 flex-column mb-sm-auto mb-0 align-items-start list-unstyled" id="menu">
-                            {canAccess('access', 'create orders') && usersData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {can('access', 'create orders') && usersData?.role == ROLE.LOGISTICS && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/menu')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/menu') && "active"}`} >
                                     <div><i className="fs-4 bi bi-house me-2"></i></div>
                                     <div className="ms-1  my-auto d-sm-inline">Menu</div>
                                 </span>
                             </li>}
-                            {!notAccessibleMenu && canAccess('access', 'view customers') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {!notAccessibleMenu && can('access', 'view customers') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => {
                                     Router.push('/logistics/customers?usersData=all');
                                     setShowMenu(!showMenu)
@@ -117,34 +191,33 @@ const LogisticsSidebar = ({ userData }) => {
                                     </li>}
                                 </ul>}
                             </li>}
-                            {canAccess('access', 'view transactions') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {can('access', 'view transactions') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/transaction')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/transaction') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-arrow-left-right me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Transaction</div></span>
 
                             </li>}
-                            {canAccess('access', 'view sales report') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {can('access', 'view sales report') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/report')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/report') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-bar-chart-fill me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Report</div></span>
                             </li>}
-                            {showMenuOptions() && canAccess('access', 'view branches') && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {showMenuOptions() && can('access', 'view branches') && !notAccessibleMenu && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/branch') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Branch</div></span>
                             </li>}
-                            {canAccess('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {can('access', 'switch branches') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => { Router.push(`${router?.pathname}?loginAs=true`); handleShowLoginAsModal() }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/customers') && (router.query.loginAs === "true") && "active"}`}>
                                     <div> <i className="fs-4 bi bi-key me-2"></i></div>
                                     <div className="ms-1 my-auto d-sm-inline">Switch Branch</div></span>
                             </li>}
-                            {canAccess('access', 'invite users') && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {can('access', 'invite users') && < li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/user_branch')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/user_branch') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-house-door me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Invite User</div></span>
                             </li>}
-                      
-                            {showMenuOptions() && canAccess('access', 'view products') && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {showMenuOptions() && can('access', 'view products') && <><li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/product')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/product') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-plus-square me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Product</div></span>
@@ -157,21 +230,96 @@ const LogisticsSidebar = ({ userData }) => {
                             </>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                                    <div className="position-relative">
+                                        <i className="fs-4 bi bi-bell me-2"></i>
+                                        {unreadNotificationCount > 0 && (
+                                            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: "0.65rem", minWidth: "1.1rem" }}>
+                                                {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                                            </span>
+                                        )}
+                                    </div>
                                     <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                             </li>
-                            {canAccess('access', 'view settings') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {(() => {
+                                if (!can('access', 'access attendance')) {
+                                    return null;
+                                }
+                                
+                                const branchAttendanceEnabled = usersData?.branch?.attendance_enabled ?? true;
+                                if (usersData?.branch_id && !branchAttendanceEnabled) {
+                                    return null;
+                                }
+                                
+                                const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
+                                
+                                if (isAdminUser) {
+                                    return (
+                                        <li className="nav-item w-100">
+                                            <span onClick={() => {
+                                                setShowAttendanceMenu(!showAttendanceMenu);
+                                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/attendance') && "active"}`}>
+                                                <div> <i className="fs-4 bi bi-clock-history me-2"></i></div>
+                                                <div className="ms-1 my-auto  d-sm-inline">Attendance</div>
+                                                <div className="ms-auto">
+                                                    <i className={`bi bi-chevron-${showAttendanceMenu ? 'up' : 'down'}`}></i>
+                                                </div>
+                                            </span>
+                                            {showAttendanceMenu && (
+                                                <ul className="my-2 ms-3 list-unstyled">
+                                                    <li className="mb-2">
+                                                        <span onClick={() => {
+                                                            if (router.asPath != '/attendance')
+                                                                router.push('/attendance');
+                                                        }} data-bs-dismiss="offcanvas" aria-label="Close" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/attendance') && !pathName.match('/attendance/list') && "active"}`}>
+                                                            Branch
+                                                        </span>
+                                                    </li>
+                                                    <li className="mb-2">
+                                                        <span onClick={() => {
+                                                            if (router.asPath != '/attendance/list')
+                                                                router.push('/attendance/list');
+                                                        }} data-bs-dismiss="offcanvas" aria-label="Close" className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/attendance/list') && "active"}`}>
+                                                            List of Attendance
+                                                        </span>
+                                                    </li>
+                                                </ul>
+                                            )}
+                                        </li>
+                                    );
+                                } else {
+                                    return (
+                                        <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                            <span onClick={() => {
+                                                if (router.asPath != '/attendance')
+                                                    router.push('/attendance');
+                                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/attendance') && "active"}`}>
+                                                <div> <i className="fs-4 bi bi-clock-history me-2"></i></div>
+                                                <div className="ms-1 my-auto  d-sm-inline">Attendance</div>
+                                            </span>
+                                        </li>
+                                    );
+                                }
+                            })()}
+                            {can('access', 'view settings') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/settings')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/settings') && "active"}`}>
                                     <div> <i className="fs-4 bi bi-gear me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                             </li>}
+                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => setShowPortModal(true)} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row`}>
+                                    <div> <i className={`fs-4 bi ${selectedPort ? 'bi-check-circle-fill text-success' : 'bi-exclamation-triangle-fill text-warning'} me-2`}></i></div>
+                                    <div className="ms-1 my-auto d-sm-inline">
+                                        Terminal Port {selectedPort && <span className="small text-muted">({selectedPort})</span>}
+                                    </div>
+                                </span>
+                            </li>
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <a href="https://wa.me/+60173418030" target="_blank" rel="noopener noreferrer" className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row">
                                     <div> <i className="fs-4 bi bi-whatsapp me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Support</div>
                                 </a>
                             </li>
-                            {canAccess('access', 'close your day') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                            {can('access', 'close your day') && <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => handleShowPosCashClosingModal()} className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ">
                                     <div><i className="fs-4 me-2 bi bi-box-arrow-right"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Close your day</div></span>
@@ -188,6 +336,14 @@ const LogisticsSidebar = ({ userData }) => {
             </div >
             {showLoginAsModal && <LoginAsModal show={showLoginAsModal} onClose={() => setShowLoginAsModal(false)} />}
             {showClosingModal && <PosClosingCashModal show={showClosingModal} onClose={() => setShowClosingModal(false)} data={localStorage.getItem('pos_balance') ? JSON.parse(localStorage.getItem('pos_balance')) : {}} />}
+            {showPortModal && <PortSelectionModal
+                show={showPortModal}
+                onClose={() => setShowPortModal(false)}
+                onPortSelected={(port) => {
+                    setSelectedPort(port);
+                    setShowPortModal(false);
+                }}
+            />}
         </div>
 
     )

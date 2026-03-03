@@ -216,9 +216,9 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
     return (
         <>
         {showDiscountModal && <DiscountProductPopup setShowDiscountModal={setShowDiscountModal} discountData={discountData} addToCart={addToCart} slug={slug} productPrice={data?.price} />}
-        <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1">
-            <div className="d-flex  flex-row gap-4 ">
-                <div>
+        <div key={index} className="card-width product-card p-2 d-flex flex-column gap-1" style={{ overflow: 'hidden' }}>
+            <div className="d-flex flex-row gap-2" style={{ minWidth: 0 }}>
+                <div style={{ flexShrink: 0 }}>
                     <img
                         style={{ width: '90px', height: "90px", objectFit: 'cover' }}
                         src={data && data?.image_url ? data?.image_url : "https://dummyimage.com/67x90"}
@@ -231,8 +231,8 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
 
                     />
                 </div>
-                <div>
-                    <div className="fs-16">{data?.title}</div>
+                <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                    <div className="fs-16 truncate-text-1" style={{ wordBreak: 'break-word' }}>{data?.title}</div>
                     {productPrice > 0 ? <div className={ (productDiscount > 0 && productDiscount != productPrice) ? "text-decoration-line-through text-muted fs-15" : "text-primary fs-15"}>RM {Number(productPrice).toFixed(2)}</div>:data && data?.price > 0 && <div className="text-primary fs-15">RM {Number(data?.price).toFixed(2)}</div>}
                     {((productDiscount > 0) && (productDiscount != productPrice) ) && <div className="text-danger fs-15">RM {Number(productDiscount).toFixed(2)}</div>}
                     
@@ -245,14 +245,14 @@ const ProductCard = ({ index, data, cartItemsData, setSelectedProduct, setShowNo
                 <div className="col-4 option-text active">Regular</div>
                 <div className="col-4 option-text">Large</div>
             </div> */}
-            <div className="d-flex flex-row my-2 my-auto">
-                <div className="flex-grow-1 d-flex flex-row gap-3 mx-auto justify-content-center text-center lign-items-cneter">
+            <div className="d-flex flex-row my-2 my-auto" style={{ gap: '8px', minWidth: 0 }}>
+                <div className="d-flex flex-row gap-3 justify-content-center align-items-center" style={{ flex: 1, minWidth: 0 }}>
                     <div type="button" className="btn-add" onClick={() => handleRemoveQuantity(data)}>-</div>
                     <div>{quantity}</div>
                     <div type="button" className="btn-add" onClick={() => handleAddQuantity(data)}>+</div>
                 </div>
-                <div className="col-4">
-                    <div className="border-input d-flex flex-row justify-content-center cursor-pointer" onClick={() => {
+                <div style={{ flexShrink: 0 }}>
+                    <div className="border-input d-flex flex-row justify-content-center align-items-center cursor-pointer" style={{ padding: '4px 8px' }} onClick={() => {
                         setSelectedProduct(data); setShowNote((prev) => ({ ...prev, show: !prev.show, productId: data?.id }))
                     }}>
                         <i className="bi bi-clipboard fw-bolder fs-15 me-1 "></i>

@@ -1,32 +1,38 @@
 import Router, { useRouter } from "next/router";
-import { useEffect, useState, useRef } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { confirmAlert } from "react-confirm-alert";
 import canAccess from "@/components/store/can";
 import ProductTableSkeleton from "@/components/loaders/ProductTableSkeleton";
-import { fetchProducts, deleteProductAction } from "@/redux/products/products.actions";
 const { ViewProductsAction, DeleteProductAction } = require("@/components/actions");
 
 
 
 function Products() {
-    const dispatch = useDispatch();
     const renderCount = useRef(0);
-    const { products, loading, pagination } = useSelector(state => {
-        console.log('🔍 Products selector called - state.products:', state.products);
-        return state.products;
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        perPage: 10
     });
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
+    const [sortField, setSortField] = useState('id');
+    const [sortOrder, setSortOrder] = useState('desc');
+    const sortFieldRef = useRef('id');
+    const sortOrderRef = useRef('desc');
     const hasLoaded = useRef(false);
     const isLoading = useRef(false);
     const isNavigatingBack = useRef(false);
     const isMounted = useRef(false);
     const tableInitialized = useRef(false);
     const initialLoadComplete = useRef(false);
+    const lastLoadParams = useRef(null);
     const router = useRouter();
     const pathName = router.asPath;
     const token = localStorage.getItem('auth_token');
@@ -50,19 +56,91 @@ function Products() {
         token: !!token
     });
 
-    const loadProducts = (params) => {
+    const loadProducts = useCallback((params) => {
         console.log('📤 loadProducts called with params:', params);
-        dispatch(fetchProducts(params));
-    };
+        
+        // Prevent multiple simultaneous calls
+        if (isLoading.current) {
+            console.log('⏸️ loadProducts already in progress, skipping');
+            return;
+        }
+        
+        // Track params for debugging (the timeout will reset it after completion)
+        const paramsKey = JSON.stringify(params);
+        lastLoadParams.current = paramsKey;
+        
+        setLoading(true);
+        isLoading.current = true;
+        
+        ViewProductsAction(params, (data, error) => {
+            if (data) {
+                console.log('✅ Products loaded successfully:', data);
+                const currentPage = data.meta?.current_page || 1;
+                const perPageValue = data.meta?.per_page || 10;
+                
+                setProducts(data.data || []);
+                setPagination(prev => {
+                    const newPagination = {
+                        currentPage: currentPage,
+                        totalPages: data.meta?.last_page || 1,
+                        totalItems: data.meta?.total || 0,
+                        perPage: perPageValue
+                    };
+                    // Only update if values actually changed
+                    if (prev.currentPage === newPagination.currentPage &&
+                        prev.totalPages === newPagination.totalPages &&
+                        prev.totalItems === newPagination.totalItems &&
+                        prev.perPage === newPagination.perPage) {
+                        return prev;
+                    }
+                    return newPagination;
+                });
+                // Sync page and perPage state with API response
+                setPage(currentPage);
+                setPerPage(perPageValue);
+                
+                // Sync sort refs if sort info is in response (optional, for consistency)
+                if (data.meta?.sortField) {
+                    sortFieldRef.current = data.meta.sortField;
+                    sortOrderRef.current = data.meta.sortOrder || 'asc';
+                }
+                
+                setLoading(false);
+                isLoading.current = false;
+                // Reset lastLoadParams after a delay to allow same request again if needed
+                setTimeout(() => {
+                    lastLoadParams.current = null;
+                }, 1000);
+            } else {
+                console.log('❌ Error loading products:', error);
+                setLoading(false);
+                isLoading.current = false;
+                // Reset on error too
+                lastLoadParams.current = null;
+            }
+        });
+    }, []);
 
-    const deleteProduct = (id) => {
+    const deleteProduct = useCallback((id) => {
         confirmAlert({
             title: 'Product',
             message: 'Are you sure. You want to delete this Product.',
             buttons: [
                 {
                     label: 'Yes',
-                    onClick: () => dispatch(deleteProductAction(id))
+                    onClick: () => {
+                        setLoading(true);
+                        DeleteProductAction(id, (data, error) => {
+                            if (data) {
+                                // Remove the deleted product from state
+                                setProducts(prevProducts => prevProducts.filter(product => product.id !== id));
+                                setLoading(false);
+                            } else {
+                                console.log('❌ Error deleting product:', error);
+                                setLoading(false);
+                            }
+                        });
+                    }
                 },
                 {
                     label: 'No',
@@ -70,7 +148,7 @@ function Products() {
                 }
             ]
         });
-    }
+    }, []);
 
     // Component mount detection
     useEffect(() => {
@@ -88,22 +166,21 @@ function Products() {
             token: !!token, 
             hasLoaded: hasLoaded.current,
             hasProducts: products.length > 0,
-            isMounted: isMounted.current,
-            dependencies: { token, dispatch }
+            isMounted: isMounted.current
         });
         
         if (token && !hasLoaded.current && !isLoading.current && isMounted.current) {
-            console.log('✅ Dispatching fetchProducts for initial load');
+            console.log('✅ Loading products for initial load');
             hasLoaded.current = true;
             isLoading.current = true;
             // Add a small delay to prevent conflict with table initialization
             setTimeout(() => {
                 if (isMounted.current) {
-                    dispatch(fetchProducts({ page: 1, per_page: 10 }));
+                    loadProducts({ page: 1, per_page: 10 });
                 }
             }, 100);
         } else {
-            console.log('⏭️ Skipping fetchProducts:', { 
+            console.log('⏭️ Skipping loadProducts:', { 
                 reason: !token ? 'no token' : hasLoaded.current ? 'already loaded' : isLoading.current ? 'already loading' : 'not mounted',
                 token: !!token,
                 hasLoaded: hasLoaded.current,
@@ -111,12 +188,13 @@ function Products() {
                 isMounted: isMounted.current
             });
         }
-    }, [token, dispatch]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [token]); // loadProducts is stable (useCallback with no deps), so we can safely omit it
 
-    // Handle navigation back scenario - when products are already loaded in Redux
+    // Handle navigation back scenario - when products are already loaded in state
     useEffect(() => {
         if (token && products.length > 0 && !hasLoaded.current && !isLoading.current) {
-            console.log('🔄 Navigation back detected - products already in Redux state');
+            console.log('🔄 Navigation back detected - products already in state');
             hasLoaded.current = true;
             isNavigatingBack.current = true;
             initialLoadComplete.current = true;
@@ -129,22 +207,18 @@ function Products() {
         }
     }, [products.length, token]);
 
-    // Track dependency changes that might cause re-renders
+    // Track dependency changes that might cause re-renders (removed pagination object to prevent infinite loops)
     useEffect(() => {
         console.log('🔍 Products dependency tracking:', {
             products: products?.length || 0,
             loading,
-            pagination,
+            paginationTotalItems: pagination.totalItems,
             page,
             perPage,
             hasLoaded: hasLoaded.current
         });
-    }, [products, loading, pagination, page, perPage]);
+    }, [products.length, loading, pagination.totalItems, pagination.currentPage, page, perPage]);
 
-    // Track dispatch function changes
-    useEffect(() => {
-        console.log('🔄 Dispatch function reference changed');
-    }, [dispatch]);
 
     // Track token changes
     useEffect(() => {
@@ -174,14 +248,15 @@ function Products() {
         });
     }, [pathName, products.length]);
 
-    const redirectUrl = (row) => {
+    const redirectUrl = useCallback((row) => {
         if (pathName.match('/logistics')) {
             Router.push(`/logistics/product/product?slug=${row.slug}`);
         } else {
             Router.push(`/product/product?slug=${row.slug}`);
         }
-    }
-    const columns = [
+    }, [pathName]);
+
+    const columns = useMemo(() => [
         { dataField: 'id', text: 'ID', hidden: true, sort: true },
         // {
         //     dataField: 'image_url', text: 'Product Image', formatter: (cellContent, row) => {
@@ -248,9 +323,9 @@ function Products() {
                 );
             }
         }
-    ];
+    ], [pathName, deleteProduct, redirectUrl]);
 
-    const pageListRenderer = ({ pages, onPageChange }) => {
+    const pageListRenderer = useCallback(({ pages, onPageChange }) => {
         let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
 
         const currentPage = pages.find(p => p?.active)?.page;
@@ -324,9 +399,9 @@ function Products() {
                 </tbody>
             </table>
         );
-    };
+    }, [pagination.totalItems, perPage]);
 
-    const onTableChange = async (type, newState) => {
+    const onTableChange = useCallback(async (type, newState) => {
         console.log('📊 onTableChange called:', { 
             type, 
             newState,
@@ -386,6 +461,71 @@ function Products() {
             return;
         }
         
+        // Handle pagination type specifically
+        if (type === 'pagination') {
+            const pageNum = Number(newState.page) || 1;
+            const sizePerPage = Number(newState.sizePerPage) || perPage;
+            
+            console.log('📊 Pagination change:', { page: pageNum, sizePerPage });
+            
+            // Update state immediately for better UX
+            setPage(pageNum);
+            setPerPage(sizePerPage);
+            
+            // Prepare API params - preserve current sort state from refs
+            let data = {
+                page: pageNum,
+                per_page: sizePerPage,
+                sortField: newState.sortField || sortFieldRef.current,
+                sortOrder: newState.sortOrder || sortOrderRef.current
+            };
+            
+            console.log('📤 Loading products from pagination change');
+            // Don't set isLoading here - let loadProducts handle it
+            loadProducts(data);
+            return;
+        }
+        
+        // Handle sort type
+        if (type === 'sort') {
+            const sortFieldValue = newState.sortField || 'id';
+            const sortOrderValue = newState.sortOrder || 'asc';
+            
+            // Check if sort actually changed - prevent infinite loops
+            if (sortFieldRef.current === sortFieldValue && sortOrderRef.current === sortOrderValue) {
+                console.log('⏸️ Sort values unchanged, skipping API call');
+                return;
+            }
+            
+            console.log('📊 Sort change:', { 
+                sortField: sortFieldValue, 
+                sortOrder: sortOrderValue,
+                previous: { field: sortFieldRef.current, order: sortOrderRef.current }
+            });
+            
+            // Update refs first
+            sortFieldRef.current = sortFieldValue;
+            sortOrderRef.current = sortOrderValue;
+            
+            // Update sort state (but don't include in onTableChange deps to prevent recreation)
+            setSortField(sortFieldValue);
+            setSortOrder(sortOrderValue);
+            
+            // Prepare API params - preserve current page
+            let data = {
+                page: page,
+                per_page: perPage,
+                sortField: sortFieldValue,
+                sortOrder: sortOrderValue
+            };
+            
+            console.log('📤 Loading products from sort change');
+            // Don't set isLoading here - let loadProducts handle it
+            loadProducts(data);
+            return;
+        }
+        
+        // Handle other types
         if (Number(newState.page) === 0) {
             newState.page = Number(newState.page) + 1
         }
@@ -393,17 +533,30 @@ function Products() {
         data.per_page = newState.sizePerPage;
         delete data.data;
         
+        // Preserve sort state if not provided (use refs to avoid dependency issues)
+        if (!data.sortField) {
+            data.sortField = sortFieldRef.current;
+            data.sortOrder = sortOrderRef.current;
+        }
+        
         console.log('📊 onTableChange processed data:', data);
         
-        // Update local state
+        // Update page/perPage state
         setPage(newState.page);
         setPerPage(newState.sizePerPage);
         
-        console.log('📤 Dispatching fetchProducts from onTableChange');
-        isLoading.current = true;
-        // Dispatch directly to avoid dependency issues
-        dispatch(fetchProducts(data));
-    };
+        // Update sort state if provided (and update refs)
+        if (newState.sortField) {
+            sortFieldRef.current = newState.sortField;
+            sortOrderRef.current = newState.sortOrder || 'asc';
+            setSortField(newState.sortField);
+            setSortOrder(newState.sortOrder || 'asc');
+        }
+        
+        console.log('📤 Loading products from onTableChange');
+        // Don't set isLoading here - let loadProducts handle it
+        loadProducts(data);
+    }, [token, loadProducts, page, perPage]); // Removed sortField and sortOrder from deps to prevent infinite loops
 
     // Show skeleton loader only while loading
     if (loading) {

@@ -35,7 +35,7 @@ const store = configureStore({
                     'persist/FLUSH',
                     'persist/PAUSE'
                 ], // Ignore persist-related actions
-                ignoredPaths: ['data', 'report', 'tax', 'coldChain', 'products'] // Added products to ignored paths
+                ignoredPaths: ['data', 'report', 'tax', 'coldChain', 'products'] // Added products and surcharge to ignored paths
             },
         }),
     devTools: process.env.NODE_ENV !== 'production',

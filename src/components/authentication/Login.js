@@ -11,6 +11,8 @@ import React from "react";
 import { toast } from "react-toastify";
 import TwoFactorAuthModal from "../modals/TwoFactorAuthModal";
 import { useGoogleLogin } from '@react-oauth/google';
+import { getDeviceFingerprint, setDeviceId } from '@/utils/deviceId';
+
 const schema = yup.object().shape({
     email: yup.string().required("Email is required"),
     password: yup.string().min(8).required("Password is required"),
@@ -51,14 +53,29 @@ function Login() {
         },
         validationSchema: schema,
         onSubmit: (values) => {
+            // Send device fingerprint (unique per physical device) to backend
+            const deviceFingerprint = getDeviceFingerprint();
             let payload = {
                 email: values.email,
                 password: values.password,
+                device_fingerprint: deviceFingerprint,
             }
             login(payload, (response, err) => {
                 if (response) {
                     const user = response.data.user;
                     const permissions = response.data.permissions;
+
+                    // Store admin-set device_id if backend returned it (device was registered)
+                    if (response.data.device_id) {
+                        setDeviceId(response.data.device_id);
+                    } else {
+                        // Device limit reached or no admin device_id - clear any existing device_id
+                        setDeviceId(null);
+                    }
+                    
+                    // Clear QR modal shown flag on new login
+                    sessionStorage.removeItem('qr_modal_shown');
+
                     // localStorage.setItem('isPosAmountSet', true);
                     if (response?.data?.google2fa_auth) {
                         localStorage.setItem('two_factor_auth_token', response.data.token);
@@ -69,6 +86,7 @@ function Login() {
                         dispatch(setUser({ ...response?.data?.user, permissions: response?.data?.permissions, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
                         localStorage.setItem('auth_profile', JSON.stringify(user));
                         localStorage.setItem('permissions', JSON.stringify(permissions));
+                        
                         if (user.role === ROLE.SUPERADMIN) {
                             Router.push('/dashboard');
                         } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
@@ -107,6 +125,7 @@ function Login() {
                             dispatch(setUser({ ...response?.data?.user, permissions: response?.data?.permissions, token: response?.data?.token, branch: response?.data?.branch, google2fa_auth: response?.data?.google2fa_auth }));
                             localStorage.setItem('auth_profile', JSON.stringify(user));
                             localStorage.setItem('permissions', JSON.stringify(permissions));
+                            
                             if (user.role === ROLE.SUPERADMIN) {
                                 Router.push('/dashboard');
                             } else if (user.steps >= 6 && user.role !== ROLE.SUPERADMIN) {
@@ -136,7 +155,7 @@ function Login() {
         SSOLoginAction((response, err) => {
             if (response) {
                 console.log(response);
-                window.location.href = response.redirectUrl;
+                Router.push(response.redirectUrl);
                 setIsSSOLoading(false);
             }else{
                 setIsSSOLoading(false);
