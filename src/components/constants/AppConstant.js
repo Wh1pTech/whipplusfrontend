@@ -449,7 +449,7 @@ export const BranchPermission = [
     'refund transactions',
     'view users',
     'view customers',
-    'view discounts',
+    'view discount',
     'view branches',
     'manage branches',
     'access attendance',
