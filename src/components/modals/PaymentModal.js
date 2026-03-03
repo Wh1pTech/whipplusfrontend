@@ -163,7 +163,7 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                     const payload = {
                         payment_method: 'wallet', // or 'card' depending on backend requirement, keeping distinct for now
                         payment_status: "paid",
-                        transaction_reference_number: response.parsed_data?.transaction_id || response.response_hex,
+                        // transaction_reference_number: response.parsed_data?.transaction_id || response.response_hex,
                         wallet_provider: selectedWallet
                     };
 
@@ -328,8 +328,8 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                                 // Call createPayment with transaction_id - using card payment pattern
                                                 const payload = {
                                                     payment_method: 'card',
-                                                    payment_status: "paid",
-                                                    transaction_reference_number: response.parsed_data?.transaction_id || response.response_hex // Use txn_id from parsed_data or response_hex as fallback
+                                                    // payment_status: "paid",
+                                                    // transaction_reference_number: response.parsed_data?.transaction_id || response.response_hex // Use txn_id from parsed_data or response_hex as fallback
                                                 };
 
                                                 saveOrderAction(payload, (response, err) => {
