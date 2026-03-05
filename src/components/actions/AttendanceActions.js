@@ -65,7 +65,7 @@ export const signinAttendance = (data, cb) => {
 };
 
 export const signoutAttendance = (cb) =>
-    axios.post('/attendance/signout')
+    axios.post('/attendance/signout', null, { timeout: 60000 })
         .then((response) => {
             cb(response.data, null);
         })
