@@ -55,103 +55,113 @@ const getUPSStateCode = (state) => MY_UPS_STATE_CODES[state] || state || '';
  * @param {object} values  - Formik values (receiver / ShipTo)
  * @param {object} branch  - Branch object (Shipper / ShipFrom)
  */
-const buildRatePayload = (values, branch) => JSON.stringify({
-    RateRequest: {
-        Request: {
-            RequestOption: 'Shop',
-            TransactionReference: { CustomerContext: 'CustomerContext' },
-        },
-        CustomerClassification: {
-            Code: '01',
-            Description: 'Daily Rates',
-        },
-        Shipment: {
-            PaymentDetails: {
-                ShipmentCharge: [
-                    {
-                        Type: '01',
-                        BillShipper: {
-                            AccountNumber: '',
-                        },
-                    },
-                ],
+const buildRatePayload = (values, branch) => {
+    const length = parseFloat(values.length) || 0;
+    const width = parseFloat(values.width) || 0;
+    const height = parseFloat(values.height) || 0;
+    const parcelWeight = parseFloat(values.parcel_weight) || 0;
+
+    const dimWeight = (length * width * height) / 5000;
+    const weightToPass = Math.max(parcelWeight, dimWeight);
+
+    return JSON.stringify({
+        RateRequest: {
+            Request: {
+                RequestOption: 'Shop',
+                TransactionReference: { CustomerContext: 'CustomerContext' },
             },
-            DeliveryTimeInformation: {
-                PackageBillType: '07'
+            CustomerClassification: {
+                Code: '01',
+                Description: 'Daily Rates',
             },
-            ShipmentRatingOptions: {
-                NegotiatedRatesIndicator: 'Y'
-            },
-            Shipper: {
-                Name: branch?.name || 'NinjaVanHQ',
-                ShipperNumber: '',
-                Address: {
-                    AddressLine: [branch?.business_address || branch?.address || ''],
-                    City: branch?.city || '',
-                    // StateProvinceCode: getUPSStateCode(branch?.state),
-                    PostalCode: branch?.post_code || branch?.postcode || '',
-                    CountryCode: branch?.country || 'MY',
-                },
-            },
-            ShipTo: {
-                Name: values.name || '',
-                Address: {
-                    AddressLine: [values.street_name || '', values.street_name_2 || ''].filter(Boolean),
-                    City: values.city || '',
-                    // StateProvinceCode: getUPSStateCode(values.state),
-                    PostalCode: values.postcode || '',
-                    CountryCode: values.country || 'MY',
-                },
-            },
-            ShipFrom: {
-                Name: branch?.name || 'NinjaVanHQ',
-                Address: {
-                    AddressLine: [branch?.business_address || branch?.address || ''],
-                    City: branch?.city || '',
-                    // StateProvinceCode: getUPSStateCode(branch?.state),
-                    PostalCode: branch?.post_code || branch?.postcode || '',
-                    CountryCode: branch?.country || 'MY',
-                },
-            },
-            NumOfPieces: '1',
-            Package: {
-                PackagingType: { Code: '02', Description: 'Packaging' },
-                Dimensions: {
-                    UnitOfMeasurement: { Code: 'CM', Description: 'Centimeters' },
-                    Length: values.length ? String(values.length) : '1',
-                    Width: values.width ? String(values.width) : '1',
-                    Height: values.height ? String(values.height) : '1',
-                },
-                PackageWeight: {
-                    UnitOfMeasurement: { Code: 'KGS', Description: 'Kilograms' },
-                    Weight: values.parcel_weight ? String(values.parcel_weight) : '1',
-                },
-                ...(values.cold_chain_enabled == 1 ||
-                    values.cold_chain_enabled === true ||
-                    values.cold_chain_enabled === '1'
-                    ? {
-                        // TODO: Uncomment when UPS account is eligible for Dry Ice shipping
-                        /*
-                        PackageServiceOptions: {
-                            DryIce: {
-                                RegulationSet: 'CFR',
-                                DryIceWeight: {
-                                    UnitOfMeasurement: {
-                                        Code: '01',
-                                        Description: 'LBS',
-                                    },
-                                    Weight: values.parcel_weight ? String(values.parcel_weight) : '1',
-                                },
-                                AuditRequired: '',
+            Shipment: {
+                PaymentDetails: {
+                    ShipmentCharge: [
+                        {
+                            Type: '01',
+                            BillShipper: {
+                                AccountNumber: '',
                             },
                         },
-                        */
-                    }
-                    : {}),
+                    ],
+                },
+                DeliveryTimeInformation: {
+                    PackageBillType: '07'
+                },
+                ShipmentRatingOptions: {
+                    NegotiatedRatesIndicator: 'Y'
+                },
+                Shipper: {
+                    Name: branch?.name || 'NinjaVanHQ',
+                    ShipperNumber: '',
+                    Address: {
+                        AddressLine: [branch?.business_address || branch?.address || ''],
+                        City: branch?.city || '',
+                        // StateProvinceCode: getUPSStateCode(branch?.state),
+                        PostalCode: branch?.post_code || branch?.postcode || '',
+                        CountryCode: branch?.country || 'MY',
+                    },
+                },
+                ShipTo: {
+                    Name: values.name || '',
+                    Address: {
+                        AddressLine: [values.street_name || '', values.street_name_2 || ''].filter(Boolean),
+                        City: values.city || '',
+                        // StateProvinceCode: getUPSStateCode(values.state),
+                        PostalCode: values.postcode || '',
+                        CountryCode: values.country || 'MY',
+                    },
+                },
+                ShipFrom: {
+                    Name: branch?.name || 'NinjaVanHQ',
+                    Address: {
+                        AddressLine: [branch?.business_address || branch?.address || ''],
+                        City: branch?.city || '',
+                        // StateProvinceCode: getUPSStateCode(branch?.state),
+                        PostalCode: branch?.post_code || branch?.postcode || '',
+                        CountryCode: branch?.country || 'MY',
+                    },
+                },
+                NumOfPieces: '1',
+                Package: {
+                    PackagingType: { Code: '02', Description: 'Packaging' },
+                    Dimensions: {
+                        UnitOfMeasurement: { Code: 'CM', Description: 'Centimeters' },
+                        Length: values.length ? String(values.length) : '1',
+                        Width: values.width ? String(values.width) : '1',
+                        Height: values.height ? String(values.height) : '1',
+                    },
+                    PackageWeight: {
+                        UnitOfMeasurement: { Code: 'KGS', Description: 'Kilograms' },
+                        Weight: weightToPass > 0 ? String(weightToPass) : '1',
+                    },
+                    ...(values.cold_chain_enabled == 1 ||
+                        values.cold_chain_enabled === true ||
+                        values.cold_chain_enabled === '1'
+                        ? {
+                            // TODO: Uncomment when UPS account is eligible for Dry Ice shipping
+                            /*
+                            PackageServiceOptions: {
+                                DryIce: {
+                                    RegulationSet: 'CFR',
+                                    DryIceWeight: {
+                                        UnitOfMeasurement: {
+                                            Code: '01',
+                                            Description: 'LBS',
+                                        },
+                                        Weight: values.parcel_weight ? String(values.parcel_weight) : '1',
+                                    },
+                                    AuditRequired: '',
+                                },
+                            },
+                            */
+                        }
+                        : {}),
+                },
             },
         },
-    },
-});
+    });
+}
 
 /**
  * Builds the UPS Address Validation payload from real receiver address (formik values).
