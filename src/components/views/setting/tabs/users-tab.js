@@ -258,7 +258,7 @@ const UsersTab = () => {
         }
         {can('access', 'edit users') && showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
         {can('access', 'create users') && showEdit && !userId && <div><CreateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} updateTable={() => updateTable()} /></div>}
-    </div >
+    </div>
     )
 }
 export default UsersTab;
