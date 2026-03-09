@@ -17,12 +17,12 @@ const Dashboard = () => {
         getSelectedPort((response, error) => {
             if (error) {
                 // API error - show toast and allow user to select port manually
-                toast.error(error.message || 'Failed to connect to ECR API. Please select a port manually.')
+                // toast.error(error.message || 'Failed to connect to ECR API. Please select a port manually.')
                 setShowPortModal(true)
                 setCheckingPort(false)
                 return
             }
-            
+
             if (response && response.selected_port && response.is_configured) {
                 // Port is already selected, test it
                 testPort(response.selected_port)
@@ -41,7 +41,7 @@ const Dashboard = () => {
                 toast.success(`Port ${port} is configured and working`)
             } else {
                 // Port test failed, show modal to select a new one
-                toast.error(error?.message || 'Port test failed. Please select a new port.')
+                // toast.error(error?.message || 'Port test failed. Please select a new port.')
                 setShowPortModal(true)
             }
             setCheckingPort(false)
