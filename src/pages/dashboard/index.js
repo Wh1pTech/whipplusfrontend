@@ -22,7 +22,7 @@ const Dashboard = () => {
                 setCheckingPort(false)
                 return
             }
-            
+
             if (response && response.selected_port && response.is_configured) {
                 // Port is already selected, test it
                 testPort(response.selected_port)
