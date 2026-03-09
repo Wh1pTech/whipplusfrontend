@@ -7,6 +7,7 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
     const [loading, setLoading] = useState(false);
     const [selectedPort, setSelectedPort] = useState(null);
     const [testing, setTesting] = useState(false);
+    const [err, setErr] = useState(null);
 
     // Fetch available ports when modal opens
     useEffect(() => {
@@ -17,6 +18,7 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
             setPorts([]);
             setSelectedPort(null);
             setTesting(false);
+            setErr(null);
         }
     }, [show]);
 
@@ -29,7 +31,8 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
                     toast.warning('No terminal ports available');
                 }
             } else {
-                toast.error(error?.message || 'Failed to fetch available ports');
+                setErr(error?.message || 'Failed to fetch available ports');
+                // toast.error(error?.message || 'Failed to fetch available ports');
             }
             setLoading(false);
         });
@@ -50,7 +53,8 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
                 }
                 onClose();
             } else {
-                toast.error(error?.message || 'Failed to select port');
+                setErr(error?.message || 'Failed to select port');
+                // toast.error(error?.message || 'Failed to select port');
             }
             setTesting(false);
         });
@@ -100,6 +104,7 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
                             ></button>
                         </div>
                         <div className="modal-body">
+                            {err && <div className="alert alert-danger">{err}</div>}
                             {loading ? (
                                 <div className="text-center p-4">
                                     <div className="spinner-border text-primary" role="status">
@@ -125,9 +130,8 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
                                             <button
                                                 key={index}
                                                 type="button"
-                                                className={`list-group-item list-group-item-action ${
-                                                    selectedPort === port.device ? 'active' : ''
-                                                }`}
+                                                className={`list-group-item list-group-item-action ${selectedPort === port.device ? 'active' : ''
+                                                    }`}
                                                 onClick={() => setSelectedPort(port.device)}
                                                 disabled={testing}
                                             >
