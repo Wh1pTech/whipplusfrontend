@@ -59,7 +59,7 @@ const LogisticsSidebar = ({ userData }) => {
             getSelectedPort((response, error) => {
                 if (error) {
                     // API error - show toast notification
-                    toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
+                    // toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
                     return;
                 }
 

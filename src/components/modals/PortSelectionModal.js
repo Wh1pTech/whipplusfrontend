@@ -24,6 +24,7 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
 
     const fetchAvailablePorts = () => {
         setLoading(true);
+        setErr(null);
         listECRPorts((response, error) => {
             if (response && response.status === 'success' && response.ports) {
                 setPorts(response.ports);
@@ -43,6 +44,7 @@ const PortSelectionModal = ({ show, onClose, onPortSelected }) => {
             toast.warning('Please select a port');
             return;
         }
+        setErr(null);
 
         setTesting(true);
         selectECRPort({ port: selectedPort }, (response, error) => {
