@@ -61,8 +61,11 @@ const buildRatePayload = (values, branch) => {
     const height = parseFloat(values.height) || 0;
     const parcelWeight = parseFloat(values.parcel_weight) || 0;
 
-    const dimWeight = (length * width * height) / 5000;
-    const weightToPass = Math.max(parcelWeight, dimWeight);
+    const divisor = branch?.ups_divisor || 5000;
+    const dimWeight = (length * width * height) / divisor;
+    const weightToPass = Math.ceil(Math.max(parcelWeight, dimWeight)).toFixed(1);
+    values.parcel_weight = weightToPass;
+
 
     return JSON.stringify({
         RateRequest: {
@@ -149,7 +152,7 @@ const buildRatePayload = (values, branch) => {
                                             Code: '01',
                                             Description: 'LBS',
                                         },
-                                        Weight: values.parcel_weight ? String(values.parcel_weight) : '1',
+                                        Weight: weightToPass > 0 ? String(weightToPass) : '1',
                                     },
                                     AuditRequired: '',
                                 },
