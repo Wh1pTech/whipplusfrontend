@@ -156,7 +156,7 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                 wallet_key: selectedWallet
             },
             (response, error) => {
-                if (response && (response.status === 'success') && (response.response_hex !== "06020367")) {
+                if (response && (response.status === 'success') && (response.response_hex?.length >= 10)) {
                     // Payment successful
                     console.log("🔍 [TERMINAL PAYMENT] ECR E-Wallet payment successful:", response);
 
@@ -321,7 +321,7 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                             txn_id: activeOrderData?.order_number || null
                                         },
                                         (response, error) => {
-                                            if (response && (response.status === 'success') && (response.response_hex !== "06020367")) {
+                                            if (response && (response.status === 'success') && (response.response_hex?.length >= 10)) {
                                                 // Payment successful, now call createPayment with transaction_id
                                                 console.log("🔍 [TERMINAL PAYMENT] ECR payment successful:", response);
 
