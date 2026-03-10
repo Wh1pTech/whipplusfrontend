@@ -415,6 +415,9 @@ const OrderSummary = ({
                                     <div className='text-muted' style={{ fontSize: 12 }}>
                                         {it?.receiving_address?.name ? `Receiver Name: ${it.receiving_address.name}` : ''}
                                     </div>
+                                    <div className='text-muted' style={{ fontSize: 12 }}>
+                                        {it?.receiving_address?.parcel_weight ? `Parcel Weight: ${it.receiving_address.parcel_weight}` : ''}
+                                    </div>
                                     {it.note ? (
                                         <div className='text-muted' style={{ fontSize: 12 }}>- {it.note}</div>
                                     ) : null}
