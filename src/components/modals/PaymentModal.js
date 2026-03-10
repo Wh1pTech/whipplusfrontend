@@ -363,7 +363,7 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                             }
                                         }
                                     );
-                                }}>{cartLoading ? "Loading..." : "Pay with terminal"}</button>
+                                }}>{cartLoading ? "Loading..." : "Pay with card"}</button>
                                 <button
                                     type="button"
                                     className="btn bg-success-light px-5 py-3 "
