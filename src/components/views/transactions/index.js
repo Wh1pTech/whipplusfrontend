@@ -46,7 +46,7 @@ export default function Transaction() {
     const [salesData, setSalesData] = useState({});
     const [loading, setLoading] = useState(true);
     const [disabled, setDisabled] = useState(false);
-    
+
     // Pagination & Table State
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
@@ -66,20 +66,20 @@ export default function Transaction() {
         moment().endOf('day').toDate()
     ]);
     const [selectedPartnerType, setSelectedPartnerType] = useState(
-        user?.parent_branch_id 
-            ? partnerTypeOptions.find(item => item.value === user?.branch?.partner_type)?.value 
+        user?.parent_branch_id
+            ? partnerTypeOptions.find(item => item.value === user?.branch?.partner_type)?.value
             : partnerTypeOptions[0]?.value
     );
 
     // --- 1. Centralized Data Fetching ---
-    
+
     const fetchTransactions = useCallback((params) => {
         setLoading(true);
         setDisabled(true);
 
         // Build API params
         const apiParams = { ...params };
-        
+
         // Add filter parameters
         if (params.filters?.tracking_number?.filterVal) {
             apiParams.tracking_number = params.filters.tracking_number.filterVal;
@@ -115,7 +115,7 @@ export default function Transaction() {
 
     // --- 2. Filter Synchronization (The "Brain") ---
     // Instead of multiple useEffects triggering fetches, we construct the params here.
-    
+
     useEffect(() => {
         // 1. Build Base Params
         const apiParams = {
@@ -162,7 +162,7 @@ export default function Transaction() {
     }, []); // Empty dependency array to run only on mount
 
     // --- 3. Table Change Handler (Pagination, Sorting, Internal Filters) ---
-    
+
     const handleTableChange = (type, newState) => {
         if (Number(newState.page) === 0) {
             newState.page = Number(newState.page) + 1;
@@ -225,8 +225,8 @@ export default function Transaction() {
                 setDisabled(false);
                 if (response) {
                     if (actionType === 'draftCheckout') {
-                        pathName?.match('/logistics') 
-                            ? Router.push('/logistics/menu') 
+                        pathName?.match('/logistics')
+                            ? Router.push('/logistics/menu')
                             : Router.push('/dashboard');
                     } else {
                         fetchTransactions(currentParams); // Refresh table
@@ -257,18 +257,18 @@ export default function Transaction() {
     const formatOrderType = (str) => {
         if (!str) return '';
         return str
-        .split('_')
-        .map(word => 
-          // Check if the word is 'rts' (case-insensitive check is safer)
-          word.toLowerCase() === 'rts' 
-            ? 'RTS' 
-            : word.charAt(0).toUpperCase() + word.slice(1)
-        )
-        .join(' ');                     // Join with space: "New Order"
-      };
+            .split('_')
+            .map(word =>
+                // Check if the word is 'rts' (case-insensitive check is safer)
+                word.toLowerCase() === 'rts'
+                    ? 'RTS'
+                    : word.charAt(0).toUpperCase() + word.slice(1)
+            )
+            .join(' ');                     // Join with space: "New Order"
+    };
 
     // --- 5. Column Definitions (Memoized) ---
-    
+
     const columns = useMemo(() => [
         {
             dataField: 'id',
@@ -338,6 +338,14 @@ export default function Transaction() {
             dataField: 'ninja_van_status',
             text: 'Ninja Van Status',
             formatter: (_, row) => row?.order?.ninja_van_status || "N/A"
+        },
+        {
+            dataField: 'service_type',
+            text: 'Service Type',
+            formatter: (_, row) => {
+                const type = row?.order?.receiving_address?.service_provider;
+                return type ? type.charAt(0).toUpperCase() + type.slice(1) : "Ninjavan";
+            }
         },
         {
             dataField: 'created_at',
@@ -475,7 +483,7 @@ export default function Transaction() {
             <div>
                 <p className="fs-22 fw-bold">Transaction</p>
                 <PaymentFilters activeFilter={activeFilter} setPaymentStatus={setPaymentStatus} />
-                
+
                 <TransactionFilters
                     user={user}
                     tableState={currentParams}
@@ -521,9 +529,9 @@ export default function Transaction() {
                         {statItems.map((item, index) => (
                             // 'col-md-4' ensures 3 equal columns on desktop, stacking on mobile
                             <div key={index} className="col-12 col-md-4">
-                                <StatsCard 
-                                    title={item.title} 
-                                    amount={item.value || 0} 
+                                <StatsCard
+                                    title={item.title}
+                                    amount={item.value || 0}
                                 />
                             </div>
                         ))}

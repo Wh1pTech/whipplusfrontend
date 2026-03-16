@@ -261,7 +261,18 @@ export const useUPSRating = (formik, branch) => {
             const ratedShipments = data?.RateResponse?.RatedShipment;
             if (!ratedShipments) {
                 console.error('UPS Rating Error', err || data);
-                toast.error('Failed to fetch UPS rating.');
+
+                let errorMessage = 'Failed to fetch UPS rating.';
+                const errorObj = err || data;
+                const errorData = errorObj?.response?.data || errorObj;
+
+                if (errorData?.details?.response?.errors?.[0]?.message) {
+                    errorMessage = errorData.details.response.errors[0].message;
+                } else if (errorData?.message) {
+                    errorMessage = errorData.message;
+                }
+
+                toast.error(errorMessage);
                 return;
             }
 

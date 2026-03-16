@@ -104,7 +104,7 @@ const Report = () => {
             }
         });
     }
-  
+
     useEffect(() => {
         if (timeFilter || dateFilter) {
             const newState = { ...tableState };
@@ -166,15 +166,15 @@ const Report = () => {
     const formatOrderType = (str) => {
         if (!str) return '';
         return str
-        .split('_')
-        .map(word => 
-          // Check if the word is 'rts' (case-insensitive check is safer)
-          word.toLowerCase() == 'rts' 
-            ? 'RTS' 
-            : word.charAt(0).toUpperCase() + word.slice(1)
-        )
-        .join(' ');                      // Join with space: "New Order"
-      };
+            .split('_')
+            .map(word =>
+                // Check if the word is 'rts' (case-insensitive check is safer)
+                word.toLowerCase() == 'rts'
+                    ? 'RTS'
+                    : word.charAt(0).toUpperCase() + word.slice(1)
+            )
+            .join(' ');                      // Join with space: "New Order"
+    };
 
     const columns = [
 
@@ -309,6 +309,14 @@ const Report = () => {
             }
         },
         {
+            dataField: 'service_type',
+            text: 'Service Type',
+            formatter: (_, row) => {
+                const type = row?.order?.receiving_address?.service_provider;
+                return type ? type.charAt(0).toUpperCase() + type.slice(1) : "Ninjavan";
+            }
+        },
+        {
             text: 'Action',
             dataField: null,
             formatter: (cellContent, row) => {
@@ -425,7 +433,7 @@ const Report = () => {
                 apiParams.order_number = params.filters.order_number.filterVal;
             }
 
-                if (params.sortField === 'created_at') {
+            if (params.sortField === 'created_at') {
                 apiParams.sort_by = 'created_at';
                 apiParams.sort_order = params.sortOrder;
             } else if (params.sortField === 'amount') {
@@ -433,7 +441,7 @@ const Report = () => {
                 apiParams.sort_order = params.sortOrder;
             }
 
-            
+
             if (selectedOptions.length > 0) {
                 apiParams.payment_method = selectedOptions
             }
@@ -509,12 +517,12 @@ const Report = () => {
 
                 {/* 2. Controls Toolbar (Optimized Layout) */}
                 <div className="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-3 mb-4">
-                    
+
                     {/* Left: Status Tabs */}
                     <div className="flex-grow-0">
-                        <PaymentFilters 
-                            activeFilter={activeFilter} 
-                            setPaymentStatus={setPaymentStatus} 
+                        <PaymentFilters
+                            activeFilter={activeFilter}
+                            setPaymentStatus={setPaymentStatus}
                         />
                     </div>
 
@@ -532,9 +540,9 @@ const Report = () => {
                 <div className="row g-4 mb-4">
                     {statsConfig.map((stat, index) => (
                         <div key={index} className="col-12 col-md-4">
-                            <StatsCard 
-                                title={stat.title} 
-                                amount={stat.value || 0} 
+                            <StatsCard
+                                title={stat.title}
+                                amount={stat.value || 0}
                             />
                         </div>
                     ))}
