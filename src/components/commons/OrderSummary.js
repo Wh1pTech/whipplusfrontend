@@ -271,7 +271,16 @@ const OrderSummary = ({
         let payload = {
             payment_method: paymentType,
             customer_id: cartItemsData?.customer?.id || null,
+            order_id: cartItemsData?.order?.id || null,
             e_wallet_label: selectedEwallet
+        }
+        try {
+            const paperlessUploadId = localStorage.getItem('ups_paperless_upload_id');
+            const paperlessCustomerContext = localStorage.getItem('ups_paperless_customer_context');
+            if (paperlessUploadId) payload.paperless_upload_id = Number(paperlessUploadId);
+            if (paperlessCustomerContext) payload.paperless_customer_context = paperlessCustomerContext;
+        } catch (e) {
+            // ignore
         }
 
         setShowPaymentModal(true);

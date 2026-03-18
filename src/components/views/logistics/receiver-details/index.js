@@ -1,7 +1,7 @@
 import Router from 'next/router';
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle, useMemo, useCallback } from 'react'
 import { useFormik } from "formik";
-import { createCustomerAddressAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
+import { createCustomerAddressAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction, uploadUPSPaperlessDocumentAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
 import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
@@ -110,9 +110,112 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
 
+    const [upsPaperlessFile, setUpsPaperlessFile] = useState(null);
+    const [upsPaperlessDocumentType, setUpsPaperlessDocumentType] = useState('013');
+    const [upsPaperlessUploadLoading, setUpsPaperlessUploadLoading] = useState(false);
+    const [upsPaperlessDocumentIds, setUpsPaperlessDocumentIds] = useState([]);
+    const [upsPaperlessUploadId, setUpsPaperlessUploadId] = useState(null);
+    const [upsPaperlessCustomerContext, setUpsPaperlessCustomerContext] = useState('');
+
 
 
     const lastProcessedAddress = useRef(null);
+
+    const getBase64FromDataUrl = (value) => {
+        if (!value || typeof value !== 'string') return '';
+        const commaIdx = value.indexOf(',');
+        return commaIdx >= 0 ? value.slice(commaIdx + 1) : value;
+    };
+
+    const getFileFormatFromName = (name) => {
+        if (!name || typeof name !== 'string') return '';
+        const parts = name.split('.');
+        if (parts.length < 2) return '';
+        return parts.pop().toLowerCase();
+    };
+
+    const getBase64FromFile = (file) =>
+        new Promise((resolve, reject) => {
+            if (!file) return resolve('');
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = typeof reader.result === 'string' ? reader.result : '';
+                resolve(getBase64FromDataUrl(result));
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+
+    const handleUpsPaperlessUpload = async () => {
+        if (!upsPaperlessFile) {
+            toast.error('Please select a document file first.');
+            return;
+        }
+
+        const fileName = upsPaperlessFile.name || 'Document';
+        const fileFormat = getFileFormatFromName(fileName);
+        if (!fileFormat) {
+            toast.error('Unable to detect file format from file name.');
+            return;
+        }
+
+        // UPS Shipment API (InternationalForms FormType=07) expects a PDF in IFR for the referenced DocumentID.
+        if (fileFormat !== 'pdf') {
+            toast.error('Please upload a PDF for UPS Paperless (custom invoice).');
+            return;
+        }
+
+        setUpsPaperlessUploadLoading(true);
+        try {
+            const base64File = await getBase64FromFile(upsPaperlessFile);
+            if (!base64File) {
+                toast.error('Unable to read the selected file. Please try again.');
+                return;
+            }
+
+            const customerContext = `${user?.id || ''}-${orderData?.id || ''}`.slice(0, 512);
+            const payload = {
+                UploadRequest: {
+                    Request: {
+                        TransactionReference: {
+                            CustomerContext: customerContext,
+                        },
+                    },
+                    UserCreatedForm: {
+                        UserCreatedFormFileName: fileName,
+                        UserCreatedFormFileFormat: fileFormat,
+                        UserCreatedFormDocumentType: upsPaperlessDocumentType,
+                        UserCreatedFormFile: base64File,
+                    },
+                },
+            };
+
+            const res = await uploadUPSPaperlessDocumentAction(payload, { transactionSrc: 'ecommercepwa' });
+            const ids = res?.UploadResponse?.FormsHistoryDocumentID?.DocumentID || [];
+            setUpsPaperlessDocumentIds(Array.isArray(ids) ? ids : [ids].filter(Boolean));
+            const uploadId = res?.paperless_upload_id || null;
+            setUpsPaperlessUploadId(uploadId);
+            setUpsPaperlessCustomerContext(customerContext);
+            if (uploadId) {
+                try {
+                    localStorage.setItem('ups_paperless_upload_id', String(uploadId));
+                    localStorage.setItem('ups_paperless_customer_context', customerContext);
+                } catch (e) {
+                    // ignore
+                }
+            }
+            toast.success('Uploaded to UPS Paperless Documents.');
+        } catch (err) {
+            console.error('UPS Paperless upload failed:', err);
+            const message =
+                err?.response?.data?.message ||
+                err?.response?.data?.details?.response?.errors?.[0]?.message ||
+                'Failed to upload document to UPS.';
+            toast.error(message);
+        } finally {
+            setUpsPaperlessUploadLoading(false);
+        }
+    };
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = useCallback((country, state) => {
@@ -1831,6 +1934,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                             handleFileChange(event, 'authorize_letter');
                                                                             if (event.target.files && event.target.files[0]) {
                                                                                 const file = event.target.files[0];
+                                                                                setUpsPaperlessFile(file);
                                                                                 setExistingFiles({
                                                                                     ...existingFiles,
                                                                                     authorize_letter_url: URL.createObjectURL(file),
@@ -1866,6 +1970,51 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                                         e.target.style.display = 'none';
                                                                                     }}
                                                                                 />
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+                                                                    {formik.values.service_provider === 'UPS' && (
+                                                                        <div className="mt-2 d-flex flex-column gap-2">
+                                                                            <div className="d-flex align-items-center gap-2 flex-wrap">
+                                                                                <select
+                                                                                    className="form-select form-select-sm"
+                                                                                    style={{ maxWidth: 220 }}
+                                                                                    value={upsPaperlessDocumentType}
+                                                                                    onChange={(e) => setUpsPaperlessDocumentType(e.target.value)}
+                                                                                    disabled={showDeclarationPopup}
+                                                                                >
+                                                                                    <option value="001">001 - Authorization Form</option>
+                                                                                    <option value="002">002 - Commercial Invoice</option>
+                                                                                    <option value="003">003 - Certificate of Origin</option>
+                                                                                    <option value="004">004 - Export Accompanying Document</option>
+                                                                                    <option value="005">005 - Export License</option>
+                                                                                    <option value="006">006 - Import Permit</option>
+                                                                                    <option value="007">007 - One Time USMCA</option>
+                                                                                    <option value="008">008 - Other Document</option>
+                                                                                    <option value="009">009 - Power of Attorney</option>
+                                                                                    <option value="010">010 - Packing List</option>
+                                                                                    <option value="011">011 - SED Document</option>
+                                                                                    <option value="012">012 - Shipper's Letter of Instruction</option>
+                                                                                    <option value="013">013 - Declaration</option>
+                                                                                </select>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="btn btn-outline-primary btn-sm"
+                                                                                    onClick={handleUpsPaperlessUpload}
+                                                                                    disabled={
+                                                                                        showDeclarationPopup ||
+                                                                                        upsPaperlessUploadLoading ||
+                                                                                        !upsPaperlessFile ||
+                                                                                        !formik.values.authorize_letter
+                                                                                    }
+                                                                                >
+                                                                                    {upsPaperlessUploadLoading ? 'Uploading…' : 'Upload to UPS'}
+                                                                                </button>
+                                                                            </div>
+                                                                            {upsPaperlessDocumentIds.length > 0 && (
+                                                                                <div className="text-muted small">
+                                                                                    Forms History Document ID: {upsPaperlessDocumentIds.join(', ')}
+                                                                                </div>
                                                                             )}
                                                                         </div>
                                                                     )}
