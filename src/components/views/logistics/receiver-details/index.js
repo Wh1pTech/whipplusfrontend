@@ -1,5 +1,5 @@
 import Router from 'next/router';
-import React, { useEffect, useMemo, useState, useRef, forwardRef, useImperativeHandle } from 'react'
+import React, { useCallback, useEffect, useMemo, useState, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
 import { createCustomerAddressAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
@@ -222,22 +222,22 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
     const lastProcessedAddress = useRef(null);
-    const [productItemSearch, setProductItemSearch] = useState('');
 
     const productCategoriesOptions = useMemo(() => getProductCategoriesOptions(), []);
-    const filteredProductCategoriesOptions = useMemo(() => {
-        const q = productItemSearch.trim().toLowerCase();
-        if (!q) return productCategoriesOptions;
+    const findProductItemOption = useCallback(
+        (maybeValue) => {
+            if (!maybeValue) return null;
+            const rawValue = typeof maybeValue === 'object' ? maybeValue?.value : maybeValue;
+            if (!rawValue) return null;
 
-        return productCategoriesOptions
-            .map((group) => {
-                const options = (group?.options || []).filter((opt) =>
-                    String(opt?.label || '').toLowerCase().includes(q)
-                );
-                return { ...group, options };
-            })
-            .filter((group) => (group?.options || []).length > 0);
-    }, [productItemSearch, productCategoriesOptions]);
+            for (const group of productCategoriesOptions || []) {
+                const found = (group?.options || []).find((opt) => opt?.value === rawValue);
+                if (found) return found;
+            }
+            return { value: rawValue, label: String(rawValue) };
+        },
+        [productCategoriesOptions]
+    );
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
@@ -1722,40 +1722,23 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     <div className="row g-2">
                                                         <label className="col-4 col-form-label fs-16">Product Item</label>
                                                         <div className="col-8">
-                                                            <div className="d-flex gap-2">
-                                                                <input
-                                                                    type="text"
-                                                                    value={productItemSearch}
-                                                                    onChange={(e) => setProductItemSearch(e.target.value)}
-                                                                    className="form-control p-2"
-                                                                    placeholder="Search..."
-                                                                    disabled={showDeclarationPopup}
-                                                                    style={{ maxWidth: 180 }}
-                                                                />
-                                                                <div style={{ flex: 1, minWidth: 0 }}>
-                                                                    <Select
-                                                                        name="product_item"
-                                                                        className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
-                                                                        classNamePrefix="select"
-                                                                        options={filteredProductCategoriesOptions}
-                                                                        value={formik.values.product_item ?
-                                                                            (typeof formik.values.product_item === 'object' ?
-                                                                                formik.values.product_item :
-                                                                                { value: formik.values.product_item, label: formik.values.product_item }
-                                                                            ) : null
-                                                                        }
-                                                                        onChange={(selectedOption) => {
-                                                                            console.log('Product item selected:', selectedOption);
-                                                                            formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
-                                                                        }}
-                                                                        onBlur={() => formik.setFieldTouched('product_item', true)}
-                                                                        placeholder="Select Product Item"
-                                                                        isSearchable={true}
-                                                                        isClearable={true}
-                                                                        styles={customStyles}
-                                                                    />
-                                                                </div>
-                                                            </div>
+                                                            <Select
+                                                                name="product_item"
+                                                                className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                                classNamePrefix="select"
+                                                                options={productCategoriesOptions}
+                                                                value={findProductItemOption(formik.values.product_item)}
+                                                                onChange={(selectedOption) => {
+                                                                    console.log('Product item selected:', selectedOption);
+                                                                    formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
+                                                                }}
+                                                                onBlur={() => formik.setFieldTouched('product_item', true)}
+                                                                placeholder="Select Product Item"
+                                                                isSearchable={true}
+                                                                isClearable={true}
+                                                                styles={customStyles}
+                                                                isDisabled={showDeclarationPopup}
+                                                            />
                                                             {formik.errors.product_item && formik.touched.product_item && (
                                                                 <p className="text-danger">{formik.errors.product_item}</p>
                                                             )}
@@ -2276,39 +2259,22 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             <div className="row g-2">
                                                                 <label className="col-4 col-form-label fs-16">Product Item</label>
                                                                 <div className="col-8">
-                                                                    <div className="d-flex gap-2">
-                                                                        <input
-                                                                            type="text"
-                                                                            value={productItemSearch}
-                                                                            onChange={(e) => setProductItemSearch(e.target.value)}
-                                                                            className="form-control p-2"
-                                                                            placeholder="Search..."
-                                                                            style={{ maxWidth: 180 }}
-                                                                        />
-                                                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                                                            <Select
-                                                                                name="product_item"
-                                                                                className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
-                                                                                classNamePrefix="select"
-                                                                                options={filteredProductCategoriesOptions}
-                                                                                value={formik.values.product_item ?
-                                                                                    (typeof formik.values.product_item === 'object' ?
-                                                                                        formik.values.product_item :
-                                                                                        { value: formik.values.product_item, label: formik.values.product_item }
-                                                                                    ) : null
-                                                                                }
-                                                                                onChange={(selectedOption) => {
-                                                                                    console.log('Product item selected:', selectedOption);
-                                                                                    formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
-                                                                                }}
-                                                                                onBlur={() => formik.setFieldTouched('product_item', true)}
-                                                                                placeholder="Select Product Item"
-                                                                                isSearchable={true}
-                                                                                isClearable={true}
-                                                                                styles={customStyles}
-                                                                            />
-                                                                        </div>
-                                                                    </div>
+                                                                    <Select
+                                                                        name="product_item"
+                                                                        className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
+                                                                        classNamePrefix="select"
+                                                                        options={productCategoriesOptions}
+                                                                        value={findProductItemOption(formik.values.product_item)}
+                                                                        onChange={(selectedOption) => {
+                                                                            console.log('Product item selected:', selectedOption);
+                                                                            formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
+                                                                        }}
+                                                                        onBlur={() => formik.setFieldTouched('product_item', true)}
+                                                                        placeholder="Select Product Item"
+                                                                        isSearchable={true}
+                                                                        isClearable={true}
+                                                                        styles={customStyles}
+                                                                    />
                                                                     {formik.errors.product_item && formik.touched.product_item && (
                                                                         <p className="text-danger">{formik.errors.product_item}</p>
                                                                     )}
