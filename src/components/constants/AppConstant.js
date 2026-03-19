@@ -7,6 +7,7 @@ export const ROLE = {
 };
 export const CountryOptions = [
     { label: "Indonesia", value: "ID", id: '102' },
+    { label: "India", value: "IN", id: '101' },
     { label: "Malaysia", value: "MY", id: '132' },
     { label: "Philippines", value: "PH", id: '174' },
     { label: "Singapore", value: "SG", id: '199' },

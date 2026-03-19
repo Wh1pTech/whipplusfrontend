@@ -85,6 +85,12 @@ const getProductCategoriesOptions = () => {
 };
 
 const createValidationSchema = (country) => {
+    const isDeclarationVisible = (declarationFormValue) =>
+        declarationFormValue === 1 ||
+        declarationFormValue === true ||
+        declarationFormValue === "1" ||
+        declarationFormValue === "true";
+
     return yup.object().shape({
         mobile_number: yup.string()
             .required('Mobile Number is required'),
@@ -130,7 +136,7 @@ const createValidationSchema = (country) => {
             then: () => yup.string().required('Identification Number is required')
         }).nullable(),
         item_description: yup.string().when('declaration_form', {
-            is: 1,
+            is: (declaration_form) => isDeclarationVisible(declaration_form),
             then: () => yup.string().required('Item Description is required')
         }).nullable(),
         item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
@@ -163,7 +169,11 @@ const createValidationSchema = (country) => {
             then: () => yup.string().required('Declaration Name is required.'),
             otherwise: () => yup.string().nullable()
         }),
-        product_item: yup.string().required('Product Item is required.'),
+        product_item: yup.string().when('declaration_form', {
+            is: (declaration_form) => isDeclarationVisible(declaration_form),
+            then: () => yup.string().required('Product Item is required.'),
+            otherwise: () => yup.string().nullable()
+        }),
         item_image_url: yup.string().nullable(),
         item_image: yup.mixed().when(['declaration_form', 'item_image_url'], {
             is: (declaration_form, item_image_url) => {
@@ -222,6 +232,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
     const lastProcessedAddress = useRef(null);
+    const pendingSmartPasteStateRef = useRef('');
 
     const productCategoriesOptions = useMemo(() => getProductCategoriesOptions(), []);
     const findProductItemOption = useCallback(
@@ -943,6 +954,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             street_name: ['address', 'street', 'street name', 'address line 1', 'address1'],
             city: ['city', 'town', 'district'],
             postcode: ['postcode', 'postal code', 'zip', 'zip code', 'post code'],
+            state: ['state', 'province', 'region'],
+            country: ['country', 'country code']
         };
 
         const getFieldByLabel = (label = '') => {
@@ -999,6 +1012,21 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             parsed.mobile_number = normalizeSmartPastePhone(parsed.mobile_number);
         }
 
+        const normalizeCompareValue = (value = '') =>
+            value.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+
+        if (parsed.country) {
+            const normalizedCountry = normalizeCompareValue(parsed.country);
+            const matchedCountry = CountryOptions.find(
+                c =>
+                    normalizeCompareValue(c.label) === normalizedCountry ||
+                    normalizeCompareValue(c.value) === normalizedCountry
+            );
+            if (matchedCountry) {
+                parsed.country = matchedCountry.value;
+            }
+        }
+
         return parsed;
     };
 
@@ -1016,7 +1044,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
 
             const parsedValues = parseSmartPasteAddressText(clipboardText);
-            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode'];
+            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode', 'state', 'country'];
             const hasAnyValue = supportedFields.some((field) => !!parsedValues[field]);
 
             if (!hasAnyValue) {
@@ -1025,10 +1053,17 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
 
             supportedFields.forEach((field) => {
-                if (parsedValues[field]) {
+                if (parsedValues[field] && field !== 'state' && field !== 'country') {
                     formik.setFieldValue(field, parsedValues[field]);
                 }
             });
+
+            if (parsedValues.country) {
+                pendingSmartPasteStateRef.current = parsedValues.state || '';
+                formik.setFieldValue('country', parsedValues.country);
+            } else if (parsedValues.state) {
+                formik.setFieldValue('state', parsedValues.state);
+            }
 
             toast.success('Address details pasted successfully.');
         } catch (error) {
@@ -1037,25 +1072,31 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     };
     useEffect(() => {
-        if (formik.values && formik.values.country) {
-            let option = CountryOptions.find(item => item.value === formik.values.country);
-            if (option) {
-                setLoading(true);
-            }
-            console.log('option', option);
-            GetState(parseInt(option.id)).then((result) => {
-                setLoading(false);
-                console.log('result', result);
-                let states = result.map((item) => {
+        if (!formik.values?.country) {
+            return;
+        }
+
+        const option = CountryOptions.find(item => item.value === formik.values.country);
+        if (!option?.id) {
+            setStateOptions([]);
+            return;
+        }
+
+        setLoading(true);
+        GetState(parseInt(option.id))
+            .then((result) => {
+                const states = result.map((item) => {
                     return {
                         value: item.name,
                         label: item.name
-                    }
-                })
+                    };
+                });
+
+                let nextStateOptions = [];
                 if (states.length > 0) {
-                    setStateOptions(states);
+                    nextStateOptions = states;
                 } else if (formik.values.country == 'JP') {
-                    setStateOptions([ // Japan - Based on seeder regions
+                    nextStateOptions = [ // Japan - Based on seeder regions
                         { value: "hokkaido_region", label: "HOKKAIDO REGION" },
                         { value: "tohoku_region", label: "TOHOKU REGION" },
                         { value: "kanto_region", label: "KANTO REGION" },
@@ -1067,16 +1108,31 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         { value: "okinawa_region", label: "OKINAWA REGION" },
                         { value: "izu_islands", label: "IZU ISLANDS" },
                         { value: "ogasawara_islands", label: "OGAWARA ISLANDS" },
-                      ]);
+                    ];
                 } else if (formik.values.country == 'MO') {
-                    setStateOptions([ // Macau - Based on seeder regions
+                    nextStateOptions = [ // Macau - Based on seeder regions
                         { value: "macau", label: "MACAU" }
-                      ]);
-                } else {
-                    setStateOptions([]);
+                    ];
                 }
+
+                setStateOptions(nextStateOptions);
+
+                if (pendingSmartPasteStateRef.current) {
+                    const normalizedPendingState = pendingSmartPasteStateRef.current.toLowerCase().trim();
+                    const matchedState = nextStateOptions.find((stateOption) =>
+                        stateOption.value?.toLowerCase().trim() === normalizedPendingState ||
+                        stateOption.label?.toLowerCase().trim() === normalizedPendingState
+                    );
+                    formik.setFieldValue('state', matchedState?.value || pendingSmartPasteStateRef.current);
+                    pendingSmartPasteStateRef.current = '';
+                }
+            })
+            .catch(() => {
+                setStateOptions([]);
+            })
+            .finally(() => {
+                setLoading(false);
             });
-        }
     }, [formik.values.country]);
 
     // Update validation schema when country or item_image_url changes
