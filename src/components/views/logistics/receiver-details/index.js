@@ -518,9 +518,32 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         formik.setFieldValue('ssm', '');
         formik.setFieldValue('ic', '');
     };
+    const isDeclarationEnabled = (value) =>
+        value === 1 || value === true || value === "1" || value === "true";
+
+    const triggerSubmitWithDeclarationCheck = (event) => {
+        if (event?.preventDefault) {
+            event.preventDefault();
+        }
+
+        if (isDeclarationEnabled(formik.values.declaration_form) && !declarationAgreed) {
+            setShowDeclarationPopup(true);
+            toast.error('Please agree to the declaration form before proceeding', {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+            });
+            return;
+        }
+
+        formik.handleSubmit();
+    };
+
     useImperativeHandle(ref, () => ({
         submit: () => {
-            formik.handleSubmit();
+            triggerSubmitWithDeclarationCheck();
         }
     }));
 
@@ -935,9 +958,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const normalizeSmartPastePhone = (value = '') => {
         const cleaned = value.replace(/[^0-9+]/g, '').trim();
         if (!cleaned) return '';
+    
         if (cleaned.startsWith('+')) {
             return '+' + cleaned.slice(1).replace(/\+/g, '');
         }
+    
         return cleaned.replace(/\+/g, '');
     };
 
@@ -948,7 +973,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             .filter(Boolean);
 
         const labelMap = {
-            name: ['name', 'receiver name', 'consignee name'],
+            name: ['name', 'sender name'],
             mobile_number: ['mobile number', 'mobile', 'phone number', 'phone', 'contact number', 'contact'],
             email: ['email', 'email address'],
             street_name: ['address', 'street', 'street name', 'address line 1', 'address1'],
@@ -966,7 +991,33 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         };
 
         const parsed = {};
+        const isLikelyEmail = (value = '') =>
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
+        const parseCityStateZipLine = (value = '') => {
+            const cityStateZip = value || '';
+            const location = {};
+            const zipMatch = cityStateZip.match(/(\d{4,6})$/);
+
+            if (zipMatch) {
+                location.postcode = zipMatch[1];
+                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim();
+                const parts = cityStatePart.split(',');
+
+                if (parts.length >= 2) {
+                    location.city = parts[0].trim();
+                    location.state = parts.slice(1).join(',').trim();
+                } else {
+                    location.city = cityStatePart;
+                }
+            } else {
+                location.city = cityStateZip;
+            }
+
+            return location;
+        };
+
+        // ---------- LABEL FORMAT ----------
         for (let index = 0; index < lines.length; index += 1) {
             const currentLine = lines[index];
             const colonMatch = currentLine.match(/^([^:]+):\s*(.*)$/);
@@ -989,25 +1040,69 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
         }
 
-        // Fallback format without labels:
-        // Name, Mobile Number, Email, Address, City, Postcode
-        if (!Object.keys(parsed).length && lines.length >= 6) {
+        // ---------- NAME + PHONE + EMAIL + ADDRESS FORMAT ----------
+        // Name
+        // Phone
+        // Email
+        // Address line
+        // City, State Postcode
+        // Country
+        if (!Object.keys(parsed).length && lines.length >= 6 && isLikelyEmail(lines[2])) {
             parsed.name = lines[0] || '';
-            parsed.mobile_number = lines[1] || '';
+            const phone = normalizeSmartPastePhone(lines[1]);
+            if (phone.length >= 7) {
+                parsed.mobile_number = phone;
+            }
             parsed.email = lines[2] || '';
-            parsed.street_name = lines.slice(3, lines.length - 2).join(', ') || '';
-            parsed.city = lines[lines.length - 2] || '';
-            parsed.postcode = lines[lines.length - 1] || '';
-        } else if (!Object.keys(parsed).length && lines.length >= 5) {
-            // Backward compatibility:
-            // Name, Mobile Number, Email, Address, Postcode
-            parsed.name = lines[0] || '';
-            parsed.mobile_number = lines[1] || '';
-            parsed.email = lines[2] || '';
-            parsed.street_name = lines.slice(3, lines.length - 1).join(', ') || '';
-            parsed.postcode = lines[lines.length - 1] || '';
+            parsed.street_name = lines[3] || '';
+
+            Object.assign(parsed, parseCityStateZipLine(lines[4] || ''));
+
+            if (lines[5]) {
+                parsed.country = lines[5];
+            }
         }
 
+        // ---------- WHATSAPP FORMAT ----------
+        // Name
+        // Phone
+        // Address line
+        // City State Postcode
+        // Country
+        if (!Object.keys(parsed).length && lines.length >= 4) {
+            parsed.name = lines[0] || '';
+
+            const phone = normalizeSmartPastePhone(lines[1]);
+            if (phone.length >= 7) {
+                parsed.mobile_number = phone;
+            }
+    
+            parsed.street_name = lines[2] || '';
+    
+            Object.assign(parsed, parseCityStateZipLine(lines[3] || ''));
+
+            if (lines[4]) {
+                parsed.country = lines[4];
+            }
+        }
+
+        // ---------- FULL FALLBACK ----------
+        if (!Object.keys(parsed).length && lines.length >= 7) {
+            const hasEmailLine = isLikelyEmail(lines[2] || '');
+            const addressStartIndex = hasEmailLine ? 3 : 2;
+            parsed.name = lines[0] || '';
+            parsed.mobile_number = normalizeSmartPastePhone(lines[1] || '');
+            if (hasEmailLine) {
+                parsed.email = lines[2] || '';
+            }
+            parsed.street_name = lines.slice(addressStartIndex, lines.length - 4).join(', ') || '';
+            parsed.city = lines[lines.length - 4] || '';
+            parsed.state = lines[lines.length - 3] || '';
+            parsed.postcode = lines[lines.length - 2] || '';
+            parsed.country = lines[lines.length - 1] || '';
+        }
+
+        // ---------- Normalize phone ----------
         if (parsed.mobile_number) {
             parsed.mobile_number = normalizeSmartPastePhone(parsed.mobile_number);
         }
@@ -1015,6 +1110,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         const normalizeCompareValue = (value = '') =>
             value.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
 
+        // ---------- Convert country name -> country code ----------
         if (parsed.country) {
             const normalizedCountry = normalizeCompareValue(parsed.country);
             const matchedCountry = CountryOptions.find(
@@ -1022,6 +1118,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     normalizeCompareValue(c.label) === normalizedCountry ||
                     normalizeCompareValue(c.value) === normalizedCountry
             );
+
             if (matchedCountry) {
                 parsed.country = matchedCountry.value;
             }
@@ -1032,40 +1129,99 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
     const handleSmartPasteAddress = async () => {
         try {
+            if (showDeclarationPopup) {
+                toast.error('Please complete declaration before using smart paste.');
+                return;
+            }
+
+            if (formik.values.declaration_form && !declarationAgreed) {
+                setShowDeclarationPopup(true);
+                toast.error('Please agree to the declaration form before using smart paste.');
+                return;
+            }
+    
             if (!navigator?.clipboard?.readText) {
                 toast.error('Clipboard access is not supported in this browser.');
                 return;
             }
-
+    
             const clipboardText = await navigator.clipboard.readText();
             if (!clipboardText?.trim()) {
                 toast.error('Clipboard is empty. Copy the address details first.');
                 return;
             }
-
+    
             const parsedValues = parseSmartPasteAddressText(clipboardText);
-            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode', 'state', 'country'];
+    
+            const supportedFields = [
+                'name',
+                'mobile_number',
+                'email',
+                'street_name',
+                'city',
+                'postcode',
+                'state',
+                'country'
+            ];
+    
             const hasAnyValue = supportedFields.some((field) => !!parsedValues[field]);
-
+    
             if (!hasAnyValue) {
-                toast.error('Could not detect smart paste format. Please copy Name, Mobile Number, Email, Address, City, and Postcode.');
+                toast.error('Could not detect smart paste format.');
                 return;
             }
-
+    
+            // Apply basic fields first
             supportedFields.forEach((field) => {
-                if (parsedValues[field] && field !== 'state' && field !== 'country') {
+                if (parsedValues[field] && field !== 'state') {
                     formik.setFieldValue(field, parsedValues[field]);
                 }
             });
-
+    
+            // Apply state AFTER country loads
             if (parsedValues.country) {
                 pendingSmartPasteStateRef.current = parsedValues.state || '';
                 formik.setFieldValue('country', parsedValues.country);
             } else if (parsedValues.state) {
                 formik.setFieldValue('state', parsedValues.state);
+                const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                    formik.values.country,
+                    parsedValues.state
+                );
+
+                if (shouldEnableDeclaration) {
+                    console.log('Enabling declaration form after state change');
+                    formik.setFieldValue('declaration_form', 1);
+                    setShowDeclarationPopup(true);
+                } else {
+                    console.log('Disabling declaration form after state change');
+                    formik.setFieldValue('declaration_form', 0);
+                    setDeclarationAgreed(false);
+                }
             }
 
+            // Ensure declaration logic is applied for smart-paste data immediately.
+            const declarationCountry = parsedValues.country || formik.values.country;
+            const declarationState = parsedValues.state || formik.values.state;
+            if (declarationCountry && declarationState) {
+                const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                    declarationCountry,
+                    declarationState
+                );
+                if (shouldEnableDeclaration) {
+                    formik.setFieldValue('declaration_form', 1);
+                    formik.setFieldValue('declaration_agreed_at', '');
+                    setDeclarationAgreed(false);
+                    setShowDeclarationPopup(true);
+                } else {
+                    formik.setFieldValue('declaration_form', 0);
+                    formik.setFieldValue('declaration_agreed_at', '');
+                    setDeclarationAgreed(false);
+                }
+            }
+    
             toast.success('Address details pasted successfully.');
+    
         } catch (error) {
             console.error('Smart paste failed:', error);
             toast.error('Unable to read clipboard. Please allow clipboard permission and try again.');
@@ -1123,7 +1279,22 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         stateOption.value?.toLowerCase().trim() === normalizedPendingState ||
                         stateOption.label?.toLowerCase().trim() === normalizedPendingState
                     );
-                    formik.setFieldValue('state', matchedState?.value || pendingSmartPasteStateRef.current);
+                    const resolvedState = matchedState?.value || pendingSmartPasteStateRef.current;
+                    formik.setFieldValue('state', resolvedState);
+                    const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                        formik.values.country,
+                        resolvedState
+                    );
+                    if (shouldEnableDeclaration) {
+                        formik.setFieldValue('declaration_form', 1);
+                        formik.setFieldValue('declaration_agreed_at', '');
+                        setDeclarationAgreed(false);
+                        setShowDeclarationPopup(true);
+                    } else {
+                        formik.setFieldValue('declaration_form', 0);
+                        formik.setFieldValue('declaration_agreed_at', '');
+                        setDeclarationAgreed(false);
+                    }
                     pendingSmartPasteStateRef.current = '';
                 }
             })
@@ -1431,7 +1602,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     boxSizing: 'content-box'
                 }}>
                     <style>{SkeletonStyles}</style>
-                    <form onSubmit={formik.handleSubmit}>
+                    <form onSubmit={triggerSubmitWithDeclarationCheck}>
                         {loading ? <FormSkeleton /> : (
                             <div>
                                 <div className="p-4">
@@ -1443,7 +1614,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     type="button"
                                                     className='btn btn-outline-secondary btn-sm'
                                                     onClick={handleSmartPasteAddress}
-                                                    disabled={showDeclarationPopup}
+                                                    disabled={showDeclarationPopup || (formik.values.declaration_form && !declarationAgreed)}
                                                 >
                                                     Smart Paste
                                                 </button>
