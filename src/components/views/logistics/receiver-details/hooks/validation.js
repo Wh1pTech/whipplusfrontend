@@ -1,6 +1,12 @@
 import * as yup from "yup";
 
 export const createValidationSchema = (country) => {
+    const isDeclarationVisible = (declarationFormValue) =>
+        declarationFormValue === 1 ||
+        declarationFormValue === true ||
+        declarationFormValue === "1" ||
+        declarationFormValue === "true";
+
     return yup.object().shape({
         mobile_number: yup.string()
             .required('Mobile Number is required'),
@@ -15,22 +21,6 @@ export const createValidationSchema = (country) => {
             .typeError('Weight must be a number')
             .positive('Weight must be greater than zero')
             .required('Weight is  required '),
-        height: yup.number().typeError('Height must be a number').when('service_provider', {
-            is: 'UPS',
-            then: (schema) => schema.required('Height is required'),
-            otherwise: (schema) => schema.nullable()
-        }),
-        width: yup.number().typeError('Width must be a number').when('service_provider', {
-            is: 'UPS',
-            then: (schema) => schema.required('Width is required'),
-            otherwise: (schema) => schema.nullable()
-        }),
-        length: yup.number().typeError('Length must be a number').when('service_provider', {
-            is: 'UPS',
-            then: (schema) => schema.required('Length is required'),
-            otherwise: (schema) => schema.nullable()
-        }),
-        service_provider: yup.string().required('Service Provider is required'),
         cod_price: yup.number().when('delivery_type', {
             is: 1,
             then: () => yup.number()
@@ -62,7 +52,7 @@ export const createValidationSchema = (country) => {
             then: () => yup.string().required('Identification Number is required')
         }).nullable(),
         item_description: yup.string().when('declaration_form', {
-            is: 1,
+            is: (declaration_form) => isDeclarationVisible(declaration_form),
             then: () => yup.string().required('Item Description is required')
         }).nullable(),
         item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
@@ -96,7 +86,7 @@ export const createValidationSchema = (country) => {
             otherwise: () => yup.string().nullable()
         }),
         product_item: yup.string().when('declaration_form', {
-            is: 1,
+            is: (declaration_form) => isDeclarationVisible(declaration_form),
             then: () => yup.string().required('Product Item is required.'),
             otherwise: () => yup.string().nullable()
         }),

@@ -79,6 +79,17 @@ const customStyles = {
     })
 };
 
+// Transform product categories for react-select with groups
+const getProductCategoriesOptions = () => {
+    return productCategories.map((category) => ({
+        label: category.label,
+        options: category.options.map((option) => ({
+            value: option,
+            label: option
+        }))
+    }));
+};
+
 
 const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) => {
     const user = useSelector(state => state.data.user);
@@ -120,6 +131,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
 
 
     const lastProcessedAddress = useRef(null);
+    const pendingSmartPasteStateRef = useRef('');
 
     const getBase64FromDataUrl = (value) => {
         if (!value || typeof value !== 'string') return '';
@@ -785,6 +797,8 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             street_name: ['address', 'street', 'street name', 'address line 1', 'address1'],
             city: ['city', 'town', 'district'],
             postcode: ['postcode', 'postal code', 'zip', 'zip code', 'post code'],
+            state: ['state', 'province', 'region'],
+            country: ['country', 'country code']
         };
 
         const getFieldByLabel = (label = '') => {
@@ -818,27 +832,75 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
         }
 
-        // Fallback format without labels:
-        // Name, Mobile Number, Email, Address, City, Postcode
-        if (!Object.keys(parsed).length && lines.length >= 6) {
+        // ---------- WHATSAPP FORMAT ----------
+        // Name
+        // Phone
+        // Address line
+        // City State Postcode
+        // Country
+        if (!Object.keys(parsed).length && lines.length >= 4) {
             parsed.name = lines[0] || '';
-            parsed.mobile_number = lines[1] || '';
-            parsed.email = lines[2] || '';
-            parsed.street_name = lines.slice(3, lines.length - 2).join(', ') || '';
-            parsed.city = lines[lines.length - 2] || '';
-            parsed.postcode = lines[lines.length - 1] || '';
-        } else if (!Object.keys(parsed).length && lines.length >= 5) {
-            // Backward compatibility:
-            // Name, Mobile Number, Email, Address, Postcode
+
+            const phone = normalizeSmartPastePhone(lines[1]);
+            if (phone.length >= 7) {
+                parsed.mobile_number = phone;
+            }
+
+            parsed.street_name = lines[2] || '';
+
+            const cityStateZip = lines[3] || '';
+
+            // Try extract postcode (last number in line)
+            const zipMatch = cityStateZip.match(/(\d{4,6})$/);
+            if (zipMatch) {
+                parsed.postcode = zipMatch[1];
+                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim();
+
+                const parts = cityStatePart.split(',');
+                if (parts.length >= 2) {
+                    parsed.city = parts[0].trim();
+                    parsed.state = parts.slice(1).join(',').trim();
+                } else {
+                    parsed.city = cityStatePart;
+                }
+            } else {
+                parsed.city = cityStateZip;
+            }
+
+            if (lines[4]) {
+                parsed.country = lines[4];
+            }
+        }
+
+        // ---------- FULL FALLBACK ----------
+        if (!Object.keys(parsed).length && lines.length >= 7) {
             parsed.name = lines[0] || '';
-            parsed.mobile_number = lines[1] || '';
+            parsed.mobile_number = normalizeSmartPastePhone(lines[1] || '');
             parsed.email = lines[2] || '';
-            parsed.street_name = lines.slice(3, lines.length - 1).join(', ') || '';
-            parsed.postcode = lines[lines.length - 1] || '';
+            parsed.street_name = lines.slice(3, lines.length - 4).join(', ') || '';
+            parsed.city = lines[lines.length - 4] || '';
+            parsed.state = lines[lines.length - 3] || '';
+            parsed.postcode = lines[lines.length - 2] || '';
+            parsed.country = lines[lines.length - 1] || '';
         }
 
         if (parsed.mobile_number) {
             parsed.mobile_number = normalizeSmartPastePhone(parsed.mobile_number);
+        }
+
+        const normalizeCompareValue = (value = '') =>
+            value.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+
+        if (parsed.country) {
+            const normalizedCountry = normalizeCompareValue(parsed.country);
+            const matchedCountry = CountryOptions.find(
+                c =>
+                    normalizeCompareValue(c.label) === normalizedCountry ||
+                    normalizeCompareValue(c.value) === normalizedCountry
+            );
+            if (matchedCountry) {
+                parsed.country = matchedCountry.value;
+            }
         }
 
         return parsed;
@@ -858,7 +920,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
 
             const parsedValues = parseSmartPasteAddressText(clipboardText);
-            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode'];
+            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode', 'state', 'country'];
             const hasAnyValue = supportedFields.some((field) => !!parsedValues[field]);
 
             if (!hasAnyValue) {
@@ -867,10 +929,17 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
 
             supportedFields.forEach((field) => {
-                if (parsedValues[field]) {
+                if (parsedValues[field] && field !== 'state' && field !== 'country') {
                     formik.setFieldValue(field, parsedValues[field]);
                 }
             });
+
+            if (parsedValues.country) {
+                pendingSmartPasteStateRef.current = parsedValues.state || '';
+                formik.setFieldValue('country', parsedValues.country);
+            } else if (parsedValues.state) {
+                formik.setFieldValue('state', parsedValues.state);
+            }
 
             toast.success('Address details pasted successfully.');
         } catch (error) {
@@ -879,25 +948,31 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     };
     useEffect(() => {
-        if (formik.values && formik.values.country) {
-            let option = CountryOptions.find(item => item.value === formik.values.country);
-            if (option) {
-                setLoading(true);
-            }
-            console.log('option', option);
-            GetState(parseInt(option.id)).then((result) => {
-                setLoading(false);
-                console.log('result', result);
-                let states = result.map((item) => {
+        if (!formik.values?.country) {
+            return;
+        }
+
+        const option = CountryOptions.find(item => item.value === formik.values.country);
+        if (!option?.id) {
+            setStateOptions([]);
+            return;
+        }
+
+        setLoading(true);
+        GetState(parseInt(option.id))
+            .then((result) => {
+                const states = result.map((item) => {
                     return {
                         value: item.name,
                         label: item.name
-                    }
-                })
+                    };
+                });
+
+                let nextStateOptions = [];
                 if (states.length > 0) {
-                    setStateOptions(states);
+                    nextStateOptions = states;
                 } else if (formik.values.country == 'JP') {
-                    setStateOptions([ // Japan - Based on seeder regions
+                    nextStateOptions = [ // Japan - Based on seeder regions
                         { value: "hokkaido_region", label: "HOKKAIDO REGION" },
                         { value: "tohoku_region", label: "TOHOKU REGION" },
                         { value: "kanto_region", label: "KANTO REGION" },
@@ -909,16 +984,31 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         { value: "okinawa_region", label: "OKINAWA REGION" },
                         { value: "izu_islands", label: "IZU ISLANDS" },
                         { value: "ogasawara_islands", label: "OGAWARA ISLANDS" },
-                      ]);
+                    ];
                 } else if (formik.values.country == 'MO') {
-                    setStateOptions([ // Macau - Based on seeder regions
+                    nextStateOptions = [ // Macau - Based on seeder regions
                         { value: "macau", label: "MACAU" }
-                      ]);
-                } else {
-                    setStateOptions([]);
+                    ];
                 }
+
+                setStateOptions(nextStateOptions);
+
+                if (pendingSmartPasteStateRef.current) {
+                    const normalizedPendingState = pendingSmartPasteStateRef.current.toLowerCase().trim();
+                    const matchedState = nextStateOptions.find((stateOption) =>
+                        stateOption.value?.toLowerCase().trim() === normalizedPendingState ||
+                        stateOption.label?.toLowerCase().trim() === normalizedPendingState
+                    );
+                    formik.setFieldValue('state', matchedState?.value || pendingSmartPasteStateRef.current);
+                    pendingSmartPasteStateRef.current = '';
+                }
+            })
+            .catch(() => {
+                setStateOptions([]);
+            })
+            .finally(() => {
+                setLoading(false);
             });
-        }
     }, [formik.values.country]);
 
     // Update validation schema when country or item_image_url changes
