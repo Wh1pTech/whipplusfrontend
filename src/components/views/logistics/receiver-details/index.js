@@ -760,7 +760,249 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }
             setLoading(false);
         }
-    }, [formik.setFieldValue, triggerApiCall]);
+    }, [formik]);
+
+    const normalizeSmartPastePhone = (value = '') => {
+        const cleaned = value.replace(/[^0-9+]/g, '').trim();
+        if (!cleaned) return '';
+        if (cleaned.startsWith('+')) {
+            return '+' + cleaned.slice(1).replace(/\+/g, '');
+        }
+        return cleaned.replace(/\+/g, '');
+    };
+
+    const parseSmartPasteAddressText = (rawText = '') => {
+        const lines = rawText
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        const labelMap = {
+            name: ['name', 'receiver name', 'consignee name'],
+            mobile_number: ['mobile number', 'mobile', 'phone number', 'phone', 'contact number', 'contact'],
+            email: ['email', 'email address'],
+            street_name: ['address', 'street', 'street name', 'address line 1', 'address1'],
+            city: ['city', 'town', 'district'],
+            postcode: ['postcode', 'postal code', 'zip', 'zip code', 'post code'],
+        };
+
+        const getFieldByLabel = (label = '') => {
+            const normalizedLabel = label.toLowerCase().replace(/\s+/g, ' ').trim();
+            return Object.keys(labelMap).find((field) =>
+                labelMap[field].includes(normalizedLabel)
+            );
+        };
+
+        const parsed = {};
+
+        for (let index = 0; index < lines.length; index += 1) {
+            const currentLine = lines[index];
+            const colonMatch = currentLine.match(/^([^:]+):\s*(.*)$/);
+
+            if (colonMatch) {
+                const field = getFieldByLabel(colonMatch[1]);
+                if (field) {
+                    parsed[field] = colonMatch[2]?.trim() || '';
+                }
+                continue;
+            }
+
+            const field = getFieldByLabel(currentLine);
+            if (!field) continue;
+
+            const nextLine = lines[index + 1] || '';
+            if (nextLine) {
+                parsed[field] = nextLine.trim();
+                index += 1;
+            }
+        }
+
+        // Fallback format without labels:
+        // Name, Mobile Number, Email, Address, City, Postcode
+        if (!Object.keys(parsed).length && lines.length >= 6) {
+            parsed.name = lines[0] || '';
+            parsed.mobile_number = lines[1] || '';
+            parsed.email = lines[2] || '';
+            parsed.street_name = lines.slice(3, lines.length - 2).join(', ') || '';
+            parsed.city = lines[lines.length - 2] || '';
+            parsed.postcode = lines[lines.length - 1] || '';
+        } else if (!Object.keys(parsed).length && lines.length >= 5) {
+            // Backward compatibility:
+            // Name, Mobile Number, Email, Address, Postcode
+            parsed.name = lines[0] || '';
+            parsed.mobile_number = lines[1] || '';
+            parsed.email = lines[2] || '';
+            parsed.street_name = lines.slice(3, lines.length - 1).join(', ') || '';
+            parsed.postcode = lines[lines.length - 1] || '';
+        }
+
+        if (parsed.mobile_number) {
+            parsed.mobile_number = normalizeSmartPastePhone(parsed.mobile_number);
+        }
+
+        return parsed;
+    };
+
+    const handleSmartPasteAddress = async () => {
+        try {
+            if (!navigator?.clipboard?.readText) {
+                toast.error('Clipboard access is not supported in this browser.');
+                return;
+            }
+
+            const clipboardText = await navigator.clipboard.readText();
+            if (!clipboardText?.trim()) {
+                toast.error('Clipboard is empty. Copy the address details first.');
+                return;
+            }
+
+            const parsedValues = parseSmartPasteAddressText(clipboardText);
+            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode'];
+            const hasAnyValue = supportedFields.some((field) => !!parsedValues[field]);
+
+            if (!hasAnyValue) {
+                toast.error('Could not detect smart paste format. Please copy Name, Mobile Number, Email, Address, City, and Postcode.');
+                return;
+            }
+
+            supportedFields.forEach((field) => {
+                if (parsedValues[field]) {
+                    formik.setFieldValue(field, parsedValues[field]);
+                }
+            });
+
+            toast.success('Address details pasted successfully.');
+        } catch (error) {
+            console.error('Smart paste failed:', error);
+            toast.error('Unable to read clipboard. Please allow clipboard permission and try again.');
+        }
+    };
+    useEffect(() => {
+        if (formik.values && formik.values.country) {
+            let option = CountryOptions.find(item => item.value === formik.values.country);
+            if (option) {
+                setLoading(true);
+            }
+            console.log('option', option);
+            GetState(parseInt(option.id)).then((result) => {
+                setLoading(false);
+                console.log('result', result);
+                let states = result.map((item) => {
+                    return {
+                        value: item.name,
+                        label: item.name
+                    }
+                })
+                if (states.length > 0) {
+                    setStateOptions(states);
+                } else if (formik.values.country == 'JP') {
+                    setStateOptions([ // Japan - Based on seeder regions
+                        { value: "hokkaido_region", label: "HOKKAIDO REGION" },
+                        { value: "tohoku_region", label: "TOHOKU REGION" },
+                        { value: "kanto_region", label: "KANTO REGION" },
+                        { value: "chubu_region", label: "CHUBU REGION" },
+                        { value: "kansai_region", label: "KANSAI REGION" },
+                        { value: "chugoku_region", label: "CHUGOKU REGION" },
+                        { value: "shikoku_region", label: "SHIKOKU REGION" },
+                        { value: "kyushu_region", label: "KYUSHU REGION" },
+                        { value: "okinawa_region", label: "OKINAWA REGION" },
+                        { value: "izu_islands", label: "IZU ISLANDS" },
+                        { value: "ogasawara_islands", label: "OGAWARA ISLANDS" },
+                      ]);
+                } else if (formik.values.country == 'MO') {
+                    setStateOptions([ // Macau - Based on seeder regions
+                        { value: "macau", label: "MACAU" }
+                      ]);
+                } else {
+                    setStateOptions([]);
+                }
+            });
+        }
+    }, [formik.values.country]);
+
+    // Update validation schema when country or item_image_url changes
+    useEffect(() => {
+        if (formik.values.country) {
+            const newSchema = createValidationSchema(formik.values.country);
+            formik.setFieldValue('validationSchema', newSchema);
+        }
+    }, [formik.values.country, formik.values.item_image_url]);
+
+    const handlePaymentMethodSelection = (type) => {
+        let paylaod = {
+            payment_method: type == "cod" ? 'cod' : activeOrderData.payment_method == "cod" ? 'cash' : activeOrderData.payment_method || "cash",
+        }
+        payemntMethodsSelectAction(paylaod, (response, err) => {
+        });
+    }
+    useEffect(() => {
+        if (formik.values.delivery_type) {
+            handlePaymentMethodSelection("cod");
+        } else {
+            handlePaymentMethodSelection("cash");
+            // Clear bank-related validation errors when COD is disabled
+            const errors = { ...formik.errors };
+            delete errors.bank_name;
+            delete errors.bank_account_number;
+            delete errors.bank_account_name;
+            delete errors.cod_price;
+            delete errors.minimum_payable_amount;
+            formik.setErrors(errors);
+        }
+    }, [formik.values.delivery_type]);
+
+    useEffect(() => {
+        if (!isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1")) {
+            resetCodFields();
+        }
+    }, [isCodCountry, formik.values.delivery_type, formik.values.country]);
+    useEffect(() => {
+        if (!!formik?.values?.delivery_type) {
+            let paylaod = {
+                payment_method: 'cod'
+            }
+            getPaymentMethods(paylaod, (response, err) => {
+                if (response) {
+                    setCodRate(response.data);
+                }
+            });
+        }
+    }, [formik?.values?.delivery_type]);
+    useEffect(() => {
+        if (!!formik?.values?.delivery_type) {
+            if (formik?.values?.cod_price && codRate) {
+                let amount = ((parseFloat(formik?.values?.cod_price) * parseFloat(codRate?.percentage)) / 100);
+                let fixedAmount = parseFloat(codRate.fixed);
+                if (amount <= fixedAmount) {
+                    formik.setFieldValue('minimum_payable_amount', fixedAmount)
+                } else {
+                    formik.setFieldValue('minimum_payable_amount', amount)
+                }
+                if (formik?.values?.country == 'SG' || formik?.values?.country == 'PH') {
+                    if (formik?.values?.country == 'SG') {
+                        let codCollectionValue = formik?.values?.cod_price / codRate?.sgd_currency_rate;
+                        formik.setFieldValue('cod_collection_value', Math.round(codCollectionValue));
+                    } else {
+                        let codCollectionValue = formik?.values?.cod_price / codRate?.php_currency_rate;
+                        formik.setFieldValue('cod_collection_value', Math.round(codCollectionValue));
+                    }
+                }
+            }
+        } else {
+            formik.setFieldValue('cod_price', 0);
+            formik.setFieldValue('cod_collection_value', 0);
+            formik.setFieldValue('minimum_payable_amount', 0);
+        }
+    }, [formik?.values?.cod_price, codRate, formik?.values?.delivery_type, formik?.values?.country]);
+
+    // Disable COD when cold chain is enabled
+    useEffect(() => {
+        if (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1) {
+            if (formik.values.delivery_type === 1 || formik.values.delivery_type === true) {
+                resetCodFields();
+            }
+        }
+    }, [formik.values.cold_chain_enabled]);
 
     // Check declaration form condition when zipcodes are loaded and we have postcode data
     useEffect(() => {
@@ -980,7 +1222,17 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                 <div className="p-4">
                                     <div className='row g-2'>
                                         <div className='col-sm-12 border rounded-3 p-4'>
-                                            <p className='fs-20 fw-bold'>Receiver Details</p>
+                                            <div className='d-flex align-items-center justify-content-between mb-2'>
+                                                <p className='fs-20 fw-bold mb-0'>Receiver Details</p>
+                                                <button
+                                                    type="button"
+                                                    className='btn btn-outline-secondary btn-sm'
+                                                    onClick={handleSmartPasteAddress}
+                                                    disabled={showDeclarationPopup}
+                                                >
+                                                    Smart Paste
+                                                </button>
+                                            </div>
                                             {/* Mobile + Email */}
                                             <div className="mb-3 row g-3">
                                                 <div className="col-md-6">

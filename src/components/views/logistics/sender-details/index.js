@@ -7,6 +7,7 @@ import { CountryOptions, getPhoneValidation } from '@/components/constants/AppCo
 import Select from "react-select";
 import { GetState } from 'react-country-state-city';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
+import { toast } from 'react-toastify';
 
 const customStyles = {
     control: (styles) => ({
@@ -215,6 +216,124 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
         }
     };
 
+    const normalizeSmartPastePhone = (value = '') => {
+        const cleaned = value.replace(/[^0-9+]/g, '').trim();
+        if (!cleaned) return '';
+        if (cleaned.startsWith('+')) {
+            return '+' + cleaned.slice(1).replace(/\+/g, '');
+        }
+        return cleaned.replace(/\+/g, '');
+    };
+
+    const parseSmartPasteAddressText = (rawText = '') => {
+        const lines = rawText
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        const labelMap = {
+            name: ['name', 'sender name'],
+            mobile_number: ['mobile number', 'mobile', 'phone number', 'phone', 'contact number', 'contact'],
+            email: ['email', 'email address'],
+            street_name: ['address', 'street', 'street name', 'address line 1', 'address1'],
+            city: ['city', 'town', 'district'],
+            postcode: ['postcode', 'postal code', 'zip', 'zip code', 'post code'],
+        };
+
+        const getFieldByLabel = (label = '') => {
+            const normalizedLabel = label.toLowerCase().replace(/\s+/g, ' ').trim();
+            return Object.keys(labelMap).find((field) =>
+                labelMap[field].includes(normalizedLabel)
+            );
+        };
+
+        const parsed = {};
+
+        for (let index = 0; index < lines.length; index += 1) {
+            const currentLine = lines[index];
+            const colonMatch = currentLine.match(/^([^:]+):\s*(.*)$/);
+
+            if (colonMatch) {
+                const field = getFieldByLabel(colonMatch[1]);
+                if (field) {
+                    parsed[field] = colonMatch[2]?.trim() || '';
+                }
+                continue;
+            }
+
+            const field = getFieldByLabel(currentLine);
+            if (!field) continue;
+
+            const nextLine = lines[index + 1] || '';
+            if (nextLine) {
+                parsed[field] = nextLine.trim();
+                index += 1;
+            }
+        }
+
+        // Fallback format without labels:
+        // Name, Mobile Number, Email, Address, City, Postcode
+        if (!Object.keys(parsed).length && lines.length >= 6) {
+            parsed.name = lines[0] || '';
+            parsed.mobile_number = lines[1] || '';
+            parsed.email = lines[2] || '';
+            parsed.street_name = lines.slice(3, lines.length - 2).join(', ') || '';
+            parsed.city = lines[lines.length - 2] || '';
+            parsed.postcode = lines[lines.length - 1] || '';
+        } else if (!Object.keys(parsed).length && lines.length >= 5) {
+            // Backward compatibility:
+            // Name, Mobile Number, Email, Address, Postcode
+            parsed.name = lines[0] || '';
+            parsed.mobile_number = lines[1] || '';
+            parsed.email = lines[2] || '';
+            parsed.street_name = lines.slice(3, lines.length - 1).join(', ') || '';
+            parsed.postcode = lines[lines.length - 1] || '';
+        }
+
+        if (parsed.mobile_number) {
+            parsed.mobile_number = normalizeSmartPastePhone(parsed.mobile_number);
+        }
+
+        return parsed;
+    };
+
+    const handleSmartPasteAddress = async () => {
+        try {
+            if (isReadOnly) return;
+
+            if (!navigator?.clipboard?.readText) {
+                toast.error('Clipboard access is not supported in this browser.');
+                return;
+            }
+
+            const clipboardText = await navigator.clipboard.readText();
+            if (!clipboardText?.trim()) {
+                toast.error('Clipboard is empty. Copy the address details first.');
+                return;
+            }
+
+            const parsedValues = parseSmartPasteAddressText(clipboardText);
+            const supportedFields = ['name', 'mobile_number', 'email', 'street_name', 'city', 'postcode'];
+            const hasAnyValue = supportedFields.some((field) => !!parsedValues[field]);
+
+            if (!hasAnyValue) {
+                toast.error('Could not detect smart paste format. Please copy Name, Mobile Number, Email, Address, City, and Postcode.');
+                return;
+            }
+
+            supportedFields.forEach((field) => {
+                if (parsedValues[field]) {
+                    formik.setFieldValue(field, parsedValues[field]);
+                }
+            });
+
+            toast.success('Address details pasted successfully.');
+        } catch (error) {
+            console.error('Smart paste failed:', error);
+            toast.error('Unable to read clipboard. Please allow clipboard permission and try again.');
+        }
+    };
+
     useEffect(() => {
         if (formik.values && formik.values.country) {
             let option = CountryOptions.find(item => item.value === formik.values.country);
@@ -285,7 +404,17 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                     {loading ? <FormSkeleton /> : <div className='row p-4'>
                         <div>
                             <div className="border rounded-3 p-4">
-                                <p className='fs-20 fw-bold mb-4'>Sender Details</p>
+                                <div className='d-flex align-items-center justify-content-between mb-4'>
+                                    <p className='fs-20 fw-bold mb-0'>Sender Details</p>
+                                    <button
+                                        type="button"
+                                        className='btn btn-outline-secondary btn-sm'
+                                        onClick={handleSmartPasteAddress}
+                                        disabled={isReadOnly}
+                                    >
+                                        Smart Paste
+                                    </button>
+                                </div>
 
 
                                 {/* Mobile + Email */}
