@@ -50,6 +50,7 @@ export const useAddressLocation = (formik) => {
 
     return {
         stateOptions,
+        setStateOptions,
         loading,
         setLoading
     };

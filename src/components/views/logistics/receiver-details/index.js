@@ -505,7 +505,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     });
 
-    const { stateOptions, loading: stateLoading } = useAddressLocation(formik);
+    const { stateOptions, setStateOptions, loading: stateLoading } = useAddressLocation(formik);
     const { updateInsurancePercentage, handleInsuranceValueChange, handleInsurancePercentageChange } = useInsuranceLogic(formik, orderData, order);
     const { codRate, isCodCountry, resetCodFields } = useCODLogic(formik, activeOrderData);
 
