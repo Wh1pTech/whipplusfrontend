@@ -124,5 +124,15 @@ export const createValidationSchema = (country) => {
                 }
             }
             return true;
+        })
+        .test('gst-number-required', 'GST registration number is required when GST is included in goods value.', function (values) {
+            const { is_gst_included_in_goods_value, country, gst_registration_number } = values;
+            if (country === 'SG' && (is_gst_included_in_goods_value === true || is_gst_included_in_goods_value === 1) && !gst_registration_number) {
+                return this.createError({
+                    path: 'gst_registration_number',
+                    message: 'GST registration number is required when GST is included in goods value for Singapore.',
+                });
+            }
+            return true;
         });
 };
