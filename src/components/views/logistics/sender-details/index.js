@@ -541,7 +541,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                                     <p className='fs-20 fw-bold mb-0'>Sender Details</p>
                                     <button
                                         type="button"
-                                        className='btn btn-outline-secondary btn-sm'
+                                        className='btn btn-outline-primary btn-sm p-2 px-3 fw-semibold'
                                         onClick={handleSmartPasteAddress}
                                         disabled={isReadOnly}
                                     >

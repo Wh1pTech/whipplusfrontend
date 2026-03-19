@@ -84,6 +84,18 @@ const getProductCategoriesOptions = () => {
     }));
 };
 
+// Currency options for NinjaVan customs declaration (ISO 4217)
+const CURRENCY_OPTIONS = [
+    { value: 'USD', label: 'USD' },
+    { value: 'SGD', label: 'SGD' },
+    { value: 'MYR', label: 'MYR' },
+    { value: 'IDR', label: 'IDR' },
+    { value: 'VND', label: 'VND' },
+    { value: 'PHP', label: 'PHP' },
+    { value: 'THB', label: 'THB' },
+    { value: 'MMK', label: 'MMK' },
+];
+
 const createValidationSchema = (country) => {
     const isDeclarationVisible = (declarationFormValue) =>
         declarationFormValue === 1 ||
@@ -206,6 +218,16 @@ const createValidationSchema = (country) => {
                         message: 'Item image is required.',
                     });
                 }
+            }
+            return true;
+        })
+        .test('gst-number-required', 'GST registration number is required when GST is included in goods value.', function (values) {
+            const { is_gst_included_in_goods_value, country, gst_registration_number } = values;
+            if (country === 'SG' && (is_gst_included_in_goods_value === true || is_gst_included_in_goods_value === 1) && !gst_registration_number) {
+                return this.createError({
+                    path: 'gst_registration_number',
+                    message: 'GST registration number is required when GST is included in goods value for Singapore.',
+                });
             }
             return true;
         });
@@ -359,6 +381,15 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             cold_chain_enabled: (orderData && orderData.cold_chain_enabled ? (orderData.cold_chain_enabled === 1 || orderData.cold_chain_enabled === "1" || orderData.cold_chain_enabled === true) : false) || (orderData && orderData.cold_chain_amount && parseFloat(orderData.cold_chain_amount) > 0),
             cold_chain_amount: (orderData && orderData.cold_chain_amount ? parseFloat(orderData.cold_chain_amount) : 0) || (orderData && orderData.cold_chain_amount ? parseFloat(orderData.cold_chain_amount) : 0),
             temperature_range: orderData && orderData.temperature_range ? orderData.temperature_range : '',
+            // Customs declaration (NinjaVan API 4.2 - International orders)
+            // goods_currency: orderData && orderData.goods_currency ? orderData.goods_currency : 'USD',
+            battery_present: orderData && (orderData.battery_present === 1 || orderData.battery_present === true || orderData.battery_present === "1"),
+            liquid_present: orderData && (orderData.liquid_present === 1 || orderData.liquid_present === true || orderData.liquid_present === "1"),
+            // trade_terms: orderData && orderData.trade_terms ? orderData.trade_terms : 'DDP',
+            // tax_id: orderData && orderData.tax_id ? orderData.tax_id : '',
+            // is_gst_included_in_goods_value: orderData && (orderData.is_gst_included_in_goods_value === 1 || orderData.is_gst_included_in_goods_value === true || orderData.is_gst_included_in_goods_value === "1"),
+            // gst_registration_number: orderData && orderData.gst_registration_number ? orderData.gst_registration_number : '',
+            // lvg_registration_number: orderData && orderData.lvg_registration_number ? orderData.lvg_registration_number : '',
         },
         enableReinitialize: true,
         validationSchema: createValidationSchema(receivingAddress?.country || 'MY'),
@@ -1612,7 +1643,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                 <p className='fs-20 fw-bold mb-0'>Receiver Details</p>
                                                 <button
                                                     type="button"
-                                                    className='btn btn-outline-secondary btn-sm'
+                                                    className='btn btn-outline-primary btn-sm p-2 px-3 fw-semibold'
                                                     onClick={handleSmartPasteAddress}
                                                     disabled={showDeclarationPopup || (formik.values.declaration_form && !declarationAgreed)}
                                                 >
@@ -2540,6 +2571,165 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </>
+                                            )}
+
+                                            {/* Customs Declaration - International orders (NinjaVan API 4.2) */}
+                                            {formik.values.country && formik.values.country !== 'MY' && (
+                                                <>
+                                                    <div className="mb-4 mt-3">
+                                                        <h5 className="fw-bold text-primary border-bottom pb-2">Customs Declaration</h5>
+                                                        <small className="text-muted">For international shipments. Required for NinjaVan cross-border orders.</small>
+                                                    </div>
+                                                    {/* <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Goods Currency</label>
+                                                                <div className="col-8">
+                                                                    <Select
+                                                                        styles={customStyles}
+                                                                        name="goods_currency"
+                                                                        className="w-100"
+                                                                        classNamePrefix="select"
+                                                                        placeholder="Select currency"
+                                                                        value={[{ value: 'USD', label: 'USD' }, { value: 'SGD', label: 'SGD' }, { value: 'MYR', label: 'MYR' }].find(e => e.value === formik.values.goods_currency) || { value: formik.values.goods_currency, label: formik.values.goods_currency }}
+                                                                        onChange={(e) => formik.setFieldValue('goods_currency', e?.value || 'USD')}
+                                                                        options={[{ value: 'USD', label: 'USD' }, { value: 'SGD', label: 'SGD' }, { value: 'MYR', label: 'MYR' }, { value: 'IDR', label: 'IDR' }, { value: 'VND', label: 'VND' }, { value: 'PHP', label: 'PHP' }, { value: 'THB', label: 'THB' }]}
+                                                                        menuPortalTarget={document.body}
+                                                                        menuPosition="absolute"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Trade Terms</label>
+                                                                <div className="col-8">
+                                                                    <Select
+                                                                        styles={customStyles}
+                                                                        name="trade_terms"
+                                                                        className="w-100"
+                                                                        classNamePrefix="select"
+                                                                        placeholder="Select trade terms"
+                                                                        value={[{ value: 'DDP', label: 'DDP (Delivered Duty Paid)' }, { value: 'DDU', label: 'DDU (Delivered Duty Unpaid)' }].find(e => e.value === formik.values.trade_terms)}
+                                                                        onChange={(e) => formik.setFieldValue('trade_terms', e?.value || 'DDP')}
+                                                                        options={[{ value: 'DDP', label: 'DDP (Delivered Duty Paid)' }, { value: 'DDU', label: 'DDU (Delivered Duty Unpaid)' }]}
+                                                                        menuPortalTarget={document.body}
+                                                                        menuPosition="absolute"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div> */}
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Battery Present</label>
+                                                                <div className="col-8 form-check form-switch d-flex align-items-center">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="battery_present"
+                                                                        className="form-check-input me-2"
+                                                                        checked={formik.values.battery_present === true || formik.values.battery_present === 1}
+                                                                        onChange={(e) => formik.setFieldValue('battery_present', e.target.checked)}
+                                                                    />
+                                                                    <span className="fs-14">Contains battery items</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Liquid Present</label>
+                                                                <div className="col-8 form-check form-switch d-flex align-items-center">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="liquid_present"
+                                                                        className="form-check-input me-2"
+                                                                        checked={formik.values.liquid_present === true || formik.values.liquid_present === 1}
+                                                                        onChange={(e) => formik.setFieldValue('liquid_present', e.target.checked)}
+                                                                    />
+                                                                    <span className="fs-14">Contains liquid items</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {/* <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Tax ID</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="text"
+                                                                        name="tax_id"
+                                                                        className="form-control p-2"
+                                                                        value={formik.values.tax_id || ''}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Consignee tax number (Indonesia/Vietnam)"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {(formik.values.country === 'SG' || formik.values.country === 'MY') && (
+                                                            <>
+                                                                <div className="col-md-6">
+                                                                    <div className="row g-2">
+                                                                        <label className="col-4 col-form-label fs-16">GST Included</label>
+                                                                        <div className="col-8 form-check form-switch d-flex align-items-center">
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                name="is_gst_included_in_goods_value"
+                                                                                className="form-check-input me-2"
+                                                                                checked={formik.values.is_gst_included_in_goods_value === true || formik.values.is_gst_included_in_goods_value === 1}
+                                                                                onChange={(e) => formik.setFieldValue('is_gst_included_in_goods_value', e.target.checked)}
+                                                                            />
+                                                                            <span className="fs-14">GST included in goods value</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                {formik.values.is_gst_included_in_goods_value && (
+                                                                    <div className="col-md-6">
+                                                                        <div className="row g-2">
+                                                                            <label className="col-4 col-form-label fs-16">GST Reg. No.</label>
+                                                                            <div className="col-8">
+                                                                                <input
+                                                                                    type="text"
+                                                                                    name="gst_registration_number"
+                                                                                    className={`form-control p-2 ${formik.errors.gst_registration_number && formik.touched.gst_registration_number && "error"}`}
+                                                                                    value={formik.values.gst_registration_number || ''}
+                                                                                    onChange={formik.handleChange}
+                                                                                    placeholder="GST registration number (Singapore)"
+                                                                                    pattern="[A-Za-z0-9]*"
+                                                                                    maxLength={255}
+                                                                                />
+                                                                                {formik.errors.gst_registration_number && formik.touched.gst_registration_number && (
+                                                                                    <p className="text-danger">{formik.errors.gst_registration_number}</p>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                                {formik.values.country === 'MY' && (
+                                                                    <div className="col-md-6">
+                                                                        <div className="row g-2">
+                                                                            <label className="col-4 col-form-label fs-16">LVG Reg. No.</label>
+                                                                            <div className="col-8">
+                                                                                <input
+                                                                                    type="text"
+                                                                                    name="lvg_registration_number"
+                                                                                    className="form-control p-2"
+                                                                                    value={formik.values.lvg_registration_number || ''}
+                                                                                    onChange={formik.handleChange}
+                                                                                    placeholder="LVG registration number (Malaysia)"
+                                                                                    pattern="[A-Za-z0-9]*"
+                                                                                    maxLength={255}
+                                                                                />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div> */}
                                                 </>
                                             )}
 
