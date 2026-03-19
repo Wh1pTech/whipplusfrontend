@@ -69,7 +69,7 @@ const createValidationSchema = (country) => {
         mobile_number: yup.string()
             .required('Mobile Number is required'),
         name: yup.string().required('Name is  required '),
-        email: yup.string().email('Invalid email').required('Email is  required '),
+        email: yup.string().email('Invalid email'),
         street_name: yup.string().required("Address 1 is required"),
         postcode: yup.string().required("Post Code is required"),
         city: yup.string().required('City is  required '),
@@ -253,6 +253,31 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
         };
 
         const parsed = {};
+        const isLikelyEmail = (value = '') =>
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+        const parseCityStateZipLine = (value = '') => {
+            const cityStateZip = value || '';
+            const location = {};
+            const zipMatch = cityStateZip.match(/(\d{4,6})$/);
+
+            if (zipMatch) {
+                location.postcode = zipMatch[1];
+                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim();
+                const parts = cityStatePart.split(',');
+
+                if (parts.length >= 2) {
+                    location.city = parts[0].trim();
+                    location.state = parts.slice(1).join(',').trim();
+                } else {
+                    location.city = cityStatePart;
+                }
+            } else {
+                location.city = cityStateZip;
+            }
+
+            return location;
+        };
 
         // ---------- LABEL FORMAT ----------
         for (let index = 0; index < lines.length; index += 1) {
@@ -277,6 +302,29 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
             }
         }
 
+        // ---------- NAME + PHONE + EMAIL + ADDRESS FORMAT ----------
+        // Name
+        // Phone
+        // Email
+        // Address line
+        // City, State Postcode
+        // Country
+        if (!Object.keys(parsed).length && lines.length >= 6 && isLikelyEmail(lines[2])) {
+            parsed.name = lines[0] || '';
+            const phone = normalizeSmartPastePhone(lines[1]);
+            if (phone.length >= 7) {
+                parsed.mobile_number = phone;
+            }
+            parsed.email = lines[2] || '';
+            parsed.street_name = lines[3] || '';
+
+            Object.assign(parsed, parseCityStateZipLine(lines[4] || ''));
+
+            if (lines[5]) {
+                parsed.country = lines[5];
+            }
+        }
+
         // ---------- WHATSAPP FORMAT ----------
         // Name
         // Phone
@@ -293,24 +341,7 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
     
             parsed.street_name = lines[2] || '';
     
-            const cityStateZip = lines[3] || '';
-    
-            // Try extract postcode (last number in line)
-            const zipMatch = cityStateZip.match(/(\d{4,6})$/);
-            if (zipMatch) {
-                parsed.postcode = zipMatch[1];
-                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim();
-    
-                const parts = cityStatePart.split(',');
-                if (parts.length >= 2) {
-                    parsed.city = parts[0].trim();
-                    parsed.state = parts.slice(1).join(',').trim();
-                } else {
-                    parsed.city = cityStatePart;
-                }
-            } else {
-                parsed.city = cityStateZip;
-            }
+            Object.assign(parsed, parseCityStateZipLine(lines[3] || ''));
 
             if (lines[4]) {
                 parsed.country = lines[4];
@@ -319,10 +350,14 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
 
         // ---------- FULL FALLBACK ----------
         if (!Object.keys(parsed).length && lines.length >= 7) {
+            const hasEmailLine = isLikelyEmail(lines[2] || '');
+            const addressStartIndex = hasEmailLine ? 3 : 2;
             parsed.name = lines[0] || '';
             parsed.mobile_number = normalizeSmartPastePhone(lines[1] || '');
-            parsed.email = lines[2] || '';
-            parsed.street_name = lines.slice(3, lines.length - 4).join(', ') || '';
+            if (hasEmailLine) {
+                parsed.email = lines[2] || '';
+            }
+            parsed.street_name = lines.slice(addressStartIndex, lines.length - 4).join(', ') || '';
             parsed.city = lines[lines.length - 4] || '';
             parsed.state = lines[lines.length - 3] || '';
             parsed.postcode = lines[lines.length - 2] || '';
