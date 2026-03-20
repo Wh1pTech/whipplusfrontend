@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Router, { useRouter } from "next/router";
-import { getShippingRateAction } from "@/components/actions/DocumentActions";
+import { getShippingRateAction, duplicateShippingRateAction } from "@/components/actions/DocumentActions";
 import UserRolePermission from "@/components/commons/UserRolePermission";
 import { useSelector } from "react-redux";
 import { locationsOption, partnerTypeOptions, shippingTypeOptions, CountryOptions } from "@/components/constants/AppConstant";
@@ -32,6 +32,20 @@ function ShippingView() {
   const redirectUrl = () => {
     Router.push('/logistics/settings?tab=other-settings&subTab=weight')
   }
+
+  const handleClone = () => {
+    if (id) {
+      setLoading(true);
+      duplicateShippingRateAction(id, (response, err) => {
+        setLoading(false);
+        if (response) {
+          Router.push(`/logistics/settings/shipping-price/${response.data.id}`);
+        } else {
+          console.error(err);
+        }
+      });
+    }
+  };
 
   // Helper function to get display value from options
   const getDisplayValue = (value, options) => {
@@ -145,12 +159,20 @@ function ShippingView() {
             </button>
             <p className='my-auto fs-18 fw-semibold mb-0'>View Shipping Rates</p>
             {UserRolePermission(user) && (
-              <button 
-                className="btn btn-outline-primary p-2 px-3 fs-14 fw-semibold ms-auto" 
-                onClick={() => Router.push(`/logistics/settings/shipping-price/${id}`)}
-              >
-                <i className="bi bi-pencil me-2"></i>Edit
-              </button>
+              <div className="ms-auto d-flex">
+                <button 
+                  className="btn btn-outline-success p-2 px-3 fs-14 fw-semibold me-2" 
+                  onClick={handleClone}
+                >
+                  <i className="bi bi-copy me-2"></i>Clone
+                </button>
+                <button 
+                  className="btn btn-outline-primary p-2 px-3 fs-14 fw-semibold" 
+                  onClick={() => Router.push(`/logistics/settings/shipping-price/${id}`)}
+                >
+                  <i className="bi bi-pencil me-2"></i>Edit
+                </button>
+              </div>
             )}
           </div>
           <hr className="py-2" />
