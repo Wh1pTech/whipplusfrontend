@@ -155,7 +155,7 @@ function Login() {
         SSOLoginAction((response, err) => {
             if (response) {
                 console.log(response);
-                window.location.href = response.redirectUrl;
+                Router.push(response.redirectUrl);
                 setIsSSOLoading(false);
             }else{
                 setIsSSOLoading(false);

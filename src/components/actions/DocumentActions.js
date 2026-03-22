@@ -317,3 +317,17 @@ export const duplicateColdChainRateAction = (id, payload, cb) => {
             return cb(null, err);
         })
 }
+
+export const duplicateShippingRateAction = (id, cb) => {
+    axios.post(`/shipping-rate/${id}/duplicate`)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data?.message);
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}

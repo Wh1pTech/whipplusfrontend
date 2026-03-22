@@ -41,6 +41,7 @@
     "react-countup": "^6.5.3",
     "react-csv": "^2.2.2",
     "react-dom": "19.0.0-rc-66855b96-20241106",
+    "react-dropzone": "^14.4.0",
     "react-form-stepper": "^2.0.3",
     "react-infinite-scroll-component": "^6.1.0",
     "react-otp-input": "^3.1.1",

@@ -1,15 +1,15 @@
 import React, { useState } from "react";
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import filterFactory, { textFilter } from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { ViewUsersAction } from "@/components/actions";
 import moment from "moment";
-import Router from "next/router";
 import UpdateUser from "./users/Update";
 import CreateUser from "./users/Create";
 import { DeleteAdminUserAction } from "@/components/actions";
 import { confirmAlert } from 'react-confirm-alert';
+import can from "@/components/store/can";
 
 const UsersTab = () => {
     const [loading, setLoading] = useState(true);
@@ -88,7 +88,10 @@ const UsersTab = () => {
                 return moment(row.created_at).format('DD/MM/YYYY')
             }
         },
-        {
+    ];
+
+    if (can('access', 'edit users') || can('access', 'delete users')) {
+        columns.push({
             dataField: 'actions',
             text: 'Actions',
             isDummyField: true,
@@ -96,14 +99,14 @@ const UsersTab = () => {
             formatter: (cell, row) => {
                 return <>
                     <div className="d-flex gap-2">
-                        <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-3 btn-outline-secondary text-dark">Edit</button>
-                        <button onClick={() => { handleDeleteUserAction(row.id) }} className="btn px-2 btn-primary">Delete</button>
+                        {can('access', 'edit users') ? <button onClick={() => { setShowEdit(true); setUserId(row.id) }} className="btn px-3 btn-outline-secondary text-dark">Edit</button> : <></>}
+                        {can('access', 'delete users') ? <button onClick={() => { handleDeleteUserAction(row.id) }} className="btn px-2 btn-primary">Delete</button> : <></>}
                     </div>
 
                 </>
             },
-        },
-    ];
+        })
+    }
 
     const updateTable = () => {
         loadData(tableState);
@@ -215,12 +218,12 @@ const UsersTab = () => {
 
     return (<div>
         {!showEdit && <div>
-            <div className="mb-3">
-                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true) }}>
+            {can('access', 'create users') && <div className="mb-3">
+                <button className="btn btn-light bg-white border d-flex align-items-center" onClick={() => { setShowEdit(true); setUserId(""); }}>
                     <i className="bi bi-plus fs-4"></i>
                     Add User
                 </button >
-            </div >
+            </div >}
 
             <div className="body table-responsive user-table p-2" style={{ overflowX: 'unset' }}>
                 <BootstrapTable bootstrap4={true}
@@ -253,8 +256,8 @@ const UsersTab = () => {
             </div>
         </div >
         }
-        {showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
-        {showEdit && !userId && <div><CreateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} updateTable={() => updateTable()} /></div>}
+        {can('access', 'edit users') && showEdit && userId && <div><UpdateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} userId={userId} updateTable={() => updateTable()} /></div>}
+        {can('access', 'create users') && showEdit && !userId && <div><CreateUser setShowEdit={(data) => setShowEdit(data)} showEdit={showEdit} updateTable={() => updateTable()} /></div>}
     </div>
     )
 }

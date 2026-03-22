@@ -59,10 +59,10 @@ const LogisticsSidebar = ({ userData }) => {
             getSelectedPort((response, error) => {
                 if (error) {
                     // API error - show toast notification
-                    toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
+                    // toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
                     return;
                 }
-                
+
                 if (response && response.selected_port && response.is_configured) {
                     // Port is already selected, test it
                     testPort(response.selected_port)
@@ -78,10 +78,10 @@ const LogisticsSidebar = ({ userData }) => {
         selectECRPort({ port: port }, (response, error) => {
             if (error) {
                 // Port test failed - show toast
-                toast.error(error.message || 'Port test failed. Please select a new port.');
+                // toast.error(error.message || 'Port test failed. Please select a new port.');
                 return;
             }
-            
+
             if (response && response.status === 'success') {
                 setSelectedPort(port)
             }
@@ -92,7 +92,7 @@ const LogisticsSidebar = ({ userData }) => {
     useEffect(() => {
         // Only run on client side
         if (typeof window === 'undefined') return;
-        
+
         // Check if this is a page reload
         try {
             const navigation = performance.getEntriesByType('navigation')[0];
@@ -244,14 +244,14 @@ const LogisticsSidebar = ({ userData }) => {
                                 if (!can('access', 'access attendance')) {
                                     return null;
                                 }
-                                
+
                                 const branchAttendanceEnabled = usersData?.branch?.attendance_enabled ?? true;
                                 if (usersData?.branch_id && !branchAttendanceEnabled) {
                                     return null;
                                 }
-                                
+
                                 const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-                                
+
                                 if (isAdminUser) {
                                     return (
                                         <li className="nav-item w-100">
