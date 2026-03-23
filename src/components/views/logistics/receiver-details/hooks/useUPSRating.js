@@ -63,7 +63,19 @@ const buildRatePayload = (values, branch) => {
 
     const divisor = branch?.ups_divisor || 5000;
     const dimWeight = (length * width * height) / divisor;
-    const weightToPass = Math.ceil(Math.max(parcelWeight, dimWeight)).toFixed(1);
+    const rawWeight = Math.max(parcelWeight, dimWeight);
+    let weightToPass;
+    if (rawWeight > 0 && rawWeight <= 0.5) {
+        weightToPass = '0.5';
+    } else if (rawWeight > 0.5 && rawWeight <= 1) {
+        weightToPass = '1.0';
+    } else if (rawWeight > 1 && rawWeight <= 1.5) {
+        weightToPass = '1.5';
+    } else if (rawWeight > 1.5 && rawWeight <= 2) {
+        weightToPass = '2.0';
+    } else {
+        weightToPass = Math.ceil(rawWeight).toFixed(1);
+    }
     values.parcel_weight = weightToPass;
 
 
