@@ -133,6 +133,38 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
         }
     });
 
+    useEffect(() => {
+        if (formik.submitCount > 0 && Object.keys(formik.errors || {}).length > 0) {
+            const fieldLabelMap = {
+                mobile_number: 'Mobile Number',
+                name: 'Name',
+                email: 'Email',
+                area: 'Area',
+                street_name: 'Address 1',
+                street_name_2: 'Address 2',
+                postcode: 'Postcode',
+                city: 'City',
+                state: 'State',
+                country: 'Country',
+            };
+
+            const fieldNames = Object.keys(formik.errors || {}).map((key) => {
+                if (fieldLabelMap[key]) return fieldLabelMap[key];
+                return key
+                    .replace(/_/g, ' ')
+                    .replace(/\w/g, (char) => char.toUpperCase());
+            });
+
+            toast.error(`Please fix: ${fieldNames.join(', ')}`, {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+            });
+        }
+    }, [formik.submitCount, formik.errors]);
+
     useImperativeHandle(ref, () => ({
         submit: () => {
             // Trigger Formik submit from parent

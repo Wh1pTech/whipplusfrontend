@@ -16,10 +16,15 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
     const [orderId, setOrderId] = useState(activeOrderData?.id);
     const [ordersList, setOrdersList] = useState([]);
     const selectedOrder = allOrders.find(order => order.id == orderId) || activeOrderData;
+    const shippingCountry = selectedOrder?.shipping_address?.country;
+    const receivingCountry = selectedOrder?.receiving_address?.country;
+    const isUPS = selectedOrder?.receiving_address?.service_provider === 'UPS';
+    
     const showUpsDocsButton =
-        !!selectedOrder?.shipping_address?.country &&
-        !!selectedOrder?.receiving_address?.country &&
-        selectedOrder.shipping_address.country !== selectedOrder.receiving_address.country;
+      shippingCountry &&
+      receivingCountry &&
+      shippingCountry !== receivingCountry &&
+      isUPS;
 
     const success = () => {
         const modalReferenceElement = document.getElementById('cashReceiptModal');

@@ -525,6 +525,54 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
     });
 
+    useEffect(() => {
+        if (formik.submitCount > 0 && Object.keys(formik.errors || {}).length > 0) {
+            const fieldLabelMap = {
+                mobile_number: 'Mobile Number',
+                name: 'Name',
+                email: 'Email',
+                area: 'Area',
+                street_name: 'Address 1',
+                street_name_2: 'Address 2',
+                postcode: 'Postcode',
+                city: 'City',
+                state: 'State',
+                country: 'Country',
+                parcel_weight: 'Weight',
+                cod_price: 'Price',
+                minimum_payable_amount: 'Minimum Payable Amount',
+                bank_name: 'Bank Name',
+                bank_account_number: 'Bank Account Number',
+                bank_account_name: 'Bank Account Name',
+                identification_number: 'Identification Number',
+                item_description: 'Item Description',
+                item_quantity: 'Item Quantity',
+                item_price: 'Item Price',
+                items: 'Items',
+                declaration_name: 'Declaration Name',
+                product_item: 'Product Item',
+                item_image: 'Item Image',
+                ssm: 'SSM/IC',
+                gst_registration_number: 'GST Registration Number',
+            };
+
+            const fieldNames = Object.keys(formik.errors || {}).map((key) => {
+                if (fieldLabelMap[key]) return fieldLabelMap[key];
+                return key
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, (char) => char.toUpperCase());
+            });
+
+            toast.error(`Please fix: ${fieldNames.join(', ')}`, {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+            });
+        }
+    }, [formik.submitCount, formik.errors]);
+
     const { stateOptions, setStateOptions, loading: stateLoading } = useAddressLocation(formik);
     const { updateInsurancePercentage, handleInsuranceValueChange, handleInsurancePercentageChange } = useInsuranceLogic(formik, orderData, order);
     const { codRate, isCodCountry, resetCodFields } = useCODLogic(formik, activeOrderData);
