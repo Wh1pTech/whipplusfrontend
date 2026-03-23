@@ -254,7 +254,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
     const lastProcessedAddress = useRef(null);
-    const pendingSmartPasteStateRef = useRef('');
 
     const productCategoriesOptions = useMemo(() => getProductCategoriesOptions(), []);
     const findProductItemOption = useCallback(
@@ -1025,14 +1024,33 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         const isLikelyEmail = (value = '') =>
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
-        const parseCityStateZipLine = (value = '') => {
+        const getCountryCode = (raw = '') => {
+            const normalized = (raw || '').toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+            if (!normalized) return null;
+            const found = CountryOptions.find(
+                c => c.label.toLowerCase().replace(/[^a-z0-9]/g, '') === normalized ||
+                     c.value.toLowerCase() === normalized
+            );
+            return found ? found.value : null;
+        };
+
+        const parseCityStateZipLine = (value = '', countryCode = null) => {
             const cityStateZip = value || '';
             const location = {};
-            const zipMatch = cityStateZip.match(/(\d{4,6})$/);
+            let zipMatch = null;
+
+            if (countryCode === 'IN') zipMatch = cityStateZip.match(/(\d{6})$/);
+            else if (countryCode === 'MY') zipMatch = cityStateZip.match(/(\d{5})$/);
+            else if (countryCode === 'SG') zipMatch = cityStateZip.match(/(\d{6})$/);
+            else if (countryCode === 'AE') zipMatch = cityStateZip.match(/(\d{5})$/);
+            else if (countryCode === 'GB') zipMatch = cityStateZip.match(/([A-Za-z0-9]{5,8})$/);
+            else if (countryCode === 'AU') zipMatch = cityStateZip.match(/(\d{4})$/);
+            else if (countryCode === 'US') zipMatch = cityStateZip.match(/(\d{5})$/);
+            else zipMatch = cityStateZip.match(/([A-Za-z0-9]{4,8})$/) || cityStateZip.match(/(\d{4,6})$/);
 
             if (zipMatch) {
                 location.postcode = zipMatch[1];
-                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim();
+                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim().replace(/\s*,\s*$/, '');
                 const parts = cityStatePart.split(',');
 
                 if (parts.length >= 2) {
@@ -1087,10 +1105,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             parsed.email = lines[2] || '';
             parsed.street_name = lines[3] || '';
 
-            Object.assign(parsed, parseCityStateZipLine(lines[4] || ''));
+            const countryCode = getCountryCode(lines[5]);
+            Object.assign(parsed, parseCityStateZipLine(lines[4] || '', countryCode));
 
             if (lines[5]) {
-                parsed.country = lines[5];
+                parsed.country = countryCode || lines[5];
             }
         }
 
@@ -1110,10 +1129,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     
             parsed.street_name = lines[2] || '';
     
-            Object.assign(parsed, parseCityStateZipLine(lines[3] || ''));
+            const countryCode = getCountryCode(lines[4]);
+            Object.assign(parsed, parseCityStateZipLine(lines[3] || '', countryCode));
 
             if (lines[4]) {
-                parsed.country = lines[4];
+                parsed.country = countryCode || lines[4];
             }
         }
 
@@ -1170,92 +1190,101 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 toast.error('Please agree to the declaration form before using smart paste.');
                 return;
             }
-    
+
             if (!navigator?.clipboard?.readText) {
-                toast.error('Clipboard access is not supported in this browser.');
+                toast.error('Clipboard is not supported in this browser.');
                 return;
             }
-    
+
             const clipboardText = await navigator.clipboard.readText();
-            if (!clipboardText?.trim()) {
-                toast.error('Clipboard is empty. Copy the address details first.');
+
+            if (!clipboardText || !clipboardText.trim()) {
+                toast.error('Clipboard is empty. Please copy the address first.');
                 return;
             }
-    
+
             const parsedValues = parseSmartPasteAddressText(clipboardText);
-    
-            const supportedFields = [
-                'name',
-                'mobile_number',
-                'email',
-                'street_name',
-                'city',
-                'postcode',
-                'state',
-                'country'
-            ];
-    
-            const hasAnyValue = supportedFields.some((field) => !!parsedValues[field]);
-    
-            if (!hasAnyValue) {
-                toast.error('Could not detect smart paste format.');
+
+            // ------------------------------
+            // VALIDATION
+            // ------------------------------
+            if (!parsedValues.name) {
+                toast.error('Name not found in copied text.');
                 return;
             }
-    
-            // Apply basic fields first
-            supportedFields.forEach((field) => {
-                if (parsedValues[field] && field !== 'state') {
-                    formik.setFieldValue(field, parsedValues[field]);
-                }
-            });
-    
-            // Apply state AFTER country loads
-            if (parsedValues.country) {
-                pendingSmartPasteStateRef.current = parsedValues.state || '';
-                formik.setFieldValue('country', parsedValues.country);
-            } else if (parsedValues.state) {
-                formik.setFieldValue('state', parsedValues.state);
-                const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                    formik.values.country,
-                    parsedValues.state
-                );
 
-                if (shouldEnableDeclaration) {
-                    console.log('Enabling declaration form after state change');
-                    formik.setFieldValue('declaration_form', 1);
-                    setShowDeclarationPopup(true);
-                } else {
-                    console.log('Disabling declaration form after state change');
-                    formik.setFieldValue('declaration_form', 0);
-                    setDeclarationAgreed(false);
-                }
+            if (!parsedValues.mobile_number) {
+                toast.error('Mobile number not detected.');
+                return;
             }
 
-            // Ensure declaration logic is applied for smart-paste data immediately.
-            const declarationCountry = parsedValues.country || formik.values.country;
-            const declarationState = parsedValues.state || formik.values.state;
-            if (declarationCountry && declarationState) {
-                const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                    declarationCountry,
-                    declarationState
-                );
-                if (shouldEnableDeclaration) {
-                    formik.setFieldValue('declaration_form', 1);
-                    formik.setFieldValue('declaration_agreed_at', '');
-                    setDeclarationAgreed(false);
-                    setShowDeclarationPopup(true);
-                } else {
-                    formik.setFieldValue('declaration_form', 0);
-                    formik.setFieldValue('declaration_agreed_at', '');
-                    setDeclarationAgreed(false);
-                }
+            if (!parsedValues.street_name) {
+                toast.error('Address not detected.');
+                return;
             }
-    
-            toast.success('Address details pasted successfully.');
-    
+
+            if (!parsedValues.city) {
+                toast.error('City not detected.');
+                return;
+            }
+
+            if (!parsedValues.postcode) {
+                toast.error('Postcode not detected.');
+                return;
+            }
+
+            if (!parsedValues.country) {
+                toast.error('Country not detected. Please copy full address including country.');
+                return;
+            }
+
+            // ------------------------------
+            // APPLY VALUES
+            // ------------------------------
+            formik.setFieldValue('name', parsedValues.name);
+            formik.setFieldValue('mobile_number', parsedValues.mobile_number);
+
+            if (parsedValues.email) {
+                formik.setFieldValue('email', parsedValues.email);
+            }
+
+            formik.setFieldValue('street_name', parsedValues.street_name);
+            formik.setFieldValue('city', parsedValues.city);
+            formik.setFieldValue('postcode', parsedValues.postcode);
+            formik.setFieldValue('country', parsedValues.country);
+
+            // State must be applied AFTER country loads
+            setTimeout(() => {
+                if (parsedValues.state) {
+                    formik.setFieldValue('state', parsedValues.state);
+                }
+
+                // Ensure declaration logic is applied for smart-paste data
+                const declarationCountry = parsedValues.country || formik.values.country;
+                const declarationState = parsedValues.state || formik.values.state;
+                if (declarationCountry && declarationState) {
+                    const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                        declarationCountry,
+                        declarationState
+                    );
+                    if (shouldEnableDeclaration) {
+                        formik.setFieldValue('declaration_form', 1);
+                        formik.setFieldValue('declaration_agreed_at', '');
+                        setDeclarationAgreed(false);
+                        setShowDeclarationPopup(true);
+                    } else {
+                        formik.setFieldValue('declaration_form', 0);
+                        formik.setFieldValue('declaration_agreed_at', '');
+                        setDeclarationAgreed(false);
+                    }
+                }
+            }, 400);
+
+            toast.success('Address pasted successfully.');
+
         } catch (error) {
-            console.error('Smart paste failed:', error);
-            toast.error('Unable to read clipboard. Please allow clipboard permission and try again.');
+            console.error(error);
+            toast.error('Something went wrong while pasting the address.');
         }
     };
     useEffect(() => {
@@ -1303,31 +1332,6 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 }
 
                 setStateOptions(nextStateOptions);
-
-                if (pendingSmartPasteStateRef.current) {
-                    const normalizedPendingState = pendingSmartPasteStateRef.current.toLowerCase().trim();
-                    const matchedState = nextStateOptions.find((stateOption) =>
-                        stateOption.value?.toLowerCase().trim() === normalizedPendingState ||
-                        stateOption.label?.toLowerCase().trim() === normalizedPendingState
-                    );
-                    const resolvedState = matchedState?.value || pendingSmartPasteStateRef.current;
-                    formik.setFieldValue('state', resolvedState);
-                    const shouldEnableDeclaration = validatePostcodeForDeclaration(
-                        formik.values.country,
-                        resolvedState
-                    );
-                    if (shouldEnableDeclaration) {
-                        formik.setFieldValue('declaration_form', 1);
-                        formik.setFieldValue('declaration_agreed_at', '');
-                        setDeclarationAgreed(false);
-                        setShowDeclarationPopup(true);
-                    } else {
-                        formik.setFieldValue('declaration_form', 0);
-                        formik.setFieldValue('declaration_agreed_at', '');
-                        setDeclarationAgreed(false);
-                    }
-                    pendingSmartPasteStateRef.current = '';
-                }
             })
             .catch(() => {
                 setStateOptions([]);
