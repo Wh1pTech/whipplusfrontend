@@ -87,7 +87,7 @@ export const createValidationSchema = (country) => {
         }),
         product_item: yup.string().when('declaration_form', {
             is: (declaration_form) => isDeclarationVisible(declaration_form),
-            then: () => yup.string().required('Product Item is required.'),
+            then: () => yup.string().required('Please add product item'),
             otherwise: () => yup.string().nullable()
         }),
         item_image_url: yup.string().nullable(),

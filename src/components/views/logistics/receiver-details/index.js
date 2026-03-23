@@ -550,7 +550,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                 item_price: 'Item Price',
                 items: 'Items',
                 declaration_name: 'Declaration Name',
-                product_item: 'Product Item',
+                product_item: 'Please add product item',
                 item_image: 'Item Image',
                 ssm: 'SSM/IC',
                 gst_registration_number: 'GST Registration Number',
