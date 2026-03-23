@@ -253,6 +253,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
+    const stateOptionsRef = useRef([]);
     const lastProcessedAddress = useRef(null);
 
     const productCategoriesOptions = useMemo(() => getProductCategoriesOptions(), []);
@@ -1178,7 +1179,43 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         return parsed;
     };
 
+    const normalizeStateForMatch = (value = '') =>
+        value
+            .toLowerCase()
+            .replace(/[_\s-]+/g, '')
+            .replace(/[^a-z0-9]/g, '')
+            .trim();
+
+    const resolveSmartPasteStateValue = (state = '') => {
+        if (!state) return '';
+        if (!stateOptionsRef.current?.length) return state;
+
+        const normalizedState = normalizeStateForMatch(state);
+        const matchedState = stateOptionsRef.current.find((option) =>
+            normalizeStateForMatch(option.value) === normalizedState ||
+            normalizeStateForMatch(option.label) === normalizedState
+        );
+
+        return matchedState?.value || state;
+    };
+
+    const applySmartPasteStateWithRetry = (rawState = '', attempt = 0) => {
+        if (!rawState) return;
+
+        const resolvedState = resolveSmartPasteStateValue(rawState);
+        const hasLoadedStateOptions = stateOptionsRef.current.length > 0;
+        const maxAttemptsReached = attempt >= 8;
+
+        if (resolvedState !== rawState || hasLoadedStateOptions || maxAttemptsReached) {
+            formik.setFieldValue('state', resolvedState);
+            return;
+        }
+
+        setTimeout(() => applySmartPasteStateWithRetry(rawState, attempt + 1), 200);
+    };
+
     const handleSmartPasteAddress = async () => {
+
         try {
             if (showDeclarationPopup) {
                 toast.error('Please complete declaration before using smart paste.');
@@ -1253,11 +1290,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setFieldValue('postcode', parsedValues.postcode);
             formik.setFieldValue('country', parsedValues.country);
 
-            // State must be applied AFTER country loads
+            // State is resolved after state options are available.
             setTimeout(() => {
-                if (parsedValues.state) {
-                    formik.setFieldValue('state', parsedValues.state);
-                }
+                applySmartPasteStateWithRetry(parsedValues.state);
 
                 // Ensure declaration logic is applied for smart-paste data
                 const declarationCountry = parsedValues.country || formik.values.country;
@@ -1278,7 +1313,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         setDeclarationAgreed(false);
                     }
                 }
-            }, 400);
+            }, 150);
 
             toast.success('Address pasted successfully.');
 
@@ -1287,6 +1322,10 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             toast.error('Something went wrong while pasting the address.');
         }
     };
+    useEffect(() => {
+        stateOptionsRef.current = stateOptions;
+    }, [stateOptions]);
+
     useEffect(() => {
         if (!formik.values?.country) {
             return;
@@ -1323,7 +1362,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         { value: "kyushu_region", label: "KYUSHU REGION" },
                         { value: "okinawa_region", label: "OKINAWA REGION" },
                         { value: "izu_islands", label: "IZU ISLANDS" },
-                        { value: "ogasawara_islands", label: "OGAWARA ISLANDS" },
+                        { value: "ogasawara_islands", label: "OGASAWARA ISLANDS" },
                     ];
                 } else if (formik.values.country == 'MO') {
                     nextStateOptions = [ // Macau - Based on seeder regions
