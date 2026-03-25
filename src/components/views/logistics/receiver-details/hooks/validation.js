@@ -53,7 +53,7 @@ export const createValidationSchema = (country) => {
         }).nullable(),
         item_description: yup.string().when('declaration_form', {
             is: (declaration_form) => isDeclarationVisible(declaration_form),
-            then: () => yup.string().required('Item Description is required')
+            then: () => yup.string().required('Please add item description')
         }).nullable(),
         item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
             is: 1,

@@ -445,16 +445,60 @@ const Menu = () => {
         } catch (e) { console.error(e); }
     };
 
-    const handleFormSubmit = () => {
-        if (senderFormRef.current) senderFormRef.current.submit();
+    const handleFormSubmit = async () => {
+        const senderValidation = senderFormRef.current?.validate
+            ? await senderFormRef.current.validate()
+            : { isValid: true, errors: {} };
+        const receiverValidation = receiverFormRef.current?.validate
+            ? await receiverFormRef.current.validate()
+            : { isValid: true, errors: {} };
 
-        // Small delay to prevent race condition on state updates from both forms
-        setTimeout(() => {
-            if (receiverFormRef.current) receiverFormRef.current.submit();
-        }, 100);
+        if (!senderValidation.isValid || !receiverValidation.isValid) {
+            const mergedErrors = {
+                ...(senderValidation.errors || {}),
+                ...(receiverValidation.errors || {}),
+            };
+
+            if (mergedErrors.product_item) {
+                toast.error('Please add product item', { toastId: 'order-form-validation-error' });
+                return false;
+            }
+
+            if (mergedErrors.item_description) {
+                toast.error('Please add item description', { toastId: 'order-form-validation-error' });
+                return false;
+            }
+
+            const fieldLabelMap = {
+                mobile_number: 'Mobile Number',
+                name: 'Name',
+                email: 'Email',
+                street_name: 'Address 1',
+                postcode: 'Postcode',
+                city: 'City',
+                state: 'State',
+                country: 'Country',
+                product_item: 'Please add product item',
+                item_description: 'Please add item description',
+            };
+
+            const fieldNames = Object.keys(mergedErrors).map((key) => {
+                if (fieldLabelMap[key]) return fieldLabelMap[key];
+                return key
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, (char) => char.toUpperCase());
+            });
+
+            toast.error(`Please fix: ${fieldNames.join(', ')}`, { toastId: 'order-form-validation-error' });
+            return false;
+        }
+
+        if (senderFormRef.current) senderFormRef.current.submit();
+        if (receiverFormRef.current) receiverFormRef.current.submit();
+        return true;
     };
 
-    const handleUpsellClick = () => {
+    const handleUpsellClick = async () => {
         if (!data.upSellCategory) return;
 
         setFormStatus(prev => ({ ...prev, pendingCategoryChange: data.upSellCategory.slug }));
@@ -464,7 +508,14 @@ const Menu = () => {
             setFormStatus(prev => ({ ...prev, pendingCategoryChange: null }));
         }, 30000);
 
-        handleFormSubmit();
+        const isValid = await handleFormSubmit();
+        if (!isValid) {
+            if (pendingTimeoutRef.current) {
+                clearTimeout(pendingTimeoutRef.current);
+                pendingTimeoutRef.current = null;
+            }
+            setFormStatus(prev => ({ ...prev, pendingCategoryChange: null }));
+        }
     };
 
     // --- Render ---
@@ -571,8 +622,9 @@ const Menu = () => {
                             <button
                                 type="button"
                                 className='btn btn-pill px-4 btn-confirm'
-                                onClick={() => {
-                                    handleFormSubmit();
+                                onClick={async () => {
+                                    const isValid = await handleFormSubmit();
+                                    if (!isValid) return;
                                     setUi(prev => ({ ...prev, isCategoryDisabled: false }));
                                     router.push({ pathname: router.pathname, query: {} });
                                 }}

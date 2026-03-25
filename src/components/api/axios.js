@@ -30,6 +30,11 @@ axios.interceptors.response.use((response) => {
     return response
 }, (axiosError) => {
     let error = axiosError;
+
+    if (error?.config?.skipErrorToast) {
+        return Promise.reject(error);
+    }
+
     let notificationParam = {
         message: ''
     }

@@ -86,6 +86,8 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
     const [isReadOnly, setIsReadOnly] = useState(false);
     const [stateOptions, setStateOptions] = useState([]);
     const stateOptionsRef = useRef([]);
+    /** When set, suppress validation toast for this submit (API already showed message + setErrors). */
+    const skipValidationToastForSubmitCountRef = useRef(null);
     const formik = useFormik({
         initialValues: {
             address_type: "shipping",
@@ -117,13 +119,26 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                 } else {
                     actions.setSubmitting(false);
                     setLoading(false);
+                    if (err && err?.response?.data?.message) {
+                        toast.error(err.response.data.message, {
+                            toastId: 'order-form-api-error',
+                            position: "top-right",
+                            autoClose: 5000,
+                            hideProgressBar: false,
+                            closeOnClick: true,
+                            pauseOnHover: true,
+                        });
+                    }
                     if (err && err?.response?.data?.error == "invalid_zip") {
+                        skipValidationToastForSubmitCountRef.current = formik.submitCount;
                         formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
                     }
                     if (err && err?.response?.data?.error == "invalid_weight") {
+                        skipValidationToastForSubmitCountRef.current = formik.submitCount;
                         formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
                     }
                     if (err && err?.response?.data?.error == "invalid_weight_and_invalid_weight") {
+                        skipValidationToastForSubmitCountRef.current = formik.submitCount;
                         formik.setErrors({ postcode: "Delivery not available for this ZIP code." })
                     }
                     console.log(err);
@@ -136,6 +151,9 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
 
     useEffect(() => {
         if (formik.submitCount > 0 && Object.keys(formik.errors || {}).length > 0) {
+            if (skipValidationToastForSubmitCountRef.current === formik.submitCount) {
+                return;
+            }
             const fieldLabelMap = {
                 mobile_number: 'Mobile Number',
                 name: 'Name',
@@ -153,10 +171,11 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
                 if (fieldLabelMap[key]) return fieldLabelMap[key];
                 return key
                     .replace(/_/g, ' ')
-                    .replace(/\w/g, (char) => char.toUpperCase());
+                    .replace(/\b\w/g, (char) => char.toUpperCase());
             });
 
             toast.error(`Please fix: ${fieldNames.join(', ')}`, {
+                toastId: 'order-form-validation-error',
                 position: "top-right",
                 autoClose: 5000,
                 hideProgressBar: false,
@@ -167,6 +186,18 @@ const SenderDetail = forwardRef(({ address, onSuccess }, ref) => {
     }, [formik.submitCount, formik.errors]);
 
     useImperativeHandle(ref, () => ({
+        validate: async () => {
+            const errors = await formik.validateForm();
+            const touchedFields = Object.keys(errors).reduce((acc, key) => {
+                acc[key] = true;
+                return acc;
+            }, {});
+            formik.setTouched(touchedFields, true);
+            return {
+                isValid: Object.keys(errors).length === 0,
+                errors,
+            };
+        },
         submit: () => {
             // Trigger Formik submit from parent
             formik.handleSubmit();

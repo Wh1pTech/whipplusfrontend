@@ -62,10 +62,11 @@ export const createCustomerAddressAction = (payload, cb) => {
         });
 
         return apiRequest('post', '/customer-addresses', { data: formData }, {
-            headers: { 'Content-Type': 'multipart/form-data', 'X-Branch-Id': activeUserId }
+            headers: { 'Content-Type': 'multipart/form-data', 'X-Branch-Id': activeUserId },
+            skipErrorToast: true,
         }, cb);
     }
-    return apiRequest('post', '/customer-addresses', { data: payload }, {}, cb);
+    return apiRequest('post', '/customer-addresses', { data: payload }, { skipErrorToast: true }, cb);
 };
 
 // Invoice Actions
