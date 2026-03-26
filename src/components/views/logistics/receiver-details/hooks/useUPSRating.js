@@ -294,7 +294,7 @@ export const useUPSRating = (formik, branch) => {
                 return {
                     code,
                     name: UPS_SERVICE_CODES[code] || `Service ${code}`,
-                    currency: shipment?.TotalCharges?.CurrencyCode || '',
+                    currency: shipment?.TotalCharges?.CurrencyCode || 'USD',
                     amount: shipment?.TotalCharges?.MonetaryValue || '0.00',
                 };
             });
