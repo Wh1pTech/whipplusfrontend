@@ -10,8 +10,9 @@ import { GetState } from 'react-country-state-city';
 // --- Actions & Store ---
 import { updateCustomerTransactionAddressAction, updateTransactionAction, ViewTransactionAction } from '@/components/actions';
 import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
-import { CountryOptions } from '@/components/constants/AppConstant';
+import { CountryOptions, ROLE } from '@/components/constants/AppConstant';
 import can from '@/components/store/can';
+import { useSelector } from 'react-redux';
 
 // --- Components ---
 import TransactionHeader from '@/components/common/TransactionHeader';
@@ -24,6 +25,24 @@ import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 const customStyles = {
     control: (styles) => ({ ...styles, minHeight: '42px', borderColor: '#e5e5e5' }),
 };
+
+/** Map API payment_method to form select values (cod | cash | card | wallet) */
+function normalizePaymentMethod(raw) {
+    if (raw === undefined || raw === null || raw === '') return '';
+    const s = String(raw).trim().toLowerCase().replace(/\s+/g, '_');
+    const aliases = {
+        cod: 'cod',
+        cash_on_delivery: 'cod',
+        cash: 'cash',
+        card: 'card',
+        credit_card: 'card',
+        debit_card: 'card',
+        wallet: 'wallet',
+    };
+    if (aliases[s]) return aliases[s];
+    if (['cod', 'cash', 'card', 'wallet'].includes(s)) return s;
+    return '';
+}
 
 const addressSchema = yup.object().shape({
     mobile_number: yup.string().required('Mobile Number is required'),
@@ -39,13 +58,21 @@ export default function TransactionDetails() {
     const router = useRouter();
     const { id } = router.query;
     const contentRef = useRef(null);
+    const user = useSelector((state) => state.data.user);
+
+    const isLogisticsRole =
+        String(user?.role || '').toLowerCase() === String(ROLE.LOGISTICS).toLowerCase();
+    const canEditOrderDetails =
+        can('access', 'update orders') ||
+        can('access', 'create transactions') ||
+        (isLogisticsRole && can('access', 'view transactions'));
 
     // --- State Management ---
     const [loading, setLoading] = useState(true);
     const [transaction, setTransaction] = useState(null);
     
     // UI Toggles
-    const [showAddress, setShowAddress] = useState(false);
+    const [showAddress, setShowAddress] = useState(true);
     const [editAddress, setEditAddress] = useState(false);
     const [editTransaction, setEditTransaction] = useState(false);
     const [showEmailModal, setShowEmailModal] = useState(false);
@@ -171,19 +198,25 @@ export default function TransactionDetails() {
 
     const transactionFormik = useFormik({
         initialValues: {
-            payment_method: transaction?.payment_method || "",
+            payment_method: normalizePaymentMethod(
+                transaction?.payment_method ?? transaction?.order?.payment_method
+            ),
         },
         enableReinitialize: true,
         onSubmit: (values, actions) => {
-            if (!transaction?.id) return;
+            if (!transaction?.id) {
+                actions.setSubmitting(false);
+                return;
+            }
 
-            updateTransactionAction(transaction?.id, values, (response) => {
+            updateTransactionAction(transaction.id, values, (response) => {
                 if (response) {
                     setEditTransaction(false);
+                    loadTransactionDetails(id);
                 }
                 actions.setSubmitting(false);
             });
-        }
+        },
     });
 
     // --- 4. Print & Download Utilities ---
@@ -212,12 +245,28 @@ export default function TransactionDetails() {
         }
     };
 
+    const handleEditTransactionClick = async () => {
+        if (editTransaction) {
+            await transactionFormik.submitForm();
+        } else {
+            setEditTransaction(true);
+        }
+    };
+
+    const storeDisplayName =
+        transaction?.branch?.business_name ||
+        transaction?.branch?.name ||
+        transaction?.order?.branch?.business_name ||
+        user?.branch?.business_name ||
+        user?.branch?.name ||
+        '';
+
     // --- 5. Render ---
 
     if (loading) {
         return (
-            <div className="d-flex justify-content-center align-items-center min-vh-100 bg-theme">
-                <div className="spinner-border text-primary" role="status">
+            <div className="d-flex justify-content-center align-items-center min-vh-100 logistics-tx-detail-page">
+                <div className="spinner-border" style={{ color: 'var(--default-color, #d61b44)' }} role="status">
                     <span className="visually-hidden">Loading...</span>
                 </div>
             </div>
@@ -225,67 +274,107 @@ export default function TransactionDetails() {
     }
 
     return (
-        <div className="bg-theme min-vh-100">
-            
-            <TransactionHeader
-                router={router}
-                loading={loading}
-                orderId={transaction?.order_id}
-                can={can}
-                printOrderInvoice={printOrderInvoice}
-                thermalPrintInvoice={thermalPrintInvoice}
-                airwayInvoicePrintInvoice={airwayInvoicePrintInvoice}
-                editTransaction={editTransaction}
-                setEditTransaction={setEditTransaction}
-                formik1={transactionFormik}
-                showAddress={showAddress}
-                setShowAddress={setShowAddress}
-                editAddress={editAddress}
-                setEditAddress={setEditAddress}
-                setShowEmailModal={setShowEmailModal}
-                printContent={printContent}
-                handleDownloadPDF={handleDownloadPDF}
-            />
-
-            <div className='container py-4' ref={contentRef}>
-                <div className="d-flex flex-column gap-4">
-                    
-                    {/* Main Transaction Form */}
-                    <div className="bg-white p-4 rounded shadow-sm">
+        <div className="logistics-tx-detail-page">
+            <div className="ltxd-page-shell">
+                <div className="ltxd-main-card" ref={contentRef}>
+                    <TransactionHeader
+                        router={router}
+                        loading={loading}
+                        orderId={transaction?.order_id}
+                        printOrderInvoice={printOrderInvoice}
+                        thermalPrintInvoice={thermalPrintInvoice}
+                        airwayInvoicePrintInvoice={airwayInvoicePrintInvoice}
+                        inCard
+                        title={storeDisplayName}
+                    />
+                    <section className="ltxd-section-block">
+                        <div className="ltxd-section-head-row">
+                            <h2 className="ltxd-section-title">Transaction Details</h2>
+                            <div className="ltxd-section-actions">
+                                {canEditOrderDetails && (
+                                    <button
+                                        type="button"
+                                        className="ltxd-btn-grey-outline"
+                                        onClick={handleEditTransactionClick}
+                                    >
+                                        <i className="bi bi-pencil" aria-hidden="true" />
+                                        {editTransaction ? 'Save Transaction' : 'Edit Transaction'}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className="ltxd-btn-grey-outline"
+                                    onClick={() => setShowEmailModal(true)}
+                                >
+                                    <i className="bi bi-envelope" aria-hidden="true" />
+                                    Email
+                                </button>
+                                <button type="button" className="ltxd-btn-grey-outline" onClick={() => printContent()}>
+                                    <i className="bi bi-printer" aria-hidden="true" />
+                                    Print
+                                </button>
+                                <button type="button" className="ltxd-btn-grey-outline" onClick={handleDownloadPDF}>
+                                    <i className="bi bi-download" aria-hidden="true" />
+                                    Download
+                                </button>
+                            </div>
+                        </div>
                         <TransactionForm
                             formik1={transactionFormik}
                             transaction={transaction}
                             editTransaction={editTransaction}
                         />
-                    </div>
+                    </section>
 
-                    {/* Address Details (Conditional) */}
-                    {showAddress && (
-                        <div className="bg-white p-4 rounded shadow-sm">
+                    <section className="ltxd-section-block ltxd-section-block--divider">
+                        <div className="ltxd-address-bar">
+                            <div className="ltxd-address-bar-left">
+                                <h2 className="ltxd-section-title">Address</h2>
+                                {canEditOrderDetails && (
+                                    <button
+                                        type="button"
+                                        className="ltxd-btn-grey-outline"
+                                        onClick={() => setEditAddress(!editAddress)}
+                                    >
+                                        <i className="bi bi-pencil" aria-hidden="true" />
+                                        {editAddress ? 'Lock Address' : 'Edit Address'}
+                                    </button>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                className="ltxd-btn-chevron"
+                                onClick={() => setShowAddress(!showAddress)}
+                                aria-expanded={showAddress}
+                                aria-label={showAddress ? 'Collapse address' : 'Expand address'}
+                            >
+                                <i className={`bi bi-chevron-${showAddress ? 'up' : 'down'}`} aria-hidden="true" />
+                            </button>
+                        </div>
+                        {showAddress && (
                             <AddressDetails
                                 showAddress={showAddress}
                                 transaction={transaction}
                                 formik={addressFormik}
                                 editAddress={editAddress}
-                                stateOptions={shippingStates} // Read only options
+                                stateOptions={shippingStates}
                                 CountryOptions={CountryOptions}
-                                stateOptions2={receiverStates} // Editable options
+                                stateOptions2={receiverStates}
                                 customStyles={customStyles}
+                                variant="pos"
                             />
-                        </div>
-                    )}
+                        )}
+                    </section>
 
-                    {/* Upsell Items */}
                     <UpsellItems transaction={transaction} />
                 </div>
             </div>
 
-            {/* Modals */}
             {showEmailModal && (
-                <EmailTransactionModal 
-                    transactionData={transaction} 
-                    show={showEmailModal} 
-                    onClose={() => setShowEmailModal(false)} 
+                <EmailTransactionModal
+                    transactionData={transaction}
+                    show={showEmailModal}
+                    onClose={() => setShowEmailModal(false)}
                 />
             )}
         </div>

@@ -5,8 +5,10 @@ const CustomerView = dynamic(() => import('@/components/views/logistics/customer
 
 function CustomerViewPage() {
     return (
-        <CustomerView />
-    )
+        <div className="p-0">
+            <CustomerView />
+        </div>
+    );
 }
 
 export default CustomerViewPage;

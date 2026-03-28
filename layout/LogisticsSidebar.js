@@ -11,6 +11,9 @@ import PortSelectionModal from "@/components/modals/PortSelectionModal";
 import can from "@/components/store/can";
 import { useUnreadNotificationCount } from "@/components/hooks/useUnreadNotificationCount";
 
+/** Served from /public — place file at public/assets/newdesign/Whip-logo-white 3.png */
+const WHIP_LOGO_WHITE_SRC = "/assets/newdesign/Whip-logo-white%203.png";
+
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
     const [showMenu, setShowMenu] = useState(false);
@@ -20,6 +23,22 @@ const LogisticsSidebar = ({ userData }) => {
     const [showPortModal, setShowPortModal] = useState(false);
     const [selectedPort, setSelectedPort] = useState(null);
     const pathName = router.asPath;
+    const isLogisticsCustomersAll =
+        router.pathname === "/logistics/customers" &&
+        router.query.usersData === "all" &&
+        router.query.loginAs !== "true";
+    const isLogisticsCustomerView = router.pathname === "/logistics/customers/view/[id]";
+    const isLogisticsTransactionPage =
+        router.pathname === "/logistics/transaction" ||
+        router.pathname === "/logistics/transaction/[id]";
+    const isLogisticsReportPage =
+        router.pathname === "/logistics/report" ||
+        router.pathname === "/logistics/report/[id]";
+    const isLogisticsPosHeader =
+        isLogisticsCustomersAll ||
+        isLogisticsCustomerView ||
+        isLogisticsTransactionPage ||
+        isLogisticsReportPage;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
@@ -151,12 +170,40 @@ const LogisticsSidebar = ({ userData }) => {
     }, [showLoginAsModal]);
     return (
         <div>
-            <div className=" position-fixed w-100 bg-white z-3" >
-                <div className="d-flex flex-row gap-3 align-items-center ">
-                    <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
-                    <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData ? usersData?.branch?.business_name : usersData?.name}</div>
-
-                    {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
+            <div
+                className={`position-fixed w-100 ${isLogisticsPosHeader ? "logistics-pos-header-shell" : "bg-white z-3"}`}
+            >
+                <div className={`d-flex flex-row align-items-center ${isLogisticsPosHeader ? "logistics-pos-topbar" : "gap-3"}`}>
+                    <i
+                        className={`bi bi-list ${isLogisticsPosHeader ? "logistics-pos-hamburger" : "fs-3 text-primary"}`}
+                        role="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#offcanvasScrolling"
+                        aria-controls="offcanvasScrolling"
+                    />
+                    {isLogisticsPosHeader ? (
+                        <>
+                            <div className="logistics-pos-brand">
+                                <div className="logistics-pos-logo" aria-hidden="true">
+                                    <img
+                                        src={WHIP_LOGO_WHITE_SRC}
+                                        alt=""
+                                        className="logistics-pos-logo-img"
+                                    />
+                                </div>
+                                <p className="logistics-pos-title mb-0">
+                                    <span className="logistics-pos-title-bold">POS </span>
+                                    <span className="logistics-pos-title-semibold"> Logistic</span>
+                                    <span className="logistics-pos-title-rest"> System</span>
+                                </p>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData ? usersData?.branch?.business_name : usersData?.name}</div>
+                            {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
+                        </>
+                    )}
                 </div>
                 <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
                     {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">

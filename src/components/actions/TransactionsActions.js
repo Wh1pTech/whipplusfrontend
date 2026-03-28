@@ -73,11 +73,26 @@ export const ViewTransactionAction=(id,cb) => {
         })
 }
 
-export const updateTransactionAction=(id,payload,cb) => {
-    axios.put(`/transaction/${id}`,payload)
+export const updateTransactionAction = (id, payload, cb) => {
+    axios
+        .put(`/transaction/${id}`, payload)
         .then((response) => {
-            if (response) {
-                return cb(response.data);
+            if (response?.data) {
+                if (response.data.message) {
+                    toast.success(response.data.message);
+                }
+                return cb?.(response.data);
             }
+            return cb?.(null);
         })
-}
+        .catch((err) => {
+            console.log('err ', err);
+            const msg =
+                err.response?.data?.message ||
+                err.response?.data?.error ||
+                err.message ||
+                'Update failed';
+            toast.error(msg);
+            return cb?.(null, err);
+        });
+};
