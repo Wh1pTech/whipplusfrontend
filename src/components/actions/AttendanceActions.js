@@ -18,7 +18,7 @@ export const getAttendanceList = (params, cb) =>
             cb(null, err);
         });
 
-// Export attendance CSV for a date range (returns a Blob)
+// Export attendance report (.xlsx) for a date range (returns a Blob)
 export const exportAttendance = (params, cb) =>
     axios.get('/attendance/export', { params, responseType: 'blob' })
         .then((response) => {

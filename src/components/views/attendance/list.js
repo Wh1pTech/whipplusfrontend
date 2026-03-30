@@ -74,9 +74,11 @@ const AttendanceListPage = () => {
                 return;
             }
 
-            const blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob([data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            });
             const url = URL.createObjectURL(blob);
-            let filename = `attendance_${csvStartDate || 'all'}_${csvEndDate || 'all'}_${selectedBranch === 'all' ? 'all_branches' : selectedBranch}.csv`;
+            let filename = `attendance_${csvStartDate || 'all'}_${csvEndDate || 'all'}_${selectedBranch === 'all' ? 'all_branches' : selectedBranch}.xlsx`;
 
             // Try to read filename from headers if provided
             try {
@@ -97,7 +99,7 @@ const AttendanceListPage = () => {
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
-            toast.success('Downloaded attendance CSV successfully');
+            toast.success('Downloaded attendance report successfully');
             setShowCsvModal(false);
         });
     };
@@ -183,102 +185,6 @@ const AttendanceListPage = () => {
                 toast.error('Failed to load attendance data. Please try again.');
             }
         });
-    };
-
-    const downloadCSV = async () => {
-        setLoading(true);
-        toast.info('Preparing download...');
-        
-        try {
-            let allRecords = [];
-            let currentPage = 1;
-            let hasMore = true;
-            
-            while (hasMore) {
-                const params = {
-                    start_date: selectedDate,
-                    end_date: selectedDate,
-                    per_page: 100,
-                    page: currentPage
-                };
-
-                if (selectedBranch !== 'all') {
-                    params.branch_id = selectedBranch;
-                }
-
-                await new Promise((resolve, reject) => {
-                    getAttendanceList(params, (response, err) => {
-                        if (response && response.success) {
-                            const data = response.data;
-                            const attendances = Array.isArray(data) ? data : (data?.data || []);
-                            allRecords = [...allRecords, ...attendances];
-                            
-                            const lastPage = data?.last_page || 1;
-                            hasMore = currentPage < lastPage;
-                            currentPage++;
-                            resolve();
-                        } else {
-                            reject(err);
-                        }
-                    });
-                });
-            }
-
-            if (allRecords.length === 0) {
-                toast.warning('No data to download');
-                setLoading(false);
-                return;
-            }
-
-            const headers = ['Branch Name', 'User Name', 'Email', 'Date', 'Sign In Time', 'Sign Out Time', 'Working Hours', 'Status', 'Device ID', 'Location'];
-            const rows = allRecords.map(record => {
-                const branchName = record.branch?.business_name || record.branch_name || '-';
-                const userName = record.user?.name || record.user_name || '-';
-                const email = record.user?.email || record.user_email || '-';
-                const date = record.date || '-';
-                const signInTime = record.signin_time ? formatToKualaLumpurTime(record.signin_time) : '-';
-                const signOutTime = record.signout_time ? formatToKualaLumpurTime(record.signout_time) : '-';
-                
-                let workingHours = '-';
-                if (record.signin_time && record.signout_time) {
-                    const signIn = new Date(record.signin_time);
-                    const signOut = new Date(record.signout_time);
-                    const diffMs = signOut - signIn;
-                    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-                    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-                    workingHours = `${diffHours}h ${diffMinutes}m`;
-                }
-                
-                const status = record.status || '-';
-                // CSV always includes complete device ID (not truncated)
-                const deviceId = record.device_id || '-';
-                const location = record.location || (record.latitude && record.longitude ? `${record.latitude}, ${record.longitude}` : '-');
-                
-                return [branchName, userName, email, date, signInTime, signOutTime, workingHours, status, deviceId, location];
-            });
-
-            const csvContent = [
-                headers.join(','),
-                ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-            ].join('\n');
-
-            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-            link.setAttribute('href', url);
-            link.setAttribute('download', `attendance_${selectedDate}_${selectedBranch === 'all' ? 'all_branches' : selectedBranch}.csv`);
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            
-            toast.success(`Downloaded ${allRecords.length} attendance records successfully`);
-        } catch (error) {
-            console.error('Download error:', error);
-            toast.error('Failed to download attendance data');
-        } finally {
-            setLoading(false);
-        }
     };
 
     const handleDateChange = (e) => {
@@ -372,7 +278,7 @@ const AttendanceListPage = () => {
                         disabled={loading}
                     >
                         <i className="bi bi-download me-2"></i>
-                        Download CSV
+                        Export Excel
                     </button>
                 </div>
             </div>
@@ -435,14 +341,14 @@ const AttendanceListPage = () => {
                 </div>
             </div>
 
-            {/* CSV Export Modal */}
+            {/* Attendance export modal (xlsx) */}
             {showCsvModal && (
                 <>
                     <div className="modal d-block" tabIndex="-1" role="dialog">
                         <div className="modal-dialog">
                             <div className="modal-content">
                                 <div className="modal-header">
-                                    <h6 className="mb-0">Export Attendance CSV</h6>
+                                    <h6 className="mb-0">Export attendance report (Excel)</h6>
                                     <button type="button" className="btn-close" onClick={closeCsvModal}></button>
                                 </div>
                                 <div className="modal-body">
@@ -469,7 +375,7 @@ const AttendanceListPage = () => {
                                                 Preparing...
                                             </>
                                         ) : (
-                                            'Download CSV'
+                                            'Download Excel'
                                         )}
                                     </button>
                                 </div>
