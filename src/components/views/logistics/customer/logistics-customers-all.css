@@ -1,0 +1,599 @@
+/* POS Logistic System — Customers - All (scoped) */
+.logistics-customers-all-page {
+  /* Align with app primary (main.css --default-color) */
+  --lca-red: var(--default-color, #d61b44);
+  --lca-pink-bg: #fce4ec;
+  --lca-pink-text: #f06292;
+  --lca-text: #333333;
+  --lca-muted: #9e9e9e;
+  --lca-page-bg: #f8f9fa;
+  --lca-border: #e0e0e0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 56px);
+  margin: 0;
+  padding: clamp(12px, 3vw, 20px) clamp(10px, 3vw, 16px) clamp(20px, 4vw, 32px);
+  background: var(--lca-page-bg);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--lca-text);
+  overflow-x: hidden;
+}
+
+.logistics-customers-all-page .lca-card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: clamp(16px, 4vw, 28px) clamp(14px, 3vw, 28px) clamp(16px, 3vw, 20px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.logistics-customers-all-page .lca-title {
+  font-size: clamp(1.125rem, 4vw, 1.375rem);
+  font-weight: 700;
+  color: var(--lca-text);
+  margin: 0 0 clamp(16px, 4vw, 24px);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+/*
+ * Filter bar (matches reference): ONE horizontal row — each group is [Label][control]
+ * with label + input vertically centered together; gaps between groups.
+ */
+.logistics-customers-all-page .lca-toolbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-bottom: 28px;
+}
+
+.logistics-customers-all-page .lca-toolbar .lca-field {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Time & Date: wide inputs, share remaining space */
+.logistics-customers-all-page .lca-toolbar .lca-field--time,
+.logistics-customers-all-page .lca-toolbar .lca-field--date {
+  flex: 1 1 260px;
+  min-width: min(100%, 240px);
+}
+
+.logistics-customers-all-page .lca-toolbar .lca-field--phone {
+  flex: 1 1 200px;
+  min-width: min(100%, 180px);
+}
+
+.logistics-customers-all-page .lca-toolbar .lca-field--show {
+  flex: 0 0 auto;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.logistics-customers-all-page .lca-field {
+  min-width: 0;
+}
+
+.logistics-customers-all-page .lca-label {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--lca-muted);
+  margin: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.logistics-customers-all-page .lca-input-wrap {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.logistics-customers-all-page .lca-field--phone .lca-phone-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.logistics-customers-all-page .lca-field--show .lca-show-select {
+  flex: 0 0 auto;
+  min-width: 72px;
+}
+
+/* Tablet / small laptop: stack filter rows full-width (label + control stay inline per row) */
+@media (max-width: 1199px) {
+  .logistics-customers-all-page .lca-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .logistics-customers-all-page .lca-toolbar .lca-field {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .logistics-customers-all-page .lca-toolbar .lca-field--time,
+  .logistics-customers-all-page .lca-toolbar .lca-field--date,
+  .logistics-customers-all-page .lca-toolbar .lca-field--phone {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .logistics-customers-all-page .lca-toolbar .lca-field--show {
+    margin-left: 0;
+    align-self: flex-start;
+    max-width: min(100%, 200px);
+  }
+}
+
+/* Phone: label above control, full-width inputs */
+@media (max-width: 767px) {
+  .logistics-customers-all-page .lca-toolbar {
+    gap: 14px;
+  }
+
+  .logistics-customers-all-page .lca-toolbar .lca-field {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .logistics-customers-all-page .lca-toolbar .lca-label {
+    white-space: normal;
+  }
+
+  .logistics-customers-all-page .lca-input-wrap {
+    width: 100%;
+  }
+
+  .logistics-customers-all-page .lca-field--phone .lca-phone-input {
+    width: 100%;
+  }
+
+  .logistics-customers-all-page .lca-field--show {
+    align-self: stretch;
+    max-width: none;
+  }
+
+  .logistics-customers-all-page .lca-field--show .lca-show-select {
+    width: 100%;
+    max-width: 160px;
+  }
+}
+
+.logistics-customers-all-page .lca-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--lca-muted);
+  font-size: 1.05rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.logistics-customers-all-page .lca-clear {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--lca-muted);
+  padding: 4px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.logistics-customers-all-page .lca-clear:hover {
+  color: var(--lca-text);
+}
+
+/* RSuite 5 DateRangePicker — input-group (matches wide range field + left icon + clear) */
+.logistics-customers-all-page .lca-input-wrap .lca-rs-daterange.rs-picker {
+  width: 100%;
+  display: block;
+  min-width: 0;
+}
+
+.logistics-customers-all-page .lca-input-wrap .rs-input-group {
+  width: 100% !important;
+  min-height: 42px !important;
+  border: 1px solid var(--lca-border) !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  align-items: center !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.logistics-customers-all-page .lca-input-wrap .rs-input-group:focus-within {
+  border-color: #bdbdbd !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.logistics-customers-all-page .lca-input-wrap .rs-input-group .rs-input,
+.logistics-customers-all-page .lca-input-wrap .rs-input-group input.rs-input,
+.logistics-customers-all-page .lca-input-wrap .rs-input-group input[type="text"] {
+  padding-left: 38px !important;
+  padding-right: 12px !important;
+  font-size: 0.875rem !important;
+  line-height: 1.4 !important;
+  color: var(--lca-text) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.logistics-customers-all-page .lca-input-wrap .rs-input-group .rs-input::placeholder,
+.logistics-customers-all-page .lca-input-wrap .rs-input-group input::placeholder {
+  color: var(--lca-muted) !important;
+  opacity: 1;
+}
+
+/* RSuite picker clean (×) — right side */
+.logistics-customers-all-page .lca-input-wrap .rs-picker-clean {
+  color: var(--lca-muted) !important;
+  opacity: 1;
+}
+
+.logistics-customers-all-page .lca-input-wrap .rs-input-group-addon {
+  padding-right: 8px !important;
+}
+
+/* Legacy toggle UI if RSuite falls back */
+.logistics-customers-all-page .lca-toolbar .rs-picker-toggle {
+  border: 1px solid var(--lca-border) !important;
+  border-radius: 8px !important;
+  padding-left: 38px !important;
+  padding-right: 36px !important;
+  min-height: 42px !important;
+  background: #ffffff !important;
+}
+
+.logistics-customers-all-page .lca-toolbar .rs-picker-toggle-value {
+  color: var(--lca-text) !important;
+}
+
+.logistics-customers-all-page .lca-toolbar .rs-picker-toggle.rs-picker-toggle-placeholder .rs-picker-toggle-value {
+  color: var(--lca-muted) !important;
+}
+
+.logistics-customers-all-page .lca-phone-input {
+  box-sizing: border-box;
+  border: 1px solid var(--lca-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  height: 42px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--lca-text);
+  background: #ffffff;
+}
+
+.logistics-customers-all-page .lca-phone-input::placeholder {
+  color: var(--lca-muted);
+}
+
+.logistics-customers-all-page .lca-phone-input:focus {
+  outline: none;
+  border-color: #bdbdbd;
+}
+
+.logistics-customers-all-page .lca-show-select {
+  width: auto;
+  min-width: 72px;
+  border: 1px solid var(--lca-border);
+  border-radius: 8px;
+  padding: 10px 32px 10px 12px;
+  height: 42px;
+  font-size: 0.875rem;
+  color: var(--lca-text);
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239e9e9e' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  appearance: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/*
+ * Table scroll: avoid horizontal scrollbar on desktop.
+ * - main.css `.table-responsive` + our wrappers both used overflow-x: auto + table min-width: 680px → always scroll.
+ * - Desktop: visible overflow, table width 100% (no forced min-width).
+ * - Tablet/phone: overflow-x auto + min-width so wide columns scroll when needed.
+ */
+.logistics-customers-all-page .lca-table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+  .logistics-customers-all-page .lca-table-scroll.table-responsive {
+    overflow-x: visible;
+  }
+
+  .logistics-customers-all-page .lca-table-wrap {
+    overflow-x: visible;
+  }
+
+  .logistics-customers-all-page .lca-table-wrap .table {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 991px) {
+  .logistics-customers-all-page .lca-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .logistics-customers-all-page .lca-table-wrap {
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  .logistics-customers-all-page .lca-table-wrap .table {
+    min-width: 680px;
+  }
+}
+
+.logistics-customers-all-page .lca-table-wrap .table {
+  margin-bottom: 0;
+  border-color: var(--lca-border);
+}
+
+.logistics-customers-all-page .lca-table-wrap thead th {
+  background: #f5f5f5 !important;
+  color: var(--lca-muted) !important;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--lca-border) !important;
+  padding: 14px 12px !important;
+  vertical-align: middle;
+}
+
+.logistics-customers-all-page .lca-table-wrap thead th .lca-sort-icon {
+  opacity: 0.5;
+  margin-left: 4px;
+  font-size: 0.75rem;
+}
+
+.logistics-customers-all-page .lca-table-wrap tbody td {
+  padding: 14px 12px !important;
+  font-size: 0.9375rem;
+  color: var(--lca-text);
+  border-bottom: 1px solid var(--lca-border) !important;
+  vertical-align: middle;
+}
+
+.logistics-customers-all-page .lca-table-wrap tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+.logistics-customers-all-page .lca-action-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--lca-border);
+  border-radius: 6px;
+  background: #fafafa;
+  color: var(--lca-muted);
+  margin-right: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.logistics-customers-all-page .lca-action-btn:last-child {
+  margin-right: 0;
+}
+
+.logistics-customers-all-page .lca-action-btn:hover {
+  background: #f0f0f0;
+  color: var(--lca-text);
+}
+
+/* Pagination */
+.logistics-customers-all-page .react-bootstrap-table2-pagination {
+  margin-top: 20px !important;
+  padding-top: 8px;
+}
+
+.logistics-customers-all-page .lca-pagination-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.logistics-customers-all-page .lca-page-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.logistics-customers-all-page .lca-page-num {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--lca-muted);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.logistics-customers-all-page .lca-page-num:hover:not(:disabled) {
+  color: var(--lca-text);
+}
+
+.logistics-customers-all-page .lca-page-num.is-active {
+  background: var(--lca-pink-bg);
+  color: var(--lca-pink-text);
+  font-weight: 600;
+}
+
+.logistics-customers-all-page .lca-page-num.is-ellipsis {
+  cursor: default;
+  color: var(--lca-muted);
+}
+
+.logistics-customers-all-page .lca-nav-btn {
+  border: 1px solid var(--lca-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--lca-text);
+  padding: 8px 16px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.logistics-customers-all-page .lca-nav-btn:hover:not(:disabled) {
+  background: #fafafa;
+}
+
+.logistics-customers-all-page .lca-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+  .logistics-customers-all-page .lca-pagination-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .logistics-customers-all-page .lca-page-btns {
+    order: -1;
+    flex: none;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .logistics-customers-all-page .lca-nav-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .logistics-customers-all-page .lca-table-wrap thead th,
+  .logistics-customers-all-page .lca-table-wrap tbody td {
+    padding: 10px 8px !important;
+    font-size: 0.8125rem !important;
+  }
+}
+
+/* Loading overlay */
+.logistics-customers-all-page .table-loading-overlay {
+  background: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Logistics POS header — solid white bar, large logo + bold black title (LogisticsSidebar) */
+.logistics-pos-header-shell {
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1050;
+  isolation: isolate;
+  background-color: #f8f9fa !important;
+}
+
+.logistics-pos-topbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  min-height: 72px;
+  padding: 12px 24px;
+  max-width: 100%;
+}
+
+.logistics-pos-topbar .logistics-pos-hamburger {
+  color: #1a1a1a;
+  cursor: pointer;
+  padding: 10px;
+  margin: 0 8px 0 0;
+  line-height: 1;
+  font-size: 1.85rem;
+  flex-shrink: 0;
+}
+
+.logistics-pos-brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.logistics-pos-logo {
+  width: 83px;
+  height: 50px;
+  border-radius: 10px;
+  background-color: var(--default-color, #d61b44) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logistics-pos-logo-img {
+  width: 50px;
+  height: 50px;
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+}
+
+.logistics-pos-title {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* “POS Logistic” — extra-bold black; “System” stays same line, bold black */
+.logistics-pos-title-bold {
+  font-weight: 800;
+  color: #000000 !important;
+}
+.logistics-pos-title-semibold {
+  font-weight: 600;
+  color: #000000 !important;
+}
+
+.logistics-pos-title-rest {
+  font-weight: normal;
+  color: #303030 !important;
+}

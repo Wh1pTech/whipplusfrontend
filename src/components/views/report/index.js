@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BootstrapTable from "react-bootstrap-table-next";
 import paginationFactory from "react-bootstrap-table2-paginator";
 import moment from "moment";
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { exportTransactionsAction, ViewStroesAction, ViewTransactionsAction } from "@/components/actions";
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import Select from 'react-select';
 import { paymentTypeOptions, partnerTypeOptions } from "@/components/constants/AppConstant";
 import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
@@ -16,6 +16,9 @@ import { useExportManager } from '@/components/export/ExportManager';
 import PaymentFilters from "@/components/common/PaymentFilters";
 import PaymentMethodSelector from "@/components/common/PaymentMethodSelector";
 import SalesReportHeader from "@/components/common/SalesReportHeader";
+import LogisticsReportToolbar from "@/components/views/report/LogisticsReportToolbar";
+import LogisticsKpiCard from "@/components/views/transactions/LogisticsKpiCard";
+import can from "@/components/store/can";
 import { CustomPagination } from "@/components/common";
 
 const customStyles = {
@@ -45,36 +48,82 @@ const Report = () => {
     const user = useSelector(state => state.data.user);
     const [selectedPartnerType, setSelectedPartnerType] = useState(user?.parent_branch_id ? partnerTypeOptions.filter(item => item.value === user?.branch?.partner_type)[0]?.value : partnerTypeOptions[0]?.value);
     const pathName = usePathname();
+    const router = useRouter();
+    const isLogisticsReport =
+        pathName === '/logistics/report' || pathName?.startsWith('/logistics/report');
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchDebounced, setSearchDebounced] = useState('');
+    const [searchFieldType, setSearchFieldType] = useState('order');
+    const [toolbarPaymentMethod, setToolbarPaymentMethod] = useState('');
+    const [deliveryType, setDeliveryType] = useState('');
+
     const [stores, setStores] = useState([{ label: user?.branch?.business_name, value: user?.branch?.store_id || "" }]);
     const { handleExport } = useExportManager(ViewTransactionsAction, exportTransactionsAction);
+    const tableStateRef = useRef(tableState);
+    const logisticsSearchDepsSkipRef = useRef(true);
+    useEffect(() => {
+        tableStateRef.current = tableState;
+    }, [tableState]);
+
+    useEffect(() => {
+        if (isLogisticsReport) {
+            logisticsSearchDepsSkipRef.current = true;
+        }
+    }, [isLogisticsReport]);
 
     const loadTransactions = async (params) => {
         setActiveFilter(paymentStatus);
         setDisabled(true);
-        if (paymentStatus === "All") {
-            params.status = "";
-        } else {
-            params.status = paymentStatus;
-        }
-        if (selectedOptions.length > 0) {
-            params.payment_method = selectedOptions
-        }
-        if (selectedPartnerType) {
-            params.partner_type = selectedPartnerType;
-        }
-        // Add filter parameters
         const apiParams = { ...params };
-        if (params.filters?.tracking_number?.filterVal) {
-            apiParams.tracking_number = params.filters.tracking_number.filterVal;
-        }
-        if (params.filters?.customer_name?.filterVal) {
-            apiParams.customer_name = params.filters.customer_name.filterVal;
-        }
-        if (params.filters?.order_number?.filterVal) {
-            apiParams.order_number = params.filters.order_number.filterVal;
+
+        if (paymentStatus === "All") {
+            apiParams.status = "";
+        } else {
+            apiParams.status = paymentStatus;
         }
 
-        // Add sorting parameters
+        if (isLogisticsReport) {
+            const q = searchDebounced?.trim();
+            delete apiParams.order_number;
+            delete apiParams.tracking_number;
+            delete apiParams.customer_name;
+            if (q) {
+                if (searchFieldType === 'order') apiParams.order_number = q;
+                else if (searchFieldType === 'tracking') apiParams.tracking_number = q;
+                else if (searchFieldType === 'customer') apiParams.customer_name = q;
+            }
+            const filters = { ...(apiParams.filters || {}) };
+            if (toolbarPaymentMethod) {
+                filters.payment_method = { filterVal: toolbarPaymentMethod };
+            } else {
+                delete filters.payment_method;
+            }
+            apiParams.filters = filters;
+            apiParams.per_page = apiParams.per_page ?? perPage;
+        } else {
+            if (selectedOptions.length > 0) {
+                apiParams.payment_method = selectedOptions;
+            }
+            if (params.filters?.tracking_number?.filterVal) {
+                apiParams.tracking_number = params.filters.tracking_number.filterVal;
+            }
+            if (params.filters?.customer_name?.filterVal) {
+                apiParams.customer_name = params.filters.customer_name.filterVal;
+            }
+            if (params.filters?.order_number?.filterVal) {
+                apiParams.order_number = params.filters.order_number.filterVal;
+            }
+        }
+
+        if (selectedPartnerType) {
+            apiParams.partner_type = selectedPartnerType;
+        }
+
+        if (isLogisticsReport && deliveryType) {
+            apiParams.shipping_type = deliveryType;
+        }
+
         if (params.sortField === 'created_at') {
             apiParams.sort_by = 'created_at';
             apiParams.sort_order = params.sortOrder;
@@ -90,20 +139,38 @@ const Report = () => {
         setLoading(true);
         ViewTransactionsAction(apiParams, (response, error) => {
             if (response) {
-
                 setTransactions(response?.data?.data || []);
                 setTotal(response?.data?.total || 1);
                 setPage(params?.page);
                 setDisabled(false);
                 setSalesData(response || {});
                 setLoading(false);
-
             } else {
                 setLoading(false);
                 setDisabled(false);
             }
         });
-    }
+    };
+
+    useEffect(() => {
+        const t = setTimeout(() => setSearchDebounced(searchQuery), 400);
+        return () => clearTimeout(t);
+    }, [searchQuery]);
+
+    useEffect(() => {
+        if (router.isReady && isLogisticsReport) {
+            setPerPage(10);
+        }
+    }, [router.isReady, isLogisticsReport]);
+
+    useEffect(() => {
+        if (isLogisticsReport && router.isReady && dateFilter === null) {
+            setDateFilter([
+                moment().subtract(7, 'days').startOf('day').toDate(),
+                moment().endOf('day').toDate(),
+            ]);
+        }
+    }, [isLogisticsReport, router.isReady, dateFilter]);
 
     useEffect(() => {
         if (timeFilter || dateFilter) {
@@ -115,24 +182,66 @@ const Report = () => {
             }
 
             if (dateFilter) {
-                // Format dates to ISO string but only take the date part
-                newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD')
-                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD')
+                newState.start_date = moment(dateFilter[0]).format('YYYY-MM-DD');
+                newState.end_date = moment(dateFilter[1]).format('YYYY-MM-DD');
             }
 
-            // Reset to page 1 when filters change
             newState.page = 1;
 
-            // Update table state first
             setTableState(newState);
-            // Then load transactions with new state
             loadTransactions(newState);
             setPage(1);
         }
     }, [timeFilter, dateFilter, selectedPartnerType]);
 
+    useEffect(() => {
+        if (!isLogisticsReport) return;
+        if (!dateFilter?.length) return;
+        if (logisticsSearchDepsSkipRef.current) {
+            logisticsSearchDepsSkipRef.current = false;
+            return;
+        }
+        const newState = { ...tableStateRef.current, page: 1 };
+        setTableState(newState);
+        setPage(1);
+        loadTransactions({
+            ...newState,
+            per_page: perPage,
+            sortField: newState.sortField || 'created_at',
+            sortOrder: newState.sortOrder || 'desc',
+        });
+    }, [
+        isLogisticsReport,
+        searchDebounced,
+        searchFieldType,
+        toolbarPaymentMethod,
+        perPage,
+        paymentStatus,
+        deliveryType,
+    ]);
+
     const handlePartnerTypeChange = (selectedOption) => {
-        setSelectedPartnerType(selectedOption.value);
+        setSelectedPartnerType(selectedOption?.value);
+    };
+
+    const handleLogisticsReset = () => {
+        setPaymentStatus('All');
+        setTimeFilter(null);
+        setDateFilter([
+            moment().subtract(7, 'days').startOf('day').toDate(),
+            moment().endOf('day').toDate(),
+        ]);
+        setSelectedPartnerType(
+            user?.parent_branch_id
+                ? partnerTypeOptions.find((item) => item.value === user?.branch?.partner_type)?.value
+                : partnerTypeOptions[0]?.value
+        );
+        setSearchQuery('');
+        setSearchDebounced('');
+        setSearchFieldType('order');
+        setToolbarPaymentMethod('');
+        setDeliveryType('');
+        setPerPage(10);
     };
 
     const filterRenderer = (onFilter, column) => {
@@ -176,171 +285,214 @@ const Report = () => {
             .join(' ');                      // Join with space: "New Order"
     };
 
-    const columns = [
+    const sortIconClass = isLogisticsReport ? 'ltx-sort-icon' : '';
 
-        {
-            dataField: 'id', text: '#', formatter: (cellContent, row, index) => {
-                return (
-                    <>
-                        {index + 1}
-                    </>
-                )
-            }
-        },
-        {
-            dataField: 'order_type',
-            text: 'Order Type',
-            formatter: (_, row) => formatOrderType(row?.order?.order_type)
-        },
-        {
-            dataField: 'order_number',
-            text: 'Order Number',
-            filter: textFilter({
-                placeholder: 'Search order...',
-                className: 'form-control form-control-sm'
-            }),
-            formatter: (cellContent, row) => {
-                return (
-                    <>
-                        {row?.order?.order_number}
-                    </>
-                )
-            }
-        },
-        {
-            dataField: 'tracking_number',
-            text: 'Tracking Number',
-            filter: textFilter({
-                placeholder: 'Search tracking...',
-                className: 'form-control form-control-sm'
-            }),
-            formatter: (cellContent, row) => {
-                return (
-                    <>
-                        {row?.status == 'draft' ? 'Draft' : row?.order?.ninja_order_id}
-                    </>
-                )
-            }
-        },
-        {
-            dataField: 'amount',
-            text: 'Amount',
-            sort: true,
-            formatter: (cellContent, row) => {
-                return (
-                    <div>
-                        RM {row?.amount}
-                    </div>
-                );
-            }
-        },
-        {
-            dataField: 'payment_method',
-            text: 'Payment Method',
-            formatter: (cellContent, row) => {
-                return (
-                    <div>
-                        {row?.status == 'draft' ? 'N/A' : (paymentTypeOptions.find(option => option.value == row?.payment_method)?.label) || 'N/A'}
-                    </div>
-                );
+    const columns = useMemo(
+        () => [
+            {
+                dataField: 'id',
+                text: '#',
+                formatter: (_, __, index) =>
+                    isLogisticsReport ? (page - 1) * perPage + index + 1 : index + 1,
             },
-            width: '100px',
-            filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
-            filter: selectFilter({
-                options: [{ label: 'Select Payment', value: '' }, ...paymentTypeOptions.filter(item => item.value !== 'cod')].reduce((acc, option) => {
-                    acc[option.value] = option.label;
-                    return acc;
-                }, {}),
-            }),
-        },
-        {
-            dataField: 'customer_name',
-            text: 'Customer Name',
-            filter: textFilter({
-                placeholder: 'Search customer...',
-                className: 'form-control form-control-sm'
-            }),
-            formatter: (cellContent, row) => {
-                return (<>{row?.customeraddressshipping_name || ""}</>);
-            }
-        },
-        {
-            dataField: 'payment_method_amount',
-            text: 'COD',
-            // filter: selectFilter({
-            //     options: [{ label: 'Yes', value: '1' }, { label: 'NO', value: '0' }, ].reduce((acc, option) => {
-            //         acc[option.value] = option.label;
-            //         return acc;
-            //     }, {}),
-            // }),
-            formatter: (cellContent, row) => {
-                return (<>{parseFloat(row?.order?.payment_method_amount) > 0 ? "Yes" : "No"}</>);
-            }
-        },
-        {
-            dataField: 'store_id', text: 'Store Id',
-            formatter: (cellContent, row) => {
-                return (<>{row?.branch?.store_id ?? "N/A"}</>)
+            {
+                dataField: 'order_type',
+                text: 'Order Type',
+                formatter: (_, row) => formatOrderType(row?.order?.order_type),
             },
-            filter: selectFilter({
-                options: stores,
-                placeholder: 'Select Store'
-            })
-        },
-        {
-            dataField: 'created_at',
-            text: 'Date',
-            sort: true,
-            formatter: (cell, row) => {
-                return moment(row?.created_at).format('DD/MM/YYYY')
+            {
+                dataField: 'order_number',
+                text: 'Order Number',
+                ...(isLogisticsReport
+                    ? {}
+                    : {
+                        filter: textFilter({
+                            placeholder: 'Search order...',
+                            className: 'form-control form-control-sm',
+                        }),
+                    }),
+                formatter: (_, row) => row?.order?.order_number,
             },
-            sortFunc: (a, b, order) => {
-                if (order === 'asc') {
-                    return new Date(a) - new Date(b);
+            {
+                dataField: 'service_type',
+                text: 'Service Type',
+                formatter: (_, row) => {
+                    const type = row?.order?.receiving_address?.service_provider;
+                    return type ? type.charAt(0).toUpperCase() + type.slice(1) : "Ninjavan";
                 }
-                return new Date(b) - new Date(a);
-            }
-        },
-        {
-            dataField: 'ninja_van_status',
-            text: 'Ninja Van Status',
-            formatter: (cellContent, row) => {
-                return (<>{row?.order?.ninja_van_status || "N/A"}</>)
-            }
-        },
-        {
-            dataField: 'service_type',
-            text: 'Service Type',
-            formatter: (_, row) => {
-                const type = row?.order?.receiving_address?.service_provider;
-                return type ? type.charAt(0).toUpperCase() + type.slice(1) : "Ninjavan";
-            }
-        },
-        {
-            text: 'Action',
-            dataField: null,
-            formatter: (cellContent, row) => {
-                return (
+            },
 
-                    <div className=' '>
-                        <button
-                            className="btn btn-primary"
-                            disabled={disabled}
-                            onClick={() => redirectUrl(row.id)}
-                        >
-                            View
-                        </button>
-                        {/* {(row?.status !== 'cancelled') && (
-                            <button className="btn btn-danger m-3" onClick={() => {
-                                handleCancelOrder(row);
-                            }}>Return</button>
-                        )} */}
-                    </div>
-                );
-            }
-        }
 
-    ];
+
+            {
+                dataField: 'tracking_number',
+                text: 'Tracking Number',
+                ...(isLogisticsReport
+                    ? {}
+                    : {
+                        filter: textFilter({
+                            placeholder: 'Search tracking...',
+                            className: 'form-control form-control-sm',
+                        }),
+                    }),
+                formatter: (_, row) =>
+                    row?.status == 'draft' ? 'Draft' : row?.order?.ninja_order_id,
+            },
+            {
+                dataField: 'amount',
+                text: 'Amount',
+                sort: true,
+                ...(isLogisticsReport
+                    ? {
+                        headerFormatter: (col) => (
+                            <span>
+                                {col.text}{' '}
+                                <i
+                                    className={`bi bi-arrow-down-up ${sortIconClass}`}
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        ),
+                    }
+                    : {}),
+                formatter: (_, row) => `RM ${row?.amount}`,
+            },
+            {
+                dataField: 'payment_method',
+                text: 'Payment Method',
+                width: '100px',
+                formatter: (_, row) =>
+                    row?.status == 'draft'
+                        ? 'N/A'
+                        : paymentTypeOptions.find((option) => option.value == row?.payment_method)?.label ||
+                        'N/A',
+                ...(isLogisticsReport
+                    ? {}
+                    : {
+                        filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
+                        filter: selectFilter({
+                            options: [
+                                { label: 'Select Payment', value: '' },
+                                ...paymentTypeOptions.filter((item) => item.value !== 'cod'),
+                            ].reduce((acc, option) => {
+                                acc[option.value] = option.label;
+                                return acc;
+                            }, {}),
+                        }),
+                    }),
+            },
+            {
+                dataField: 'customer_name',
+                text: 'Customer Name',
+                ...(isLogisticsReport
+                    ? {}
+                    : {
+                        filter: textFilter({
+                            placeholder: 'Search customer...',
+                            className: 'form-control form-control-sm',
+                        }),
+                    }),
+                formatter: (_, row) => row?.customeraddressshipping_name || '',
+            },
+            {
+                dataField: 'payment_method_amount',
+                text: 'COD',
+                formatter: (_, row) =>
+                    parseFloat(row?.order?.payment_method_amount) > 0 ? 'Yes' : 'No',
+            },
+            {
+                dataField: 'store_id',
+                text: 'Store ID',
+                formatter: (_, row) => row?.branch?.store_id ?? 'N/A',
+                ...(isLogisticsReport
+                    ? {}
+                    : {
+                        filter: selectFilter({
+                            options: stores,
+                            placeholder: 'Select Store',
+                        }),
+                    }),
+            },
+            {
+                dataField: 'ninja_van_status',
+                text: 'Ninja Van Status',
+                formatter: (_, row) => row?.order?.ninja_van_status || 'N/A',
+            },
+            {
+                dataField: 'created_at',
+                text: 'Date',
+                sort: true,
+                ...(isLogisticsReport
+                    ? {
+                        headerFormatter: (col) => (
+                            <span>
+                                {col.text}{' '}
+                                <i
+                                    className={`bi bi-arrow-down-up ${sortIconClass}`}
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        ),
+                    }
+                    : {}),
+                formatter: (_, row) => moment(row?.created_at).format('DD/MM/YYYY'),
+                sortFunc: (a, b, order) => {
+                    if (order === 'asc') {
+                        return new Date(a) - new Date(b);
+                    }
+                    return new Date(b) - new Date(a);
+                },
+            },
+            {
+                isDummyField: true,
+                text: 'Action',
+                dataField: 'action',
+                formatter: (_, row) =>
+                    isLogisticsReport ? (
+                        <div className="lrx-action-group">
+                            <button
+                                type="button"
+                                className="lrx-action-btn"
+                                disabled={disabled}
+                                title="View"
+                                onClick={() => redirectUrl(row.id)}
+                            >
+                                <i className="bi bi-eye" aria-hidden="true" />
+                            </button>
+                            <button type="button" className="lrx-action-btn" disabled title="Sync" aria-label="Sync">
+                                <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                            </button>
+                            <button type="button" className="lrx-action-btn" disabled title="Delete" aria-label="Delete">
+                                <i className="bi bi-trash" aria-hidden="true" />
+                            </button>
+                            <button type="button" className="lrx-action-btn" disabled title="Print" aria-label="Print">
+                                <i className="bi bi-printer" aria-hidden="true" />
+                            </button>
+                        </div>
+                    ) : (
+                        <div>
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                disabled={disabled}
+                                onClick={() => redirectUrl(row.id)}
+                            >
+                                View
+                            </button>
+                        </div>
+                    ),
+            },
+        ],
+        [
+            isLogisticsReport,
+            page,
+            perPage,
+            stores,
+            disabled,
+            sortIconClass,
+            paymentTypeOptions,
+        ]
+    );
 
     const onTableChange = async (type, newState) => {
         if (Number(newState.page) === 0) {
@@ -389,6 +541,7 @@ const Report = () => {
     };
 
     useEffect(() => {
+        if (isLogisticsReport) return;
         if ((selectedOptions.length > 0) || paymentStatus || selectedPartnerType) {
             loadTransactions({
                 ...tableState,
@@ -402,7 +555,7 @@ const Report = () => {
                 sort_order: 'desc'
             })
         }
-    }, [selectedOptions, paymentStatus, selectedPartnerType]);
+    }, [selectedOptions, paymentStatus, selectedPartnerType, isLogisticsReport]);
 
     useEffect(() => {
         if (user?.branch_id) {
@@ -423,14 +576,47 @@ const Report = () => {
         setDisabled(true);
         try {
             const apiParams = { ...params };
-            if (params.filters?.tracking_number?.filterVal) {
-                apiParams.tracking_number = params.filters.tracking_number.filterVal;
+
+            if (paymentStatus === 'All') {
+                apiParams.status = '';
+            } else {
+                apiParams.status = paymentStatus;
             }
-            if (params.filters?.customer_name?.filterVal) {
-                apiParams.customer_name = params.filters.customer_name.filterVal;
-            }
-            if (params.filters?.order_number?.filterVal) {
-                apiParams.order_number = params.filters.order_number.filterVal;
+
+            if (isLogisticsReport) {
+                const q = searchDebounced?.trim();
+                delete apiParams.order_number;
+                delete apiParams.tracking_number;
+                delete apiParams.customer_name;
+                if (q) {
+                    if (searchFieldType === 'order') apiParams.order_number = q;
+                    else if (searchFieldType === 'tracking') apiParams.tracking_number = q;
+                    else if (searchFieldType === 'customer') apiParams.customer_name = q;
+                }
+                const filters = { ...(apiParams.filters || {}) };
+                if (toolbarPaymentMethod) {
+                    filters.payment_method = { filterVal: toolbarPaymentMethod };
+                } else {
+                    delete filters.payment_method;
+                }
+                apiParams.filters = filters;
+                apiParams.per_page = apiParams.per_page ?? perPage;
+                if (deliveryType) {
+                    apiParams.shipping_type = deliveryType;
+                }
+            } else {
+                if (params.filters?.tracking_number?.filterVal) {
+                    apiParams.tracking_number = params.filters.tracking_number.filterVal;
+                }
+                if (params.filters?.customer_name?.filterVal) {
+                    apiParams.customer_name = params.filters.customer_name.filterVal;
+                }
+                if (params.filters?.order_number?.filterVal) {
+                    apiParams.order_number = params.filters.order_number.filterVal;
+                }
+                if (selectedOptions.length > 0) {
+                    apiParams.payment_method = selectedOptions;
+                }
             }
 
             if (params.sortField === 'created_at') {
@@ -447,8 +633,8 @@ const Report = () => {
             }
             apiParams.partner_type = selectedPartnerType;
 
-            apiParams.start_time = params.start_time || "07:00:00";
-            apiParams.end_time = params.end_time || "22:00:00";
+            apiParams.start_time = params.start_time || '07:00:00';
+            apiParams.end_time = params.end_time || '22:00:00';
             apiParams.start_date = params.start_date || moment().startOf('day').format('YYYY-MM-DD');
             apiParams.end_date = params.end_date || moment().endOf('day').format('YYYY-MM-DD');
             setDisabled(false);
@@ -490,12 +676,160 @@ const Report = () => {
     });
 
     // --- Stats Cards Configuration ---
-    // 1. Define your data config (Easy to read & maintain)
     const statsConfig = [
-        { title: "Today Transaction", value: salesData?.todays_sale },
-        { title: "This Week", value: salesData?.weekly_sale },
-        { title: "This Month", value: salesData?.monthly_sale },
+        { title: 'Today Transaction', value: salesData?.todays_sale },
+        { title: 'This Week', value: salesData?.weekly_sale },
+        { title: 'This Month', value: salesData?.monthly_sale },
     ];
+
+    const logisticsStatsConfig = useMemo(
+        () => [
+            { title: 'Total Transaction', value: salesData?.total_sale },
+            { title: 'This Week', value: salesData?.weekly_sale },
+            { title: 'This Month', value: salesData?.monthly_sale },
+        ],
+        [salesData?.total_sale, salesData?.weekly_sale, salesData?.monthly_sale]
+    );
+
+    const pageListRenderer = (props) => (
+        <CustomPagination
+            {...props}
+            compact={isLogisticsReport}
+            variant={isLogisticsReport ? 'logistics' : 'default'}
+        />
+    );
+
+    if (isLogisticsReport) {
+        return (
+            <div className="logistics-transaction-page logistics-report-page">
+                <div className="lrx-shell">
+                    <div className="lrx-card">
+                        <div className="lrx-title-row">
+                            <h1>Report</h1>
+                            <span className="lrx-title-sep" aria-hidden="true" />
+                            <span className="lrx-title-sub">Sales: Summary</span>
+                        </div>
+                        <hr className="lrx-divider" />
+                        <div className="lrx-status-download-row">
+                            <PaymentFilters
+                                activeFilter={paymentStatus}
+                                setPaymentStatus={setPaymentStatus}
+                                variant="underline"
+                            />
+                            {can('access', 'export reports') && (
+                                <button
+                                    type="button"
+                                    className="lrx-btn-download"
+                                    onClick={() => handleDownloadCSV()}
+                                    disabled={disabled || loading || !transactions?.length}
+                                >
+                                    Download CSV
+                                </button>
+                            )}
+                        </div>
+                        <hr className="lrx-divider" />
+                        <div className="lrx-toolbar-block">
+                            <LogisticsReportToolbar
+                                user={user}
+                                dateFilter={dateFilter}
+                                setDateFilter={setDateFilter}
+                                setTimeFilter={setTimeFilter}
+                                partnerTypeOptions={partnerTypeOptions}
+                                selectedPartnerType={selectedPartnerType}
+                                handlePartnerTypeChange={handlePartnerTypeChange}
+                                customStyles={customStyles}
+                                searchQuery={searchQuery}
+                                setSearchQuery={setSearchQuery}
+                                searchFieldType={searchFieldType}
+                                setSearchFieldType={setSearchFieldType}
+                                toolbarPaymentMethod={toolbarPaymentMethod}
+                                setToolbarPaymentMethod={setToolbarPaymentMethod}
+                                deliveryType={deliveryType}
+                                setDeliveryType={setDeliveryType}
+                                perPage={perPage}
+                                setPerPage={setPerPage}
+                                onReset={handleLogisticsReset}
+                            />
+                        </div>
+                        <hr className="lrx-divider" />
+                        {loading ? (
+                            <div className="lrx-kpi-grid">
+                                {[1, 2, 3].map((i) => (
+                                    <div key={i} className="ltx-kpi-card ltx-kpi-card--inline">
+                                        <div className="ltx-kpi-main w-100">
+                                            <div className="placeholder-glow">
+                                                <span
+                                                    className="placeholder col-8 bg-secondary mb-3 d-block"
+                                                    style={{ height: '14px' }}
+                                                />
+                                                <span
+                                                    className="placeholder col-10 bg-secondary d-block"
+                                                    style={{ height: '28px' }}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div
+                                            className="placeholder-glow flex-shrink-0 rounded"
+                                            style={{ width: 72, height: 48 }}
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="lrx-kpi-grid">
+                                {logisticsStatsConfig.map((stat, index) => (
+                                    <LogisticsKpiCard
+                                        key={index}
+                                        variant="inline"
+                                        title={stat.title}
+                                        amount={stat.value || 0}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                        <hr className="lrx-divider" />
+                        <div
+                            className="body table-responsive user-table px-2 lrx-table-wrap"
+                            style={{ overflowX: 'unset' }}
+                        >
+                            <BootstrapTable
+                                bootstrap4={true}
+                                loading={loading}
+                                headerWrapperClasses="thead-light"
+                                keyField="id"
+                                data={transactions}
+                                columns={columns}
+                                pagination={paginationFactory({
+                                    pageListRenderer,
+                                    hideSizePerPage: true,
+                                    page: page,
+                                    sizePerPage: perPage,
+                                    totalSize: total,
+                                })}
+                                remote={{
+                                    pagination: true,
+                                    filter: false,
+                                    sort: true,
+                                }}
+                                overlay={overlay}
+                                noDataIndication={() => (
+                                    <p className="fw-bold fs-22 mb-0 text-center py-4">No data found</p>
+                                )}
+                                defaultSorted={[
+                                    {
+                                        dataField: 'created_at',
+                                        order: 'desc',
+                                    },
+                                ]}
+                                onTableChange={onTableChange}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="mx-4">
@@ -503,11 +837,9 @@ const Report = () => {
                 {/* 1. Header Section */}
                 <SalesReportHeader
                     user={user}
-                    // Grouping state props helps readability
                     tableState={tableState}
                     setTableState={setTableState}
                     loadTransactions={loadTransactions}
-                    // Filter props
                     setTimeFilter={setTimeFilter}
                     setDateFilter={setDateFilter}
                     partnerTypeOptions={partnerTypeOptions}
@@ -517,8 +849,6 @@ const Report = () => {
 
                 {/* 2. Controls Toolbar (Optimized Layout) */}
                 <div className="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-3 mb-4">
-
-                    {/* Left: Status Tabs */}
                     <div className="flex-grow-0">
                         <PaymentFilters
                             activeFilter={activeFilter}
@@ -526,7 +856,6 @@ const Report = () => {
                         />
                     </div>
 
-                    {/* Right: Method Checkboxes */}
                     <div className="flex-grow-0">
                         <PaymentMethodSelector
                             paymentTypeOptions={paymentTypeOptions}
@@ -534,39 +863,40 @@ const Report = () => {
                             handleCheckboxChange={handleCheckboxChange}
                         />
                     </div>
-                </div>
+                </div >
 
                 {/* 3. Stats Grid */}
-                <div className="row g-4 mb-4">
-                    {statsConfig.map((stat, index) => (
-                        <div key={index} className="col-12 col-md-4">
-                            <StatsCard
-                                title={stat.title}
-                                amount={stat.value || 0}
-                            />
-                        </div>
-                    ))}
-                </div>
-            </div>
+                < div className="row g-4 mb-4" >
+                    {
+                        statsConfig.map((stat, index) => (
+                            <div key={index} className="col-12 col-md-4">
+                                <StatsCard title={stat.title} amount={stat.value || 0} />
+                            </div >
+                        ))
+                    }
+                </div >
+            </div >
             <div>
                 <div className="text-end">
-                    {transactions && (transactions.length > 0) && <button
-                        onClick={() => handleDownloadCSV()}
-                        className="btn btn-primary mb-2"
-                    >
-                        Download CSV
-                    </button>}
+                    {transactions && transactions.length > 0 && (
+                        <button
+                            onClick={() => handleDownloadCSV()}
+                            className="btn btn-primary mb-2"
+                        >
+                            Download CSV
+                        </button>
+                    )}
                 </div>
                 <div className="body table-responsive- user-table px-2" style={{ overflowX: 'unset' }}>
                     <BootstrapTable
                         bootstrap4={true}
                         loading={loading}
                         headerWrapperClasses="thead-light"
-                        keyField='id'
+                        keyField="id"
                         data={transactions}
                         columns={columns}
                         pagination={paginationFactory({
-                            pageListRenderer: CustomPagination,
+                            pageListRenderer,
                             hideSizePerPage: true,
                             page: page,
                             sizePerPage: perPage,
@@ -575,23 +905,23 @@ const Report = () => {
                         remote={{
                             pagination: true,
                             filter: true,
-                            sort: true
+                            sort: true,
                         }}
                         filter={filterFactory()}
                         filterPosition="top"
                         overlay={overlay}
                         noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
-                        defaultSorted={[{
-                            dataField: 'created_at',
-                            order: 'desc'
-                        }]}
+                        defaultSorted={[
+                            {
+                                dataField: 'created_at',
+                                order: 'desc',
+                            },
+                        ]}
                         onTableChange={onTableChange}
                     />
                 </div>
             </div>
         </div >
-    )
-
-
+    );
 }
 export default Report;  

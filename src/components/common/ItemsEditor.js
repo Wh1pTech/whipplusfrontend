@@ -8,7 +8,15 @@ import React from 'react';
  * @param {Object} props
  * @param {string|Array} props.items - Items as JSON string or array
  */
-export const ItemsDisplay = ({ items }) => {
+function formatItemValueDisplay(raw, asCurrency) {
+    if (!asCurrency) return raw ?? 0;
+    if (raw === null || raw === undefined || raw === '') return 'RM 0.00';
+    const n = parseFloat(raw);
+    if (Number.isNaN(n)) return String(raw);
+    return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export const ItemsDisplay = ({ items, valueAsCurrency }) => {
     let itemsArray = [];
     
     if (items) {
@@ -42,7 +50,7 @@ export const ItemsDisplay = ({ items }) => {
                         <tr key={index}>
                             <td>{item.item_name || 'N/A'}</td>
                             <td>{item.quantity || 0}</td>
-                            <td>{item.value || 0}</td>
+                            <td>{formatItemValueDisplay(item.value, valueAsCurrency)}</td>
                         </tr>
                     ))}
                 </tbody>

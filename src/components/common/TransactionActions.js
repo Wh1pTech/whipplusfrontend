@@ -3,44 +3,121 @@ import Link from 'next/link';
 /**
  * TransactionActions Component
  * Reusable component for transaction row actions (View, Return, Delete, Checkout)
- * Used in Transactions view
+ * Used in Transactions view — logistics transaction list uses icon buttons to match POS reference.
  */
-export default function TransactionActions({ 
-    row, 
-    user, 
-    canAccess, 
-    disabled, 
-    handleCancelOrder, 
-    handleDeleteOrder, 
-    handleDraftStatusChange, 
-    pathName 
+export default function TransactionActions({
+    row,
+    user,
+    canAccess,
+    disabled,
+    handleCancelOrder,
+    handleDeleteOrder,
+    handleDraftStatusChange,
+    pathName
 }) {
-    // --- 1. Extract Logic for Readability ---
     const status = row?.status;
-    
-    // Check Permissions & Statuses
+
     const canView = canAccess('access', 'view transactions');
-    
-    // Status is NOT cancelled or unpaid
     const canReturn = !['cancelled', 'unpaid'].includes(status);
-    
-    // Specific check for Admin deleting cancelled orders
     const canAdminDelete = status === 'cancelled' && !user?.parent_branch_id;
-    
-    // Draft/Unpaid workflow
     const isDraftOrUnpaid = ['draft', 'unpaid'].includes(status);
     const canManageDrafts = canAccess('access', 'create transactions') && isDraftOrUnpaid;
 
-    // Determine the correct href based on pathName
-    const viewHref = pathName?.match('/logistics') 
-        ? `/logistics/transaction/${row.id}` 
+    const viewHref = pathName?.match('/logistics')
+        ? `/logistics/transaction/${row.id}`
         : `/transaction/${row.id}`;
 
-    // --- 2. Clean JSX ---
+    const logisticsIcons = pathName?.includes('/logistics/transaction');
+
+    if (logisticsIcons) {
+        return (
+            <div className="ltx-action-group d-flex align-items-center flex-nowrap">
+                {canView && (
+                    <Link
+                        href={viewHref}
+                        className={`ltx-action-btn${disabled ? ' ltx-action-btn--disabled' : ''}`}
+                        aria-disabled={disabled}
+                        title="View"
+                        tabIndex={disabled ? -1 : undefined}
+                        onClick={(e) => {
+                            if (disabled) e.preventDefault();
+                        }}
+                    >
+                        <i className="bi bi-eye" aria-hidden="true" />
+                    </Link>
+                )}
+
+                {canReturn && (
+                    <button
+                        type="button"
+                        className="ltx-action-btn"
+                        disabled={disabled}
+                        title="Return"
+                        onClick={() => handleCancelOrder(row)}
+                    >
+                        <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                    </button>
+                )}
+
+                {canAdminDelete && (
+                    <button
+                        type="button"
+                        className="ltx-action-btn"
+                        disabled={disabled}
+                        title="Delete"
+                        onClick={() => handleDeleteOrder(row)}
+                    >
+                        <i className="bi bi-trash" aria-hidden="true" />
+                    </button>
+                )}
+
+                {canManageDrafts && (
+                    <>
+                        <button
+                            type="button"
+                            className="ltx-action-btn"
+                            disabled={disabled}
+                            title="Delete"
+                            onClick={() => handleDeleteOrder(row)}
+                        >
+                            <i className="bi bi-trash" aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            className="ltx-action-btn"
+                            disabled={disabled}
+                            title="Checkout"
+                            onClick={() => handleDraftStatusChange(row)}
+                        >
+                            <i className="bi bi-cart-check" aria-hidden="true" />
+                        </button>
+                    </>
+                )}
+
+                {canView && (
+                    <Link
+                        href={viewHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`ltx-action-btn${disabled ? ' ltx-action-btn--disabled' : ''}`}
+                        aria-disabled={disabled}
+                        title="Open for print"
+                        tabIndex={disabled ? -1 : undefined}
+                        onClick={(e) => {
+                            if (disabled) e.preventDefault();
+                        }}
+                    >
+                        <i className="bi bi-printer" aria-hidden="true" />
+                    </Link>
+                )}
+            </div>
+        );
+    }
+
     return (
         <div className="d-flex align-items-center gap-3">
             {canView && (
-                <Link 
+                <Link
                     href={viewHref}
                     className={`btn btn-primary ${disabled ? 'disabled' : ''}`}
                     aria-disabled={disabled}
@@ -55,9 +132,10 @@ export default function TransactionActions({
             )}
 
             {canReturn && (
-                <button 
-                    className="btn btn-danger" 
-                    disabled={disabled} 
+                <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={disabled}
                     onClick={() => handleCancelOrder(row)}
                 >
                     Return
@@ -65,9 +143,10 @@ export default function TransactionActions({
             )}
 
             {canAdminDelete && (
-                <button 
-                    className="btn btn-danger" 
-                    disabled={disabled} 
+                <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={disabled}
                     onClick={() => handleDeleteOrder(row)}
                 >
                     Delete
@@ -76,16 +155,18 @@ export default function TransactionActions({
 
             {canManageDrafts && (
                 <>
-                    <button 
-                        className="btn btn-primary" 
-                        disabled={disabled} 
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={disabled}
                         onClick={() => handleDeleteOrder(row)}
                     >
                         Delete
                     </button>
-                    <button 
-                        className="btn btn-primary" 
-                        disabled={disabled} 
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={disabled}
                         onClick={() => handleDraftStatusChange(row)}
                     >
                         Checkout
