@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from "react";
-import Router, { useRouter } from "next/router";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { useRouter } from "next/router";
 import BootstrapTable from 'react-bootstrap-table-next';
 import paginationFactory from 'react-bootstrap-table2-paginator';
-import filterFactory, { textFilter, selectFilter } from 'react-bootstrap-table2-filter';
+import filterFactory from 'react-bootstrap-table2-filter';
 import overlayFactory from 'react-bootstrap-table2-overlay';
 import { deleteCustomerAction, ViewLogisticsCustomersAction } from "@/components/actions";
 import moment from "moment";
 import DateRangePicker from 'rsuite/DateRangePicker';
-import CustomerRequest from "./edit";
 import { confirmAlert } from "react-confirm-alert";
 import canAccess from "@/components/store/can";
 
@@ -21,24 +20,85 @@ function Customer() {
     const [tableState, setTableState] = useState(null);
     const [timeFilter, setTimeFilter] = useState(null);
     const [dateFilter, setDateFilter] = useState(null);
-    const query = useRouter().query;
+    const [phoneDraft, setPhoneDraft] = useState('');
+    const phoneDebounceRef = useRef(null);
+    const tableBootstrapped = useRef(false);
+    const tableStateRef = useRef(null);
+    useEffect(() => {
+        tableStateRef.current = tableState;
+    }, [tableState]);
+
+    const isCustomersAllDesign =
+        router.query.usersData === 'all' && router.query.loginAs !== 'true';
+
+    const loadData = useCallback((data) => {
+        setLoading(true);
+        const params = data ? { ...data } : {};
+        const trimmed = phoneDraft.trim();
+        if (trimmed) {
+            params.phoneNumber = trimmed;
+        }
+        ViewLogisticsCustomersAction(params, (response, err) => {
+            if (response) {
+                setProperties(response?.data?.data);
+                setTotal(response?.data?.total);
+                setLoading(false);
+            } else {
+                setLoading(false);
+                console.log(err);
+            }
+        });
+    }, [phoneDraft]);
+
+    const loadDataRef = useRef(loadData);
+    useEffect(() => {
+        loadDataRef.current = loadData;
+    }, [loadData]);
 
     useEffect(() => {
-        if (timeFilter || dateFilter) {
-            tableState.start_time = timeFilter[0];
-            tableState.end_time = timeFilter[1];
+        if (!tableState) return;
+        const next = { ...tableState, page: 1 };
+        if (timeFilter) {
+            next.start_time = timeFilter[0];
+            next.end_time = timeFilter[1];
+        } else {
+            delete next.start_time;
+            delete next.end_time;
         }
         if (dateFilter) {
-
-            tableState.start_date = new Date(dateFilter[0]).toISOString();
-            tableState.end_date = new Date(dateFilter[1]).toISOString();
+            next.start_date = new Date(dateFilter[0]).toISOString();
+            next.end_date = new Date(dateFilter[1]).toISOString();
+        } else {
+            delete next.start_date;
+            delete next.end_date;
         }
-
-        if (tableState?.page)
-            tableState.page = 1;
-        loadData(tableState);
+        setTableState(next);
         setPage(1);
+        loadDataRef.current(next);
     }, [timeFilter, dateFilter]);
+
+    const prevPhoneDraft = useRef(null);
+    useEffect(() => {
+        if (!tableBootstrapped.current) return;
+        if (prevPhoneDraft.current === null) {
+            prevPhoneDraft.current = phoneDraft;
+            return;
+        }
+        if (prevPhoneDraft.current === phoneDraft) return;
+        prevPhoneDraft.current = phoneDraft;
+        if (phoneDebounceRef.current) clearTimeout(phoneDebounceRef.current);
+        phoneDebounceRef.current = setTimeout(() => {
+            const ts = tableStateRef.current;
+            if (!ts) return;
+            const next = { ...ts, page: 1 };
+            setTableState(next);
+            setPage(1);
+            loadDataRef.current(next);
+        }, 450);
+        return () => {
+            if (phoneDebounceRef.current) clearTimeout(phoneDebounceRef.current);
+        };
+    }, [phoneDraft]);
 
     const handleDeleteCustomer = (id) => {
         confirmAlert({
@@ -61,298 +121,391 @@ function Customer() {
                 },
                 {
                     label: 'No',
-                    onClick: () => {
-                        return
-                    }
+                    onClick: () => undefined
                 }
             ]
         });
-    }
+    };
 
+    const formatPhone = (cell) => {
+        if (cell == null || cell === '') return '';
+        const s = String(cell).trim();
+        if (s.startsWith('+')) return s;
+        return `+${s}`;
+    };
 
     const columns = [
         {
             dataField: 'id',
             text: '#',
             sort: true,
+            headerFormatter: (col) => (
+                <span>
+                    {col.text}{' '}
+                    <i
+                        className={`bi bi-arrow-down-up ${isCustomersAllDesign ? 'lca-sort-icon' : ''}`}
+                        style={!isCustomersAllDesign ? { opacity: 0.5, fontSize: '0.75rem' } : undefined}
+                        aria-hidden="true"
+                    />
+                </span>
+            ),
         },
         {
             dataField: 'name',
             text: 'Name',
-            // sort: true,
-            // filter: textFilter()
         },
         {
             dataField: 'email',
             text: 'Email',
-            // sort: true,
-            filter: textFilter()
         },
         {
             dataField: 'phone_number',
             text: 'Phone Number',
-            // sort: true,
-            // filter: textFilter()
+            formatter: (cell) => formatPhone(cell),
         },
-        // {
-        //     dataField: 'dob',
-        //     text: 'DOB',
-        //     formatter: (cell, row) => {
-        //         return moment(row.created_at).format('DD/MM/YYYY')
-        //     }
-        //     // sort: true,
-        //     // filter: textFilter()
-        // },
-
-        // {
-        //     dataField: 'roleId',
-        //     text: 'Role',
-        //     // sort: true,
-        //     formatter: (cell,row) => {
-        //         return row?.roleId? row?.roleId?.name:row.role
-        //     },
-        // },
-        // {
-        //     dataField: 'is_approved',
-        //     text: 'Status',
-        // },
         {
             dataField: 'created_at',
             text: 'Created On',
-            // sort: true,
-            formatter: (cell, row) => {
-                return moment(row.created_at).format('DD/MM/YYYY')
-            }
+            formatter: (cell, row) => moment(row.created_at).format('DD/MM/YYYY'),
         },
         {
             dataField: 'view',
             text: 'Action',
             isDummyField: true,
             csvExport: false,
-            formatter: (cell, row) => {
-                return <>
-                    <div className="">
-                        {canAccess('access', 'view customers') && <button onClick={() => router.push(`/logistics/customers/view/${row?.id}`)} className="btn px-2 btn-white text-dark">View</button>}
-                        {/* delete button */}
-                        {canAccess('access', 'delete customers') &&<button onClick={() => {
-                            handleDeleteCustomer(row?.id);
-                        }} className="btn px-2 btn-white btn-primary">Delete</button>}
-                        {/* edit button */}
-                    </div>
-                </>
-            },
+            formatter: (cell, row) => (
+                <div className="d-flex align-items-center flex-nowrap">
+                    {canAccess('access', 'view customers') && (
+                        <button
+                            type="button"
+                            className={`${isCustomersAllDesign ? 'lca-action-btn' : 'btn px-2 btn-white text-dark'}`}
+                            onClick={() => router.push(`/logistics/customers/view/${row?.id}`)}
+                            title="View"
+                        >
+                            {isCustomersAllDesign ? <i className="bi bi-eye" /> : 'View'}
+                        </button>
+                    )}
+                    {canAccess('access', 'delete customers') && (
+                        <button
+                            type="button"
+                            className={isCustomersAllDesign ? 'lca-action-btn' : 'btn px-2 btn-white btn-primary'}
+                            onClick={() => handleDeleteCustomer(row?.id)}
+                            title="Delete"
+                        >
+                            {isCustomersAllDesign ? <i className="bi bi-trash" /> : 'Delete'}
+                        </button>
+                    )}
+                </div>
+            ),
         },
     ];
 
-    function capitalizeFirstLetter(val) {
-        if (val === "all") {
-            return String(val).charAt(0).toUpperCase() + String(val).slice(1);
-        } else {
-            return String("request").charAt(0).toUpperCase() + String("request").slice(1);
-        }
-    }
-
-
-    const loadData = (data) => {
-        setLoading(true);
-
-        ViewLogisticsCustomersAction(data, (response, err) => {
-            if (response) {
-                setProperties(response?.data?.data);
-                setTotal(response?.data?.total);
-                setLoading(false)
-            } else {
-                setLoading(false);
-                console.log(err);
-            }
-        });
+    function capitalizeTitle() {
+        const u = router.query.usersData;
+        if (u === 'pending') return 'Request';
+        return 'All';
     }
 
     const onTableChange = (type, newState) => {
         setLoading(true);
-        if (Number(newState.page) === 0) {
-            newState.page = Number(newState.page) + 1
+        let nextState = { ...newState };
+        if (Number(nextState.page) === 0) {
+            nextState.page = Number(nextState.page) + 1;
         }
-        setPage(newState.page);
-        setSizePerPage(newState.sizePerPage);
-        let data = { ...newState };
-        data.per_page = newState.sizePerPage;
+        setPage(nextState.page);
+        setSizePerPage(nextState.sizePerPage);
+        let data = { ...nextState };
+        data.per_page = nextState.sizePerPage;
         delete data.data;
         setTableState(data);
+        tableBootstrapped.current = true;
         loadData(data);
-        setLoading(false);
-    }
-
+    };
 
     const pageListRenderer = ({ pages, onPageChange }) => {
-        let pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
-
+        const pageWithoutIndication = pages.filter(p => typeof p.page !== 'string');
         const currentPage = pages.find(p => p?.active)?.page;
-        const totalPages = Math.ceil(total / sizePerPage);
+        const totalPages = Math.max(1, Math.ceil(total / sizePerPage));
 
-        const renderPages = () => {
-            if (totalPages > 3) {
-                pageWithoutIndication.splice(Math.floor(pageWithoutIndication.length / 2), 0, {
-                    page: null, active: false, disabled: true, title: '...'
-                });
+        if (totalPages > 7) {
+            const mid = Math.floor(pageWithoutIndication.length / 2);
+            pageWithoutIndication.splice(mid, 0, {
+                page: null, active: false, disabled: true, title: '...'
+            });
+        }
+
+        const renderPagesAll = () => pageWithoutIndication.map((p, index) => {
+            if (p.title === '...' || (p.disabled && p.page == null)) {
+                return <span key={index} className="lca-page-num is-ellipsis">...</span>;
             }
-
-            return pageWithoutIndication.map((p, index) => (
+            return (
                 <button
                     key={index}
-                    style={{
-                        backgroundColor: p?.active ? '#FFD6DF' : '',
-                    }}
+                    type="button"
+                    className={`lca-page-num ${p?.active ? 'is-active' : ''}`}
+                    onClick={() => onPageChange(p.page)}
+                    disabled={p.disabled}
+                >
+                    {p.title}
+                </button>
+            );
+        });
+
+        const renderPagesLegacy = () => pageWithoutIndication.map((p, index) => {
+            if (p.title === '...' || (p.disabled && p.page == null)) {
+                return <span key={index} className="mx-1">...</span>;
+            }
+            return (
+                <button
+                    key={index}
+                    type="button"
+                    style={{ backgroundColor: p?.active ? '#FFD6DF' : '' }}
                     className={`btn ${p?.active ? 'text-danger' : 'btn-outline-danger border border-white text-black'}`}
                     onClick={() => onPageChange(p.page)}
                     disabled={p.disabled}
                 >
                     {p.title}
                 </button>
-            ));
+            );
+        });
 
-
-
-        };
-
-
+        if (!isCustomersAllDesign) {
+            return (
+                <table className="">
+                    <tbody>
+                        <tr className="d-flex justify-content-between p-2 align-items-center">
+                            <td>
+                                <button
+                                    className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                                    onClick={() => {
+                                        const num = pages.find(pa => pa?.active)?.page;
+                                        if (num > 1) onPageChange(num - 1);
+                                    }}
+                                    disabled={currentPage === 1}
+                                >
+                                    Previous
+                                </button>
+                            </td>
+                            <td>
+                                <div className="mx-3 d-flex flex-wrap gap-1">{renderPagesLegacy()}</div>
+                            </td>
+                            <td>
+                                <button
+                                    className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
+                                    onClick={() => {
+                                        const num = pages.find(pa => pa.active)?.page;
+                                        if (num < totalPages) onPageChange(num + 1);
+                                    }}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    Next
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            );
+        }
 
         return (
-            <table className='' >
-                <tbody>
-                    <tr className="d-flex justify-content-between p-2  align-items-center ">
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p?.active).page;
-                                    if (num > 1) onPageChange(num - 1);
-                                }}
-                                disabled={currentPage === 1}
-                            >
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.8332 6.99935H1.1665M1.1665 6.99935L6.99984 12.8327M1.1665 6.99935L6.99984 1.16602" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                                Previous
-                            </button>
-                        </td>
-                        <td>
-                            <div className="mx-3">
-                                {renderPages()}
-                            </div>
-                        </td>
-                        <td>
-                            <button
-                                className="btn btn-white d-flex justify-content-center align-items-center gap-3 border"
-                                onClick={() => {
-                                    let num = pages.find(p => p.active).page;
-                                    if (num < totalPages) onPageChange(num + 1);
-                                }}
-                                disabled={currentPage === totalPages}
-                            >
-                                Next
-                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M1.16699 6.99935H12.8337M12.8337 6.99935L7.00033 1.16602M12.8337 6.99935L7.00033 12.8327" stroke="#344054" strokeWidth="1.67" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <div className="lca-pagination-row">
+                <button
+                    type="button"
+                    className="lca-nav-btn"
+                    onClick={() => {
+                        const num = pages.find(pa => pa?.active)?.page;
+                        if (num > 1) onPageChange(num - 1);
+                    }}
+                    disabled={currentPage === 1}
+                >
+                    {'<- Previous'}
+                </button>
+                <div className="lca-page-btns">{renderPagesAll()}</div>
+                <button
+                    type="button"
+                    className="lca-nav-btn"
+                    onClick={() => {
+                        const num = pages.find(pa => pa.active)?.page;
+                        if (num < totalPages) onPageChange(num + 1);
+                    }}
+                    disabled={currentPage === totalPages}
+                >
+                    {'Next ->'}
+                </button>
+            </div>
         );
     };
 
-    return (<div className="">
-        <p className="fs-22 fw-bold">Customers - {capitalizeFirstLetter(router.query.user || 'all')}</p>
-        {/* <div className="input-group my-3">
-                        <span className="input-group-text bg-white text-secordary" htmlFor="email" id="email">
-                            <i className="bi bi-search "></i>
-                        </span>
-                        <input type="search"
-                            name="search"
-                            placeholder="Search here"
-                            id="search"
-                            className="form-control searchbar border-left-none"
-                            style={{}}
+    const handleTimeChange = (range) => {
+        if (range == null) {
+            setTimeFilter(null);
+            return;
+        }
+        const endHour = range[1].getHours().toString().padStart(2, '0');
+        const endMinute = range[1].getMinutes().toString().padStart(2, '0');
+        const endSecond = range[1].getSeconds().toString().padStart(2, '0');
+        const startHour = range[0].getHours().toString().padStart(2, '0');
+        const startMinute = range[0].getMinutes().toString().padStart(2, '0');
+        const startSecond = range[0].getSeconds().toString().padStart(2, '0');
+        const start = `${startHour}:${startMinute}:${startSecond}`;
+        const end = `${endHour}:${endMinute}:${endSecond}`;
+        setTimeFilter([start, end]);
+    };
+
+    const handleDateChange = (range) => {
+        if (range == null) {
+            setDateFilter(null);
+            return;
+        }
+        const a = new Date(range[0]);
+        const b = new Date(range[1]);
+        a.setDate(a.getDate() + 1);
+        b.setDate(b.getDate() + 1);
+        a.setHours(0, 0, 0, 0);
+        b.setHours(0, 0, 0, 0);
+        setDateFilter([a, b]);
+    };
+
+    const handleSizePerPageChange = (e) => {
+        const n = Number(e.target.value, 10);
+        setSizePerPage(n);
+        if (!tableState) return;
+        const next = { ...tableState, page: 1, sizePerPage: n, per_page: n };
+        setTableState(next);
+        setPage(1);
+        loadData(next);
+    };
+
+    const tableEl = (
+        <BootstrapTable
+            bootstrap4
+            keyField="id"
+            loading={loading}
+            data={properties}
+            columns={columns}
+            headerWrapperClasses={isCustomersAllDesign ? 'thead-lca' : 'thead-light'}
+            tableClasses={isCustomersAllDesign ? 'table align-middle' : undefined}
+            pagination={paginationFactory({
+                pageListRenderer,
+                hideSizePerPage: true,
+                page,
+                sizePerPage,
+                totalSize: total,
+            })}
+            filter={isCustomersAllDesign ? undefined : filterFactory()}
+            filterPosition="top"
+            noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
+            defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
+            overlay={overlayFactory()}
+            onTableChange={onTableChange}
+            remote={{
+                filter: !isCustomersAllDesign,
+                pagination: true,
+                sort: true,
+                cellEdit: false,
+            }}
+            wrapperClasses={isCustomersAllDesign ? 'lca-table-wrap' : undefined}
+        />
+    );
+
+    if (!isCustomersAllDesign) {
+        return (
+            <div className="">
+                <p className="fs-22 fw-bold">Customers - {capitalizeTitle()}</p>
+                <div className="my-5 d-flex gap-3 align-items-center flex-wrap">
+                    <div className="d-flex gap-2 justify-content-center align-items-center">
+                        <span>Time:</span>
+                        <DateRangePicker
+                            ranges={['Today']}
+                            format="HH:mm:ss"
+                            onChange={handleTimeChange}
                         />
-
-                    </div> */}
-        <div className="my-5 d-flex gap-3 align-items-center">
-            <div className="d-flex gap-2 justify-content-center align-items-center">
-                <span>Time:</span>
-                <DateRangePicker ranges={[
-                    "Today",
-                ]} format="HH:mm:ss" onChange={(e) => {
-
-                    if (!e == null) {
-                        setTimeFilter(null);
-                        delete tableState.start_time;
-                        delete tableState.end_time;
-                        return
-                    }
-                    let endHour = (e[1].getHours()).toString().padStart(2, '0');
-                    let endMinute = e[1].getMinutes().toString().padStart(2, '0');
-                    let endSecond = e[1].getSeconds().toString().padStart(2, '0');
-                    let startHour = e[0].getHours().toString().padStart(2, '0');
-                    let startMinute = e[0].getMinutes().toString().padStart(2, '0');
-                    let startSecond = e[0].getSeconds().toString().padStart(2, '0');
-                    let start = `${startHour}:${startMinute}:${startSecond}`;
-                    let end = `${endHour}:${endMinute}:${endSecond}`;
-                    setTimeFilter([start, end]);
-                }} />
+                    </div>
+                    <div className="d-flex gap-2 justify-content-center align-items-center">
+                        <span>Date:</span>
+                        <DateRangePicker onChange={handleDateChange} />
+                    </div>
+                </div>
+                <div className="body table-responsive user-table px-2" style={{ overflowX: 'unset' }}>
+                    {tableEl}
+                </div>
             </div>
-            <div className="d-flex gap-2 justify-content-center align-items-center">
-                <span>Date:</span>
-                <DateRangePicker onChange={(e) => {
-                    if (e == null) {
-                        setDateFilter(null);
-                        delete tableState.start_date;
-                        delete tableState.end_date;
-                        return
-                    }
-                    //add one day to the end date
-                    e[1].setDate(e[1].getDate() + 1);
-                    e[0].setDate(e[0].getDate() + 1);
-                    //reset the time to 00:00:00
-                    e[0].setHours(0, 0, 0);
-                    e[1].setHours(0, 0, 0);
-                    setDateFilter(e);
-                }} />
+        );
+    }
+
+    return (
+        <div className="logistics-customers-all-page">
+            <div className="lca-card">
+                <h1 className="lca-title">Customers - {capitalizeTitle()}</h1>
+
+                <div className="lca-toolbar">
+                    <div className="lca-field lca-field--time">
+                        <label className="lca-label" htmlFor="lca-time-range">Time:</label>
+                        <div className="lca-input-wrap">
+                            <i className="bi bi-clock lca-input-icon" aria-hidden="true" />
+                            <DateRangePicker
+                                id="lca-time-range"
+                                className="lca-rs-daterange"
+                                ranges={['Today']}
+                                format="HH:mm:ss"
+                                placeholder="HH:mm:ss ~ HH:mm:ss"
+                                cleanable
+                                caretAs={null}
+                                onChange={handleTimeChange}
+                                style={{ width: '100%' }}
+                            />
+                        </div>
+                    </div>
+                    <div className="lca-field lca-field--date">
+                        <label className="lca-label" htmlFor="lca-date-range">Date:</label>
+                        <div className="lca-input-wrap">
+                            <i className="bi bi-calendar3 lca-input-icon" aria-hidden="true" />
+                            <DateRangePicker
+                                id="lca-date-range"
+                                className="lca-rs-daterange"
+                                format="dd/MM/yyyy"
+                                placeholder="dd/MM/yyyy ~ dd/MM/yyyy"
+                                cleanable
+                                caretAs={null}
+                                onChange={handleDateChange}
+                                style={{ width: '100%' }}
+                            />
+                        </div>
+                    </div>
+                    <div className="lca-field lca-field--phone">
+                        <label className="lca-label" htmlFor="lca-phone">Phone Number:</label>
+                        <input
+                            id="lca-phone"
+                            type="text"
+                            className="lca-phone-input"
+                            placeholder="Enter phone number..."
+                            value={phoneDraft}
+                            onChange={(e) => setPhoneDraft(e.target.value)}
+                            autoComplete="tel"
+                        />
+                    </div>
+                    <div className="lca-field lca-field--show">
+                        <label className="lca-label" htmlFor="lca-page-size">Show:</label>
+                        <select
+                            id="lca-page-size"
+                            className="lca-show-select"
+                            aria-label="Rows per page"
+                            value={sizePerPage}
+                            onChange={handleSizePerPageChange}
+                        >
+                            {[10, 25, 50, 100].map((n) => (
+                                <option key={n} value={n}>{n}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                <div className="body table-responsive user-table px-0 lca-table-scroll">
+                    {tableEl}
+                </div>
             </div>
         </div>
-
-        <div className="body table-responsive user-table px-2" style={{ overflowX: 'unset' }}>
-            <BootstrapTable bootstrap4={true}
-                keyField='id'
-                loading={loading}
-                data={properties}
-                columns={columns}
-                headerWrapperClasses="thead-light"
-                pagination={paginationFactory({
-                    pageListRenderer,
-                    hideSizePerPage: true,
-                    page: page,
-                    sizePerPage: sizePerPage,
-                    totalSize: total,
-                })}
-                filter={filterFactory()}
-                filterPosition="top"
-                noDataIndication={() => <p className="fw-bold fs-22 mb-0">No data found</p>}
-                defaultSorted={[{ dataField: 'created_at', order: 'desc' }]}
-                overlay={overlayFactory()}
-                onTableChange={onTableChange}
-                remote={{
-                    filter: true,
-                    pagination: true,
-                    sort: true,
-                    cellEdit: false
-                }}
-            />
-        </div>
-    </div>
-
-    )
-
-
+    );
 }
-export default Customer;  
+
+export default Customer;

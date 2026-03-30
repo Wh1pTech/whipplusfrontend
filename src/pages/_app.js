@@ -16,6 +16,11 @@ import 'rsuite/DatePicker/styles/index.css';
 import 'ckeditor5/ckeditor5.css';
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 import '@/styles/globals.css';
+import '@/components/views/logistics/customer/logistics-customers-all.css';
+import '@/components/views/logistics/customer/logistics-customer-view.css';
+import '@/components/views/transactions/logistics-transaction.css';
+import '@/components/views/report/logistics-report.css';
+import '@/components/views/transactions/logistics-transaction-detail.css';
 import { profile } from '@/components/actions';
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { useRouter } from 'next/router';

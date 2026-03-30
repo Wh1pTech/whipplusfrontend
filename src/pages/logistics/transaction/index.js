@@ -4,7 +4,7 @@ const Transaction = dynamic(() => import("../../../components/views/transactions
 
 function TransactionPage() {
     return (
-        <div className=" py-3">
+        <div className="p-0">
             <Transaction />
         </div>
     );

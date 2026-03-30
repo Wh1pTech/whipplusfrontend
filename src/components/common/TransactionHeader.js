@@ -1,143 +1,75 @@
 /**
- * TransactionHeader Component
- * Reusable header component for transaction detail pages
- * Includes back button, title, and action buttons
+ * Transaction detail top bar — back, title, Invoice / Thermal / Airway (POS logistics reference).
+ * Use inCard on /logistics/transaction/[id] so the bar sits inside the main white card with body content.
  */
-
-// 1. Reusable Component for Consistent Styling
-const HeaderButton = ({ onClick, icon, label, variant = 'primary', outline = false, disabled, loading }) => {
-    const btnClass = outline ? `btn btn-outline-${variant}` : `btn btn-${variant}`;
-    
-    return (
-        <button
-            className={`${btnClass} d-flex align-items-center`}
-            disabled={disabled || loading}
-            onClick={onClick}
-            // Move styles to CSS class if possible, otherwise use this single source of truth
-            style={{ borderRadius: '8px', padding: '8px 16px' }} 
-        >
-            <i className={`bi bi-${icon} me-2`}></i>
-            {label}
-        </button>
-    );
-};
-
-export default function TransactionHeader({ 
-    router, 
-    loading, 
-    orderId, 
-    can, 
-    printOrderInvoice, 
-    thermalPrintInvoice, 
-    airwayInvoicePrintInvoice, 
-    editTransaction, 
-    setEditTransaction, 
-    formik1, 
-    showAddress, 
-    setShowAddress, 
-    editAddress, 
-    setEditAddress, 
-    setShowEmailModal, 
-    printContent, 
-    handleDownloadPDF 
+export default function TransactionHeader({
+    router,
+    loading,
+    orderId,
+    printOrderInvoice,
+    thermalPrintInvoice,
+    airwayInvoicePrintInvoice,
+    inCard = false,
+    title,
 }) {
+    const heading =
+        (typeof title === 'string' && title.trim()) || 'Kedai Logistic';
+    const inner = (
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div className="d-flex align-items-center gap-2">
+                <button
+                    type="button"
+                    className="ltxd-back"
+                    onClick={() => router.back()}
+                    aria-label="Back"
+                >
+                    <i className="bi bi-chevron-left ltxd-back__icon" aria-hidden="true" />
+                </button>
+                <h1 className="ltxd-page-title mb-0">{heading}</h1>
+            </div>
+            <div className="d-flex flex-wrap gap-2 justify-content-end">
+                <button
+                    type="button"
+                    className="ltxd-btn-red-outline"
+                    disabled={loading}
+                    onClick={() => printOrderInvoice(orderId)}
+                >
+                    <i className="bi bi-file-earmark-text" aria-hidden="true" />
+                    Invoice
+                </button>
+                <button
+                    type="button"
+                    className="ltxd-btn-red-outline"
+                    disabled={loading}
+                    onClick={() => thermalPrintInvoice(orderId)}
+                >
+                    <i className="bi bi-printer" aria-hidden="true" />
+                    Thermal
+                </button>
+                <button
+                    type="button"
+                    className="ltxd-btn-red-outline"
+                    disabled={loading}
+                    onClick={() => airwayInvoicePrintInvoice(orderId)}
+                >
+                    <i className="bi bi-printer" aria-hidden="true" />
+                    Airway
+                </button>
+            </div>
+        </div>
+    );
 
-    // 2. Logic Extraction (Handlers)
-    const handleEditTransaction = () => {
-        if (editTransaction) {
-            formik1.handleSubmit();
-        } else {
-            setEditTransaction(true);
-        }
-    };
+    if (inCard) {
+        return (
+            <div className="ltxd-top-header ltxd-top-header--in-card">
+                {inner}
+            </div>
+        );
+    }
 
     return (
-        <div className="bg-white shadow-sm border-bottom sticky-top" style={{ zIndex: 100 }}>
-            <div className="container-fluid py-3">
-                <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-                    
-                    {/* Left Side: Back Button & Title */}
-                    <div className="d-flex align-items-center w-100 w-md-auto">
-                        <button
-                            className="btn btn-outline-primary me-3 d-flex align-items-center"
-                            onClick={() => router.back()}
-                            style={{ 
-                                borderColor: 'var(--default-color)', 
-                                color: 'var(--default-color)',
-                                borderRadius: '8px',
-                                padding: '8px 16px'
-                            }}
-                        >
-                            <i className="bi bi-arrow-left me-2"></i>
-                            Back
-                        </button>
-                        <div>
-                            <h1 className="fs-22 fw-bold mb-0 text-dark">Kedai Logistic</h1>
-                            <h2 className="fs-18 fw-semibold mb-0 text-secondary">Transaction Details</h2>
-                        </div>
-                    </div>
-
-                    {/* Right Side: Actions Toolbar */}
-                    <div className="d-flex flex-wrap gap-2 justify-content-md-end w-100">
-                        
-                        {/* Print Group */}
-                        <HeaderButton 
-                            label="Invoice" 
-                            icon="printer" 
-                            loading={loading} 
-                            onClick={() => printOrderInvoice(orderId)} 
-                        />
-                        <HeaderButton 
-                            label="Thermal" 
-                            icon="printer" 
-                            loading={loading} 
-                            onClick={() => thermalPrintInvoice(orderId)} 
-                        />
-                        <HeaderButton 
-                            label="Airway" 
-                            icon="printer" 
-                            loading={loading} 
-                            onClick={() => airwayInvoicePrintInvoice(orderId)} 
-                        />
-
-                        {/* Admin/Edit Actions */}
-                        {can("access", "update orders") && (
-                            <>
-                                <HeaderButton 
-                                    label={editTransaction ? "Save Transaction" : "Edit Transaction"}
-                                    icon={editTransaction ? "check-lg" : "pencil"} 
-                                    outline={true}
-                                    loading={loading}
-                                    onClick={handleEditTransaction}
-                                />
-
-                                {showAddress && (
-                                    <HeaderButton 
-                                        label={editAddress ? "Lock Address" : "Edit Address"}
-                                        icon={editAddress ? "lock-fill" : "pencil"}
-                                        outline={true}
-                                        loading={loading}
-                                        onClick={() => setEditAddress(!editAddress)}
-                                    />
-                                )}
-                                
-                                <HeaderButton 
-                                    label={showAddress ? "Hide Address" : "Show Address"}
-                                    icon={showAddress ? "eye-slash" : "eye"}
-                                    outline={true}
-                                    loading={loading}
-                                    onClick={() => setShowAddress(!showAddress)}
-                                />
-                            </>
-                        )}
-
-                        {/* General Actions */}
-                        <HeaderButton label="Email" icon="envelope" outline={true} loading={loading} onClick={() => setShowEmailModal(true)} />
-                        <HeaderButton label="Print" icon="printer" outline={true} loading={loading} onClick={() => printContent()} />
-                        <HeaderButton label="Download" icon="download" outline={true} loading={loading} onClick={handleDownloadPDF} />
-                    </div>
-                </div>
-            </div>
+        <div className="ltxd-top-header">
+            <div className="container-fluid px-3 px-md-4 py-3">{inner}</div>
         </div>
     );
 }

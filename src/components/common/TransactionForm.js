@@ -2,57 +2,83 @@
 
 import moment from 'moment';
 
-// --- 1. Reusable Component for Read-Only Inputs ---
-const InfoRow = ({ label, value, name }) => (
-    <div className="form-group col-md-8 row mb-3">
-        <label className="col-sm-3 col-form-label text-secondary">{label}</label>
-        <div className="col-sm-9">
+const Field = ({ label, value, name, children, inputClassName = '' }) => (
+    <div className="ltxd-field col-lg-3 col-md-6">
+        <label className="ltxd-label" htmlFor={name}>{label}</label>
+        {children || (
             <input
+                id={name}
                 type="text"
                 name={name}
-                className="form-control"
-                value={value || ''}
+                className={`ltxd-input ${inputClassName}`.trim()}
+                value={value ?? ''}
                 readOnly
             />
-        </div>
+        )}
     </div>
 );
 
+const PAYMENT_LABELS = {
+    cod: 'Cash On Delivery',
+    cash: 'Cash',
+    card: 'Card',
+    wallet: 'Wallet',
+};
+
 export default function TransactionForm({ formik1, transaction, editTransaction }) {
-    
-    // --- 2. Simplify Accessors (Prevent deep nesting repetition) ---
     const order = transaction?.order || {};
     const receiver = transaction?.customer_receiving_address || {};
     const customer = transaction?.customer || {};
     const branch = transaction?.branch || {};
     const shipping = transaction?.customer_shipping_address || {};
 
-    // Conditionals
     const showBankDetails = order?.payment_method_amount > 0;
-    const showCardDetails = order?.payment_method === "card";
-    const isDraft = transaction?.status === "draft";
+    const showCardDetails = order?.payment_method === 'card';
+    const isDraft = transaction?.status === 'draft';
+
+    const dateTimeStr = transaction?.updated_at
+        ? moment(transaction.updated_at).format('DD-MM-YYYY, hh:mmA')
+        : '';
 
     return (
         <form onSubmit={formik1.handleSubmit}>
-            <div className="d-flex flex-column">
-                
-                {/* --- Basic Order Info --- */}
-                <InfoRow label="Order Number" value={order.order_number} />
-                <InfoRow label="Tracking Number" value={order.ninja_order_id} />
-                <InfoRow label="Weight" value={order.parcel_weight || receiver.parcel_weight} />
-                <InfoRow label="Amount" value={`RM ${transaction?.amount || ''}`} />
-                <InfoRow label="SKU" value={order.sku} />
+            <div className="ltxd-form-grid">
+                <div className="row g-3">
+                    <Field label="Order Number" name="order_number" value={order.order_number} />
+                    <Field label="Tracking Number" name="tracking" value={order.ninja_order_id} />
+                    <Field label="Weight" name="weight" value={order.parcel_weight || receiver.parcel_weight} />
+                    <Field
+                        label="Amount"
+                        name="amount"
+                        value={
+                            transaction?.amount !== undefined && transaction?.amount !== null && transaction?.amount !== ''
+                                ? `RM ${transaction.amount}`
+                                : ''
+                        }
+                        inputClassName="ltxd-input--amount"
+                    />
 
-                {/* --- Payment Method (Editable) --- */}
-                {!isDraft && (
-                    <div className="form-group col-md-8 row mb-3">
-                        <label className="col-sm-3 col-form-label text-secondary">Payment Method</label>
-                        <div className="col-sm-9">
-                            <select 
-                                className="form-control" 
-                                name="payment_method" 
-                                onChange={formik1.handleChange} 
-                                value={formik1.values.payment_method} 
+                    <Field label="SKU" name="sku" value={order.sku} />
+
+                    {isDraft && !editTransaction ? (
+                        <Field
+                            label="Payment Method"
+                            name="payment_method_ro"
+                            value={PAYMENT_LABELS[order.payment_method] || order.payment_method || '—'}
+                        />
+                    ) : (
+                        <div className="ltxd-field col-lg-3 col-md-6">
+                            <label className="ltxd-label" htmlFor="payment_method">Payment Method</label>
+                            <select
+                                id="payment_method"
+                                name="payment_method"
+                                className="ltxd-input"
+                                onChange={formik1.handleChange}
+                                value={
+                                    ['cod', 'cash', 'card', 'wallet'].includes(formik1.values.payment_method)
+                                        ? formik1.values.payment_method
+                                        : 'cod'
+                                }
                                 disabled={!editTransaction}
                             >
                                 <option value="cod">Cash On Delivery</option>
@@ -61,49 +87,36 @@ export default function TransactionForm({ formik1, transaction, editTransaction 
                                 <option value="wallet">Wallet</option>
                             </select>
                         </div>
+                    )}
+
+                    {showCardDetails && (
+                        <>
+                            <Field
+                                label="Reference Number"
+                                name="ref"
+                                value={order.transaction_reference || transaction?.transaction_reference_number}
+                            />
+                            <Field label="Card Type" name="card_type" value={order.card_type} />
+                            <Field label="Processor Type" name="processor" value={order.processor_type} />
+                        </>
+                    )}
+
+                    <Field label="Customer Name" name="cust" value={customer.name || shipping.name} />
+                    <Field label="Branch" name="branch" value={branch.business_name} />
+                    <Field label="Date & Time" name="dt" value={dateTimeStr} />
+                </div>
+
+                {showBankDetails && (
+                    <div className="row g-3 mt-2">
+                        <Field label="Bank Name" name="bn" value={receiver.bank_name} />
+                        <Field label="Bank Account Name" name="ban" value={receiver.bank_account_name} />
+                        <Field label="Bank Account Number" name="bac" value={receiver.bank_account_number} />
+                        <Field label="COD Price" name="codp" value={order.cod_price} />
+                        <Field label="Payable Amount" name="pma" value={order.minimum_payable_amount} />
                     </div>
                 )}
-
-                {/* --- Bank Details (Conditional) --- */}
-                {showBankDetails && (
-                    <>
-                        <InfoRow label="Bank Name" value={receiver.bank_name} />
-                        <InfoRow label="Bank Account Name" value={receiver.bank_account_name} />
-                        <InfoRow label="Bank Account Number" value={receiver.bank_account_number} />
-                        <InfoRow label="COD Price" value={order.cod_price} />
-                        <InfoRow label="Payable Amount" value={order.minimum_payable_amount} />
-                    </>
-                )}
-
-                {/* --- Card Details (Conditional) --- */}
-                {showCardDetails && (
-                    <>
-                        <InfoRow label="Reference Number" value={order.transaction_reference || transaction?.transaction_reference_number} />
-                        <InfoRow label="Card Type" value={order.card_type} />
-                        <InfoRow label="Processor Type" value={order.processor_type} />
-                    </>
-                )}
-
-                {/* --- Customer & Branch Info --- */}
-                <InfoRow label="Customer Name" value={customer.name || shipping.name} />
-                <InfoRow label="Branch" value={branch.business_name} />
-                <InfoRow label="Date" value={moment(transaction?.updated_at).format('DD/MM/YYYY')} />
-                <InfoRow label="Time" value={moment(transaction?.updated_at).format('HH:mm:ss')} />
-            
             </div>
 
-            {/* --- Action Buttons --- */}
-            {editTransaction && (
-                <div className='text-end mt-3'>
-                    <button 
-                        className='btn btn-primary' 
-                        disabled={formik1.isSubmitting}
-                        type="submit"
-                    >
-                        {formik1.isSubmitting ? "Loading..." : "Save"}
-                    </button>
-                </div>
-            )}
         </form>
     );
 }
