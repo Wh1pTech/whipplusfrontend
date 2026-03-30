@@ -10,6 +10,7 @@ import { setUser } from "@/redux/auth/user.slice";
 import { useDispatch } from "react-redux";
 import { CountryOptions, StateOptions } from "@/components/constants/AppConstant";
 import { GetState } from "react-country-state-city";
+import { FormSkeleton } from "@/components/common/Skeleton";
 
 const countryInitials = {
   us: 'US',
@@ -48,6 +49,8 @@ const schema = yup.object().shape({
   post_code: yup.string().required('Post code is a required field'),
   country: yup.string().required('Country is a required field'),
   state: yup.string().required('State is a required field'),
+  ninjavan_divisor: yup.number().integer().min(1).required('Ninjavan divisor is required'),
+  ups_divisor: yup.number().integer().min(1).required('UPS divisor is required'),
 });
 
 function BillingTab() {
@@ -71,9 +74,12 @@ function BillingTab() {
   );
   const [stateOptions, setStateOptions] = useState([]);
   const [loading, setLoading] = useState(false);
-  useEffect(() => {
+  const [pageLoading, setPageLoading] = useState(false);
+  const fetchBillingData = () => {
     if (token) {
+      setPageLoading(true);
       getBillingAction((response, err) => {
+        setPageLoading(false);
         if (response) {
           console.log(response.data);
           setBillingData(response.data);
@@ -82,6 +88,10 @@ function BillingTab() {
         }
       });
     }
+  };
+
+  useEffect(() => {
+    fetchBillingData();
   }, [token]);
 
   const formik = useFormik({
@@ -105,6 +115,8 @@ function BillingTab() {
       post_code: billingData && billingData.post_code ? billingData.post_code : "",
       state: StateOptions.find(item => item.value === billingData?.state)?.value || billingData?.state || "",
       country: CountryOptions.find(item => item.value === billingData?.country)?.value || billingData?.country || "",
+      ninjavan_divisor: billingData && billingData.ninjavan_divisor ? billingData.ninjavan_divisor : 5000,
+      ups_divisor: billingData && billingData.ups_divisor ? billingData.ups_divisor : 5000,
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -120,6 +132,7 @@ function BillingTab() {
         if (response) {
           actions.setSubmitting(false);
           setIsReadonly(!isReadonly);
+          fetchBillingData();
           profile((response, err) => {
             if (response) {
               dispatch(setUser({ ...response?.user, token: response?.token, branch: response?.branch, google2fa_auth: response?.google2fa_auth }));
@@ -187,6 +200,10 @@ function BillingTab() {
     }
 
   };
+  if (pageLoading) {
+    return <FormSkeleton />;
+  }
+
   return (
     <div>
       <form onSubmit={formik.handleSubmit}>
@@ -224,6 +241,24 @@ function BillingTab() {
             <input type="text" name="ninja_branch_id" readOnly={isReadonly} value={formik.values.ninja_branch_id} className={`form-control p-2 ${formik.errors.ninja_branch_id && formik.touched.ninja_branch_id && "error"}`} id="ninja_branch_id" placeholder="Ninja Branch Id" onChange={formik.handleChange} />
             {formik.errors.ninja_branch_id && formik.touched.ninja_branch_id && (
               <p className=" text-danger">{formik.errors.ninja_branch_id}</p>
+            )}
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="ninjavan_divisor" className="col-sm-4 col-form-label  fs-14">Ninjavan Divisor</label>
+          <div className="col-sm-8">
+            <input type="number" name="ninjavan_divisor" readOnly={isReadonly} value={formik.values.ninjavan_divisor} className={`form-control p-2 ${formik.errors.ninjavan_divisor && formik.touched.ninjavan_divisor && "error"}`} id="ninjavan_divisor" placeholder="5000" onChange={formik.handleChange} />
+            {formik.errors.ninjavan_divisor && formik.touched.ninjavan_divisor && (
+              <p className=" text-danger">{formik.errors.ninjavan_divisor}</p>
+            )}
+          </div>
+        </div>
+        <div className="mb-3 row">
+          <label htmlFor="ups_divisor" className="col-sm-4 col-form-label  fs-14">UPS Divisor</label>
+          <div className="col-sm-8">
+            <input type="number" name="ups_divisor" readOnly={isReadonly} value={formik.values.ups_divisor} className={`form-control p-2 ${formik.errors.ups_divisor && formik.touched.ups_divisor && "error"}`} id="ups_divisor" placeholder="5000" onChange={formik.handleChange} />
+            {formik.errors.ups_divisor && formik.touched.ups_divisor && (
+              <p className=" text-danger">{formik.errors.ups_divisor}</p>
             )}
           </div>
         </div>

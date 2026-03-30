@@ -112,7 +112,7 @@ const Report = () => {
                 apiParams.customer_name = params.filters.customer_name.filterVal;
             }
             if (params.filters?.order_number?.filterVal) {
-                apiParams.order_number = params.filters.order_number.filterVal;
+                apiParams.order_number = params.filters?.order_number?.filterVal;
             }
         }
 
@@ -151,7 +151,6 @@ const Report = () => {
             }
         });
     };
-  
     useEffect(() => {
         const t = setTimeout(() => setSearchDebounced(searchQuery), 400);
         return () => clearTimeout(t);
@@ -275,15 +274,15 @@ const Report = () => {
     const formatOrderType = (str) => {
         if (!str) return '';
         return str
-        .split('_')
-        .map(word => 
-          // Check if the word is 'rts' (case-insensitive check is safer)
-          word.toLowerCase() == 'rts' 
-            ? 'RTS' 
-            : word.charAt(0).toUpperCase() + word.slice(1)
-        )
-        .join(' ');                      // Join with space: "New Order"
-      };
+            .split('_')
+            .map(word =>
+                // Check if the word is 'rts' (case-insensitive check is safer)
+                word.toLowerCase() == 'rts'
+                    ? 'RTS'
+                    : word.charAt(0).toUpperCase() + word.slice(1)
+            )
+            .join(' ');                      // Join with space: "New Order"
+    };
 
     const sortIconClass = isLogisticsReport ? 'ltx-sort-icon' : '';
 
@@ -407,6 +406,14 @@ const Report = () => {
                 text: 'Ninja Van Status',
                 formatter: (_, row) => row?.order?.ninja_van_status || 'N/A',
             },
+            // {
+            //     dataField: 'service_type',
+            //     text: 'Service Type',
+            //     formatter: (_, row) => {
+            //         const type = row?.order?.receiving_address?.service_provider;
+            //         return type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Ninjavan';
+            //     },
+            // },
             {
                 dataField: 'created_at',
                 text: 'Date',
@@ -482,7 +489,6 @@ const Report = () => {
             paymentTypeOptions,
         ]
     );
-
     const onTableChange = async (type, newState) => {
         if (Number(newState.page) === 0) {
             newState.page = Number(newState.page) + 1
@@ -601,7 +607,7 @@ const Report = () => {
                     apiParams.customer_name = params.filters.customer_name.filterVal;
                 }
                 if (params.filters?.order_number?.filterVal) {
-                    apiParams.order_number = params.filters.order_number.filterVal;
+                    apiParams.order_number = params.filters?.order_number?.filterVal;
                 }
                 if (selectedOptions.length > 0) {
                     apiParams.payment_method = selectedOptions;
@@ -615,7 +621,9 @@ const Report = () => {
                 apiParams.sort_by = 'amount';
                 apiParams.sort_order = params.sortOrder;
             }
-
+            if (!isLogisticsReport && selectedOptions.length > 0) {
+                apiParams.payment_method = selectedOptions;
+            }
             apiParams.partner_type = selectedPartnerType;
 
             apiParams.start_time = params.start_time || '07:00:00';
@@ -834,6 +842,7 @@ const Report = () => {
 
                 {/* 2. Controls Toolbar (Optimized Layout) */}
                 <div className="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-3 mb-4">
+                    {/* Left: Status Tabs */}
                     <div className="flex-grow-0">
                         <PaymentFilters
                             activeFilter={activeFilter}
@@ -854,7 +863,10 @@ const Report = () => {
                 <div className="row g-4 mb-4">
                     {statsConfig.map((stat, index) => (
                         <div key={index} className="col-12 col-md-4">
-                            <StatsCard title={stat.title} amount={stat.value || 0} />
+                            <StatsCard
+                                title={stat.title}
+                                amount={stat.value || 0}
+                            />
                         </div>
                     ))}
                 </div>

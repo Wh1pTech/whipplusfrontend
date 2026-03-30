@@ -21,6 +21,20 @@ const apiRequest = async (method, url, data = null, options = {}, cb) => {
     }
 };
 
+const buildTransId32 = () => {
+    try {
+        const cryptoObj = globalThis?.crypto;
+        if (cryptoObj?.getRandomValues) {
+            const bytes = new Uint8Array(16);
+            cryptoObj.getRandomValues(bytes);
+            return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+    } catch (e) { }
+
+    const fallback = `${Date.now()}${Math.random()}`.replace(/\D/g, '');
+    return fallback.padEnd(32, '0').slice(0, 32);
+};
+
 // --- Actions ---
 
 export const createCustomerAction = (payload, cb) =>
@@ -48,10 +62,11 @@ export const createCustomerAddressAction = (payload, cb) => {
         });
 
         return apiRequest('post', '/customer-addresses', { data: formData }, {
-            headers: { 'Content-Type': 'multipart/form-data', 'X-Branch-Id': activeUserId }
+            headers: { 'Content-Type': 'multipart/form-data', 'X-Branch-Id': activeUserId },
+            skipErrorToast: true,
         }, cb);
     }
-    return apiRequest('post', '/customer-addresses', { data: payload }, {}, cb);
+    return apiRequest('post', '/customer-addresses', { data: payload }, { skipErrorToast: true }, cb);
 };
 
 // Invoice Actions
@@ -73,6 +88,16 @@ export const printOrderAirwayInvoiceMultiAction = (payload, cb) =>
 export const printAirwayInvoiceAction = (payload, cb) =>
     apiRequest('post', '/airway-bill-html', { data: payload }, { showToast: true }, cb);
 
+// UPS International Forms PDF (returns Blob)
+export const getUpsInternationalFormsPdfAction = (orderId, cb) =>
+    apiRequest(
+        'get',
+        `/orders/${orderId}/ups-form-pdf`,
+        {},
+        { responseType: 'blob', showToast: false },
+        cb
+    );
+
 // Logistics & Updates
 export const ViewLogisticsCustomersAction = (payload, cb) =>
     apiRequest('get', '/customers', { params: payload }, {}, cb);
@@ -85,3 +110,29 @@ export const updateCustomerTransactionAddressAction = (id, payload, cb) =>
 
 export const createEinvoiceAction = (payload, cb) =>
     apiRequest('post', '/create-einvoice', { data: payload }, { showToast: true }, cb);
+
+/**
+ * UPS Paperless Document: Upload User Created Form(s)
+ *
+ * Backend route: POST /api/ups/paperlessdocuments/{version}/upload
+ */
+export const uploadUPSPaperlessDocumentAction = (payload, options = {}, cb) => {
+    const version = options.version || 'v2';
+    const transId = options.transId || buildTransId32();
+    const transactionSrc = options.transactionSrc || 'ecommercepwa';
+
+    const headers = {
+        transId,
+        transactionSrc,
+        ...(options.shipperNumber ? { ShipperNumber: options.shipperNumber } : {}),
+        ...(options.headers || {}),
+    };
+
+    return apiRequest(
+        'post',
+        `/ups/paperlessdocuments/${version}/upload`,
+        { data: payload },
+        { headers, showToast: false },
+        cb
+    );
+};

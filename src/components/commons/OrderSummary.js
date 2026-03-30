@@ -271,7 +271,16 @@ const OrderSummary = ({
         let payload = {
             payment_method: paymentType,
             customer_id: cartItemsData?.customer?.id || null,
+            order_id: cartItemsData?.order?.id || null,
             e_wallet_label: selectedEwallet
+        }
+        try {
+            const paperlessUploadId = localStorage.getItem('ups_paperless_upload_id');
+            const paperlessCustomerContext = localStorage.getItem('ups_paperless_customer_context');
+            if (paperlessUploadId) payload.paperless_upload_id = Number(paperlessUploadId);
+            if (paperlessCustomerContext) payload.paperless_customer_context = paperlessCustomerContext;
+        } catch (e) {
+            // ignore
         }
 
         setShowPaymentModal(true);
@@ -414,6 +423,9 @@ const OrderSummary = ({
                                     </div>
                                     <div className='text-muted' style={{ fontSize: 12 }}>
                                         {it?.receiving_address?.name ? `Receiver Name: ${it.receiving_address.name}` : ''}
+                                    </div>
+                                    <div className='text-muted' style={{ fontSize: 12 }}>
+                                        {it?.receiving_address?.parcel_weight ? `Parcel Weight: ${it.receiving_address.parcel_weight}` : ''}
                                     </div>
                                     {it.note ? (
                                         <div className='text-muted' style={{ fontSize: 12 }}>- {it.note}</div>

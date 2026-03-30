@@ -27,6 +27,9 @@ import LogisticsTransactionToolbar from "@/components/views/transactions/Logisti
 import LogisticsKpiCard from "@/components/views/transactions/LogisticsKpiCard";
 
 const DEFAULT_PAGE_SIZE = 20;
+// Used by the initial load / sorting merge logic.
+// Keeping it explicit prevents runtime ReferenceErrors.
+const INITIAL_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 const customStyles = {
     control: (styles) => ({
@@ -47,6 +50,7 @@ export default function Transaction() {
     const [loading, setLoading] = useState(true);
     const [disabled, setDisabled] = useState(false);
 
+    // Pagination & Table State
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [perPage, setPerPage] = useState(DEFAULT_PAGE_SIZE);
@@ -92,6 +96,8 @@ export default function Transaction() {
         }
     }, [router.isReady, isLogisticsTx]);
 
+    // --- 1. Centralized Data Fetching ---
+
     const fetchTransactions = useCallback((params) => {
         setLoading(true);
         setDisabled(true);
@@ -124,7 +130,7 @@ export default function Transaction() {
                 apiParams.customer_name = params.filters.customer_name.filterVal;
             }
             if (params.filters?.order_number?.filterVal) {
-                apiParams.order_number = params.filters.order_number.filterVal;
+                apiParams.order_number = params.filters?.order_number?.filterVal;
             }
         }
 
@@ -152,6 +158,8 @@ export default function Transaction() {
     }, [isLogisticsTx, searchDebounced, searchFieldType, toolbarPaymentMethod, perPage]);
 
     const fetchTransactionsRef = useRef(fetchTransactions);
+    // --- 2. Filter Synchronization (The "Brain") ---
+    // Instead of multiple useEffects triggering fetches, we construct the params here.
     useEffect(() => {
         fetchTransactionsRef.current = fetchTransactions;
     }, [fetchTransactions]);
@@ -191,6 +199,25 @@ export default function Transaction() {
         fetchTransactionsRef.current(apiParams);
     }, [paymentStatus, selectedPartnerType, dateFilter, timeFilter, perPage, searchDebounced, searchFieldType, toolbarPaymentMethod, isLogisticsTx]);
 
+    // Initial load with default date range
+    useEffect(() => {
+        if (dateFilter && dateFilter.length === 2) {
+            const newState = {
+                start_date: moment(dateFilter[0]).format('YYYY-MM-DD'),
+                end_date: moment(dateFilter[1]).format('YYYY-MM-DD'),
+                page: 1,
+                sortOrder: 'desc',
+                sortField: 'created_at',
+                sizePerPage: INITIAL_PAGE_SIZE,
+                per_page: INITIAL_PAGE_SIZE,
+                sort_by: 'created_at',
+                sort_order: 'desc'
+            };
+            setCurrentParams(newState);
+        }
+    }, []); // Empty dependency array to run only on mount
+
+    // --- 3. Table Change Handler (Pagination, Sorting, Internal Filters) ---
     const handleTableChange = (type, newState) => {
         if (Number(newState.page) === 0) {
             newState.page = Number(newState.page) + 1;
@@ -304,6 +331,7 @@ export default function Transaction() {
         return str
             .split('_')
             .map(word =>
+                // Check if the word is 'rts' (case-insensitive check is safer)
                 word.toLowerCase() === 'rts'
                     ? 'RTS'
                     : word.charAt(0).toUpperCase() + word.slice(1)
@@ -332,34 +360,64 @@ export default function Transaction() {
         }, {})
     ), []);
 
+    // --- 5. Column Definitions (Memoized) ---
+
+    const sortIcon = isLogisticsTx ? 'ltx-sort-icon' : '';
+
     const columns = useMemo(() => {
-        const sortIcon = isLogisticsTx ? 'ltx-sort-icon' : '';
-        const base = [
+        const maybeOrderFilter = !isLogisticsTx
+            ? textFilter({
+                placeholder: 'Search order...',
+                className: 'form-control form-control-sm',
+            })
+            : undefined;
+
+        const maybeTrackingFilter = !isLogisticsTx
+            ? textFilter({
+                placeholder: 'Search tracking...',
+                className: 'form-control form-control-sm',
+            })
+            : undefined;
+
+        const maybePaymentFilter = !isLogisticsTx
+            ? selectFilter({
+                options: paymentFilterOptions,
+            })
+            : undefined;
+
+        const maybeCustomerFilter = !isLogisticsTx
+            ? textFilter({
+                placeholder: 'Search customer...',
+                className: 'form-control form-control-sm',
+            })
+            : undefined;
+
+        return [
             {
                 dataField: 'id',
                 text: '#',
-                formatter: (_, _i, index) => (page - 1) * perPage + (index + 1)
+                formatter: (_, _i, index) => (page - 1) * perPage + (index + 1),
             },
             {
                 dataField: 'order_type',
                 text: 'Order Type',
-                formatter: (_, row) => formatOrderType(row?.order?.order_type)
+                formatter: (_, row) => formatOrderType(row?.order?.order_type),
             },
             {
                 dataField: 'order_number',
                 text: 'Order Number',
-                ...(isLogisticsTx ? {} : { filter: textFilter({ placeholder: 'Search order...', className: 'form-control form-control-sm' }) }),
-                formatter: (_, row) => row?.order?.order_number
+                ...(maybeOrderFilter ? { filter: maybeOrderFilter } : {}),
+                formatter: (_, row) => row?.order?.order_number,
             },
             {
                 dataField: 'tracking_number',
                 text: 'Tracking Number',
-                ...(isLogisticsTx ? {} : { filter: textFilter({ placeholder: 'Search tracking...', className: 'form-control form-control-sm' }) }),
+                ...(maybeTrackingFilter ? { filter: maybeTrackingFilter } : {}),
                 formatter: (_, row) => {
                     if (row?.status === 'draft') return 'Draft';
                     if (row?.status === 'unpaid') return 'Unpaid';
                     return row?.order?.ninja_order_id;
-                }
+                },
             },
             {
                 dataField: 'amount',
@@ -368,45 +426,54 @@ export default function Transaction() {
                 headerFormatter: (col) => (
                     <span>
                         {col.text}{' '}
-                        <i className={`bi bi-arrow-down-up ${sortIcon}`} style={!isLogisticsTx ? { opacity: 0.5, fontSize: '0.75rem' } : undefined} aria-hidden="true" />
+                        <i
+                            className={`bi bi-arrow-down-up ${sortIcon}`}
+                            aria-hidden="true"
+                        />
                     </span>
                 ),
-                formatter: (_, row) => `RM ${row?.amount}`
+                formatter: (_, row) => `RM ${row?.amount}`,
             },
             {
                 dataField: 'payment_method',
                 text: 'Payment Method',
                 width: '100px',
+                ...(maybePaymentFilter ? { filter: maybePaymentFilter } : {}),
                 formatter: (_, row) => {
                     if (row?.status === 'draft') return 'N/A';
                     if (row?.status === 'unpaid') return 'Unpaid';
-                    return paymentTypeOptions.find(opt => opt.value == row?.payment_method)?.label || 'N/A';
+                    return paymentTypeOptions.find((opt) => opt.value == row?.payment_method)?.label || 'N/A';
                 },
-                ...(isLogisticsTx ? {} : { filter: selectFilter({
-                    options: paymentFilterOptions,
-                }) })
             },
             {
                 dataField: 'customer_name',
                 text: 'Customer Name',
-                ...(isLogisticsTx ? {} : { filter: textFilter({ placeholder: 'Search customer...', className: 'form-control form-control-sm' }) }),
-                formatter: (_, row) => row?.customeraddressshipping_name || ""
+                ...(maybeCustomerFilter ? { filter: maybeCustomerFilter } : {}),
+                formatter: (_, row) => row?.customeraddressshipping_name || '',
             },
             {
                 dataField: 'payment_method_amount',
                 text: 'COD',
-                formatter: (_, row) => parseFloat(row?.order?.payment_method_amount) > 0 ? "Yes" : "No"
+                formatter: (_, row) => (parseFloat(row?.order?.payment_method_amount) > 0 ? 'Yes' : 'No'),
             },
             {
                 dataField: 'store_id',
                 text: 'Store Id',
-                formatter: (_, row) => row?.branch?.store_id ?? "N/A"
+                formatter: (_, row) => row?.branch?.store_id ?? 'N/A',
             },
             {
                 dataField: 'ninja_van_status',
                 text: 'Ninja Van Status',
-                formatter: (_, row) => row?.order?.ninja_van_status || "N/A"
+                formatter: (_, row) => row?.order?.ninja_van_status || 'N/A',
             },
+            // {
+            //     dataField: 'service_type',
+            //     text: 'Service Type',
+            //     formatter: (_, row) => {
+            //         const type = row?.order?.receiving_address?.service_provider;
+            //         return type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Ninjavan';
+            //     },
+            // },
             {
                 dataField: 'created_at',
                 text: 'Date',
@@ -414,16 +481,17 @@ export default function Transaction() {
                 headerFormatter: (col) => (
                     <span>
                         {col.text}{' '}
-                        <i className={`bi bi-arrow-down-up ${sortIcon}`} style={!isLogisticsTx ? { opacity: 0.5, fontSize: '0.75rem' } : undefined} aria-hidden="true" />
+                        <i
+                            className={`bi bi-arrow-down-up ${sortIcon}`}
+                            aria-hidden="true"
+                        />
                     </span>
                 ),
                 formatter: (_, row) => moment(row?.created_at).format('DD/MM/YYYY'),
                 sortFunc: (a, b, order) => {
-                    if (order === 'asc') {
-                        return new Date(a) - new Date(b);
-                    }
+                    if (order === 'asc') return new Date(a) - new Date(b);
                     return new Date(b) - new Date(a);
-                }
+                },
             },
             {
                 text: 'Action',
@@ -439,11 +507,10 @@ export default function Transaction() {
                         handleDeleteOrder={() => handleAction('delete', row)}
                         handleDraftStatusChange={() => handleAction('draftCheckout', row)}
                     />
-                )
-            }
+                ),
+            },
         ];
-        return base;
-    }, [page, disabled, user, pathName, isLogisticsTx, perPage, paymentFilterOptions]);
+    }, [page, disabled, user, pathName, isLogisticsTx, perPage, sortIcon, paymentFilterOptions]);
 
     const overlay = overlayFactory({
         spinner: true,
@@ -540,7 +607,6 @@ export default function Transaction() {
                         />
                     </>
                 )}
-
                 {loading ? (
                     isLogisticsTx ? (
                         <div className="ltx-kpi-grid mb-4">
@@ -579,7 +645,10 @@ export default function Transaction() {
                     <div className="row g-4 mb-4">
                         {statItemsDefault.map((item, index) => (
                             <div key={index} className="col-12 col-md-4">
-                                <StatsCard title={item.title} amount={item.value || 0} />
+                                <StatsCard
+                                    title={item.title}
+                                    amount={item.value || 0}
+                                />
                             </div>
                         ))}
                     </div>

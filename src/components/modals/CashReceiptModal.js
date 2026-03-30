@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setActiveOrderData, setIsCashModalOpen, setOrders } from "@/redux/auth/user.slice";
 import { toast } from "react-toastify";
 import Modal from "react-bootstrap/Modal";
-import { printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
+import { getUpsInternationalFormsPdfAction, printAirwayInvoiceAction, printOrderAirwayInvoiceMultiAction, printOrderInvoiceAction, printOrderThermalInvoiceAction, printOrderThermalInvoiceMultiAction, ViewAddedCartAction } from "../actions";
 
 
 const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder, orders, setEinvoiceReceiptModal }) => {
@@ -15,6 +15,16 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
     const token = localStorage.getItem('auth_token');
     const [orderId, setOrderId] = useState(activeOrderData?.id);
     const [ordersList, setOrdersList] = useState([]);
+    const selectedOrder = allOrders.find(order => order.id == orderId) || activeOrderData;
+    const shippingCountry = selectedOrder?.shipping_address?.country;
+    const receivingCountry = selectedOrder?.receiving_address?.country;
+    const isUPS = selectedOrder?.receiving_address?.service_provider === 'UPS';
+    
+    const showUpsDocsButton =
+      shippingCountry &&
+      receivingCountry &&
+      shippingCountry !== receivingCountry &&
+      isUPS;
 
     const success = () => {
         const modalReferenceElement = document.getElementById('cashReceiptModal');
@@ -241,6 +251,29 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
             }
         })
     }
+
+    const viewUpsInternationalForms = () => {
+        setLoading(true);
+        if (!orderId) {
+            toast.error("Order not selected");
+            setLoading(false);
+            return;
+        }
+
+        getUpsInternationalFormsPdfAction(orderId, (blob, error) => {
+            if (!blob) {
+                setLoading(false);
+                return;
+            }
+            const url = window.URL.createObjectURL(blob);
+            const w = window.open(url, "_blank");
+            if (!w) {
+                toast.error("Popup blocked. Please allow popups to view PDF.");
+            }
+            setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
+            setLoading(false);
+        });
+    };
     
 
     return (
@@ -299,6 +332,11 @@ const CashReceiptModal = ({ isCashModalOpen, setEmailReceiptModal, isSingleOrder
                         {allOrders.find(order => order.id == orderId)?.ninja_order_id && <button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoice()}>Airway</button>}
                         {!isSingleOrder && ordersList.length > 1&&<button type="button" disabled={loading} className=" btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle " style={{ maxWidth: '250px' }} onClick={() => airwayInvoicePrintInvoicemulti()}>Airway (All)</button>}
                     </div>
+                    {showUpsDocsButton && (
+                        <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
+                            <button type="button" disabled={loading} className="btn btn-light flex-fill bg-white px-5 py-3 border  border-light-subtle" style={{ maxWidth: '250px' }} onClick={() => viewUpsInternationalForms()}>UPS Docs (PDF)</button>
+                        </div>
+                    )}
                     <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-4">
 
                         <button type="button" id="completedPaymentRef" className="btn btn-primary flex-fill px-5 py-3" data-bs-dismiss="modal" style={{ maxWidth: '250px' }} onClick={() => cancel()}>Done</button>

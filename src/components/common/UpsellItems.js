@@ -1,12 +1,25 @@
 'use client';
 
 export default function UpsellItems({ transaction }) {
-    const carts = transaction?.order?.carts;
+    // Different APIs may return carts under different keys
+    const carts = transaction?.order?.carts || transaction?.carts;
     if (!carts || carts.length === 0) return null;
 
-    const upsellItems = carts.filter((cart) =>
-        cart.product?.categories?.some((cat) => cat.is_upsell === 1)
-    );
+    const isTruthyUpsell = (v) =>
+        v === 1 || v === '1' || v === true || v === 'true';
+
+    const upsellItems = carts.filter((cart) => {
+        // Preferred: explicit flags on cart/product
+        if (isTruthyUpsell(cart?.is_upsell) || isTruthyUpsell(cart?.product?.is_upsell)) {
+            return true;
+        }
+
+        // Fallback: categories array
+        return (
+            cart?.product?.categories?.some((cat) => isTruthyUpsell(cat?.is_upsell)) ||
+            false
+        );
+    });
 
     if (upsellItems.length === 0) return null;
 
@@ -47,7 +60,7 @@ export default function UpsellItems({ transaction }) {
                                 </td>
                                 <td className="ltxd-upsell-td-num">
                                     <span className="ltxd-upsell-amount">
-                                        RM {parseFloat(cart.amount).toFixed(2)}
+                                        RM {parseFloat(cart.amount ?? cart.total ?? cart.price ?? 0).toFixed(2)}
                                     </span>
                                 </td>
                             </tr>
