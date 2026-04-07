@@ -185,9 +185,9 @@ const OrderSummary = () => {
     };
 
     return (
-        <div style={{ 
-            height: 'calc(100vh - 100px)', 
-            overflow: 'hidden', 
+        <div style={{
+            height: 'calc(100vh - 100px)',
+            overflow: 'hidden',
             position: 'relative',
             width: '100%'
         }}>
@@ -195,8 +195,8 @@ const OrderSummary = () => {
                 <button className='btn btn-danger me-4' onClick={() => Router.push(`/logistics/menu/${categorySlug}/receiver-detail`)}> <i className="bi bi-arrow-left mx-1"></i>Back</button>
                 <p className='my-auto fs-18 fw-semibold'>New Order</p>
             </div>
-            <div style={{ 
-                height: 'calc(100% - 60px)', 
+            <div style={{
+                height: 'calc(100% - 60px)',
                 overflow: 'auto',
                 width: '100%',
                 paddingRight: '17px', // Compensate for scrollbar width
@@ -296,9 +296,9 @@ const OrderSummary = () => {
                         <div className="mb-3 row">
                             <label htmlFor="parcel_weight" className="col-sm-4 col-form-label  fs-16">Weight</label>
                             <div className="col-sm-8">
-                                <input readOnly type="number" 
-                                 onWheel={(e) => e.preventDefault()} // scroll disable
-                                name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
+                                <input readOnly type="number"
+                                    onWheel={(e) => e.preventDefault()} // scroll disable
+                                    name="parcel_weight" value={Math.ceil(formik.values.parcel_weight)} className={`form-control p-2 ${formik.errors.parcel_weight && formik.touched.parcel_weight && "error"}`} id="parcel_weight" placeholder="Insert weight" onChange={formik.handleChange} />
                                 {formik.errors.parcel_weight && formik.touched.parcel_weight && (
                                     <p className=" text-danger">{formik.errors.parcel_weight}</p>
                                 )}
@@ -508,7 +508,7 @@ const OrderSummary = () => {
                                 )}
                             </div>
                         </div>
-                        
+
                         {activeOrderData?.apply_sg_sst && <div className="mb-3 row ">
                             <label htmlFor="sg_tax" className="col-sm-3 col-form-label  fs-16">GST {user?.branch?.sg_tax}%</label>
                             <div className="col-sm-9">

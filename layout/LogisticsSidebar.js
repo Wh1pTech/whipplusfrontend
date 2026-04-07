@@ -1,11 +1,18 @@
 import { LogoutAction, profile } from "@/components/actions";
+import { getSelectedPort, selectECRPort } from "@/components/actions/ECRActions";
 import { ROLE } from "@/components/constants/AppConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import LoginAsModal from "@/components/modals/LoginAsModal";
 import PosClosingCashModal from "@/components/modals/PosClosingCashModal";
+import PortSelectionModal from "@/components/modals/PortSelectionModal";
 import can from "@/components/store/can";
+import { useUnreadNotificationCount } from "@/components/hooks/useUnreadNotificationCount";
+
+/** Served from /public — place file at public/assets/newdesign/Whip-logo-white 3.png */
+const WHIP_LOGO_WHITE_SRC = "/assets/newdesign/Whip-logo-white%203.png";
 
 const LogisticsSidebar = ({ userData }) => {
     let router = useRouter();
@@ -13,13 +20,34 @@ const LogisticsSidebar = ({ userData }) => {
     const [showAttendanceMenu, setShowAttendanceMenu] = useState(false);
     const [showLoginAsModal, setShowLoginAsModal] = useState(false);
     const [showClosingModal, setShowClosingModal] = useState(false);
+    const [showPortModal, setShowPortModal] = useState(false);
+    const [selectedPort, setSelectedPort] = useState(null);
     const pathName = router.asPath;
+    const isLogisticsCustomersAll =
+        router.pathname === "/logistics/customers" &&
+        router.query.usersData === "all" &&
+        router.query.loginAs !== "true";
+    const isLogisticsCustomerView = router.pathname === "/logistics/customers/view/[id]";
+    const isLogisticsTransactionPage =
+        router.pathname === "/logistics/transaction" ||
+        router.pathname === "/logistics/transaction/[id]";
+    const isLogisticsReportPage =
+        router.pathname === "/logistics/report" ||
+        router.pathname === "/logistics/report/[id]";
+    const isLogisticsPosHeader =
+        isLogisticsCustomersAll ||
+        isLogisticsCustomerView ||
+        isLogisticsTransactionPage ||
+        isLogisticsReportPage;
     const dispatch = useDispatch();
     const user = useSelector(state => state.data.user);
     const token = localStorage.getItem('auth_token');
     const notAccessibleMenu = localStorage.getItem('active_user_id');
 
     const [usersData, setUsersData] = useState(userData || user);
+    const unreadNotificationCount = useUnreadNotificationCount({
+        enabled: usersData != null && usersData?.role !== ROLE.SUPERADMIN,
+    });
 
     useEffect(() => {
         if (router.query.usersData && pathName.match('/customers') && !(pathName.match('/logistics/customers?loginAs=true'))) {
@@ -43,6 +71,67 @@ const LogisticsSidebar = ({ userData }) => {
             LogoutAction(dispatch);
         }
     }, [token]);
+
+    // Port checking functions
+    const checkSelectedPort = () => {
+        try {
+            getSelectedPort((response, error) => {
+                if (error) {
+                    // API error - show toast notification
+                    // toast.error(error.message || 'Failed to connect to ECR API. Please check terminal connection.');
+                    return;
+                }
+
+                if (response && response.selected_port && response.is_configured) {
+                    // Port is already selected, test it
+                    testPort(response.selected_port)
+                }
+            })
+        } catch (error) {
+            console.error('Error in checkSelectedPort:', error);
+            toast.error('Failed to check terminal port. Please check terminal connection.');
+        }
+    }
+
+    const testPort = (port) => {
+        selectECRPort({ port: port }, (response, error) => {
+            if (error) {
+                // Port test failed - show toast
+                // toast.error(error.message || 'Port test failed. Please select a new port.');
+                return;
+            }
+
+            if (response && response.status === 'success') {
+                setSelectedPort(port)
+            }
+        })
+    }
+
+    // Check port on page reload, not on component render
+    useEffect(() => {
+        // Only run on client side
+        if (typeof window === 'undefined') return;
+
+        // Check if this is a page reload
+        try {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if (navigation && navigation.type === 'reload') {
+                // Only run on actual page reload
+                // Use setTimeout to ensure this runs after component is mounted
+                setTimeout(() => {
+                    try {
+                        checkSelectedPort();
+                    } catch (error) {
+                        console.error('Error in checkSelectedPort:', error);
+                        toast.error('Failed to check terminal port. Please check terminal connection.');
+                    }
+                }, 100);
+            }
+        } catch (error) {
+            console.error('Error checking selected port:', error);
+            toast.error('Failed to check terminal port. Please check terminal connection.');
+        }
+    }, []);
 
     const showMenuOptions = () => {
         if (usersData && (!usersData?.parent_branch_id || (usersData?.parent_branch_id == usersData?.branch_id))) {
@@ -81,12 +170,40 @@ const LogisticsSidebar = ({ userData }) => {
     }, [showLoginAsModal]);
     return (
         <div>
-            <div className=" position-fixed w-100 bg-white z-3" >
-                <div className="d-flex flex-row gap-3 align-items-center ">
-                    <i className="bi bi-list fs-3 text-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"></i>
-                    <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData ? usersData?.branch?.business_name : usersData?.name}</div>
-
-                    {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
+            <div
+                className={`position-fixed w-100 ${isLogisticsPosHeader ? "logistics-pos-header-shell" : "bg-white z-3"}`}
+            >
+                <div className={`d-flex flex-row align-items-center ${isLogisticsPosHeader ? "logistics-pos-topbar" : "gap-3"}`}>
+                    <i
+                        className={`bi bi-list ${isLogisticsPosHeader ? "logistics-pos-hamburger" : "fs-3 text-primary"}`}
+                        role="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#offcanvasScrolling"
+                        aria-controls="offcanvasScrolling"
+                    />
+                    {isLogisticsPosHeader ? (
+                        <>
+                            <div className="logistics-pos-brand">
+                                <div className="logistics-pos-logo" aria-hidden="true">
+                                    <img
+                                        src={WHIP_LOGO_WHITE_SRC}
+                                        alt=""
+                                        className="logistics-pos-logo-img"
+                                    />
+                                </div>
+                                <p className="logistics-pos-title mb-0">
+                                    <span className="logistics-pos-title-bold">POS </span>
+                                    <span className="logistics-pos-title-semibold"> Logistic</span>
+                                    <span className="logistics-pos-title-rest"> System</span>
+                                </p>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className=" fs-30 fw-semibold text-primary pb-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">{usersData ? usersData?.branch?.business_name : usersData?.name}</div>
+                            {Router.asPath.match(/^\/logistics\/menu\/(.+)$/) && <button className='ms-auto btn btn-danger mx-4' onClick={() => router.push('/logistics/menu')}>Dashboard</button>}
+                        </>
+                    )}
                 </div>
                 <div className="offcanvas  offcanvas-start logistics-sidebar" data-bs-scroll="false" data-bs-backdrop="true" tabIndex="-1" id="offcanvasScrolling" aria-labelledby="offcanvasScrollingLabel">
                     {/* <div className="offcanvas-header pb-0 w-100" data-bs-dismiss="offcanvas" aria-label="Close">
@@ -160,21 +277,28 @@ const LogisticsSidebar = ({ userData }) => {
                             </>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <span onClick={() => Router.push('/logistics/notification')} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/logistics/notification') && "active"}`}>
-                                    <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                                    <div className="position-relative">
+                                        <i className="fs-4 bi bi-bell me-2"></i>
+                                        {unreadNotificationCount > 0 && (
+                                            <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: "0.65rem", minWidth: "1.1rem" }}>
+                                                {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                                            </span>
+                                        )}
+                                    </div>
                                     <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
                             </li>
                             {(() => {
                                 if (!can('access', 'access attendance')) {
                                     return null;
                                 }
-                                
+
                                 const branchAttendanceEnabled = usersData?.branch?.attendance_enabled ?? true;
                                 if (usersData?.branch_id && !branchAttendanceEnabled) {
                                     return null;
                                 }
-                                
+
                                 const isAdminUser = can('access', 'switch attendance on off') && can('access', 'view branch attendance');
-                                
+
                                 if (isAdminUser) {
                                     return (
                                         <li className="nav-item w-100">
@@ -229,6 +353,14 @@ const LogisticsSidebar = ({ userData }) => {
                                     <div className="ms-1 my-auto  d-sm-inline">Settings</div></span>
                             </li>}
                             <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
+                                <span onClick={() => setShowPortModal(true)} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row`}>
+                                    <div> <i className={`fs-4 bi ${selectedPort ? 'bi-check-circle-fill text-success' : 'bi-exclamation-triangle-fill text-warning'} me-2`}></i></div>
+                                    <div className="ms-1 my-auto d-sm-inline">
+                                        Terminal Port {selectedPort && <span className="small text-muted">({selectedPort})</span>}
+                                    </div>
+                                </span>
+                            </li>
+                            <li className="nav-item w-100" data-bs-dismiss="offcanvas" aria-label="Close">
                                 <a href="https://wa.me/+60173418030" target="_blank" rel="noopener noreferrer" className="cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row">
                                     <div> <i className="fs-4 bi bi-whatsapp me-2"></i></div>
                                     <div className="ms-1 my-auto  d-sm-inline">Support</div>
@@ -251,6 +383,14 @@ const LogisticsSidebar = ({ userData }) => {
             </div >
             {showLoginAsModal && <LoginAsModal show={showLoginAsModal} onClose={() => setShowLoginAsModal(false)} />}
             {showClosingModal && <PosClosingCashModal show={showClosingModal} onClose={() => setShowClosingModal(false)} data={localStorage.getItem('pos_balance') ? JSON.parse(localStorage.getItem('pos_balance')) : {}} />}
+            {showPortModal && <PortSelectionModal
+                show={showPortModal}
+                onClose={() => setShowPortModal(false)}
+                onPortSelected={(port) => {
+                    setSelectedPort(port);
+                    setShowPortModal(false);
+                }}
+            />}
         </div>
 
     )

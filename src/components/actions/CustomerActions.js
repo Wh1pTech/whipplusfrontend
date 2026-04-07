@@ -1,244 +1,87 @@
 import axios from "../api/axios";
 import { toast } from "react-toastify";
 
-export const createCustomerAction=(payload,cb) => {
+/**
+ * Helper to handle all API requests consistently.
+ * This removes the need for repetitive .then().catch() blocks.
+ */
+const apiRequest = async (method, url, data = null, options = {}, cb) => {
+    try {
+        const response = await axios({ method, url, ...data, ...options });
 
-    axios.post('/check-or-create-customer',payload)
-        .then((response) => {
-            if (response) {
-                // toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-
-export const deleteCustomerAction=(id,cb) => {
-    axios.delete(`/customers/${id}`)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
+        // Handle success toasts if the backend provides a message
+        if (response.data?.message && options.showToast !== false) {
+            toast.success(response.data.message);
         }
-        )
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
 
-
-export const getCustomerAddressByPhoneAction=(payload,cb) => {
-
-    axios.get('/customer-addresses-by-phone',{ params: payload })
-        .then((response) => {
-            if (response) {
-                // toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-export const customerProfileAction=(id,cb) => {
-    axios.get(`/customers/${id}`)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err profile",err);
-            return cb(null,err);
-        })
-}
-
-export const customerAddressSummaryAction=(cb) => {
-    axios.get('/customer-addresses-pending')
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err profile",err);
-            return cb(null,err);
-        })
-}
-export const createCustomerAddressAction=(payload,cb) => {
-    if (payload.address_type=="shipping") {
-        let formData=new FormData();
-        const activeUserId = localStorage.getItem('active_user_id') || "";
-        Object.keys(payload).forEach(key => {
-            if (key!=="items") {
-                formData.append(key,payload[key]);
-            } else {
-                formData.append(key,JSON.stringify(payload[key]));
-            }
-        });
-        axios.post('/customer-addresses',formData,{
-            headers: {
-                'Content-Type': 'multipart/form-data',
-                'X-Branch-Id': activeUserId
-            }
-        })
-            .then((response) => {
-                if (response) {
-                    // toast.success(response.data.message);
-                    return cb(response.data);
-                }
-            })
-            .catch(err => {
-                console.log("err ",err);
-                return cb(null,err);
-            })
-    } else {
-        axios.post('/customer-addresses',payload)
-            .then((response) => {
-                if (response) {
-                    return cb(response.data);
-                }
-            })
-            .catch(err => {
-                console.log("err ",err);
-                return cb(null,err);
-            })
+        return cb ? cb(response.data) : response.data;
+    } catch (err) {
+        console.error(`Error in API ${url}:`, err);
+        return cb ? cb(null, err) : Promise.reject(err);
     }
 };
-export const sendCustomerInvoiceAction=(payload,cb) => {
 
-    axios.post('/send-invoice',payload)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-export const printOrderInvoiceAction=(payload,cb) => {
+// --- Actions ---
 
-    axios.post('/invoice-html',payload)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-export const printOrderThermalInvoiceAction=(payload,cb) => {
+export const createCustomerAction = (payload, cb) =>
+    apiRequest('post', '/check-or-create-customer', { data: payload }, {}, cb);
 
-    axios.post('/send-thermal-invoice',payload)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-export const printOrderThermalInvoiceMultiAction=(payload,cb) => {
+export const deleteCustomerAction = (id, cb) =>
+    apiRequest('delete', `/customers/${id}`, {}, { showToast: true }, cb);
 
-    axios.post('/thermal-invoice-multi',payload)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-export const printOrderAirwayInvoiceMultiAction=(payload,cb) => {
+export const getCustomerAddressByPhoneAction = (payload, cb) =>
+    apiRequest('get', '/customer-addresses-by-phone', { params: payload }, {}, cb);
 
-    axios.post('/airway-bill-multi',payload)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-};
-export const printAirwayInvoiceAction=(payload,cb) => {
+export const customerProfileAction = (id, cb) =>
+    apiRequest('get', `/customers/${id}`, {}, {}, cb);
 
-    axios.post('/airway-bill-html',payload)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
+export const customerAddressSummaryAction = (cb) =>
+    apiRequest('get', '/customer-addresses-pending', {}, {}, cb);
+
+export const createCustomerAddressAction = (payload, cb) => {
+    if (payload.address_type === "shipping") {
+        const formData = new FormData();
+        const activeUserId = localStorage.getItem('active_user_id') || "";
+
+        Object.keys(payload).forEach(key => {
+            formData.append(key, key === "items" ? JSON.stringify(payload[key]) : payload[key]);
+        });
+
+        return apiRequest('post', '/customer-addresses', { data: formData }, {
+            headers: { 'Content-Type': 'multipart/form-data', 'X-Branch-Id': activeUserId }
+        }, cb);
+    }
+    return apiRequest('post', '/customer-addresses', { data: payload }, {}, cb);
 };
 
-export const ViewLogisticsCustomersAction=(payload,cb) => {
-    axios.get('/customers',{ params: payload })
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const ViewLogisticsCustomerAction=(id,cb) => {
-    axios.get(`/customers/${id}`)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            cb(null,err);
-        })
-}
-export const updateCustomerTransactionAddressAction=(id,payload,cb) => {
-    axios.put(`/customer-addresses/${id}`,payload)
-        .then((response) => {
-            if (response) {
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ",err);
-            return cb(null,err);
-        })
-}
-export const createEinvoiceAction=(payload,cb) => {
-    axios.post('/create-einvoice', payload)
-        .then((response) => {
-            if (response) {
-                toast.success(response.data.message);
-                return cb(response.data);
-            }
-        })
-        .catch(err => {
-            console.log("err ", err);
-            return cb(null, err);
-        })
-}
+// Invoice Actions
+export const sendCustomerInvoiceAction = (payload, cb) =>
+    apiRequest('post', '/send-invoice', { data: payload }, { showToast: true }, cb);
+
+export const printOrderInvoiceAction = (payload, cb) =>
+    apiRequest('post', '/invoice-html', { data: payload }, { showToast: true }, cb);
+
+export const printOrderThermalInvoiceAction = (payload, cb) =>
+    apiRequest('post', '/send-thermal-invoice', { data: payload }, {}, cb);
+
+export const printOrderThermalInvoiceMultiAction = (payload, cb) =>
+    apiRequest('post', '/thermal-invoice-multi', { data: payload }, {}, cb);
+
+export const printOrderAirwayInvoiceMultiAction = (payload, cb) =>
+    apiRequest('post', '/airway-bill-multi', { data: payload }, {}, cb);
+
+export const printAirwayInvoiceAction = (payload, cb) =>
+    apiRequest('post', '/airway-bill-html', { data: payload }, { showToast: true }, cb);
+
+// Logistics & Updates
+export const ViewLogisticsCustomersAction = (payload, cb) =>
+    apiRequest('get', '/customers', { params: payload }, {}, cb);
+
+export const ViewLogisticsCustomerAction = (id, cb) =>
+    apiRequest('get', `/customers/${id}`, {}, {}, cb);
+
+export const updateCustomerTransactionAddressAction = (id, payload, cb) =>
+    apiRequest('put', `/customer-addresses/${id}`, { data: payload }, {}, cb);
+
+export const createEinvoiceAction = (payload, cb) =>
+    apiRequest('post', '/create-einvoice', { data: payload }, { showToast: true }, cb);

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Select from 'react-select';
 import { toast } from 'react-toastify';
+import { ItemsDisplay, ItemsEditor } from './ItemsEditor';
 
 // --- 1. Reusable Layout Components ---
 
@@ -15,7 +16,9 @@ const InfoRow = ({ label, value }) => (
     </div>
 );
 
-const FormInput = ({ label, name, formik, readOnly }) => (
+const FormInput = ({ label, name, formik, readOnly }) => {
+    const locked = Boolean(readOnly);
+    return (
     <div className="form-group row mb-3">
         <label className="col-sm-3 col-form-label text-secondary">{label}</label>
         <div className="col-sm-9">
@@ -24,29 +27,37 @@ const FormInput = ({ label, name, formik, readOnly }) => (
                 name={name}
                 id={name}
                 className={`form-control ${formik.errors[name] && formik.touched[name] ? 'is-invalid' : ''}`}
-                value={formik.values[name] || ''}
+                value={formik.values[name] ?? ''}
                 onChange={formik.handleChange}
-                readOnly={readOnly}
+                {...(locked ? { readOnly: true } : {})}
             />
             {formik.errors[name] && formik.touched[name] && (
                 <div className="invalid-feedback">{formik.errors[name]}</div>
             )}
         </div>
     </div>
-);
+    );
+};
 
-const FormSelect = ({ label, name, options, formik, isDisabled, styles }) => (
+const FormSelect = ({ label, name, options, formik, isDisabled, styles }) => {
+    const selectStyles = {
+        ...styles,
+        menuPortal: (base) => ({ ...base, zIndex: 10050 }),
+    };
+    return (
     <div className="form-group row mb-3">
         <label className="col-sm-3 col-form-label text-secondary">{label}</label>
         <div className="col-sm-9">
             <Select
-                isDisabled={isDisabled}
-                styles={styles}
+                isDisabled={Boolean(isDisabled)}
+                styles={selectStyles}
+                menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                menuPosition="fixed"
                 name={name}
                 className={formik.errors[name] && formik.touched[name] ? "is-invalid" : ""}
                 placeholder={`Select ${label}`}
-                value={options.find(e => e.value == formik.values[name])}
-                onChange={(e) => formik.setFieldValue(name, e.value)}
+                value={options?.find((e) => String(e.value) === String(formik.values[name])) ?? null}
+                onChange={(e) => formik.setFieldValue(name, e?.value ?? '')}
                 options={options}
             />
             {formik.errors[name] && formik.touched[name] && (
@@ -54,9 +65,12 @@ const FormSelect = ({ label, name, options, formik, isDisabled, styles }) => (
             )}
         </div>
     </div>
-);
+    );
+};
 
-const FormTextarea = ({ label, name, formik, readOnly, rows = 3 }) => (
+const FormTextarea = ({ label, name, formik, readOnly, rows = 3 }) => {
+    const locked = Boolean(readOnly);
+    return (
     <div className="form-group row mb-3">
         <label className="col-sm-3 col-form-label text-secondary">{label}</label>
         <div className="col-sm-9">
@@ -67,14 +81,16 @@ const FormTextarea = ({ label, name, formik, readOnly, rows = 3 }) => (
                 className={`form-control ${formik.errors[name] && formik.touched[name] ? 'is-invalid' : ''}`}
                 value={formik.values[name] || ''}
                 onChange={formik.handleChange}
-                readOnly={readOnly}
+                {...(locked ? { readOnly: true } : {})}
             />
             {formik.errors[name] && formik.touched[name] && (
                 <div className="invalid-feedback">{formik.errors[name]}</div>
             )}
         </div>
     </div>
-);
+    );
+};
+
 
 // --- 2. Main Component ---
 
@@ -86,7 +102,8 @@ export default function AddressDetails({
     stateOptions, 
     CountryOptions, 
     stateOptions2, 
-    customStyles 
+    customStyles,
+    variant = '',
 }) {
     if (!showAddress) return null;
 
@@ -224,65 +241,86 @@ export default function AddressDetails({
         }
     };
 
+    const isPos = variant === 'pos';
+    const rowClass = isPos ? 'ltxd-address-columns' : 'd-flex flex-wrap justify-content-between mt-3';
+    const colClass = isPos ? 'ltxd-address-col' : 'col-md-5';
+
     return (
-        <div>
+        <div className={isPos ? 'ltxd-address-details' : ''}>
             <form onSubmit={formik.handleSubmit}>
-                <div className='d-flex flex-wrap justify-content-between mt-3'>
+                <div className={rowClass}>
                     
                     {/* --- Column 1: Shipping Address (Read Only) --- */}
-                    <div className='col-md-5'>
-                        <h5 className='mb-3 border-bottom pb-2'>Shipping Address</h5>
-                        <InfoRow label="Name" value={shipping.name} />
-                        <InfoRow label="Phone Number" value={shipping.mobile_number} />
-                        <InfoRow label="Email" value={shipping.email} />
-                        <InfoRow label="Address 1" value={shipping.street_name} />
-                        <InfoRow label="Address 2" value={shipping.street_name_2} />
-                        <InfoRow label="Area" value={shipping.area} />
-                        <InfoRow label="City" value={shipping.city} />
-                        <InfoRow label="Postcode" value={shipping.postcode} />
-                        <InfoRow label="State" value={stateOptions?.find(item => item.value === shipping.state)?.label || shipping.state} />
-                        <InfoRow label="Country" value={CountryOptions?.find(item => item.value === shipping.country)?.label || shipping.country} />
+                    <div className={colClass}>
+                        {isPos ? (
+                            <div className="ltxd-subhead ltxd-subhead--ship">Shipping Details</div>
+                        ) : (
+                            <h5 className='mb-3 border-bottom pb-2'>Shipping Address</h5>
+                        )}
+                        <div className={isPos ? 'ltxd-address-fields-grid' : ''}>
+                            <InfoRow label="Name" value={shipping.name} />
+                            <InfoRow label="Email Address" value={shipping.email} />
+                            <InfoRow label="Phone Number" value={shipping.mobile_number} />
+                            <InfoRow label="Address 1" value={shipping.street_name} />
+                            <InfoRow label="Address 2" value={shipping.street_name_2} />
+                            <InfoRow label="Area" value={shipping.area} />
+                            <InfoRow label="City" value={shipping.city} />
+                            <InfoRow label="Postcode" value={shipping.postcode} />
+                            <InfoRow label="State" value={stateOptions?.find(item => item.value === shipping.state)?.label || shipping.state} />
+                            <InfoRow label="Country" value={CountryOptions?.find(item => item.value === shipping.country)?.label || shipping.country} />
+                        </div>
                     </div>
 
                     {/* --- Column 2: Receiver Address (Form) --- */}
-                    <div className='col-md-5'>
-                        <h5 className='mb-3 border-bottom pb-2'>Receiver Address</h5>
-                        <FormInput label="Name" name="name" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="Phone Number" name="mobile_number" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="Email" name="email" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="Address 1" name="street_name" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="Address 2" name="street_name_2" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="Area" name="area" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="City" name="city" formik={formik} readOnly={!editAddress} />
-                        <FormInput label="Postcode" name="postcode" formik={formik} readOnly={!editAddress} />
-                        
-                        <FormSelect 
-                            label="State" 
-                            name="state" 
-                            options={stateOptions2} 
-                            formik={formik} 
-                            isDisabled={!editAddress} 
-                            styles={customStyles} 
-                        />
-                        <FormSelect 
-                            label="Country" 
-                            name="country" 
-                            options={CountryOptions} 
-                            formik={formik} 
-                            isDisabled={!editAddress} 
-                            styles={customStyles} 
-                        />
+                    <div className={colClass}>
+                        {isPos ? (
+                            <div className="ltxd-subhead ltxd-subhead--recv">Receiver Details</div>
+                        ) : (
+                            <h5 className='mb-3 border-bottom pb-2'>Receiver Address</h5>
+                        )}
+                        <div className={isPos ? 'ltxd-address-fields-grid' : ''}>
+                            <FormInput label="Name" name="name" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="Email Address" name="email" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="Phone Number" name="mobile_number" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="Address 1" name="street_name" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="Address 2" name="street_name_2" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="Area" name="area" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="City" name="city" formik={formik} readOnly={!editAddress} />
+                            <FormInput label="Postcode" name="postcode" formik={formik} readOnly={!editAddress} />
+                            <FormSelect
+                                label="State"
+                                name="state"
+                                options={stateOptions2}
+                                formik={formik}
+                                isDisabled={!editAddress}
+                                styles={customStyles}
+                            />
+                            <FormSelect
+                                label="Country"
+                                name="country"
+                                options={CountryOptions}
+                                formik={formik}
+                                isDisabled={!editAddress}
+                                styles={customStyles}
+                            />
+                        </div>
                     </div>
                 </div>
 
             {/* --- Declaration Form Section --- */}
             {shouldShowDeclarationForm() ? (
-                <div className='mt-5 mb-4'>
-                    <div className="card shadow-sm">
-                        <div className="card-header bg-primary text-white">
-                            <h5 className='mb-0'>Declaration Form</h5>
-                        </div>
-                        <div className="card-body">
+                <div className={isPos ? 'mt-4 mb-0' : 'mt-5 mb-4'}>
+                    <div className={isPos ? 'ltxd-declaration-pos' : 'card shadow-sm'}>
+                        {isPos ? (
+                            <h3 className="ltxd-declaration-title">Declaration Form</h3>
+                        ) : (
+                            <>
+                                <div className="card-header bg-primary text-white">
+                                    <h5 className='mb-0'>Declaration Form</h5>
+                                </div>
+                            </>
+                        )}
+                        <div className={isPos ? '' : 'card-body'}>
                             <div className="row">
                                     <div className="col-md-6">
                                         {editAddress ? (
@@ -405,6 +443,22 @@ export default function AddressDetails({
                                                 </div>
                                             </div>
                                         )}
+                                    </div>
+                                </div>
+                                
+                                {/* Items Section */}
+                                <div className="row mt-3">
+                                    <div className="col-12">
+                                        <div className="form-group">
+                                            <label className="col-sm-12 col-form-label text-secondary fw-bold mb-2">Items</label>
+                                            <div className="col-sm-12">
+                                                {editAddress ? (
+                                                    <ItemsEditor formik={formik} />
+                                                ) : (
+                                                    <ItemsDisplay items={declaration.items} />
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 

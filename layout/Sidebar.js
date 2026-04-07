@@ -2,16 +2,20 @@ import { ROLE } from "@/components/constants/AppConstant";
 import Router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { useUnreadNotificationCount } from "@/components/hooks/useUnreadNotificationCount";
 import can from "@/components/store/can";
 
 const Sidebar = ({ setShow, show, userData }) => {
     const [showMenu, setShowMenu] = useState(false);
+    const [showNotificationMenu, setShowNotificationMenu] = useState(false);
     const [showAttendanceMenu, setShowAttendanceMenu] = useState(false);
     let router = useRouter();
     const pathName = router.asPath;
     const user = useSelector(state => state.data.user);
     const [usersData, setUsersData] = useState(userData || user);
-
+    const unreadNotificationCount = useUnreadNotificationCount({
+        enabled: usersData != null && usersData?.role !== ROLE.SUPERADMIN,
+    });
 
     useEffect(() => {
         if (user) {
@@ -27,6 +31,12 @@ const Sidebar = ({ setShow, show, userData }) => {
             setShowAttendanceMenu(true);
         }
     }, [router, pathName]);
+
+    useEffect(() => {
+        if (pathName.match('/newnotifications')) {
+            setShowNotificationMenu(true);
+        }
+    }, [pathName]);
 
 
     return (
@@ -142,11 +152,49 @@ const Sidebar = ({ setShow, show, userData }) => {
                         </li>}
                         <li className="nav-item w-100">
                             <span onClick={() => {
-                                if (router.asPath != '/notification')
+                                if (usersData?.role == ROLE.SUPERADMIN) {
+                                    setShowNotificationMenu(!showNotificationMenu);
+                                } else if (router.asPath != '/notification') {
                                     router.push('/notification');
-                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${!!pathName.match('/notification') && "active"}`}>
-                                <div> <i className="fs-4 bi bi-bell me-2"></i></div>
+                                }
+                            }} className={`cursor-pointer nav-link align-middle px-2 fs-14 d-flex flex-row ${(!!pathName.match('/notification') || !!pathName.match('/newnotifications')) && "active"}`}>
+                                <div className="position-relative">
+                                    <i className="fs-4 bi bi-bell me-2"></i>
+                                    {unreadNotificationCount > 0 && (
+                                        <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: "0.65rem", minWidth: "1.1rem" }}>
+                                            {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                                        </span>
+                                    )}
+                                </div>
                                 <div className="ms-1 my-auto d-sm-inline">Notification</div></span>
+                            {usersData?.role == ROLE.SUPERADMIN && showNotificationMenu && (
+                                <ul className="my-3">
+                                    <li className="mb-2">
+                                        <span onClick={() => {
+                                            if (router.asPath != '/newnotifications/groups')
+                                                router.push('/newnotifications/groups');
+                                        }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/newnotifications/groups') && "active"}`}>
+                                            User Groups
+                                        </span>
+                                    </li>
+                                    <li className="mb-2">
+                                        <span onClick={() => {
+                                            if (router.asPath != '/newnotifications/send')
+                                                router.push('/newnotifications/send');
+                                        }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/newnotifications/send') && "active"}`}>
+                                            Send Notification
+                                        </span>
+                                    </li>
+                                    <li className="mb-2">
+                                        <span onClick={() => {
+                                            if (router.asPath != '/newnotifications/sent')
+                                                router.push('/newnotifications/sent');
+                                        }} className={`nav-link align-middle px-2 fs-14 cursor-pointer d-flex flex-row ${!!pathName.match('/newnotifications/sent') && "active"}`}>
+                                           All Notifications
+                                        </span>
+                                    </li>
+                                </ul>
+                            )}
                         </li>
                         {(() => {
                             if (!can('access', 'access attendance')) {

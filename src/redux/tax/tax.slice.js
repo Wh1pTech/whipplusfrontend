@@ -55,7 +55,11 @@ const initialState = {
         tax_percentage: '',
         tax_name: '',
         description: '',
-        is_active: true
+        is_active: true,
+        rule_type: '',
+        threshold_value: '',
+        custom_duties_percentage: '',
+        custom_duties_threshold: ''
     },
     
     // Error handling
@@ -137,16 +141,21 @@ const taxSlice = createSlice({
         },
         openEditModal: (state, action) => {
             const tax = action.payload;
+            console.log('*******tax', tax);
             state.showModal = true;
             state.modalMode = 'edit';
             state.editingTax = tax;
             state.formData = {
                 country_code: tax.country_code,
                 country_name: tax.country_name,
-                tax_percentage: tax.tax_percentage,
+                tax_percentage: tax.tax_percentage || '',
                 tax_name: tax.tax_name || '',
                 description: tax.description || '',
-                is_active: tax.is_active
+                is_active: tax.is_active,
+                rule_type: tax.rule_type || '',
+                threshold_value: tax.threshold_value || '',
+                custom_duties_percentage: tax.custom_duties_percentage !== null && tax.custom_duties_percentage !== undefined ? tax.custom_duties_percentage : '',
+                custom_duties_threshold: tax.custom_duties_threshold !== null && tax.custom_duties_threshold !== undefined ? tax.custom_duties_threshold : ''
             };
         },
         closeModal: (state) => {

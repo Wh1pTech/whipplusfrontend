@@ -5,7 +5,7 @@ const ReportDetailsPage = dynamic(() => import("../../../components/views/report
 const ReportDetails = () => {
 
     return (
-        <div className=" py-3">
+        <div className="p-0">
             <ReportDetailsPage />
         </div>
     );

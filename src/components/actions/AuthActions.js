@@ -288,7 +288,7 @@ export const registerDevice = (payload, cb) => {
 // NinjaVan OAuth Integration Functions
 export const getNinjaVanOAuthRedirect = (cb) => {
     // Get the current domain for callback URLs
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const baseUrl = Router.origin;
     const successUrl = `${baseUrl}/ninjavan/auth/success`;
     const failureUrl = `${baseUrl}/ninjavan/auth/failure`;
     

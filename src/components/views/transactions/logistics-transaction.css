@@ -1,0 +1,654 @@
+/* POS Logistic System — Transaction (scoped, matches reference layout) */
+.logistics-transaction-page {
+  --ltx-red: var(--default-color, #d61b44);
+  --ltx-text: #333333;
+  --ltx-label-fg: #05102d;
+  --ltx-muted: #9e9e9e;
+  --ltx-page-bg: #f8f9fa;
+  --ltx-border: #e0e0e0;
+  --ltx-spark: #22c55e;
+  /* Pagination — light pink active chip + dark pink text (reference) */
+  --ltx-pagination-active-bg: #fce4ec;
+  --ltx-pagination-active-fg: #c2185b;
+  --ltx-pagination-num-fg: #757575;
+  --ltx-pagination-nav-fg: #344054;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 56px);
+  margin: 0;
+  padding: clamp(12px, 3vw, 20px) clamp(10px, 3vw, 16px) clamp(20px, 4vw, 32px);
+  background: var(--ltx-page-bg);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ltx-text);
+  overflow-x: hidden;
+}
+
+.logistics-transaction-page .ltx-card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: clamp(16px, 4vw, 28px) clamp(14px, 3vw, 28px) clamp(16px, 3vw, 20px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Title row + full-width divider (matches reference under “Transaction”) */
+.logistics-transaction-page .ltx-title-bar {
+  margin-left: calc(-1 * clamp(14px, 3vw, 28px));
+  margin-right: calc(-1 * clamp(14px, 3vw, 28px));
+  padding-left: clamp(14px, 3vw, 28px);
+  padding-right: clamp(14px, 3vw, 28px);
+  padding-bottom: clamp(14px, 3vw, 18px);
+  margin-bottom: clamp(16px, 4vw, 20px);
+  border-bottom: 1px solid var(--ltx-border);
+}
+
+.logistics-transaction-page .ltx-title {
+  font-size: clamp(1.125rem, 4vw, 1.375rem);
+  font-weight: 700;
+  color: var(--ltx-text);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+/* Two filter rows */
+.logistics-transaction-page .ltx-toolbar-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 16px;
+}
+
+.logistics-transaction-page .ltx-toolbar-row:last-of-type {
+  margin-bottom: 24px;
+}
+
+.logistics-transaction-page .ltx-field {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logistics-transaction-page .ltx-field--time,
+.logistics-transaction-page .ltx-field--date {
+  flex: 1 1 240px;
+  min-width: min(100%, 220px);
+}
+
+.logistics-transaction-page .ltx-field--partner,
+.logistics-transaction-page .ltx-field--view {
+  flex: 0 1 200px;
+  min-width: min(100%, 160px);
+}
+
+.logistics-transaction-page .ltx-field--reset {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.logistics-transaction-page .ltx-field--search {
+  flex: 1 1 320px;
+  min-width: min(100%, 280px);
+}
+
+.logistics-transaction-page .ltx-field--payment,
+.logistics-transaction-page .ltx-field--delivery {
+  flex: 0 1 200px;
+  min-width: min(100%, 160px);
+}
+
+.logistics-transaction-page .ltx-field--show {
+  flex: 0 0 auto;
+}
+
+.logistics-transaction-page .ltx-label {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ltx-label-fg);
+  margin: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.logistics-transaction-page .ltx-input-wrap {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.logistics-transaction-page .ltx-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ltx-muted);
+  font-size: 1.05rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* RSuite DateRangePicker — same pattern as customers: icon left + clear (×) right, no caret */
+.logistics-transaction-page .ltx-input-wrap .ltx-rs-daterange.rs-picker {
+  width: 100%;
+  display: block;
+  min-width: 0;
+}
+
+.logistics-transaction-page .ltx-input-wrap .rs-input-group {
+  width: 100% !important;
+  min-height: 42px !important;
+  border: 1px solid var(--ltx-border) !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  align-items: center !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.logistics-transaction-page .ltx-input-wrap .rs-input-group:focus-within {
+  border-color: #bdbdbd !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.logistics-transaction-page .ltx-input-wrap .rs-input-group .rs-input,
+.logistics-transaction-page .ltx-input-wrap .rs-input-group input.rs-input,
+.logistics-transaction-page .ltx-input-wrap .rs-input-group input[type="text"] {
+  padding-left: 38px !important;
+  padding-right: 36px !important;
+  font-size: 0.875rem !important;
+  line-height: 1.4 !important;
+  color: var(--ltx-text) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.logistics-transaction-page .ltx-input-wrap .rs-input-group .rs-input::placeholder,
+.logistics-transaction-page .ltx-input-wrap .rs-input-group input::placeholder {
+  color: var(--ltx-muted) !important;
+  opacity: 1;
+}
+
+.logistics-transaction-page .ltx-input-wrap .rs-picker-clean {
+  color: var(--ltx-muted) !important;
+  opacity: 1;
+}
+
+.logistics-transaction-page .ltx-input-wrap .rs-input-group-addon {
+  padding-right: 8px !important;
+}
+
+.logistics-transaction-page .ltx-toolbar-row .rs-picker-toggle {
+  border: 1px solid var(--ltx-border) !important;
+  border-radius: 8px !important;
+  padding-left: 38px !important;
+  padding-right: 36px !important;
+  min-height: 42px !important;
+  background: #ffffff !important;
+}
+
+.logistics-transaction-page .ltx-toolbar-row .rs-picker-toggle-value {
+  color: var(--ltx-text) !important;
+}
+
+.logistics-transaction-page .ltx-toolbar-row .rs-picker-toggle.rs-picker-toggle-placeholder .rs-picker-toggle-value {
+  color: var(--ltx-muted) !important;
+}
+
+.logistics-transaction-page .ltx-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: var(--ltx-red);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.logistics-transaction-page .ltx-reset-btn:hover {
+  opacity: 0.85;
+}
+
+/* Search + inner "Order" dropdown */
+.logistics-transaction-page .ltx-search-combo {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--ltx-border);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  min-height: 42px;
+}
+
+.logistics-transaction-page .ltx-search-combo .ltx-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ltx-muted);
+  font-size: 1rem;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.logistics-transaction-page .ltx-search-inner {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.logistics-transaction-page .ltx-search-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  padding: 10px 12px 10px 38px;
+  font-size: 0.875rem;
+  color: var(--ltx-text);
+  background: transparent;
+}
+
+.logistics-transaction-page .ltx-search-input::placeholder {
+  color: var(--ltx-muted);
+}
+
+.logistics-transaction-page .ltx-search-type {
+  flex: 0 0 auto;
+  border: none;
+  border-left: 1px solid var(--ltx-border);
+  padding: 8px 28px 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--ltx-text);
+  background-color: #fafafa;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239e9e9e' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  appearance: none;
+  cursor: pointer;
+  max-width: 120px;
+}
+
+.logistics-transaction-page .ltx-select-native {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--ltx-border);
+  border-radius: 8px;
+  padding: 10px 32px 10px 12px;
+  font-size: 0.875rem;
+  color: var(--ltx-text);
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239e9e9e' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  appearance: none;
+  cursor: pointer;
+}
+
+.logistics-transaction-page .ltx-show-select {
+  width: auto;
+  min-width: 72px;
+  border: 1px solid var(--ltx-border);
+  border-radius: 8px;
+  padding: 10px 32px 10px 12px;
+  height: 42px;
+  font-size: 0.875rem;
+  color: var(--ltx-text);
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239e9e9e' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* React-select in toolbar */
+.logistics-transaction-page .ltx-rs .ltx-partner__control {
+  min-height: 42px !important;
+  border-radius: 8px !important;
+  border-color: var(--ltx-border) !important;
+  box-shadow: none !important;
+}
+
+.logistics-transaction-page .ltx-rs .ltx-partner__value-container {
+  padding: 2px 8px;
+}
+
+/* KPI cards */
+.logistics-transaction-page .ltx-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1199px) {
+  .logistics-transaction-page .ltx-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .logistics-transaction-page .ltx-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .logistics-transaction-page .ltx-field--reset {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* Default KPI — stacked (transaction page): label, value, full-width chart below */
+.logistics-transaction-page .ltx-kpi-card {
+  background: #fff;
+  border: 1px solid var(--ltx-border);
+  border-radius: 8px;
+  padding: 16px 18px 12px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logistics-transaction-page .ltx-kpi-card .ltx-kpi-label {
+  font-size: 0.8125rem;
+  color: var(--ltx-label-fg);
+  margin: 0 0 8px;
+}
+
+.logistics-transaction-page .ltx-kpi-card .ltx-kpi-value {
+  font-size: clamp(1.125rem, 2.5vw, 1.35rem);
+  font-weight: 700;
+  color: var(--ltx-label-fg);
+  margin: 0 0 auto;
+  line-height: 1.25;
+}
+
+.logistics-transaction-page .ltx-kpi-card .ltx-kpi-spark-wrap {
+  margin-top: 8px;
+  width: 100%;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.logistics-transaction-page .ltx-kpi-card .ltx-kpi-spark-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: left bottom;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Report-style KPI — chart on the right */
+.logistics-transaction-page .ltx-kpi-card--inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  min-height: 0;
+}
+
+.logistics-transaction-page .ltx-kpi-card--inline .ltx-kpi-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.logistics-transaction-page .ltx-kpi-card--inline .ltx-kpi-label {
+  margin: 0 0 6px;
+}
+
+.logistics-transaction-page .ltx-kpi-card--inline .ltx-kpi-value {
+  margin: 0;
+  padding-top:60px
+}
+
+.logistics-transaction-page .ltx-kpi-card--inline .ltx-kpi-spark-wrap {
+  flex: 0 0 auto;
+  width: min(300px, 38%);
+  max-width: 300px;
+  margin: 0 0 -60px;
+  align-self: center;
+}
+
+.logistics-transaction-page .ltx-kpi-card--inline .ltx-kpi-spark-img {
+  max-height: 56px;
+  object-position: center right;
+}
+
+/* Row actions — small grey icon buttons (match customers / reference) */
+.logistics-transaction-page .ltx-action-group {
+  gap: 8px;
+}
+
+.logistics-transaction-page .ltx-action-btn {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ltx-border);
+  border-radius: 6px;
+  background: #fafafa;
+  color: #757575;
+  text-decoration: none;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.logistics-transaction-page .ltx-action-btn i {
+  font-size: 1rem;
+}
+
+.logistics-transaction-page .ltx-action-btn:hover:not(:disabled) {
+  background: #f0f0f0;
+  color: var(--ltx-text);
+  border-color: #d0d0d0;
+}
+
+.logistics-transaction-page .ltx-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.logistics-transaction-page .ltx-action-btn--disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* Table */
+.logistics-transaction-page .ltx-table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+  .logistics-transaction-page .ltx-table-scroll.table-responsive {
+    overflow-x: visible;
+  }
+
+  .logistics-transaction-page .ltx-table-wrap {
+    overflow-x: visible;
+  }
+
+  .logistics-transaction-page .ltx-table-wrap .table {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 991px) {
+  .logistics-transaction-page .ltx-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .logistics-transaction-page .ltx-table-wrap .table {
+    min-width: 680px;
+  }
+}
+
+.logistics-transaction-page .ltx-table-wrap .table {
+  margin-bottom: 0;
+  border-color: var(--ltx-border);
+}
+
+.logistics-transaction-page .ltx-table-wrap thead th {
+  background: #f5f5f5 !important;
+  color: var(--ltx-muted) !important;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--ltx-border) !important;
+  padding: 14px 12px !important;
+  vertical-align: middle;
+}
+
+.logistics-transaction-page .ltx-table-wrap tbody tr:nth-child(even) td {
+  background: #fafafa !important;
+}
+
+.logistics-transaction-page .ltx-table-wrap tbody td {
+  padding: 14px 12px !important;
+  font-size: 0.9375rem;
+  color: var(--ltx-text);
+  border-bottom: 1px solid var(--ltx-border) !important;
+  vertical-align: middle;
+}
+
+.logistics-transaction-page .ltx-sort-icon {
+  opacity: 0.5;
+  margin-left: 4px;
+  font-size: 0.75rem;
+}
+
+/* Pagination — match reference: grey nav buttons, pink active page #, plain grey others */
+.logistics-transaction-page .react-bootstrap-table2-pagination {
+  margin-top: 20px !important;
+  padding-top: 8px;
+}
+
+.logistics-transaction-page .ltx-pagination-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.logistics-transaction-page .ltx-pagination-nav-left,
+.logistics-transaction-page .ltx-pagination-nav-right {
+  flex-shrink: 0;
+}
+
+.logistics-transaction-page .ltx-page-btns {
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
+}
+
+.logistics-transaction-page .ltx-page-num.is-active {
+  background: var(--ltx-pagination-active-bg);
+  color: var(--ltx-pagination-active-fg);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.logistics-transaction-page .ltx-page-num {
+  box-sizing: border-box;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--ltx-pagination-num-fg);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  border-radius: 6px;
+  line-height: 36px;
+}
+
+.logistics-transaction-page .ltx-page-num:hover:not(:disabled):not(.is-ellipsis):not(.is-active) {
+  color: var(--ltx-text);
+}
+
+.logistics-transaction-page .ltx-page-num.is-ellipsis {
+  cursor: default;
+  color: var(--ltx-muted);
+  min-width: auto;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  height: auto;
+  line-height: 1.2;
+}
+
+.logistics-transaction-page .ltx-nav-btn {
+  box-sizing: border-box;
+  border: 1px solid var(--ltx-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ltx-pagination-nav-fg);
+  padding: 8px 16px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logistics-transaction-page .ltx-nav-btn:hover:not(:disabled) {
+  background: #fafafa;
+}
+
+.logistics-transaction-page .ltx-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+  .logistics-transaction-page .ltx-pagination-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .logistics-transaction-page .ltx-page-btns {
+    order: -1;
+    flex: none;
+    width: 100%;
+  }
+
+  .logistics-transaction-page .ltx-nav-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/router';
 import { ViewTransactionAction } from '@/components/actions';
 import moment from 'moment';
@@ -10,14 +11,20 @@ import EmailTransactionModal from '@/components/modals/EmailTransactionModal';
 import { GetState } from 'react-country-state-city';
 import { airwayInvoicePrintInvoice, printOrderInvoice, thermalPrintInvoice } from '@/components/functions/common-functions';
 import canAccess from '@/components/store/can';
+import { ItemsDisplay } from '@/components/common';
+import LogisticsReportDetailLayout from '@/components/views/report/LogisticsReportDetailLayout';
 
 const ReportDetails = () => {
     const router = useRouter();
+    const pathname = usePathname();
+    const isLogisticsReportDetail =
+        typeof pathname === 'string' && /^\/logistics\/report\/[^/]+/.test(pathname);
     const { id } = router.query;
     const [transaction, setTransaction] = useState(null);
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('auth_token');
     const [showAddress, setShowAddress] = useState(false);
+    const [logisticsAddressOpen, setLogisticsAddressOpen] = useState(true);
     const [showEmailModal, setShowEmailModal] = useState(false);
     const [stateOptions, setStateOptions] = useState([]);
     const [stateOptions2, setStateOptions2] = useState([]);
@@ -102,6 +109,47 @@ const ReportDetails = () => {
         }
     }, [transaction?.customer_shipping_address?.country]);
 
+
+    if (isLogisticsReportDetail) {
+        return (
+            <>
+                {loading ? (
+                    <div className="logistics-tx-detail-page logistics-report-detail-page">
+                        <div className="d-flex justify-content-center align-items-center py-5 px-3">
+                            <div className="spinner-border text-primary" role="status">
+                                <span className="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <LogisticsReportDetailLayout
+                        transaction={transaction}
+                        contentRef={contentRef}
+                        orderId={orderId}
+                        onBack={() => router.back()}
+                        printContent={printContent}
+                        handleDownloadPDF={handleDownloadPDF}
+                        onEmail={() => setShowEmailModal(true)}
+                        printOrderInvoice={printOrderInvoice}
+                        thermalPrintInvoice={thermalPrintInvoice}
+                        airwayInvoicePrintInvoice={airwayInvoicePrintInvoice}
+                        stateOptions={stateOptions}
+                        stateOptions2={stateOptions2}
+                        addressOpen={logisticsAddressOpen}
+                        setAddressOpen={setLogisticsAddressOpen}
+                        loadingActions={loading}
+                    />
+                )}
+                {showEmailModal && (
+                    <EmailTransactionModal
+                        transactionData={transaction}
+                        show={showEmailModal}
+                        onClose={handleCloseEmailModal}
+                    />
+                )}
+            </>
+        );
+    }
 
     return (
         <div className=" mx-3 mt-4">
@@ -661,6 +709,17 @@ const ReportDetails = () => {
                                                                 value={transaction?.customer_receiving_address?.item_description || 'N/A'}
                                                                 readOnly
                                                             />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {/* Items Section */}
+                                            <div className="row mt-3">
+                                                <div className="col-12">
+                                                    <div className="form-group">
+                                                        <label className="col-sm-12 col-form-label text-secondary fw-bold mb-2">Items</label>
+                                                        <div className="col-sm-12">
+                                                            <ItemsDisplay items={transaction?.customer_receiving_address?.items} />
                                                         </div>
                                                     </div>
                                                 </div>

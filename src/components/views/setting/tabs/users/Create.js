@@ -24,6 +24,7 @@ const schema = yup.object().shape({
     mobile_number: yup.string().required(' Mobile Number is a required field'),
     password: yup.string().required('password is a required field'),
     user_role: yup.string().required('Select User Role'),
+    plugin_active: yup.boolean(),
     confirm_password: yup.string()
         .oneOf([yup.ref('password'), null], 'Passwords must match').required('Confirm password is a required field'),
 });
@@ -185,6 +186,7 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
             confirm_password: "",
             user_role: "",
             permissions: [], // default to array
+            plugin_active: false,
         },
         enableReinitialize: true,
         validationSchema: schema,
@@ -399,6 +401,17 @@ function CreateUser({ setShowEdit, showEdit, updateTable }) {
                             />
                             {formik.errors.user_role && formik.touched.user_role && (
                                 <span className=" text-danger">{formik.errors.user_role}</span>
+                            )}
+                        </div>
+                    </div>
+                    <div className="mb-1 col-md-5 col-12 flex-fill">
+                        <div className="mb-3 row">
+                        <label htmlFor="plugin_active" className="col-form-label fs-14">Plugin Active</label>
+                            <div className="form-check form-switch d-flex align-items-center m-2">
+                                <input onClick={(e) => formik.setFieldValue('plugin_active', e.target.checked)} class="form-check-input" checked={formik.values.plugin_active} type="checkbox" role="switch" id="plugin_active" />
+                            </div>
+                            {formik.errors.plugin_active && formik.touched.plugin_active && (
+                                <span className=" text-danger">{formik.errors.plugin_active}</span>
                             )}
                         </div>
                     </div>
