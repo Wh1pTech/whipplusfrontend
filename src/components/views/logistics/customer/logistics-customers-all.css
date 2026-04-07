@@ -597,3 +597,144 @@
   font-weight: normal;
   color: #303030 !important;
 }
+
+/* Logistics side menu: match reference look */
+.logistics-sidebar {
+  --sidebar-width: 220px;
+  width: var(--sidebar-width) !important;
+  border-right: 1px solid #efeff3 !important;
+  background: #f8f9fa !important;
+  box-shadow: none !important;
+  top: 0 !important;
+  height: 100vh !important;
+}
+
+.logistics-sidebar .logistics-sidebar-top {
+  height: 74px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 0;
+  background: #f8f9fa;
+}
+
+.logistics-sidebar .logistics-sidebar-top-toggle {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: #2d3138;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.logistics-sidebar .logistics-sidebar-top-logo {
+  width: 83px;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--default-color, #d61b44);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logistics-sidebar .logistics-sidebar-top-logo-img {
+  width: 60px;
+  height: 34px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.logistics-sidebar .offcanvas-body {
+  padding: 10px 10px 22px 10px !important;
+}
+
+.logistics-sidebar #menu {
+  gap: 2px;
+  margin-top: 0 !important;
+}
+
+.logistics-sidebar #menu .nav-item {
+  margin: 0 !important;
+}
+
+.logistics-sidebar #menu .nav-link {
+  min-height: 44px;
+  border-radius: 0px !important;
+  color: #05102D !important;
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  line-height: 1.2;
+  padding: 10px 12px !important;
+  background: #f8f9fa !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.logistics-sidebar #menu .nav-link > div:first-child {
+  width: 22px;
+  min-width: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logistics-sidebar #menu .nav-link i {
+  font-size: 1.12rem !important;
+  color: #05102D !important;
+  line-height: 1;
+  font-weight: 400 !important;
+  background-color: transparent !important;
+  font-family: "bootstrap-icons" !important;
+}
+
+.logistics-sidebar #menu .nav-link i.bi::before {
+  font-family: "bootstrap-icons" !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.logistics-sidebar #menu .nav-link:hover {
+  background: #F5F4F0 !important;
+}
+
+.logistics-sidebar #menu .nav-link.active {
+  background: #F5F4F0 !important;
+  color: #cc1650 !important;
+  font-weight: 600;
+}
+
+.logistics-sidebar #menu .nav-link.active i {
+  color: #cc1650 !important;
+  font-weight: 400 !important;
+}
+
+.logistics-sidebar #menu .nav-link.active i.bi::before {
+  color: #cc1650 !important;
+  font-weight: 400 !important;
+}
+
+.logistics-sidebar #menu .badge {
+  top: -2px !important;
+}
+
+@media (max-width: 991.98px) {
+  .logistics-sidebar {
+    top: 0 !important;
+    height: 100vh !important;
+    width: min(86vw, 300px) !important;
+  }
+
+  .logistics-sidebar .logistics-sidebar-top {
+    height: 74px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+}

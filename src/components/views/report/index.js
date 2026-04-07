@@ -112,7 +112,7 @@ const Report = () => {
                 apiParams.customer_name = params.filters.customer_name.filterVal;
             }
             if (params.filters?.order_number?.filterVal) {
-                apiParams.order_number = params.filters.order_number.filterVal;
+                apiParams.order_number = params.filters?.order_number?.filterVal;
             }
         }
 
@@ -322,8 +322,6 @@ const Report = () => {
                 }
             },
 
-
-
             {
                 dataField: 'tracking_number',
                 text: 'Tracking Number',
@@ -418,6 +416,14 @@ const Report = () => {
                 text: 'Ninja Van Status',
                 formatter: (_, row) => row?.order?.ninja_van_status || 'N/A',
             },
+            // {
+            //     dataField: 'service_type',
+            //     text: 'Service Type',
+            //     formatter: (_, row) => {
+            //         const type = row?.order?.receiving_address?.service_provider;
+            //         return type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Ninjavan';
+            //     },
+            // },
             {
                 dataField: 'created_at',
                 text: 'Date',
@@ -493,7 +499,6 @@ const Report = () => {
             paymentTypeOptions,
         ]
     );
-
     const onTableChange = async (type, newState) => {
         if (Number(newState.page) === 0) {
             newState.page = Number(newState.page) + 1
@@ -612,7 +617,7 @@ const Report = () => {
                     apiParams.customer_name = params.filters.customer_name.filterVal;
                 }
                 if (params.filters?.order_number?.filterVal) {
-                    apiParams.order_number = params.filters.order_number.filterVal;
+                    apiParams.order_number = params.filters?.order_number?.filterVal;
                 }
                 if (selectedOptions.length > 0) {
                     apiParams.payment_method = selectedOptions;
@@ -626,10 +631,8 @@ const Report = () => {
                 apiParams.sort_by = 'amount';
                 apiParams.sort_order = params.sortOrder;
             }
-
-
-            if (selectedOptions.length > 0) {
-                apiParams.payment_method = selectedOptions
+            if (!isLogisticsReport && selectedOptions.length > 0) {
+                apiParams.payment_method = selectedOptions;
             }
             apiParams.partner_type = selectedPartnerType;
 
@@ -849,6 +852,7 @@ const Report = () => {
 
                 {/* 2. Controls Toolbar (Optimized Layout) */}
                 <div className="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-3 mb-4">
+                    {/* Left: Status Tabs */}
                     <div className="flex-grow-0">
                         <PaymentFilters
                             activeFilter={activeFilter}
@@ -866,16 +870,14 @@ const Report = () => {
                 </div >
 
                 {/* 3. Stats Grid */}
-                < div className="row g-4 mb-4" >
-                    {
-                        statsConfig.map((stat, index) => (
-                            <div key={index} className="col-12 col-md-4">
-                                <StatsCard title={stat.title} amount={stat.value || 0} />
-                            </div >
-                        ))
-                    }
-                </div >
-            </div >
+                <div className="row g-4 mb-4">
+                    {statsConfig.map((stat, index) => (
+                        <div key={index} className="col-12 col-md-4">
+                            <StatsCard title={stat.title} amount={stat.value || 0} />
+                        </div>
+                    ))}
+                </div>
+            </div>
             <div>
                 <div className="text-end">
                     {transactions && transactions.length > 0 && (

@@ -55,7 +55,11 @@ export default function LogisticsReportDetailLayout({
 }) {
     const ship = transaction?.customer_shipping_address;
     const recv = transaction?.customer_receiving_address;
+    // NinjaVan "customs declaration" flag can come back as number/string/boolean.
+    // Normalize so we only show the Declaration Form when it's truly enabled.
     const dec = recv?.declaration_form;
+    const isDeclarationEnabled =
+        dec === 1 || dec === "1" || dec === true || dec === "true";
 
     const dateTimeStr = transaction?.created_at
         ? moment(transaction.created_at).format('DD-MM-YYYY, hh:mmA')
@@ -344,7 +348,7 @@ export default function LogisticsReportDetailLayout({
                         )}
                     </div>
 
-                    {dec && (
+                        {isDeclarationEnabled && (
                         <div className="mt-4 pt-2">
                             <div className="ltxd-declaration-pos">
                                 <h3 className="ltxd-declaration-title">Declaration Form</h3>
