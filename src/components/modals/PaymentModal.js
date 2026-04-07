@@ -33,67 +33,65 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
             setTotal(activeOrderData?.total_amount_with_tax || 0);
         }
     }, [activeOrderData]);
-    ///add useEFfect for the keypress event
+
     useEffect(() => {
         const handleNumberClick = (e) => {
+            if (cartLoading) return;
 
-            if (e.key == "Enter") {
-                createPayment();
-            } else if (e.key == "Backspace" || e.key == "Delete") {
+            if (e.key === "Enter") {
+                if (showWalletSelect) {
+                    handleEwalletPayment();
+                } else {
+                    createPayment();
+                }
+            } else if (e.key === "Backspace" || e.key === "Delete") {
                 handleKeyPress("C");
             } else if (!isNaN(e.key)) {
                 handleKeyPress(e.key);
-            } else if (e.key == ".") {
+            } else if (e.key === ".") {
                 handleKeyPress(".");
             }
+        };
 
-        }
         window.addEventListener("keydown", handleNumberClick);
         return () => {
             window.removeEventListener("keydown", handleNumberClick);
-        }
-    }, [display]);
+        };
+    }, [display, cartLoading, showWalletSelect, selectedWallet]);
 
     const handleKeyPress = (value) => {
-
         if (value === "=") {
             try {
-                setDisplay(eval(display).toString()); // Evaluate the expression
+                setDisplay(eval(display).toString());
             } catch (error) {
                 setDisplay("Error");
             }
         } else if (value === "C") {
             setDisplay(display.slice(0, -1));
         } else if (value === ".") {
-
             const parts = display.split(/[\+\-\*\/]/);
             const currentPart = parts[parts.length - 1];
             if (!currentPart.includes(".")) {
                 setDisplay(display + value);
-
             }
         } else {
-
             if (display.indexOf('.') >= 0 && display?.length - display?.indexOf('.') > 2)
                 return
             setDisplay(display + value);
-
         }
     };
 
-
     const createPayment = () => {
+        if (cartLoading) return;
+
         console.log("🔍 [PAYMENT FLOW DEBUG] createPayment called in PaymentModal");
         console.log("🔍 [PAYMENT FLOW DEBUG] Payment type:", type);
         setCartLoading(true);
         if (type === 'card') {
-            console.log("🔍 [PAYMENT FLOW DEBUG] Processing card payment");
+            console.log("🔍 [PAYMENT FLOW DEBUG] Processing manual card payment");
             const payload = {
                 payment_method: type,
             }
-            // if (orderId) {
-            //     payload.order_id = orderId;
-            // }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     console.log("🔍 [PAYMENT FLOW DEBUG] Card payment API success, setting hidePaymentModal to true");
@@ -108,20 +106,13 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                     setCartLoading(false);
                     console.log(err);
                 }
-            }
-            )
+            })
         } else {
             console.log("🔍 [PAYMENT FLOW DEBUG] Processing non-card payment (cash/wallet)");
             const payload = {
                 payment_status: "paid",
                 payment_method: type,
             }
-            // if (orderId) {
-            //     payload.order_id = orderId;
-            // }
-            // if (type === 'cod') {
-            //     printReceipt();
-            // }
             saveOrderAction(payload, (response, err) => {
                 if (response) {
                     console.log("🔍 [PAYMENT FLOW DEBUG] Non-card payment API success, setting hidePaymentModal to true");
@@ -136,12 +127,70 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                     setCartLoading(false);
                     console.log(err);
                 }
-            }
-            )
+            })
         }
     }
 
+    const handleTerminalCardPayment = () => {
+        if (cartLoading) return;
+        setCartLoading(true);
+
+        console.log("🔍 [TERMINAL PAYMENT] Starting ECR card payment");
+        processECRPayment(
+            {
+                amount: total,
+                txn_id: activeOrderData?.order_number || null
+            },
+            (response, error) => {
+                if (response) {
+                    if (response.status === 'success' && response.response_hex?.length >= 10) {
+                    console.log("🔍 [TERMINAL PAYMENT] ECR payment successful:", response);
+
+                    const payload = {
+                        payment_method: 'card',
+                    };
+
+                    saveOrderAction(payload, (response, err) => {
+                        if (response) {
+                            console.log("🔍 [TERMINAL PAYMENT] Order payment saved successfully");
+                            dispatch(setActiveOrderData(response.data));
+                            if (response.orders) {
+                                dispatch(setOrders(response.orders));
+                            }
+                            setHidePaymentModal(true);
+                            setPaymentModalTrigger(prev => prev + 1);
+                            setCartLoading(false);
+                            toast.success('Payment processed successfully via terminal');
+                        } else {
+                            setCartLoading(false);
+                            console.error("🔍 [TERMINAL PAYMENT] Error saving order payment:", err);
+                            toast.error('Payment processed but failed to save order. Please contact support.');
+                        }
+                    });
+                    } else {
+                        console.error("🔍 [TERMINAL PAYMENT] ECR payment failed:", response.error || 'Unknown error');
+                        toast.error(response.error || 'Failed to process payment via terminal');
+                        setCartLoading(false);
+                        return;
+                    }
+                    console.log("🔍 [TERMINAL PAYMENT] ECR payment successful:", response);
+                } else {
+                    setCartLoading(false);
+                    const errorMessage = error?.message || 'Failed to process payment via terminal';
+                    console.error("🔍 [TERMINAL PAYMENT] ECR payment failed:", errorMessage);
+
+                    if (error?.timeout) {
+                        toast.error('Payment request timed out. The terminal may be taking longer than expected. Please try again.');
+                    } else {
+                        toast.error(errorMessage);
+                    }
+                }
+            }
+        );
+    }
+
     const handleEwalletPayment = () => {
+        if (cartLoading) return;
         if (!selectedWallet) {
             toast.error("Please select an E-Wallet provider");
             return;
@@ -156,14 +205,13 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                 wallet_key: selectedWallet
             },
             (response, error) => {
-                if (response && (response.status === 'success') && (response.response_hex?.length >= 10)) {
-                    // Payment successful
-                    console.log("🔍 [TERMINAL PAYMENT] ECR E-Wallet payment successful:", response);
+                if (response) {
+                    if (response.status === 'success' && response.response_hex?.length >= 10) {
+                        console.log("🔍 [TERMINAL PAYMENT] ECR E-Wallet payment successful:", response);
 
                     const payload = {
-                        payment_method: 'wallet', // or 'card' depending on backend requirement, keeping distinct for now
+                        payment_method: 'wallet',
                         payment_status: "paid",
-                        // transaction_reference_number: response.parsed_data?.transaction_id || response.response_hex,
                         wallet_provider: selectedWallet
                     };
 
@@ -184,8 +232,15 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                             toast.error('Payment processed but failed to save order. Please contact support.');
                         }
                     });
+                    } else {
+                        console.error("🔍 [TERMINAL PAYMENT] ECR E-Wallet payment failed:", response.error || 'Unknown error');
+                        toast.error(response.error || 'Failed to process payment via terminal');
+                        setCartLoading(false);
+                        return;
+                    }
+                    console.log("🔍 [TERMINAL PAYMENT] ECR E-Wallet payment successful:", response);
+
                 } else {
-                    // ECR payment failed
                     setCartLoading(false);
                     const errorMessage = error?.message || 'Failed to process payment via terminal';
                     console.error("🔍 [TERMINAL PAYMENT] ECR E-Wallet payment failed:", errorMessage);
@@ -208,10 +263,10 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
             centered
             backdrop="static"
         >
-            <div  >
-                <div >
-                    <div className="show p-3  text-center">
-                        <div className=" mb-3 px-5">
+            <div>
+                <div>
+                    <div className="show p-3 text-center">
+                        <div className="mb-3 px-5">
                             <p className="fs-2">Payment {type === 'cod' ? "Cash On Delivery" : type === 'cash' ? "Cash" : type === 'card' ? "Card" : "Wallet"}</p>
                             <div className="d-flex flex-column gap-0 row-gap-2">
                                 <div className="payment-key-box w-100 d-flex flex-row px-5 align-items-center">
@@ -219,42 +274,18 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                     <div className="fs-4">{Number(total - Number(display)).toFixed(2)}</div>
                                 </div>
                                 <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(1)}>
-                                        1
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(2)} >
-                                        2
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(3)} >
-                                        3
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(4)} >
-                                        4
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(5)} >
-                                        5
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(6)} >
-                                        6
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(7)} >
-                                        7
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(8)} >
-                                        8
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(9)} >
-                                        9
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress('.')} >
-                                        .
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(0)} >
-                                        0
-                                    </div>
-                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress("C")} >
-                                        C
-                                    </div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(1)}>1</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(2)}>2</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(3)}>3</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(4)}>4</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(5)}>5</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(6)}>6</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(7)}>7</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(8)}>8</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(9)}>9</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress('.')}>.</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress(0)}>0</div>
+                                    <div className="payment-keys align-content-center fs-22" onClick={() => handleKeyPress("C")}>C</div>
                                 </div>
                                 <div className="d-flex flex-row flex-wrap gap-2 justify-content-center">
                                     <div className="payment-price-keys align-content-center d-flex flex-column p-1">
@@ -267,7 +298,6 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                     </div>
                                 </div>
                             </div>
-
                         </div>
 
                         {showWalletSelect ? (
@@ -304,81 +334,18 @@ const PaymentModal = ({ isSingleOrder, type, showPaymentModal, setShowPaymentMod
                                 </div>
                             </div>
                         ) : (
-                            <div className=" d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
-                                <button type="button" className="btn btn-light bg-white px-5 py-3 border  border-light-subtle" data-bs-dismiss="modal" onClick={() => setShowPaymentModal(false)}>Cancel</button>
-                                <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
-
-                                    createPayment();
-
-                                }}>{cartLoading ? "Loading..." : "Paid"}</button>
-                                <button type="button" className=" btn  bg-success-light px-5 py-3 " disabled={cartLoading} onClick={() => {
-                                    setCartLoading(true);
-
-                                    // First call ECR API to process payment
-                                    processECRPayment(
-                                        {
-                                            amount: total,
-                                            txn_id: activeOrderData?.order_number || null
-                                        },
-                                        (response, error) => {
-                                            if (response && (response.status === 'success') && (response.response_hex?.length >= 10)) {
-                                                // Payment successful, now call createPayment with transaction_id
-                                                console.log("🔍 [TERMINAL PAYMENT] ECR payment successful:", response);
-
-                                                // Call createPayment with transaction_id - using card payment pattern
-                                                const payload = {
-                                                    payment_method: 'card',
-                                                    // payment_status: "paid",
-                                                    // transaction_reference_number: response.parsed_data?.transaction_id || response.response_hex // Use txn_id from parsed_data or response_hex as fallback
-                                                };
-
-                                                saveOrderAction(payload, (response, err) => {
-                                                    if (response) {
-                                                        console.log("🔍 [TERMINAL PAYMENT] Order payment saved successfully");
-                                                        dispatch(setActiveOrderData(response.data));
-                                                        if (response.orders) {
-                                                            dispatch(setOrders(response.orders));
-                                                        }
-                                                        setHidePaymentModal(true);
-                                                        setPaymentModalTrigger(prev => prev + 1);
-                                                        setCartLoading(false);
-                                                        toast.success('Payment processed successfully via terminal');
-                                                    } else {
-                                                        setCartLoading(false);
-                                                        console.error("🔍 [TERMINAL PAYMENT] Error saving order payment:", err);
-                                                        toast.error('Payment processed but failed to save order. Please contact support.');
-                                                    }
-                                                });
-                                            } else {
-                                                // ECR payment failed
-                                                setCartLoading(false);
-                                                const errorMessage = error?.message || 'Failed to process payment via terminal';
-                                                console.error("🔍 [TERMINAL PAYMENT] ECR payment failed:", errorMessage);
-
-                                                if (error?.timeout) {
-                                                    toast.error('Payment request timed out. The terminal may be taking longer than expected. Please try again.');
-                                                } else {
-                                                    toast.error(errorMessage);
-                                                }
-                                            }
-                                        }
-                                    );
-                                }}>{cartLoading ? "Loading..." : "Pay with card"}</button>
-                                <button
-                                    type="button"
-                                    className="btn bg-success-light px-5 py-3 "
-                                    disabled={cartLoading}
-                                    onClick={() => setShowWalletSelect(true)}
-                                >
-                                    Pay with E-Wallet
-                                </button>
+                            <div className="d-flex flex-row flex-wrap gap-2 justify-content-center mb-3">
+                                <button type="button" className="btn btn-light bg-white px-5 py-3 border border-light-subtle" onClick={() => setShowPaymentModal(false)}>Cancel</button>
+                                <button type="button" className="btn bg-success-light px-5 py-3" disabled={cartLoading} onClick={createPayment}>{cartLoading ? "Loading..." : "Paid"}</button>
+                                <button type="button" className="btn bg-success-light px-5 py-3" disabled={cartLoading} onClick={handleTerminalCardPayment}>{cartLoading ? "Loading..." : "Pay with card"}</button>
+                                <button type="button" className="btn bg-success-light px-5 py-3" disabled={cartLoading} onClick={() => setShowWalletSelect(true)}>Pay with E-Wallet</button>
                             </div>
                         )}
-                        {/* <button type="button" className="btn  bg-success-light px-5 py-3" onClick={() => printReceipt()}> test cash drawer</button> */}
                     </div>
                 </div>
-            </div >
-        </Modal >
-    )
-}
+            </div>
+        </Modal>
+    );
+};
+
 export default PaymentModal;
