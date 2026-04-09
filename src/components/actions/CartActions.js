@@ -165,3 +165,17 @@ export const addToCartNewOrderAction = (payload, cb) => {
             return cb(null, err);
         })
 }
+
+export const removeSurchargeAmountAction = (payload, cb) => {
+    axios.post('/surcharge-amount', payload)
+        .then((response) => {
+            if (response) {
+                toast.success(response.data.message || 'Surcharge amount removed successfully')
+                return cb(response.data);
+            }
+        })
+        .catch(err => {
+            console.log("err ", err);
+            return cb(null, err);
+        })
+}

@@ -32,7 +32,10 @@ const IconLast = () => (
 );
 
 // --- Custom Pagination Component ---
-const CustomPagination = ({ pages, onPageChange }) => {
+const CustomPagination = ({ pages, onPageChange, compact = false, variant = 'default' }) => {
+    const isLogistics = variant === 'logistics';
+    const btnClass = isLogistics ? 'ltx-nav-btn' : 'btn btn-white border d-flex align-items-center gap-2';
+    const pageNumClass = isLogistics ? 'ltx-page-num' : 'btn';
     // 1. Filter out navigation strings ('<<', '<', etc.)
     const numericPages = pages.filter(p => typeof p.page !== 'string');
     
@@ -59,67 +62,111 @@ const CustomPagination = ({ pages, onPageChange }) => {
 
     const firstPage = 1;
 
-    return (
-        <div className="d-flex justify-content-between align-items-center p-2 w-100">
-            {/* Left Navigation Buttons */}
-            <div className="d-flex align-items-center gap-2">
-                {/* First Page Button */}
-                <button
-                    className="btn btn-white border d-flex align-items-center gap-2"
-                    onClick={() => onPageChange(firstPage)}
-                    disabled={currentPage === firstPage}
-                    title="First Page"
-                >
-                    <IconFirst />
-                </button>
+    const pageBtnStyle = (p) => {
+        if (isLogistics) {
+            return undefined;
+        }
+        return p.active ? { backgroundColor: '#FFD6DF', borderColor: '#FFD6DF' } : {};
+    };
 
-                {/* Previous Button */}
+    const pageNumCombinedClass = (p) => {
+        if (isLogistics) {
+            if (p.disabled && p.title === '...') return `${pageNumClass} is-ellipsis`;
+            return `${pageNumClass} ${p.active ? 'is-active' : ''}`;
+        }
+        return `${pageNumClass} ${p.active ? 'text-danger' : 'btn-outline-danger border-0 text-dark'}`;
+    };
+
+    return (
+        <div
+            className={
+                isLogistics
+                    ? 'ltx-pagination-row p-2 w-100'
+                    : 'd-flex justify-content-between align-items-center p-2 w-100'
+            }
+        >
+            <div className={isLogistics ? 'ltx-pagination-nav-left' : 'd-flex align-items-center gap-2'}>
+                {!compact && !isLogistics && (
+                    <button
+                        type="button"
+                        className={btnClass}
+                        onClick={() => onPageChange(firstPage)}
+                        disabled={currentPage === firstPage}
+                        title="First Page"
+                    >
+                        <IconFirst />
+                    </button>
+                )}
+
                 <button
-                    className="btn btn-white border d-flex align-items-center gap-2"
+                    type="button"
+                    className={btnClass}
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === firstPage}
                     title="Previous Page"
                 >
-                    <IconPrev /> Previous
+                    {isLogistics ? (
+                        <>← Previous</>
+                    ) : (
+                        <>
+                            <IconPrev /> Previous
+                        </>
+                    )}
                 </button>
             </div>
 
-            {/* Page Numbers */}
-            <div className="d-flex gap-2">
-                {pagesToRender.map((p, index) => (
-                    <button
-                        key={index}
-                        onClick={() => p.page && onPageChange(p.page)}
-                        disabled={p.disabled}
-                        className={`btn ${p.active ? 'text-danger' : 'btn-outline-danger border-0 text-dark'}`}
-                        style={p.active ? { backgroundColor: '#FFD6DF', borderColor: '#FFD6DF' } : {}}
-                    >
-                        {p.title}
-                    </button>
-                ))}
+            <div className={isLogistics ? 'ltx-page-btns d-flex flex-wrap align-items-center' : 'd-flex gap-2'}>
+                {pagesToRender.map((p, index) => {
+                    if (isLogistics && p.title === '...') {
+                        return (
+                            <span key={index} className="ltx-page-num is-ellipsis" aria-hidden="true">
+                                {p.title}
+                            </span>
+                        );
+                    }
+                    return (
+                        <button
+                            type="button"
+                            key={index}
+                            onClick={() => p.page && onPageChange(p.page)}
+                            disabled={p.disabled}
+                            className={pageNumCombinedClass(p)}
+                            style={!isLogistics ? pageBtnStyle(p) : undefined}
+                        >
+                            {p.title}
+                        </button>
+                    );
+                })}
             </div>
 
-            {/* Right Navigation Buttons */}
-            <div className="d-flex align-items-center gap-2">
-                {/* Next Button */}
+            <div className={isLogistics ? 'ltx-pagination-nav-right' : 'd-flex align-items-center gap-2'}>
                 <button
-                    className="btn btn-white border d-flex align-items-center gap-2"
+                    type="button"
+                    className={btnClass}
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage === lastPage}
                     title="Next Page"
                 >
-                    Next <IconNext />
+                    {isLogistics ? (
+                        <>Next →</>
+                    ) : (
+                        <>
+                            Next <IconNext />
+                        </>
+                    )}
                 </button>
 
-                {/* Last Page Button */}
-                <button
-                    className="btn btn-white border d-flex align-items-center gap-2"
-                    onClick={() => onPageChange(lastPage)}
-                    disabled={currentPage === lastPage}
-                    title="Last Page"
-                >
-                    <IconLast />
-                </button>
+                {!compact && !isLogistics && (
+                    <button
+                        type="button"
+                        className={btnClass}
+                        onClick={() => onPageChange(lastPage)}
+                        disabled={currentPage === lastPage}
+                        title="Last Page"
+                    >
+                        <IconLast />
+                    </button>
+                )}
             </div>
         </div>
     );

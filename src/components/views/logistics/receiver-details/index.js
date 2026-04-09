@@ -1,10 +1,10 @@
-import Router, { useRouter } from 'next/router';
-import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react'
+import Router from 'next/router';
+import React, { useCallback, useEffect, useMemo, useState, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { createCustomerAddressAction, customerAddressSummaryAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
+import { createCustomerAddressAction, getCustomerAddressByPhoneAction, getPaymentMethods, SaveOrderAsDraftAction, updateActiveOrderAction } from '@/components/actions';
 import { useSelector } from 'react-redux';
-import { bankNameOptions, CountryOptions, getPhoneValidation } from '@/components/constants/AppConstant';
+import { bankNameOptions, CountryOptions } from '@/components/constants/AppConstant';
 import Select from "react-select";
 import { addNewOrderAction, payemntMethodsSelectAction } from '@/components/actions/OrderActions';
 import { GetState } from "react-country-state-city";
@@ -12,7 +12,7 @@ import moment from 'moment';
 import { FormSkeleton, SkeletonStyles } from '@/components/common/Skeleton';
 import { toast } from 'react-toastify';
 import DeclarationPopup from '@/components/modals/DeclarationPopup';
-import { renderProductCategories, productCategories } from '@/utils/productCategories';
+import { productCategories } from '@/utils/productCategories';
 
 const customStyles = {
     control: (styles) => ({
@@ -84,7 +84,25 @@ const getProductCategoriesOptions = () => {
     }));
 };
 
+// Currency options for NinjaVan customs declaration (ISO 4217)
+const CURRENCY_OPTIONS = [
+    { value: 'USD', label: 'USD' },
+    { value: 'SGD', label: 'SGD' },
+    { value: 'MYR', label: 'MYR' },
+    { value: 'IDR', label: 'IDR' },
+    { value: 'VND', label: 'VND' },
+    { value: 'PHP', label: 'PHP' },
+    { value: 'THB', label: 'THB' },
+    { value: 'MMK', label: 'MMK' },
+];
+
 const createValidationSchema = (country) => {
+    const isDeclarationVisible = (declarationFormValue) =>
+        declarationFormValue === 1 ||
+        declarationFormValue === true ||
+        declarationFormValue === "1" ||
+        declarationFormValue === "true";
+
     return yup.object().shape({
         mobile_number: yup.string()
             .required('Mobile Number is required'),
@@ -130,7 +148,7 @@ const createValidationSchema = (country) => {
             then: () => yup.string().required('Identification Number is required')
         }).nullable(),
         item_description: yup.string().when('declaration_form', {
-            is: 1,
+            is: (declaration_form) => isDeclarationVisible(declaration_form),
             then: () => yup.string().required('Item Description is required')
         }).nullable(),
         item_quantity: yup.number().typeError('Item Quantity must be a number').when('declaration_form', {
@@ -164,7 +182,7 @@ const createValidationSchema = (country) => {
             otherwise: () => yup.string().nullable()
         }),
         product_item: yup.string().when('declaration_form', {
-            is: 1,
+            is: (declaration_form) => isDeclarationVisible(declaration_form),
             then: () => yup.string().required('Product Item is required.'),
             otherwise: () => yup.string().nullable()
         }),
@@ -202,6 +220,16 @@ const createValidationSchema = (country) => {
                 }
             }
             return true;
+        })
+        .test('gst-number-required', 'GST registration number is required when GST is included in goods value.', function (values) {
+            const { is_gst_included_in_goods_value, country, gst_registration_number } = values;
+            if (country === 'SG' && (is_gst_included_in_goods_value === true || is_gst_included_in_goods_value === 1) && !gst_registration_number) {
+                return this.createError({
+                    path: 'gst_registration_number',
+                    message: 'GST registration number is required when GST is included in goods value for Singapore.',
+                });
+            }
+            return true;
         });
 };
 
@@ -225,7 +253,24 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     });
     const [showDeclarationPopup, setShowDeclarationPopup] = useState(false);
     const [declarationAgreed, setDeclarationAgreed] = useState(false);
+    const stateOptionsRef = useRef([]);
     const lastProcessedAddress = useRef(null);
+
+    const productCategoriesOptions = useMemo(() => getProductCategoriesOptions(), []);
+    const findProductItemOption = useCallback(
+        (maybeValue) => {
+            if (!maybeValue) return null;
+            const rawValue = typeof maybeValue === 'object' ? maybeValue?.value : maybeValue;
+            if (!rawValue) return null;
+
+            for (const group of productCategoriesOptions || []) {
+                const found = (group?.options || []).find((opt) => opt?.value === rawValue);
+                if (found) return found;
+            }
+            return { value: rawValue, label: String(rawValue) };
+        },
+        [productCategoriesOptions]
+    );
 
     // Function to validate postcode and auto-enable declaration form
     const validatePostcodeForDeclaration = (country, state) => {
@@ -265,7 +310,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             mobile_number: receivingAddress && receivingAddress.mobile_number ? (receivingAddress.mobile_number || '') : '',
             name: receivingAddress && receivingAddress.name ? (receivingAddress.name || '') : '',
             email: receivingAddress && receivingAddress.email ? (receivingAddress.email || '') : '',
-            area: receivingAddress && receivingAddress.area ? (receivingAddress.area || '') : '',
+            // area: receivingAddress && receivingAddress.area ? (receivingAddress.area || '') : '',
             street_name: receivingAddress && receivingAddress.street_name ? (receivingAddress.street_name || '') : '',
             street_name_2: receivingAddress && receivingAddress.street_name_2 ? (receivingAddress.street_name_2 || '') : '',
             postcode: receivingAddress && receivingAddress.postcode ? (receivingAddress.postcode || '') : '',
@@ -336,6 +381,15 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             cold_chain_enabled: (orderData && orderData.cold_chain_enabled ? (orderData.cold_chain_enabled === 1 || orderData.cold_chain_enabled === "1" || orderData.cold_chain_enabled === true) : false) || (orderData && orderData.cold_chain_amount && parseFloat(orderData.cold_chain_amount) > 0),
             cold_chain_amount: (orderData && orderData.cold_chain_amount ? parseFloat(orderData.cold_chain_amount) : 0) || (orderData && orderData.cold_chain_amount ? parseFloat(orderData.cold_chain_amount) : 0),
             temperature_range: orderData && orderData.temperature_range ? orderData.temperature_range : '',
+            // Customs declaration (NinjaVan API 4.2 - International orders)
+            // goods_currency: orderData && orderData.goods_currency ? orderData.goods_currency : 'USD',
+            battery_present: orderData && (orderData.battery_present === 1 || orderData.battery_present === true || orderData.battery_present === "1"),
+            liquid_present: orderData && (orderData.liquid_present === 1 || orderData.liquid_present === true || orderData.liquid_present === "1"),
+            // trade_terms: orderData && orderData.trade_terms ? orderData.trade_terms : 'DDP',
+            // tax_id: orderData && orderData.tax_id ? orderData.tax_id : '',
+            // is_gst_included_in_goods_value: orderData && (orderData.is_gst_included_in_goods_value === 1 || orderData.is_gst_included_in_goods_value === true || orderData.is_gst_included_in_goods_value === "1"),
+            // gst_registration_number: orderData && orderData.gst_registration_number ? orderData.gst_registration_number : '',
+            // lvg_registration_number: orderData && orderData.lvg_registration_number ? orderData.lvg_registration_number : '',
         },
         enableReinitialize: true,
         validationSchema: createValidationSchema(receivingAddress?.country || 'MY'),
@@ -481,9 +535,46 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             }, 1000);
         }
     });
+
+    const codSupportedCountries = ['MY', 'SG', 'PH'];
+    const isCodCountry = codSupportedCountries.includes(formik.values.country);
+    const resetCodFields = () => {
+        formik.setFieldValue('delivery_type', 0);
+        formik.setFieldValue('cod_price', 0);
+        formik.setFieldValue('cod_collection_value', 0);
+        formik.setFieldValue('minimum_payable_amount', 0);
+        formik.setFieldValue('bank_name', '');
+        formik.setFieldValue('bank_account_number', '');
+        formik.setFieldValue('bank_account_name', '');
+        formik.setFieldValue('ssm', '');
+        formik.setFieldValue('ic', '');
+    };
+    const isDeclarationEnabled = (value) =>
+        value === 1 || value === true || value === "1" || value === "true";
+
+    const triggerSubmitWithDeclarationCheck = (event) => {
+        if (event?.preventDefault) {
+            event.preventDefault();
+        }
+
+        if (isDeclarationEnabled(formik.values.declaration_form) && !declarationAgreed) {
+            setShowDeclarationPopup(true);
+            toast.error('Please agree to the declaration form before proceeding', {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+            });
+            return;
+        }
+
+        formik.handleSubmit();
+    };
+
     useImperativeHandle(ref, () => ({
         submit: () => {
-            formik.handleSubmit();
+            triggerSubmitWithDeclarationCheck();
         }
     }));
 
@@ -616,7 +707,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         mobile_number: rest.mobile_number,
                         name: rest.name,
                         email: rest.email,
-                        area: rest.area,
+                        // area: rest.area,
                         street_name: rest.street_name,
                         street_name_2: rest.street_name_2,
                         postcode: rest.postcode,
@@ -692,7 +783,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     setLoading(false);
                     formik.setFieldValue('name', '');
                     formik.setFieldValue('email', '');
-                    formik.setFieldValue('area', '');
+                    // formik.setFieldValue('area', '');
                     formik.setFieldValue('street_name', '');
                     formik.setFieldValue('street_name_2', '');
                     formik.setFieldValue('postcode', '');
@@ -894,26 +985,373 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             setLoading(false);
         }
     };
-    useEffect(() => {
-        if (formik.values && formik.values.country) {
-            let option = CountryOptions.find(item => item.value === formik.values.country);
-            if (option) {
-                setLoading(true);
+
+    const normalizeSmartPastePhone = (value = '') => {
+        const cleaned = value.replace(/[^0-9+]/g, '').trim();
+        if (!cleaned) return '';
+    
+        if (cleaned.startsWith('+')) {
+            return '+' + cleaned.slice(1).replace(/\+/g, '');
+        }
+    
+        return cleaned.replace(/\+/g, '');
+    };
+
+    const parseSmartPasteAddressText = (rawText = '') => {
+        const lines = rawText
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        const labelMap = {
+            name: ['name', 'sender name'],
+            mobile_number: ['mobile number', 'mobile', 'phone number', 'phone', 'contact number', 'contact'],
+            email: ['email', 'email address'],
+            street_name: ['address', 'street', 'street name', 'address line 1', 'address1'],
+            city: ['city', 'town', 'district'],
+            postcode: ['postcode', 'postal code', 'zip', 'zip code', 'post code'],
+            state: ['state', 'province', 'region'],
+            country: ['country', 'country code']
+        };
+
+        const getFieldByLabel = (label = '') => {
+            const normalizedLabel = label.toLowerCase().replace(/\s+/g, ' ').trim();
+            return Object.keys(labelMap).find((field) =>
+                labelMap[field].includes(normalizedLabel)
+            );
+        };
+
+        const parsed = {};
+        const isLikelyEmail = (value = '') =>
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+        const getCountryCode = (raw = '') => {
+            const normalized = (raw || '').toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+            if (!normalized) return null;
+            const found = CountryOptions.find(
+                c => c.label.toLowerCase().replace(/[^a-z0-9]/g, '') === normalized ||
+                     c.value.toLowerCase() === normalized
+            );
+            return found ? found.value : null;
+        };
+
+        const parseCityStateZipLine = (value = '', countryCode = null) => {
+            const cityStateZip = value || '';
+            const location = {};
+            let zipMatch = null;
+
+            if (countryCode === 'IN') zipMatch = cityStateZip.match(/(\d{6})$/);
+            else if (countryCode === 'MY') zipMatch = cityStateZip.match(/(\d{5})$/);
+            else if (countryCode === 'SG') zipMatch = cityStateZip.match(/(\d{6})$/);
+            else if (countryCode === 'AE') zipMatch = cityStateZip.match(/(\d{5})$/);
+            else if (countryCode === 'GB') zipMatch = cityStateZip.match(/([A-Za-z0-9]{5,8})$/);
+            else if (countryCode === 'AU') zipMatch = cityStateZip.match(/(\d{4})$/);
+            else if (countryCode === 'US') zipMatch = cityStateZip.match(/(\d{5})$/);
+            else zipMatch = cityStateZip.match(/([A-Za-z0-9]{4,8})$/) || cityStateZip.match(/(\d{4,6})$/);
+
+            if (zipMatch) {
+                location.postcode = zipMatch[1];
+                const cityStatePart = cityStateZip.replace(zipMatch[1], '').trim().replace(/\s*,\s*$/, '');
+                const parts = cityStatePart.split(',');
+
+                if (parts.length >= 2) {
+                    location.city = parts[0].trim();
+                    location.state = parts.slice(1).join(',').trim();
+                } else {
+                    location.city = cityStatePart;
+                }
+            } else {
+                location.city = cityStateZip;
             }
-            console.log('option', option);
-            GetState(parseInt(option.id)).then((result) => {
-                setLoading(false);
-                console.log('result', result);
-                let states = result.map((item) => {
+
+            return location;
+        };
+
+        // ---------- LABEL FORMAT ----------
+        for (let index = 0; index < lines.length; index += 1) {
+            const currentLine = lines[index];
+            const colonMatch = currentLine.match(/^([^:]+):\s*(.*)$/);
+
+            if (colonMatch) {
+                const field = getFieldByLabel(colonMatch[1]);
+                if (field) {
+                    parsed[field] = colonMatch[2]?.trim() || '';
+                }
+                continue;
+            }
+
+            const field = getFieldByLabel(currentLine);
+            if (!field) continue;
+
+            const nextLine = lines[index + 1] || '';
+            if (nextLine) {
+                parsed[field] = nextLine.trim();
+                index += 1;
+            }
+        }
+
+        // ---------- NAME + PHONE + EMAIL + ADDRESS FORMAT ----------
+        // Name
+        // Phone
+        // Email
+        // Address line
+        // City, State Postcode
+        // Country
+        if (!Object.keys(parsed).length && lines.length >= 6 && isLikelyEmail(lines[2])) {
+            parsed.name = lines[0] || '';
+            const phone = normalizeSmartPastePhone(lines[1]);
+            if (phone.length >= 7) {
+                parsed.mobile_number = phone;
+            }
+            parsed.email = lines[2] || '';
+            parsed.street_name = lines[3] || '';
+
+            const countryCode = getCountryCode(lines[5]);
+            Object.assign(parsed, parseCityStateZipLine(lines[4] || '', countryCode));
+
+            if (lines[5]) {
+                parsed.country = countryCode || lines[5];
+            }
+        }
+
+        // ---------- WHATSAPP FORMAT ----------
+        // Name
+        // Phone
+        // Address line
+        // City State Postcode
+        // Country
+        if (!Object.keys(parsed).length && lines.length >= 4) {
+            parsed.name = lines[0] || '';
+
+            const phone = normalizeSmartPastePhone(lines[1]);
+            if (phone.length >= 7) {
+                parsed.mobile_number = phone;
+            }
+    
+            parsed.street_name = lines[2] || '';
+    
+            const countryCode = getCountryCode(lines[4]);
+            Object.assign(parsed, parseCityStateZipLine(lines[3] || '', countryCode));
+
+            if (lines[4]) {
+                parsed.country = countryCode || lines[4];
+            }
+        }
+
+        // ---------- FULL FALLBACK ----------
+        if (!Object.keys(parsed).length && lines.length >= 7) {
+            const hasEmailLine = isLikelyEmail(lines[2] || '');
+            const addressStartIndex = hasEmailLine ? 3 : 2;
+            parsed.name = lines[0] || '';
+            parsed.mobile_number = normalizeSmartPastePhone(lines[1] || '');
+            if (hasEmailLine) {
+                parsed.email = lines[2] || '';
+            }
+            parsed.street_name = lines.slice(addressStartIndex, lines.length - 4).join(', ') || '';
+            parsed.city = lines[lines.length - 4] || '';
+            parsed.state = lines[lines.length - 3] || '';
+            parsed.postcode = lines[lines.length - 2] || '';
+            parsed.country = lines[lines.length - 1] || '';
+        }
+
+        // ---------- Normalize phone ----------
+        if (parsed.mobile_number) {
+            parsed.mobile_number = normalizeSmartPastePhone(parsed.mobile_number);
+        }
+
+        const normalizeCompareValue = (value = '') =>
+            value.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
+
+        // ---------- Convert country name -> country code ----------
+        if (parsed.country) {
+            const normalizedCountry = normalizeCompareValue(parsed.country);
+            const matchedCountry = CountryOptions.find(
+                c =>
+                    normalizeCompareValue(c.label) === normalizedCountry ||
+                    normalizeCompareValue(c.value) === normalizedCountry
+            );
+
+            if (matchedCountry) {
+                parsed.country = matchedCountry.value;
+            }
+        }
+
+        return parsed;
+    };
+
+    const normalizeStateForMatch = (value = '') =>
+        value
+            .toLowerCase()
+            .replace(/[_\s-]+/g, '')
+            .replace(/[^a-z0-9]/g, '')
+            .trim();
+
+    const resolveSmartPasteStateValue = (state = '') => {
+        if (!state) return '';
+        if (!stateOptionsRef.current?.length) return state;
+
+        const normalizedState = normalizeStateForMatch(state);
+        const matchedState = stateOptionsRef.current.find((option) =>
+            normalizeStateForMatch(option.value) === normalizedState ||
+            normalizeStateForMatch(option.label) === normalizedState
+        );
+
+        return matchedState?.value || state;
+    };
+
+    const applySmartPasteStateWithRetry = (rawState = '', attempt = 0) => {
+        if (!rawState) return;
+
+        const resolvedState = resolveSmartPasteStateValue(rawState);
+        const hasLoadedStateOptions = stateOptionsRef.current.length > 0;
+        const maxAttemptsReached = attempt >= 8;
+
+        if (resolvedState !== rawState || hasLoadedStateOptions || maxAttemptsReached) {
+            formik.setFieldValue('state', resolvedState);
+            return;
+        }
+
+        setTimeout(() => applySmartPasteStateWithRetry(rawState, attempt + 1), 200);
+    };
+
+    const handleSmartPasteAddress = async () => {
+
+        try {
+            if (showDeclarationPopup) {
+                toast.error('Please complete declaration before using smart paste.');
+                return;
+            }
+
+            if (formik.values.declaration_form && !declarationAgreed) {
+                setShowDeclarationPopup(true);
+                toast.error('Please agree to the declaration form before using smart paste.');
+                return;
+            }
+
+            if (!navigator?.clipboard?.readText) {
+                toast.error('Clipboard is not supported in this browser.');
+                return;
+            }
+
+            const clipboardText = await navigator.clipboard.readText();
+
+            if (!clipboardText || !clipboardText.trim()) {
+                toast.error('Clipboard is empty. Please copy the address first.');
+                return;
+            }
+
+            const parsedValues = parseSmartPasteAddressText(clipboardText);
+
+            // ------------------------------
+            // VALIDATION
+            // ------------------------------
+            if (!parsedValues.name) {
+                toast.error('Name not found in copied text.');
+                return;
+            }
+
+            if (!parsedValues.mobile_number) {
+                toast.error('Mobile number not detected.');
+                return;
+            }
+
+            if (!parsedValues.street_name) {
+                toast.error('Address not detected.');
+                return;
+            }
+
+            if (!parsedValues.city) {
+                toast.error('City not detected.');
+                return;
+            }
+
+            if (!parsedValues.postcode) {
+                toast.error('Postcode not detected.');
+                return;
+            }
+
+            if (!parsedValues.country) {
+                toast.error('Country not detected. Please copy full address including country.');
+                return;
+            }
+
+            // ------------------------------
+            // APPLY VALUES
+            // ------------------------------
+            formik.setFieldValue('name', parsedValues.name);
+            formik.setFieldValue('mobile_number', parsedValues.mobile_number);
+
+            if (parsedValues.email) {
+                formik.setFieldValue('email', parsedValues.email);
+            }
+
+            formik.setFieldValue('street_name', parsedValues.street_name);
+            formik.setFieldValue('city', parsedValues.city);
+            formik.setFieldValue('postcode', parsedValues.postcode);
+            formik.setFieldValue('country', parsedValues.country);
+
+            // State is resolved after state options are available.
+            setTimeout(() => {
+                applySmartPasteStateWithRetry(parsedValues.state);
+
+                // Ensure declaration logic is applied for smart-paste data
+                const declarationCountry = parsedValues.country || formik.values.country;
+                const declarationState = parsedValues.state || formik.values.state;
+                if (declarationCountry && declarationState) {
+                    const shouldEnableDeclaration = validatePostcodeForDeclaration(
+                        declarationCountry,
+                        declarationState
+                    );
+                    if (shouldEnableDeclaration) {
+                        formik.setFieldValue('declaration_form', 1);
+                        formik.setFieldValue('declaration_agreed_at', '');
+                        setDeclarationAgreed(false);
+                        setShowDeclarationPopup(true);
+                    } else {
+                        formik.setFieldValue('declaration_form', 0);
+                        formik.setFieldValue('declaration_agreed_at', '');
+                        setDeclarationAgreed(false);
+                    }
+                }
+            }, 150);
+
+            toast.success('Address pasted successfully.');
+
+        } catch (error) {
+            console.error(error);
+            toast.error('Something went wrong while pasting the address.');
+        }
+    };
+    useEffect(() => {
+        stateOptionsRef.current = stateOptions;
+    }, [stateOptions]);
+
+    useEffect(() => {
+        if (!formik.values?.country) {
+            return;
+        }
+
+        const option = CountryOptions.find(item => item.value === formik.values.country);
+        if (!option?.id) {
+            setStateOptions([]);
+            return;
+        }
+
+        setLoading(true);
+        GetState(parseInt(option.id))
+            .then((result) => {
+                const states = result.map((item) => {
                     return {
                         value: item.name,
                         label: item.name
-                    }
-                })
+                    };
+                });
+
+                let nextStateOptions = [];
                 if (states.length > 0) {
-                    setStateOptions(states);
+                    nextStateOptions = states;
                 } else if (formik.values.country == 'JP') {
-                    setStateOptions([ // Japan - Based on seeder regions
+                    nextStateOptions = [ // Japan - Based on seeder regions
                         { value: "hokkaido_region", label: "HOKKAIDO REGION" },
                         { value: "tohoku_region", label: "TOHOKU REGION" },
                         { value: "kanto_region", label: "KANTO REGION" },
@@ -923,16 +1361,23 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                         { value: "shikoku_region", label: "SHIKOKU REGION" },
                         { value: "kyushu_region", label: "KYUSHU REGION" },
                         { value: "okinawa_region", label: "OKINAWA REGION" },
-                      ]);
+                        { value: "izu_islands", label: "IZU ISLANDS" },
+                        { value: "ogasawara_islands", label: "OGASAWARA ISLANDS" },
+                    ];
                 } else if (formik.values.country == 'MO') {
-                    setStateOptions([ // Macau - Based on seeder regions
+                    nextStateOptions = [ // Macau - Based on seeder regions
                         { value: "macau", label: "MACAU" }
-                      ]);
-                } else {
-                    setStateOptions([]);
+                    ];
                 }
+
+                setStateOptions(nextStateOptions);
+            })
+            .catch(() => {
+                setStateOptions([]);
+            })
+            .finally(() => {
+                setLoading(false);
             });
-        }
     }, [formik.values.country]);
 
     // Update validation schema when country or item_image_url changes
@@ -965,6 +1410,12 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             formik.setErrors(errors);
         }
     }, [formik.values.delivery_type]);
+
+    useEffect(() => {
+        if (!isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1")) {
+            resetCodFields();
+        }
+    }, [isCodCountry, formik.values.delivery_type, formik.values.country]);
     useEffect(() => {
         if (!!formik?.values?.delivery_type) {
             let paylaod = {
@@ -1008,15 +1459,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     useEffect(() => {
         if (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1) {
             if (formik.values.delivery_type === 1 || formik.values.delivery_type === true) {
-                formik.setFieldValue('delivery_type', 0);
-                formik.setFieldValue('cod_price', 0);
-                formik.setFieldValue('cod_collection_value', 0);
-                formik.setFieldValue('minimum_payable_amount', 0);
-                formik.setFieldValue('bank_name', '');
-                formik.setFieldValue('bank_account_number', '');
-                formik.setFieldValue('bank_account_name', '');
-                formik.setFieldValue('ssm', '');
-                formik.setFieldValue('ic', '');
+                resetCodFields();
             }
         }
     }, [formik.values.cold_chain_enabled]);
@@ -1233,13 +1676,23 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                     boxSizing: 'content-box'
                 }}>
                     <style>{SkeletonStyles}</style>
-                    <form onSubmit={formik.handleSubmit}>
+                    <form onSubmit={triggerSubmitWithDeclarationCheck}>
                         {loading ? <FormSkeleton /> : (
                             <div>
                                 <div className="p-4">
                                     <div className='row g-2'>
                                         <div className='col-sm-12 border rounded-3 p-4'>
-                                            <p className='fs-20 fw-bold'>Receiver Details</p>
+                                            <div className='d-flex align-items-center justify-content-between mb-2'>
+                                                <p className='fs-20 fw-bold mb-0'>Receiver Details</p>
+                                                <button
+                                                    type="button"
+                                                    className='btn btn-outline-primary btn-sm p-2 px-3 fw-semibold'
+                                                    onClick={handleSmartPasteAddress}
+                                                    disabled={showDeclarationPopup || (formik.values.declaration_form && !declarationAgreed)}
+                                                >
+                                                    Smart Paste
+                                                </button>
+                                            </div>
                                             {/* Mobile + Email */}
                                             <div className="mb-3 row g-3">
                                                 <div className="col-md-6">
@@ -1700,21 +2153,18 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 name="product_item"
                                                                 className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
                                                                 classNamePrefix="select"
-                                                                options={getProductCategoriesOptions()}
-                                                                value={formik.values.product_item ? 
-                                                                    (typeof formik.values.product_item === 'object' ? 
-                                                                        formik.values.product_item : 
-                                                                        { value: formik.values.product_item, label: formik.values.product_item }
-                                                                    ) : null
-                                                                }
+                                                                options={productCategoriesOptions}
+                                                                value={findProductItemOption(formik.values.product_item)}
                                                                 onChange={(selectedOption) => {
                                                                     console.log('Product item selected:', selectedOption);
                                                                     formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
                                                                 }}
+                                                                onBlur={() => formik.setFieldTouched('product_item', true)}
                                                                 placeholder="Select Product Item"
                                                                 isSearchable={true}
                                                                 isClearable={true}
                                                                 styles={customStyles}
+                                                                isDisabled={showDeclarationPopup}
                                                             />
                                                             {formik.errors.product_item && formik.touched.product_item && (
                                                                 <p className="text-danger">{formik.errors.product_item}</p>
@@ -1779,14 +2229,14 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                 className="form-check-input me-2"
                                                                 role="switch"
                                                                 checked={formik.values.delivery_type === 1 || formik.values.delivery_type === true}
-                                                                disabled={showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1)}
+                                                                disabled={!isCodCountry || showDeclarationPopup || (formik.values.cold_chain_enabled === true || formik.values.cold_chain_enabled === 1)}
                                                                 onChange={(e) => formik.setFieldValue('delivery_type', e.target.checked ? 1 : 0)}
                                                             />
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -1871,7 +2321,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>}
                                                 </>
                                             )}
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <div className="mb-3 row g-3">
                                                     <div className='col-md-6'>
                                                         <div className="row g-2">
@@ -1897,7 +2347,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                     </div>
                                                 </div>)}
 
-                                            {(formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
+                                            {isCodCountry && (formik.values.delivery_type === 1 || formik.values.delivery_type === true || formik.values.delivery_type === "1") && (
                                                 <>
                                                     <div className="mb-3 row g-3">
                                                         <div className='col-md-6'>
@@ -2098,24 +2548,16 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                     disabled={showDeclarationPopup}
                                                                     onChange={(e) => {
                                                                         formik.setFieldValue('cold_chain_enabled', e.target.checked);
-                                                                        if (!e.target.checked) {
-                                                                            formik.setFieldValue('cold_chain_amount', 0);
-                                                                        } else {
-                                                                            // Disable COD when cold chain is enabled
-                                                                            formik.setFieldValue('delivery_type', 0);
-                                                                            formik.setFieldValue('cod_price', 0);
-                                                                            formik.setFieldValue('cod_collection_value', 0);
-                                                                            formik.setFieldValue('minimum_payable_amount', 0);
-                                                                            formik.setFieldValue('bank_name', '');
-                                                                            formik.setFieldValue('bank_account_number', '');
-                                                                            formik.setFieldValue('bank_account_name', '');
-                                                                            formik.setFieldValue('ssm', '');
-                                                                            formik.setFieldValue('ic', '');
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            </div>
+                                                                    if (!e.target.checked) {
+                                                                        formik.setFieldValue('cold_chain_amount', 0);
+                                                                    } else {
+                                                                        // Disable COD when cold chain is enabled
+                                                                        resetCodFields();
+                                                                    }
+                                                                }}
+                                                            />
                                                         </div>
+                                                    </div>
                                                     </div>
                                                 </div>}
 
@@ -2172,6 +2614,165 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </>
+                                            )}
+
+                                            {/* Customs Declaration - International orders (NinjaVan API 4.2) */}
+                                            {formik.values.country && formik.values.country !== 'MY' && (
+                                                <>
+                                                    <div className="mb-4 mt-3">
+                                                        <h5 className="fw-bold text-primary border-bottom pb-2">Customs Declaration</h5>
+                                                        <small className="text-muted">For international shipments. Required for NinjaVan cross-border orders.</small>
+                                                    </div>
+                                                    {/* <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Goods Currency</label>
+                                                                <div className="col-8">
+                                                                    <Select
+                                                                        styles={customStyles}
+                                                                        name="goods_currency"
+                                                                        className="w-100"
+                                                                        classNamePrefix="select"
+                                                                        placeholder="Select currency"
+                                                                        value={[{ value: 'USD', label: 'USD' }, { value: 'SGD', label: 'SGD' }, { value: 'MYR', label: 'MYR' }].find(e => e.value === formik.values.goods_currency) || { value: formik.values.goods_currency, label: formik.values.goods_currency }}
+                                                                        onChange={(e) => formik.setFieldValue('goods_currency', e?.value || 'USD')}
+                                                                        options={[{ value: 'USD', label: 'USD' }, { value: 'SGD', label: 'SGD' }, { value: 'MYR', label: 'MYR' }, { value: 'IDR', label: 'IDR' }, { value: 'VND', label: 'VND' }, { value: 'PHP', label: 'PHP' }, { value: 'THB', label: 'THB' }]}
+                                                                        menuPortalTarget={document.body}
+                                                                        menuPosition="absolute"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Trade Terms</label>
+                                                                <div className="col-8">
+                                                                    <Select
+                                                                        styles={customStyles}
+                                                                        name="trade_terms"
+                                                                        className="w-100"
+                                                                        classNamePrefix="select"
+                                                                        placeholder="Select trade terms"
+                                                                        value={[{ value: 'DDP', label: 'DDP (Delivered Duty Paid)' }, { value: 'DDU', label: 'DDU (Delivered Duty Unpaid)' }].find(e => e.value === formik.values.trade_terms)}
+                                                                        onChange={(e) => formik.setFieldValue('trade_terms', e?.value || 'DDP')}
+                                                                        options={[{ value: 'DDP', label: 'DDP (Delivered Duty Paid)' }, { value: 'DDU', label: 'DDU (Delivered Duty Unpaid)' }]}
+                                                                        menuPortalTarget={document.body}
+                                                                        menuPosition="absolute"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div> */}
+                                                    <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Battery Present</label>
+                                                                <div className="col-8 form-check form-switch d-flex align-items-center">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="battery_present"
+                                                                        className="form-check-input me-2"
+                                                                        checked={formik.values.battery_present === true || formik.values.battery_present === 1}
+                                                                        onChange={(e) => formik.setFieldValue('battery_present', e.target.checked)}
+                                                                    />
+                                                                    <span className="fs-14">Contains battery items</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Liquid Present</label>
+                                                                <div className="col-8 form-check form-switch d-flex align-items-center">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="liquid_present"
+                                                                        className="form-check-input me-2"
+                                                                        checked={formik.values.liquid_present === true || formik.values.liquid_present === 1}
+                                                                        onChange={(e) => formik.setFieldValue('liquid_present', e.target.checked)}
+                                                                    />
+                                                                    <span className="fs-14">Contains liquid items</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {/* <div className="mb-3 row g-3">
+                                                        <div className="col-md-6">
+                                                            <div className="row g-2">
+                                                                <label className="col-4 col-form-label fs-16">Tax ID</label>
+                                                                <div className="col-8">
+                                                                    <input
+                                                                        type="text"
+                                                                        name="tax_id"
+                                                                        className="form-control p-2"
+                                                                        value={formik.values.tax_id || ''}
+                                                                        onChange={formik.handleChange}
+                                                                        placeholder="Consignee tax number (Indonesia/Vietnam)"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {(formik.values.country === 'SG' || formik.values.country === 'MY') && (
+                                                            <>
+                                                                <div className="col-md-6">
+                                                                    <div className="row g-2">
+                                                                        <label className="col-4 col-form-label fs-16">GST Included</label>
+                                                                        <div className="col-8 form-check form-switch d-flex align-items-center">
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                name="is_gst_included_in_goods_value"
+                                                                                className="form-check-input me-2"
+                                                                                checked={formik.values.is_gst_included_in_goods_value === true || formik.values.is_gst_included_in_goods_value === 1}
+                                                                                onChange={(e) => formik.setFieldValue('is_gst_included_in_goods_value', e.target.checked)}
+                                                                            />
+                                                                            <span className="fs-14">GST included in goods value</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                {formik.values.is_gst_included_in_goods_value && (
+                                                                    <div className="col-md-6">
+                                                                        <div className="row g-2">
+                                                                            <label className="col-4 col-form-label fs-16">GST Reg. No.</label>
+                                                                            <div className="col-8">
+                                                                                <input
+                                                                                    type="text"
+                                                                                    name="gst_registration_number"
+                                                                                    className={`form-control p-2 ${formik.errors.gst_registration_number && formik.touched.gst_registration_number && "error"}`}
+                                                                                    value={formik.values.gst_registration_number || ''}
+                                                                                    onChange={formik.handleChange}
+                                                                                    placeholder="GST registration number (Singapore)"
+                                                                                    pattern="[A-Za-z0-9]*"
+                                                                                    maxLength={255}
+                                                                                />
+                                                                                {formik.errors.gst_registration_number && formik.touched.gst_registration_number && (
+                                                                                    <p className="text-danger">{formik.errors.gst_registration_number}</p>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                                {formik.values.country === 'MY' && (
+                                                                    <div className="col-md-6">
+                                                                        <div className="row g-2">
+                                                                            <label className="col-4 col-form-label fs-16">LVG Reg. No.</label>
+                                                                            <div className="col-8">
+                                                                                <input
+                                                                                    type="text"
+                                                                                    name="lvg_registration_number"
+                                                                                    className="form-control p-2"
+                                                                                    value={formik.values.lvg_registration_number || ''}
+                                                                                    onChange={formik.handleChange}
+                                                                                    placeholder="LVG registration number (Malaysia)"
+                                                                                    pattern="[A-Za-z0-9]*"
+                                                                                    maxLength={255}
+                                                                                />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div> */}
                                                 </>
                                             )}
 
@@ -2248,17 +2849,13 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
                                                                         name="product_item"
                                                                         className={`${formik.errors.product_item && formik.touched.product_item && "error"}`}
                                                                         classNamePrefix="select"
-                                                                        options={getProductCategoriesOptions()}
-                                                                        value={formik.values.product_item ? 
-                                                                            (typeof formik.values.product_item === 'object' ? 
-                                                                                formik.values.product_item : 
-                                                                                { value: formik.values.product_item, label: formik.values.product_item }
-                                                                            ) : null
-                                                                        }
+                                                                        options={productCategoriesOptions}
+                                                                        value={findProductItemOption(formik.values.product_item)}
                                                                         onChange={(selectedOption) => {
                                                                             console.log('Product item selected:', selectedOption);
                                                                             formik.setFieldValue('product_item', selectedOption ? selectedOption.value : '');
                                                                         }}
+                                                                        onBlur={() => formik.setFieldTouched('product_item', true)}
                                                                         placeholder="Select Product Item"
                                                                         isSearchable={true}
                                                                         isClearable={true}

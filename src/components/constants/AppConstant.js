@@ -7,6 +7,7 @@ export const ROLE = {
 };
 export const CountryOptions = [
     { label: "Indonesia", value: "ID", id: '102' },
+    { label: "India", value: "IN", id: '101' },
     { label: "Malaysia", value: "MY", id: '132' },
     { label: "Philippines", value: "PH", id: '174' },
     { label: "Singapore", value: "SG", id: '199' },
@@ -430,6 +431,26 @@ export const SupervisorPermission = [
 ];
 
 export const BranchPermission = [
+    'open your day',
+    'view settings',
+    'update orders',
+    'create transactions',
+    'export reports',
+    'switch branches',
+    'view products',
+    'create orders',
+    'view transactions',
+    'view sales report',
+    'delete customers',
+    'close your day',
+    'access attendance',
+    'edit settings',
+    'view orders',
+    'cancel orders',
+    'refund transactions',
+    'view users',
+    'view customers',
+    'view discount',
     'view branches',
     'manage branches',
     'access attendance',

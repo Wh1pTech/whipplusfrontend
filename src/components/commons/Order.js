@@ -102,7 +102,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             return item.product.categories.filter(cat => cat.is_upsell == 1).length > 0;
         })
 
-        if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && (!activeOrderData?.rts_amount || activeOrderData?.rts_amount == '0.00' || activeOrderData?.rts_amount == '') && (upsellProducts.length !== cartData.length )) {
+        if ((!cartItemsData.receiving_address || !cartItemsData.shipping_address) && (!activeOrderData?.rts_amount || activeOrderData?.rts_amount == '0.00' || activeOrderData?.rts_amount == '') && (upsellProducts.length !== cartData.length)) {
             toast.error('Address not found. Please provide your shipping and receiving address.', {
                 toastId: 'addressNotFound',
             });
@@ -115,15 +115,15 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
             //     return false;
             // }
             // Proceed with normal checkout process
-            if (paymentType == 'wallet' && !selectedEwallet) { 
+            if (paymentType == 'wallet' && !selectedEwallet) {
                 toast.error('Please select a wallet', {
                     toastId: 'walletNotSelected',
                 });
-                return false;   
+                return false;
             }
-                setIsSingleOrder(true);
-                // setShowCashBalanceModal(false);
-                let payload = {
+            setIsSingleOrder(true);
+            // setShowCashBalanceModal(false);
+            let payload = {
                 payment_method: paymentType,
                 customer_id: customerData?.id || null,
                 order_id: cartItemsData?.order?.id || null,
@@ -159,33 +159,33 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
         console.log("🔍 [PAYMENT FLOW DEBUG] paymentType:", paymentType);
         console.log("🔍 [PAYMENT FLOW DEBUG] isCashModalOpen:", isCashModalOpen);
         console.log("🔍 [PAYMENT FLOW DEBUG] paymentModalTrigger:", paymentModalTrigger);
-        
+
         if (hidePaymentModal) {
             console.log("🔍 [PAYMENT FLOW DEBUG] hidePaymentModal is true, processing payment flow");
             // Get the modal instance
             setShowPaymentModal(false);
             console.log("🔍 [PAYMENT FLOW DEBUG] setShowPaymentModal(false) called");
 
-            if (paymentType === "card") {
-                console.log("🔍 [PAYMENT FLOW DEBUG] Payment type is CARD, showing reference modal");
-                const modalReferenceElement = document.getElementById('paymentReferenceModal');
-                console.log("🔍 [PAYMENT FLOW DEBUG] modalReferenceElement found:", !!modalReferenceElement);
-                if (modalReferenceElement) {
-                    // Remove aria-hidden before showing modal
-                    modalReferenceElement.removeAttribute('aria-hidden');
-                    const referencemodal = new bootstrap.Modal(modalReferenceElement);
-                    if (referencemodal) {
-                        console.log("🔍 [PAYMENT FLOW DEBUG] Showing reference modal");
-                        referencemodal.show();
-                    }
-                }
-            } else {
-                console.log("🔍 [PAYMENT FLOW DEBUG] Payment type is NOT card, showing cash modal");
-                console.log("🔍 [PAYMENT FLOW DEBUG] Calling dispatch(setIsCashModalOpen(true))");
-                dispatch(setIsCashModalOpen(true));
-                console.log("🔍 [PAYMENT FLOW DEBUG] dispatch(setIsCashModalOpen(true)) completed");
-            }
-            
+            // if (paymentType === "card") {
+            //     console.log("🔍 [PAYMENT FLOW DEBUG] Payment type is CARD, showing reference modal");
+            //     const modalReferenceElement = document.getElementById('paymentReferenceModal');
+            //     console.log("🔍 [PAYMENT FLOW DEBUG] modalReferenceElement found:", !!modalReferenceElement);
+            //     if (modalReferenceElement) {
+            //         // Remove aria-hidden before showing modal
+            //         modalReferenceElement.removeAttribute('aria-hidden');
+            //         const referencemodal = new bootstrap.Modal(modalReferenceElement);
+            //         if (referencemodal) {
+            //             console.log("🔍 [PAYMENT FLOW DEBUG] Showing reference modal");
+            //             referencemodal.show();
+            //         }
+            //     }
+            // } else {
+            console.log("🔍 [PAYMENT FLOW DEBUG] Payment type is NOT card, showing cash modal");
+            console.log("🔍 [PAYMENT FLOW DEBUG] Calling dispatch(setIsCashModalOpen(true))");
+            dispatch(setIsCashModalOpen(true));
+            console.log("🔍 [PAYMENT FLOW DEBUG] dispatch(setIsCashModalOpen(true)) completed");
+            // }
+
             // Reset hidePaymentModal state after processing
             console.log("🔍 [PAYMENT FLOW DEBUG] Resetting hidePaymentModal to false");
             setHidePaymentModal(false);
@@ -216,7 +216,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                 if (referencemodaleinvoice) {
                     referencemodaleinvoice.show();
                 }
-            }   
+            }
         }
     }, [emailReceiptModal, einvoiceReceiptModal]);
     const deleteInsuranceAmountAction = () => {
@@ -246,7 +246,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
     const handleSelectPaymentType = (type) => {
         console.log("🔍 [PAYMENT FLOW DEBUG] handleSelectPaymentType called with type:", type);
         console.log("🔍 [PAYMENT FLOW DEBUG] Current paymentType before change:", paymentType);
-        
+
         // if (activeOrderData?.payment_method == 'cod') {
         //     setPaymentType('cod');
         //     return false;
@@ -325,7 +325,7 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                     <div className='p-3 d-flex flex-column quantity-add rounded' style={{ backgroundColor: 'rgba(255, 214, 223, 1)' }}>
                                         <div className='d-flex flex-row align-items-center'>
                                             <div className='flex-grow-1 fw-semibold'>{item?.product?.title}</div>
-                                            <button 
+                                            <button
                                                 type="button"
                                                 className='btn btn-sm btn-light rounded-circle d-inline-flex align-items-center justify-content-center'
                                                 style={{ width: 28, height: 28 }}
@@ -341,8 +341,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
 
                                     <div className="d-flex flex-row my-3">
                                         <div className="flex-grow-1 d-flex flex-row gap-3 justify-content-center align-items-center">
-                                            <button 
-                                                type="button" 
+                                            <button
+                                                type="button"
                                                 className="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
                                                 style={{ width: 32, height: 32 }}
                                                 onClick={(e) => {
@@ -358,8 +358,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                                 <i className="bi bi-dash"></i>
                                             </button>
                                             <div className='fw-semibold' style={{ minWidth: '30px', textAlign: 'center' }}>{quantity.quantity || 0}</div>
-                                            <button 
-                                                type="button" 
+                                            <button
+                                                type="button"
                                                 className="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
                                                 style={{ width: 32, height: 32 }}
                                                 onClick={(e) => {
@@ -395,8 +395,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                     <div className='border flex-column d-flex justify-content-between rounded p-3 mt-3 gap-3' style={{ backgroundColor: 'rgba(239, 239, 239, 1)' }}>
                         {cartAmount?.shipping_price > 0 && <div className='d-flex justify-content-between align-items-center'>
                             <span>Shipping Cost
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-sm btn-link p-0 ms-2"
                                     onClick={() => deleteShippingAmountAction()}
                                     style={{ color: '#D61B44' }}
@@ -412,8 +412,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                         </div>}
                         {cartAmount?.insurance_amount > 0 && <div className='d-flex justify-content-between align-items-center'>
                             <span>Insurance Amount
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-sm btn-link p-0 ms-2"
                                     onClick={() => deleteInsuranceAmountAction()}
                                     style={{ color: '#D61B44' }}
@@ -425,8 +425,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                         </div>}
                         {cartAmount?.cold_chain_amount > 0 && <div className='d-flex justify-content-between align-items-center'>
                             <span>Cold Chain Amount
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-sm btn-link p-0 ms-2"
                                     onClick={() => deleteColdChainAmountAction()}
                                     style={{ color: '#D61B44' }}
@@ -438,8 +438,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                         </div>}
                         {cartAmount?.rts_amount > 0 && <div className='d-flex justify-content-between align-items-center'>
                             <span>RTS Amount
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="btn btn-sm btn-link p-0 ms-2"
                                     onClick={() => deleteRtsAmountAction()}
                                     style={{ color: '#D61B44' }}
@@ -474,8 +474,8 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                         </div>
 
                         <div className='d-flex justify-content-center'>
-                            <button 
-                                onClick={() => setShowDiscountModal(true)} 
+                            <button
+                                onClick={() => setShowDiscountModal(true)}
                                 className='border-0 py-2 w-100 bg-light rounded'
                                 style={{ backgroundColor: 'rgba(248, 248, 248, 1)' }}
                             >
@@ -486,11 +486,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                             <span className='mb-2'>Payment Method</span>
                             <div className='d-flex flex-row gap-2' style={{ overflowX: 'hidden', flexWrap: 'nowrap' }}>
                                 <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
-                                    <div 
-                                        className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${((paymentType == 'cash') || (paymentType == 'cod')) ? "bg-danger text-white" : "bg-white"}`} 
-                                        style={{ 
-                                            width: '60px', 
-                                            height: '60px', 
+                                    <div
+                                        className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${((paymentType == 'cash') || (paymentType == 'cod')) ? "bg-danger text-white" : "bg-white"}`}
+                                        style={{
+                                            width: '60px',
+                                            height: '60px',
                                             border: ((paymentType == 'cash') || (paymentType == 'cod')) ? '2px solid #D61B44' : '1px solid #dee2e6'
                                         }}
                                         onClick={() => { handleSelectPaymentType('cash'); setSelectedEwallet("") }}
@@ -502,11 +502,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                     <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('cash'); setSelectedEwallet("") }}>Cash</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
-                                    <div 
-                                        className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${paymentType == 'card' ? "bg-danger text-white" : "bg-white"}`} 
-                                        style={{ 
-                                            width: '60px', 
-                                            height: '60px', 
+                                    <div
+                                        className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${paymentType == 'card' ? "bg-danger text-white" : "bg-white"}`}
+                                        style={{
+                                            width: '60px',
+                                            height: '60px',
                                             border: paymentType == 'card' ? '2px solid #D61B44' : '1px solid #dee2e6'
                                         }}
                                         onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}
@@ -518,11 +518,11 @@ const Order = ({ updateCart, cartItemsData, setUpdateCart, ordersData }) => {
                                     <span className='cursor-pointer mt-2 text-center' style={{ fontSize: '12px' }} onClick={() => { handleSelectPaymentType('card'); setSelectedEwallet("") }}>Card</span>
                                 </div>
                                 <div className='d-flex flex-column align-items-center justify-content-center' style={{ minWidth: '80px', flex: '1' }}>
-                                    <div 
-                                        className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${paymentType == 'wallet' ? "bg-danger text-white" : "bg-white"}`} 
-                                        style={{ 
-                                            width: '60px', 
-                                            height: '60px', 
+                                    <div
+                                        className={`border rounded cursor-pointer d-flex align-items-center justify-content-center ${paymentType == 'wallet' ? "bg-danger text-white" : "bg-white"}`}
+                                        style={{
+                                            width: '60px',
+                                            height: '60px',
                                             border: paymentType == 'wallet' ? '2px solid #D61B44' : '1px solid #dee2e6'
                                         }}
                                         onClick={() => {

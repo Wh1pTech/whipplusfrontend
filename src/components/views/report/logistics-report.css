@@ -1,0 +1,208 @@
+/* /logistics/report — POS reference (single white sheet on grey bg) */
+.logistics-report-page {
+  --lrx-border: #e5e7eb;
+  --lrx-red: var(--default-color, #d61b44);
+  --lrx-shell-max: 100%;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: calc(100vh - 56px);
+  margin: 0;
+  padding: clamp(12px, 3vw, 20px) clamp(10px, 3vw, 16px) clamp(24px, 4vw, 40px);
+  background: #f8f9fa!important;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.logistics-report-page .lrx-shell {
+  width: 100%;
+  max-width: var(--lrx-shell-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.logistics-report-page .lrx-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 24px rgba(0, 0, 0, 0.06);
+  padding: clamp(20px, 4vw, 28px);
+}
+
+.logistics-report-page .lrx-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+
+.logistics-report-page .lrx-title-row h1 {
+  margin: 0;
+  font-size: clamp(1.125rem, 3vw, 1.375rem);
+  font-weight: 700;
+  color: #05102d;
+}
+
+.logistics-report-page .lrx-title-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--lrx-border);
+  flex-shrink: 0;
+}
+
+.logistics-report-page .lrx-title-sub {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.logistics-report-page .lrx-divider {
+  height: 0;
+  margin: 0;
+  border: 0;
+}
+
+.logistics-report-page .lrx-status-download-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 0px;
+  border-bottom: 1px solid var(--lrx-border);
+}
+
+.logistics-report-page .lrx-btn-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--lrx-red);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s, opacity 0.15s;
+  margin-bottom:10px;
+}
+
+.logistics-report-page .lrx-btn-download:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.logistics-report-page .lrx-btn-download:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Status tabs — bold active + black underline (reference) */
+.logistics-report-page .lrx-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.logistics-report-page .lrx-tab {
+  padding: 6px 2px 25px;
+  border: none;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  line-height: 1.2;
+  transition: color 0.15s;
+}
+
+.logistics-report-page .lrx-tab:hover {
+  color: #111827;
+}
+
+.logistics-report-page .lrx-tab.is-active {
+  font-weight: 700;
+  color: #000;
+  border-bottom-color: #d61b44;
+}
+
+.logistics-report-page .lrx-toolbar-block {
+  padding: 18px 0;
+}
+
+.logistics-report-page .lrx-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 20px;
+  padding: 20px 0;
+}
+
+@media (max-width: 991px) {
+  .logistics-report-page .lrx-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Table area */
+.logistics-report-page .lrx-table-wrap {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+
+.logistics-report-page .lrx-table-wrap .table {
+  margin-bottom: 0;
+  font-size: 0.8125rem;
+}
+
+.logistics-report-page .lrx-table-wrap .react-bootstrap-table thead th {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+  font-weight: 600;
+  border-bottom: 1px solid var(--lrx-border) !important;
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 12px 10px !important;
+}
+
+.logistics-report-page .lrx-table-wrap .react-bootstrap-table tbody td {
+  vertical-align: middle;
+  padding: 12px 10px !important;
+  border-color: var(--lrx-border) !important;
+  color: #374151;
+}
+
+.logistics-report-page .lrx-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.logistics-report-page .lrx-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lrx-border);
+  border-radius: 6px;
+  background: #fff;
+  color: #6b7280;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.logistics-report-page .lrx-action-btn:hover:not(:disabled) {
+  background: #f9fafb;
+  color: #111827;
+}
+
+.logistics-report-page .lrx-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
