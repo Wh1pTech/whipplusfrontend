@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { getAttendanceList, getAttendanceBranches, signoutAllUsers, exportAttendance } from "@/components/actions/AttendanceActions";
@@ -125,6 +125,25 @@ const AttendanceListPage = () => {
             [recordId]: !prev[recordId]
         }));
     };
+
+    /** Group records by outlet (branch) for display; sorted by outlet name */
+    const attendanceByOutlet = useMemo(() => {
+        const map = new Map();
+        for (const record of attendanceData) {
+            const bid = record.branch_id != null ? String(record.branch_id) : "_";
+            const bname =
+                record.branch?.business_name ||
+                record.branch_name ||
+                (bid !== "_" ? `Outlet ${bid}` : "Unknown outlet");
+            if (!map.has(bid)) {
+                map.set(bid, { branch_id: bid, branch_name: bname, records: [] });
+            }
+            map.get(bid).records.push(record);
+        }
+        return Array.from(map.values()).sort((a, b) =>
+            String(a.branch_name).localeCompare(String(b.branch_name), undefined, { sensitivity: "base" })
+        );
+    }, [attendanceData]);
 
     useEffect(() => {
         if (!isAdminUser) {
@@ -422,125 +441,145 @@ const AttendanceListPage = () => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {attendanceData.map((record, index) => {
-                                                    const branchName = record.branch?.business_name || record.branch_name || '-';
-                                                    const userName = record.user?.name || record.user_name || '-';
-                                                    const email = record.user?.email || record.user_email || '-';
-                                                    const date = record.date || '-';
-                                                    const signInTime = record.signin_time ? formatToKualaLumpurTime(record.signin_time) : '-';
-                                                    const signOutTime = record.signout_time ? formatToKualaLumpurTime(record.signout_time) : '-';
-                                                    
-                                                    let workingHours = '-';
-                                                    if (record.signin_time && record.signout_time) {
-                                                        const signIn = new Date(record.signin_time);
-                                                        const signOut = new Date(record.signout_time);
-                                                        const diffMs = signOut - signIn;
-                                                        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-                                                        const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-                                                        workingHours = `${diffHours}h ${diffMinutes}m`;
-                                                    }
-                                                    
-                                                    const status = record.status || '-';
-                                                    const deviceId = record.device_id || '-';
-                                                    const location = record.location || (record.latitude && record.longitude ? `${record.latitude}, ${record.longitude}` : '-');
-                                                    
-                                                    return (
-                                                        <tr key={record.id || index}>
-                                                            <td>{branchName}</td>
-                                                            <td>{userName}</td>
-                                                            <td>{email}</td>
-                                                            <td>{date}</td>
-                                                            <td>{signInTime}</td>
-                                                            <td>{signOutTime}</td>
-                                                            <td>{workingHours}</td>
-                                                            <td>
-                                                                <span className={`badge ${status === 'online' ? 'bg-success' : status === 'offline' ? 'bg-secondary' : 'bg-warning'}`}>
-                                                                    {status}
+                                                {attendanceByOutlet.map((group) => (
+                                                    <React.Fragment key={group.branch_id}>
+                                                        <tr className="table-light">
+                                                            <td colSpan={10} className="fw-semibold py-2 border-bottom">
+                                                                <i className="bi bi-shop me-2 text-primary" aria-hidden="true"></i>
+                                                                {group.branch_name}
+                                                                <span className="text-muted fw-normal ms-2">
+                                                                    ({group.records.length} record{group.records.length !== 1 ? "s" : ""})
                                                                 </span>
                                                             </td>
-                                                            <td>
-                                                                <div style={{ minWidth: '200px', maxWidth: '300px' }}>
-                                                                    <div className="d-flex align-items-start gap-1 flex-wrap">
-                                                                        <small 
-                                                                            className="text-muted" 
-                                                                            style={{ 
-                                                                                wordBreak: 'break-all', 
-                                                                                lineHeight: '1.4',
-                                                                                flex: '1 1 auto',
-                                                                                minWidth: 0
-                                                                            }}
-                                                                        >
-                                                                            {expandedDeviceIds[record.id || index] 
-                                                                                ? (deviceId || '-') 
-                                                                                : formatDeviceId(deviceId)
-                                                                            }
-                                                                        </small>
-                                                                        {deviceId && deviceId !== '-' && deviceId.length > 30 && (
-                                                                            <button
-                                                                                className="btn btn-sm btn-link p-0 text-primary"
-                                                                                style={{ 
-                                                                                    fontSize: '0.75rem', 
-                                                                                    whiteSpace: 'nowrap',
-                                                                                    flexShrink: 0,
-                                                                                    marginTop: '-2px'
-                                                                                }}
-                                                                                onClick={() => toggleDeviceDetails(record.id || index)}
-                                                                                title={expandedDeviceIds[record.id || index] ? 'Show less' : 'Show complete device ID'}
-                                                                            >
-                                                                                {expandedDeviceIds[record.id || index] ? 'Show less' : 'Show more'}
-                                                                            </button>
-                                                                        )}
-                                                                    </div>
-                                                                    {expandedDeviceIds[record.id || index] && deviceId && deviceId !== '-' && (
-                                                                        <div 
-                                                                            className="mt-1 p-2 rounded" 
-                                                                            style={{ 
-                                                                                backgroundColor: '#f8f9fa', 
-                                                                                border: '1px solid #dee2e6',
-                                                                                fontSize: '0.75rem',
-                                                                                wordBreak: 'break-all',
-                                                                                lineHeight: '1.5'
-                                                                            }}
-                                                                        >
-                                                                            <strong className="text-primary d-block mb-1" style={{ fontSize: '0.7rem' }}>Complete Device ID:</strong>
-                                                                            <code style={{ 
-                                                                                color: '#495057',
-                                                                                backgroundColor: 'transparent',
-                                                                                fontSize: '0.75rem',
-                                                                                wordBreak: 'break-all',
-                                                                                whiteSpace: 'pre-wrap'
-                                                                            }}>
-                                                                                {deviceId}
-                                                                            </code>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                {location && location !== '-' ? (
-                                                                    <div>
-                                                                        <small className="text-muted d-block">
-                                                                            {location}
-                                                                        </small>
-                                                                        {record.latitude && record.longitude && (
-                                                                            <a 
-                                                                                href={`https://www.google.com/maps?q=${record.latitude},${record.longitude}`}
-                                                                                target="_blank"
-                                                                                rel="noopener noreferrer"
-                                                                                className="btn btn-sm btn-link p-0 text-primary"
-                                                                                style={{ fontSize: '0.75rem' }}
-                                                                            >
-                                                                                View Map
-                                                                            </a>
-                                                                        )}
-                                                                    </div>
-                                                                ) : (
-                                                                    <span className="text-muted">-</span>
-                                                                )}
-                                                            </td>
                                                         </tr>
-                                                    );
-                                                })}
+                                                        {group.records.map((record, index) => {
+                                                            const branchName = record.branch?.business_name || record.branch_name || "-";
+                                                            const userName = record.user?.name || record.user_name || "-";
+                                                            const email = record.user?.email || record.user_email || "-";
+                                                            const date = record.date || "-";
+                                                            const signInTime = record.signin_time ? formatToKualaLumpurTime(record.signin_time) : "-";
+                                                            const signOutTime = record.signout_time ? formatToKualaLumpurTime(record.signout_time) : "-";
+
+                                                            let workingHours = "-";
+                                                            if (record.signin_time && record.signout_time) {
+                                                                const signIn = new Date(record.signin_time);
+                                                                const signOut = new Date(record.signout_time);
+                                                                const diffMs = signOut - signIn;
+                                                                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                                                                const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                                                                workingHours = `${diffHours}h ${diffMinutes}m`;
+                                                            }
+
+                                                            const status = record.status || "-";
+                                                            const deviceId = record.device_id || "-";
+                                                            const location =
+                                                                record.location ||
+                                                                (record.latitude && record.longitude ? `${record.latitude}, ${record.longitude}` : "-");
+
+                                                            const rowKey = record.id != null ? `${group.branch_id}-${record.id}` : `${group.branch_id}-${index}`;
+
+                                                            return (
+                                                                <tr key={rowKey}>
+                                                                    <td>{branchName}</td>
+                                                                    <td>{userName}</td>
+                                                                    <td>{email}</td>
+                                                                    <td>{date}</td>
+                                                                    <td>{signInTime}</td>
+                                                                    <td>{signOutTime}</td>
+                                                                    <td>{workingHours}</td>
+                                                                    <td>
+                                                                        <span
+                                                                            className={`badge ${status === "online" ? "bg-success" : status === "offline" ? "bg-secondary" : "bg-warning"}`}
+                                                                        >
+                                                                            {status}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div style={{ minWidth: "200px", maxWidth: "300px" }}>
+                                                                            <div className="d-flex align-items-start gap-1 flex-wrap">
+                                                                                <small
+                                                                                    className="text-muted"
+                                                                                    style={{
+                                                                                        wordBreak: "break-all",
+                                                                                        lineHeight: "1.4",
+                                                                                        flex: "1 1 auto",
+                                                                                        minWidth: 0,
+                                                                                    }}
+                                                                                >
+                                                                                    {expandedDeviceIds[record.id || rowKey]
+                                                                                        ? deviceId || "-"
+                                                                                        : formatDeviceId(deviceId)}
+                                                                                </small>
+                                                                                {deviceId && deviceId !== "-" && deviceId.length > 30 && (
+                                                                                    <button
+                                                                                        className="btn btn-sm btn-link p-0 text-primary"
+                                                                                        style={{
+                                                                                            fontSize: "0.75rem",
+                                                                                            whiteSpace: "nowrap",
+                                                                                            flexShrink: 0,
+                                                                                            marginTop: "-2px",
+                                                                                        }}
+                                                                                        onClick={() => toggleDeviceDetails(record.id || rowKey)}
+                                                                                        title={expandedDeviceIds[record.id || rowKey] ? "Show less" : "Show complete device ID"}
+                                                                                    >
+                                                                                        {expandedDeviceIds[record.id || rowKey] ? "Show less" : "Show more"}
+                                                                                    </button>
+                                                                                )}
+                                                                            </div>
+                                                                            {expandedDeviceIds[record.id || rowKey] && deviceId && deviceId !== "-" && (
+                                                                                <div
+                                                                                    className="mt-1 p-2 rounded"
+                                                                                    style={{
+                                                                                        backgroundColor: "#f8f9fa",
+                                                                                        border: "1px solid #dee2e6",
+                                                                                        fontSize: "0.75rem",
+                                                                                        wordBreak: "break-all",
+                                                                                        lineHeight: "1.5",
+                                                                                    }}
+                                                                                >
+                                                                                    <strong className="text-primary d-block mb-1" style={{ fontSize: "0.7rem" }}>
+                                                                                        Complete Device ID:
+                                                                                    </strong>
+                                                                                    <code
+                                                                                        style={{
+                                                                                            color: "#495057",
+                                                                                            backgroundColor: "transparent",
+                                                                                            fontSize: "0.75rem",
+                                                                                            wordBreak: "break-all",
+                                                                                            whiteSpace: "pre-wrap",
+                                                                                        }}
+                                                                                    >
+                                                                                        {deviceId}
+                                                                                    </code>
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>
+                                                                        {location && location !== "-" ? (
+                                                                            <div>
+                                                                                <small className="text-muted d-block">{location}</small>
+                                                                                {record.latitude && record.longitude && (
+                                                                                    <a
+                                                                                        href={`https://www.google.com/maps?q=${record.latitude},${record.longitude}`}
+                                                                                        target="_blank"
+                                                                                        rel="noopener noreferrer"
+                                                                                        className="btn btn-sm btn-link p-0 text-primary"
+                                                                                        style={{ fontSize: "0.75rem" }}
+                                                                                    >
+                                                                                        View Map
+                                                                                    </a>
+                                                                                )}
+                                                                            </div>
+                                                                        ) : (
+                                                                            <span className="text-muted">-</span>
+                                                                        )}
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </React.Fragment>
+                                                ))}
                                             </tbody>
                                         </table>
                                     </div>
