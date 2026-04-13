@@ -285,18 +285,20 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
         }
 
         // East Malaysia states that should show declaration form
-        const eastMalasiyaStates = [
-            'Sabah',
-            'Sarawak',
-            'Labuan'
+        const eastMalaysiaStates = [
+            'sabah',
+            'sarawak',
+            'labuan',
+            'w.p. labuan',
+            'wilayah persekutuan labuan'
         ];
 
-        // Check if the state is in West Malaysia
-        const isEestMalaysiaState = eastMalasiyaStates.includes(state);
-        console.log('Is West Malaysia state:', isEestMalaysiaState, 'State:', state);
+        // Check if the state is in East Malaysia
+        const isEastMalaysiaState = eastMalaysiaStates.includes(state?.toLowerCase()?.trim());
+        console.log('Is East Malaysia state:', isEastMalaysiaState, 'State:', state);
 
         // If it's a East Malaysia state, show declaration form
-        if (isEestMalaysiaState) {
+        if (isEastMalaysiaState) {
             console.log('East Malaysia state detected, enabling declaration');
             return true;
         }

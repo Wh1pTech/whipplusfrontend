@@ -442,6 +442,16 @@ const OrderSummary = ({
                                     <div className='text-end'>{currency}{Number(it?.shipping_price || 0).toFixed(2)}</div>
                                 </div>
                             )}
+                            {it.emergency_fuel_surcharge > 0 && (
+                                <div className='d-flex justify-content-between mt-2'>
+                                    <div className='ms-3'>
+                                        <div className='d-flex align-items-center gap-2'>
+                                            <span className='rounded-pill px-2 py-1'>Emergency Fuel Surcharge</span>
+                                        </div>
+                                    </div>
+                                    <div className='text-end'>{currency}{Number(it?.emergency_fuel_surcharge || 0).toFixed(2)}</div>
+                                </div>
+                            )}
                             {it.surcharge_amount > 0 && (
                                 <>
                                     <div className='d-flex justify-content-between mt-2'>
