@@ -74,6 +74,7 @@ export default function Transaction() {
             : partnerTypeOptions[0]?.value
     );
 
+    // --- 1. Centralized Data Fetching ---
     const [searchQuery, setSearchQuery] = useState('');
     const [searchDebounced, setSearchDebounced] = useState('');
     const [searchFieldType, setSearchFieldType] = useState('order');
@@ -96,13 +97,12 @@ export default function Transaction() {
         }
     }, [router.isReady, isLogisticsTx]);
 
-    // --- 1. Centralized Data Fetching ---
-
     const fetchTransactions = useCallback((params) => {
         setLoading(true);
         setDisabled(true);
 
         const apiParams = { ...params };
+
         apiParams.per_page = params.per_page ?? perPage;
 
         if (isLogisticsTx) {
@@ -155,11 +155,12 @@ export default function Transaction() {
             setLoading(false);
             setDisabled(false);
         });
-    }, [isLogisticsTx, searchDebounced, searchFieldType, toolbarPaymentMethod, perPage]);
+    }, [isLogisticsTx, perPage, searchDebounced, searchFieldType, toolbarPaymentMethod]);
 
-    const fetchTransactionsRef = useRef(fetchTransactions);
     // --- 2. Filter Synchronization (The "Brain") ---
     // Instead of multiple useEffects triggering fetches, we construct the params here.
+
+    const fetchTransactionsRef = useRef(fetchTransactions);
     useEffect(() => {
         fetchTransactionsRef.current = fetchTransactions;
     }, [fetchTransactions]);
@@ -208,8 +209,8 @@ export default function Transaction() {
                 page: 1,
                 sortOrder: 'desc',
                 sortField: 'created_at',
-                sizePerPage: INITIAL_PAGE_SIZE,
-                per_page: INITIAL_PAGE_SIZE,
+                sizePerPage: DEFAULT_PAGE_SIZE,
+                per_page: DEFAULT_PAGE_SIZE,
                 sort_by: 'created_at',
                 sort_order: 'desc'
             };
@@ -339,6 +340,7 @@ export default function Transaction() {
             .join(' ');
     };
 
+
     const paymentBreakdown = useMemo(() => {
         const acc = { cash: 0, card: 0, ewallet: 0, cod: 0 };
         transactions.forEach((row) => {
@@ -444,6 +446,13 @@ export default function Transaction() {
                     if (row?.status === 'unpaid') return 'Unpaid';
                     return paymentTypeOptions.find((opt) => opt.value == row?.payment_method)?.label || 'N/A';
                 },
+                ...(isLogisticsTx
+                    ? {}
+                    : {
+                        filter: selectFilter({
+                            options: paymentFilterOptions,
+                        }),
+                    }),
             },
             {
                 dataField: 'customer_name',
@@ -557,6 +566,7 @@ export default function Transaction() {
     const inner = (
         <>
             <div>
+
                 {isLogisticsTx ? (
                     <div className="ltx-title-bar">
                         <p className="ltx-title">Transaction</p>
@@ -636,19 +646,21 @@ export default function Transaction() {
                         </div>
                     )
                 ) : isLogisticsTx ? (
-                    <div className="ltx-kpi-grid">
+                    <div className="ltx-kpi-grid mb-4">
                         {statItemsLogistics.map((item, index) => (
-                            <LogisticsKpiCard key={index} title={item.title} amount={item.value || 0} />
+                            <LogisticsKpiCard
+                                key={index}
+                                title={item.title}
+                                amount={item.value || 0}
+                                variant={index >= 4 ? 'inline' : 'default'}
+                            />
                         ))}
                     </div>
                 ) : (
                     <div className="row g-4 mb-4">
                         {statItemsDefault.map((item, index) => (
                             <div key={index} className="col-12 col-md-4">
-                                <StatsCard
-                                    title={item.title}
-                                    amount={item.value || 0}
-                                />
+                                <StatsCard title={item.title} amount={item.value || 0} />
                             </div>
                         ))}
                     </div>

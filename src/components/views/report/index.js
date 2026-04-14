@@ -151,6 +151,7 @@ const Report = () => {
             }
         });
     };
+
     useEffect(() => {
         const t = setTimeout(() => setSearchDebounced(searchQuery), 400);
         return () => clearTimeout(t);
@@ -305,24 +306,33 @@ const Report = () => {
                 ...(isLogisticsReport
                     ? {}
                     : {
-                          filter: textFilter({
-                              placeholder: 'Search order...',
-                              className: 'form-control form-control-sm',
-                          }),
-                      }),
+                        filter: textFilter({
+                            placeholder: 'Search order...',
+                            className: 'form-control form-control-sm',
+                        }),
+                    }),
                 formatter: (_, row) => row?.order?.order_number,
             },
+            {
+                dataField: 'service_type',
+                text: 'Service Type',
+                formatter: (_, row) => {
+                    const type = row?.order?.receiving_address?.service_provider;
+                    return type ? type.charAt(0).toUpperCase() + type.slice(1) : "Ninjavan";
+                }
+            },
+
             {
                 dataField: 'tracking_number',
                 text: 'Tracking Number',
                 ...(isLogisticsReport
                     ? {}
                     : {
-                          filter: textFilter({
-                              placeholder: 'Search tracking...',
-                              className: 'form-control form-control-sm',
-                          }),
-                      }),
+                        filter: textFilter({
+                            placeholder: 'Search tracking...',
+                            className: 'form-control form-control-sm',
+                        }),
+                    }),
                 formatter: (_, row) =>
                     row?.status == 'draft' ? 'Draft' : row?.order?.ninja_order_id,
             },
@@ -332,16 +342,16 @@ const Report = () => {
                 sort: true,
                 ...(isLogisticsReport
                     ? {
-                          headerFormatter: (col) => (
-                              <span>
-                                  {col.text}{' '}
-                                  <i
-                                      className={`bi bi-arrow-down-up ${sortIconClass}`}
-                                      aria-hidden="true"
-                                  />
-                              </span>
-                          ),
-                      }
+                        headerFormatter: (col) => (
+                            <span>
+                                {col.text}{' '}
+                                <i
+                                    className={`bi bi-arrow-down-up ${sortIconClass}`}
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        ),
+                    }
                     : {}),
                 formatter: (_, row) => `RM ${row?.amount}`,
             },
@@ -353,21 +363,21 @@ const Report = () => {
                     row?.status == 'draft'
                         ? 'N/A'
                         : paymentTypeOptions.find((option) => option.value == row?.payment_method)?.label ||
-                          'N/A',
+                        'N/A',
                 ...(isLogisticsReport
                     ? {}
                     : {
-                          filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
-                          filter: selectFilter({
-                              options: [
-                                  { label: 'Select Payment', value: '' },
-                                  ...paymentTypeOptions.filter((item) => item.value !== 'cod'),
-                              ].reduce((acc, option) => {
-                                  acc[option.value] = option.label;
-                                  return acc;
-                              }, {}),
-                          }),
-                      }),
+                        filterRenderer: (onFilter, column) => filterRenderer(onFilter, column),
+                        filter: selectFilter({
+                            options: [
+                                { label: 'Select Payment', value: '' },
+                                ...paymentTypeOptions.filter((item) => item.value !== 'cod'),
+                            ].reduce((acc, option) => {
+                                acc[option.value] = option.label;
+                                return acc;
+                            }, {}),
+                        }),
+                    }),
             },
             {
                 dataField: 'customer_name',
@@ -375,11 +385,11 @@ const Report = () => {
                 ...(isLogisticsReport
                     ? {}
                     : {
-                          filter: textFilter({
-                              placeholder: 'Search customer...',
-                              className: 'form-control form-control-sm',
-                          }),
-                      }),
+                        filter: textFilter({
+                            placeholder: 'Search customer...',
+                            className: 'form-control form-control-sm',
+                        }),
+                    }),
                 formatter: (_, row) => row?.customeraddressshipping_name || '',
             },
             {
@@ -395,11 +405,11 @@ const Report = () => {
                 ...(isLogisticsReport
                     ? {}
                     : {
-                          filter: selectFilter({
-                              options: stores,
-                              placeholder: 'Select Store',
-                          }),
-                      }),
+                        filter: selectFilter({
+                            options: stores,
+                            placeholder: 'Select Store',
+                        }),
+                    }),
             },
             {
                 dataField: 'ninja_van_status',
@@ -420,16 +430,16 @@ const Report = () => {
                 sort: true,
                 ...(isLogisticsReport
                     ? {
-                          headerFormatter: (col) => (
-                              <span>
-                                  {col.text}{' '}
-                                  <i
-                                      className={`bi bi-arrow-down-up ${sortIconClass}`}
-                                      aria-hidden="true"
-                                  />
-                              </span>
-                          ),
-                      }
+                        headerFormatter: (col) => (
+                            <span>
+                                {col.text}{' '}
+                                <i
+                                    className={`bi bi-arrow-down-up ${sortIconClass}`}
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        ),
+                    }
                     : {}),
                 formatter: (_, row) => moment(row?.created_at).format('DD/MM/YYYY'),
                 sortFunc: (a, b, order) => {
@@ -848,16 +858,13 @@ const Report = () => {
                             handleCheckboxChange={handleCheckboxChange}
                         />
                     </div>
-                </div>
+                </div >
 
                 {/* 3. Stats Grid */}
                 <div className="row g-4 mb-4">
                     {statsConfig.map((stat, index) => (
                         <div key={index} className="col-12 col-md-4">
-                            <StatsCard
-                                title={stat.title}
-                                amount={stat.value || 0}
-                            />
+                            <StatsCard title={stat.title} amount={stat.value || 0} />
                         </div>
                     ))}
                 </div>
@@ -907,7 +914,7 @@ const Report = () => {
                     />
                 </div>
             </div>
-        </div>
+        </div >
     );
 }
 export default Report;  

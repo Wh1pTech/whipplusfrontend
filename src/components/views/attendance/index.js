@@ -1214,33 +1214,28 @@ const AttendancePage = () => {
         setSignoutLoading(true);
         signoutAttendance((response, err) => {
             if (response && response.success) {
-                getAttendanceStatus((response, err) => {
-                    if (response && response.success) {
-                        const newStatus = response.data;
+                getAttendanceStatus((statusResp, statusErr) => {
+                    if (statusResp && statusResp.success) {
+                        const newStatus = statusResp.data;
                         setAttendanceStatus(newStatus);
-
-                        // Update sessionStorage with latest status for polling comparison
                         const statusKey = `${newStatus?.signin_time || ''}_${newStatus?.signout_time || ''}_${newStatus?.is_signed_in || false}`;
                         sessionStorage.setItem('last_attendance_status', statusKey);
-                        setAttendanceStatus('offline');
-                        setSignoutLoading(false);
                         toast.success('Signed out successfully');
-                    }else if (err) {
-                        setSignoutLoading(false);
-                        toast.error('Failed to sign out. Please try again.');
+                        if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
+                            loadAttendanceWithQR();
+                        }
+                    } else if (statusErr) {
+                        toast.error('Signed out but could not refresh status.Reload the page to see the changes.');
                     }
+                    setSignoutLoading(false);
                 });
-                // Regenerate QR code if user has branch (so they can sign in again)
-                // Admin users don't need QR codes
-                if (hasAccessAttendance && user?.branch_id && branchAttendanceEnabled && !isAdminUser) {
-                    loadAttendanceWithQR();
-                }
-            }else if (err) {
+            } else if (err) {
                 setSignoutLoading(false);
-                toast.error('Failed to sign out. Please try again.');
+                toast.error('Please try again.');
+            } else {
+                setSignoutLoading(false);
+                toast.error('Please try again.');
             }
-            
-            
         });
     };
 
