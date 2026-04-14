@@ -20,6 +20,11 @@ const SEARCH_TYPE_OPTIONS = [
     { label: 'Tracking', value: 'tracking' },
     { label: 'Customer', value: 'customer' },
 ];
+const SEARCH_PLACEHOLDERS = {
+    order: 'Enter order number',
+    tracking: 'Enter tracking number',
+    customer: 'Enter customer name',
+};
 
 const SHOW_OPTIONS = [10, 20, 50, 100];
 
@@ -82,6 +87,7 @@ export default function LogisticsTransactionToolbar({
     const partnerValue = availablePartnerOptions.find(
         (item) => String(item.value) === String(selectedPartnerType)
     );
+    const searchPlaceholder = SEARCH_PLACEHOLDERS[searchFieldType] || SEARCH_PLACEHOLDERS.order;
 
     return (
         <>
@@ -157,7 +163,7 @@ export default function LogisticsTransactionToolbar({
                             <input
                                 type="search"
                                 className="ltx-search-input"
-                                placeholder="Enter order number"
+                                placeholder={searchPlaceholder}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 autoComplete="off"

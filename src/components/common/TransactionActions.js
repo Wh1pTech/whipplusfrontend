@@ -94,22 +94,6 @@ export default function TransactionActions({
                     </>
                 )}
 
-                {canView && (
-                    <Link
-                        href={viewHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`ltx-action-btn${disabled ? ' ltx-action-btn--disabled' : ''}`}
-                        aria-disabled={disabled}
-                        title="Open for print"
-                        tabIndex={disabled ? -1 : undefined}
-                        onClick={(e) => {
-                            if (disabled) e.preventDefault();
-                        }}
-                    >
-                        <i className="bi bi-printer" aria-hidden="true" />
-                    </Link>
-                )}
             </div>
         );
     }
