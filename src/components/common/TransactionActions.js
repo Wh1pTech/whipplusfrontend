@@ -50,12 +50,12 @@ export default function TransactionActions({
                 {canReturn && (
                     <button
                         type="button"
-                        className="ltx-action-btn"
+                        className="ltx-action-btn ltx-action-btn--danger"
                         disabled={disabled}
-                        title="Return"
+                        title="Cancel Order"
                         onClick={() => handleCancelOrder(row)}
                     >
-                        <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                        <i className="bi bi-x-circle-fill" aria-hidden="true" />
                     </button>
                 )}
 

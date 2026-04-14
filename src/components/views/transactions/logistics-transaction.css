@@ -468,6 +468,18 @@
   border-color: #d0d0d0;
 }
 
+.logistics-transaction-page .ltx-action-btn--danger {
+  color: #dc3545;
+  border-color: #f5c2c7;
+  background: #fff5f6;
+}
+
+.logistics-transaction-page .ltx-action-btn--danger:hover:not(:disabled) {
+  color: #b02a37;
+  border-color: #f1aeb5;
+  background: #ffe3e6;
+}
+
 .logistics-transaction-page .ltx-action-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
