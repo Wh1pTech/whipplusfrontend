@@ -269,12 +269,21 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             return true;
         }
 
+        // East Malaysia states that should show declaration form
+        const eastMalaysiaStates = [
+            'sabah',
+            'sarawak',
+            'labuan',
+            'w.p. labuan',
+            'wilayah persekutuan labuan'
+        ];
+
         // Check if the state is in East Malaysia
-        const isEestMalaysiaState = isEastMalaysiaState(state);
-        console.log('Is West Malaysia state:', isEestMalaysiaState, 'State:', state);
+        const isEastMalaysiaState = eastMalaysiaStates.includes(state?.toLowerCase()?.trim());
+        console.log('Is East Malaysia state:', isEastMalaysiaState, 'State:', state);
 
         // If it's a East Malaysia state, show declaration form
-        if (isEestMalaysiaState) {
+        if (isEastMalaysiaState) {
             console.log('East Malaysia state detected, enabling declaration');
             return true;
         }
@@ -892,11 +901,11 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
     const normalizeSmartPastePhone = (value = '') => {
         const cleaned = value.replace(/[^0-9+]/g, '').trim();
         if (!cleaned) return '';
-    
+
         if (cleaned.startsWith('+')) {
             return '+' + cleaned.slice(1).replace(/\+/g, '');
         }
-    
+
         return cleaned.replace(/\+/g, '');
     };
 
@@ -933,7 +942,7 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             if (!normalized) return null;
             const found = CountryOptions.find(
                 c => c.label.toLowerCase().replace(/[^a-z0-9]/g, '') === normalized ||
-                     c.value.toLowerCase() === normalized
+                    c.value.toLowerCase() === normalized
             );
             return found ? found.value : null;
         };
@@ -1030,9 +1039,9 @@ const ReceicerDetail = forwardRef(({ address, order, orders, onSuccess }, ref) =
             if (phone.length >= 7) {
                 parsed.mobile_number = phone;
             }
-    
+
             parsed.street_name = lines[2] || '';
-    
+
             const countryCode = getCountryCode(lines[4]);
             Object.assign(parsed, parseCityStateZipLine(lines[3] || '', countryCode));
 
