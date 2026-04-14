@@ -463,7 +463,7 @@ export default function Transaction() {
             },
             {
                 dataField: 'ninja_van_status',
-                text: 'Ninja Van Status',
+                text: 'Status',
                 formatter: (_, row) => row?.order?.ninja_van_status || 'N/A',
             },
             // {

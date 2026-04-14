@@ -403,7 +403,7 @@ const Report = () => {
             },
             {
                 dataField: 'ninja_van_status',
-                text: 'Ninja Van Status',
+                text: 'Status',
                 formatter: (_, row) => row?.order?.ninja_van_status || 'N/A',
             },
             // {
@@ -454,15 +454,6 @@ const Report = () => {
                                 onClick={() => redirectUrl(row.id)}
                             >
                                 <i className="bi bi-eye" aria-hidden="true" />
-                            </button>
-                            <button type="button" className="lrx-action-btn" disabled title="Sync" aria-label="Sync">
-                                <i className="bi bi-arrow-repeat" aria-hidden="true" />
-                            </button>
-                            <button type="button" className="lrx-action-btn" disabled title="Delete" aria-label="Delete">
-                                <i className="bi bi-trash" aria-hidden="true" />
-                            </button>
-                            <button type="button" className="lrx-action-btn" disabled title="Print" aria-label="Print">
-                                <i className="bi bi-printer" aria-hidden="true" />
                             </button>
                         </div>
                     ) : (

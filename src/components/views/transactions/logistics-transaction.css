@@ -94,7 +94,7 @@
 }
 
 .logistics-transaction-page .ltx-field--search {
-  flex: 1 1 320px;
+  flex: 0 1 380px;
   min-width: min(100%, 280px);
 }
 

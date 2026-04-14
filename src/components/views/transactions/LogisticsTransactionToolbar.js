@@ -146,12 +146,6 @@ export default function LogisticsTransactionToolbar({
                         ))}
                     </select>
                 </div>
-                <div className="ltx-field ltx-field--reset">
-                    <button type="button" className="ltx-reset-btn" onClick={onReset}>
-                        <i className="bi bi-x-lg" aria-hidden="true" />
-                        Reset filters
-                    </button>
-                </div>
             </div>
 
             <div className="ltx-toolbar-row">
@@ -225,6 +219,12 @@ export default function LogisticsTransactionToolbar({
                             </option>
                         ))}
                     </select>
+                </div>
+                <div className="ltx-field ltx-field--reset">
+                    <button type="button" className="ltx-reset-btn" onClick={onReset}>
+                        <i className="bi bi-x-lg" aria-hidden="true" />
+                        Reset filters
+                    </button>
                 </div>
             </div>
         </>
